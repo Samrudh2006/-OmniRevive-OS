@@ -413,6 +413,17 @@ async def serve_privacy():
 async def serve_terms():
     return _serve_seo_page("terms.html")
 
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def serve_favicon():
+    svg = (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+        "<rect width='32' height='32' rx='8' fill='%230c2340'/>"
+        "<path d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='%2338bdf8'/>"
+        "</svg>"
+    )
+    return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard():
     """Serves the OmniRevive-OS Universal Control Plane Dashboard."""

@@ -76,3 +76,26 @@ jobs:
           file: ./Dockerfile
           push: false
           tags: razorrevive-os:latest
+
+  post-deploy-live-verify:
+    name: Live Public Deployment Verification
+    runs-on: ubuntu-latest
+    needs: docker-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Live Render Deployment Health & Measured Telemetry
+        run: |
+          python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com
+
+      - name: Probe Cloudflare Edge Mirror
+        continue-on-error: true
+        run: |
+          python deployment/verify_deployment.py --base-url https://omnirevive-os.antideploy.com

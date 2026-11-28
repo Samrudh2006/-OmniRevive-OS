@@ -6,6 +6,10 @@ class CedarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final emerald = isDark ? const Color(0xFF34D399) : const Color(0xFF047857);
+    final blue = isDark ? const Color(0xFF60A5FA) : const Color(0xFF0A58CA);
+    final purple = isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
+    final subtle = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -13,32 +17,37 @@ class CedarScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.between,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'AWS Cedar Policy Engine',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: const Text(
+                    'AWS Cedar Policy Engine',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00D285).withOpacity(0.15),
+                  color: emerald.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF00D285).withOpacity(0.3)),
+                  border: Border.all(color: emerald.withOpacity(0.3)),
                 ),
-                child: const Text(
-                  '100% Policy Safe',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF00D285)),
+                child: Text(
+                  'cedarpy Rust Engine',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: emerald),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Zero-trust deterministic policy gatekeeper enforcing RBI, TRAI, and CFO approval invariants.',
+            'Deterministic Cedar Rust policy runtime enforcing RBI, TRAI, and CFO approval invariants.',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
+              color: subtle,
             ),
           ),
           const SizedBox(height: 16),
@@ -46,27 +55,27 @@ class CedarScreen extends StatelessWidget {
           // Policy Card 1: TRAI Quiet Hours
           _buildPolicyCard(
             title: 'POL-01: TRAI Quiet Hours Enforcer',
-            rule: 'permit(principal, action == Action::"SendVoiceSMS", resource) when { context.time >= 09:00 && context.time <= 21:00 };',
-            status: 'ACTIVE • ZERO VIOLATIONS',
-            statusColor: const Color(0xFF00D285),
+            rule: 'forbid(principal, action == Action::"DispatchVoiceCall", resource) when { context.hour_ist >= 21 || context.hour_ist < 9 };',
+            status: 'ACTIVE • RULE ENFORCED',
+            statusColor: emerald,
             isDark: isDark,
           ),
 
           // Policy Card 2: CFO High-Value Gate
           _buildPolicyCard(
             title: 'POL-02: CFO Dual-Key High-Ticket Gate',
-            rule: 'forbid(principal, action == Action::"MutateInvoice", resource) unless { context.amount < 50000 || principal.hasDualKeyApproval };',
+            rule: 'forbid(principal, action == Action::"ApproveCFOMutation", resource) when { context.amount_inr > 50000 && !principal.has_cfo_dual_key };',
             status: 'GUARDED • ₹50k+ THRESHOLD',
-            statusColor: const Color(0xFF0C6CF2),
+            statusColor: blue,
             isDark: isDark,
           ),
 
           // Policy Card 3: Max Retry Clamp
           _buildPolicyCard(
             title: 'POL-03: Max Retry Limit Boundary',
-            rule: 'forbid(principal, action == Action::"ExecuteRetry", resource) when { resource.retry_count >= 3 };',
-            status: 'ACTIVE • NO CHOKING',
-            statusColor: const Color(0xFF7C3AED),
+            rule: 'forbid(principal, action == Action::"ExecuteRetry", resource) when { context.retry_attempt >= 3 };',
+            status: 'ACTIVE • BOUNDARY GUARDED',
+            statusColor: purple,
             isDark: isDark,
           ),
         ],
@@ -95,12 +104,15 @@ class CedarScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.between,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -109,7 +121,7 @@ class CedarScreen extends StatelessWidget {
                 ),
                 child: Text(
                   status,
-                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: statusColor),
+                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: statusColor),
                 ),
               ),
             ],

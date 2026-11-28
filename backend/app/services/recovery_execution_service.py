@@ -14,8 +14,17 @@ from backend.app.services.telemetry_service import (
     log_system_event,
     DIAGNOSTIC_LATENCY_HISTOGRAM,
     RECOVERY_REQUESTS_TOTAL,
-    RECOVERED_GMV_INR,
+    RECOVERY_INITIATED_GMV_INR,
+    PAYMENT_CONFIRMED_RECOVERED_GMV_INR,
+    SETTLEMENT_CONFIRMED_GMV_INR,
     IDEMPOTENCY_COLLISIONS_TOTAL,
+    record_recovery_at_risk,
+    record_recovery_initiated,
+    record_human_escalation,
+    record_idempotency_collision,
+    record_trai_evaluation,
+    record_cedar_evaluation,
+    record_latency_sample,
 )
 from backend.app.security import idempotency_store
 
@@ -84,6 +93,7 @@ async def execute_recovery_pipeline(
     })
     if not acquired:
         IDEMPOTENCY_COLLISIONS_TOTAL.inc()
+        record_idempotency_collision()
         return {
             "trace_id": trace_id,
             "payment_id": payment_id,
@@ -177,6 +187,9 @@ async def execute_recovery_pipeline(
         "badge": f"Cedar: {cedar_eval.decision}"
     })
     log_system_event("INFO", "CedarEngine", f"Cedar evaluation for {payment_id}: {cedar_eval.decision}", trace_id=trace_id)
+    record_cedar_evaluation(cedar_eval.decision)
+    record_trai_evaluation(deferred_quiet_hours=(policy_verdict.verdict == "DEFERRED_QUIET_HOURS"), violation=False)
+    record_recovery_at_risk(amount)
 
     if not cedar_eval.is_authorized and policy_verdict.verdict == "ALLOWED":
         policy_verdict.verdict = "DENIED_BY_CEDAR"
@@ -281,17 +294,36 @@ async def execute_recovery_pipeline(
     total_duration = time.perf_counter() - start_time
     latency_ms = round(total_duration * 1000.0, 2)
 
-    # Prometheus Metric Increments
+    # Prometheus & Runtime Telemetry Increments
+    # IMPORTANT: Creating a payment link or scheduling a retry is INITIATION only,
+    # NEVER confirmed payment recovery or confirmed settlement.
     DIAGNOSTIC_LATENCY_HISTOGRAM.observe(total_duration)
+    record_latency_sample(latency_ms)
     RECOVERY_REQUESTS_TOTAL.labels(status=policy_verdict.verdict, failure_class=diagnosis.failure_class).inc()
+    initiated_gmv_inr = 0.0
+    recovery_stage = "SUPPRESSED"
     if action_taken in ["SCHEDULE_MANDATE_RETRY", "DISPATCH_DYNAMIC_UPI_LINK", "CREATE_1CLICK_PAYMENT_LINK"]:
-        RECOVERED_GMV_INR.inc(amount)
+        RECOVERY_INITIATED_GMV_INR.inc(amount)
+        record_recovery_initiated(amount)
+        initiated_gmv_inr = round(float(amount), 2)
+        recovery_stage = "INITIATED"
+    elif action_taken == "ESCALATE_TO_CFO_QUEUE":
+        record_human_escalation()
+        recovery_stage = "ESCALATED"
+    elif action_taken == "DEFER_TO_0905_AM_IST":
+        recovery_stage = "DEFERRED"
 
     return {
         "trace_id": trace_id,
         "payment_id": payment_id,
         "merchant_id": merchant_id,
         "amount": amount,
+        "recovery_stage": recovery_stage,
+        "gmv_accounting": {
+            "recovery_initiated_gmv_inr": initiated_gmv_inr,
+            "payment_confirmed_recovered_gmv_inr": 0.0,
+            "settlement_confirmed_gmv_inr": 0.0,
+        },
         "failure_class": diagnosis.failure_class,
         "strategy": "POISSON_RETRY" if diagnosis.recommended_strategy == "DELAYED_RETRY" else diagnosis.recommended_strategy,
         "recommended_action_label": strategy_label,

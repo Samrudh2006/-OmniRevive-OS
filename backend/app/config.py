@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     CFO_AUTH_KEY: str = secrets.token_urlsafe(32)
     # Optional mapping of tenant-scoped merchant API keys -> merchant_id (enforces cross-tenant isolation)
     MERCHANT_TENANT_KEYS: Dict[str, str] = {}
+    # Optional mapping of merchant_id -> per-merchant HMAC webhook secret (binds webhook tenant identity cryptographically)
+    MERCHANT_WEBHOOK_SECRETS: Dict[str, str] = {}
     CANONICAL_DOMAIN: str = "https://omnirevive-os.antideploy.com"
     CORS_ALLOWED_ORIGINS: list[str] = [
         "http://localhost:8000",

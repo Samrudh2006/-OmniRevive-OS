@@ -90,7 +90,8 @@ def test_api_aws_cedar_policies_endpoint():
     data = response.json()
     assert data["success"] is True
     assert "policy_sha256" in data["data"]
-    assert data["data"]["rule_count"] == 5
+    assert data["data"]["rule_count"] == 7
+    assert data["data"]["evaluator_backend"] == "cedarpy_official_rust"
 
 
 def test_api_aws_cedar_evaluate_endpoint():

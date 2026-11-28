@@ -1,8 +1,27 @@
-﻿{
+{
+  "version": 2,
+  "outputDirectory": "frontend",
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index.py"
-    }
+    { "source": "/api/(.*)", "destination": "https://razorrevive-os.onrender.com/api/$1" },
+    { "source": "/aws/(.*)", "destination": "https://razorrevive-os.onrender.com/aws/$1" },
+    { "source": "/health", "destination": "https://razorrevive-os.onrender.com/health" },
+    { "source": "/health/(.*)", "destination": "https://razorrevive-os.onrender.com/health/$1" },
+    { "source": "/metrics", "destination": "https://razorrevive-os.onrender.com/metrics" },
+    { "source": "/docs", "destination": "https://razorrevive-os.onrender.com/docs" },
+    { "source": "/redoc", "destination": "https://razorrevive-os.onrender.com/redoc" },
+    { "source": "/openapi.json", "destination": "https://razorrevive-os.onrender.com/openapi.json" },
+    { "source": "/static/(.*)", "destination": "/$1" },
+    { "source": "/about", "destination": "/pages/about.html" },
+    { "source": "/architecture", "destination": "/pages/architecture.html" },
+    { "source": "/benchmarks", "destination": "/pages/benchmarks.html" },
+    { "source": "/documentation", "destination": "/pages/documentation.html" },
+    { "source": "/faq", "destination": "/pages/faq.html" },
+    { "source": "/privacy", "destination": "/pages/privacy.html" },
+    { "source": "/terms", "destination": "/pages/terms.html" },
+    { "source": "/ai-revenue-recovery", "destination": "/pages/ai-revenue-recovery.html" },
+    { "source": "/audit-ledger", "destination": "/pages/audit-ledger.html" },
+    { "source": "/b2b-dispute-resolution", "destination": "/pages/b2b-dispute-resolution.html" },
+    { "source": "/idempotency-protection", "destination": "/pages/idempotency-protection.html" },
+    { "source": "/payment-failure-recovery", "destination": "/pages/payment-failure-recovery.html" }
   ]
 }

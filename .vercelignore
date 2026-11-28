@@ -1,0 +1,23 @@
+# Exclude backend/ML/test artifacts from Vercel upload so frontend + edge proxy rewrites
+# deploy cleanly without exceeding the 250 MB Python serverless lambda limit.
+api/
+aws/
+autonomous_ai_company_os/
+backend/
+benchmarks/
+deployment/
+docs/
+mobile/
+mobile_flutter/
+reports/
+tests/
+*.db
+*.db-wal
+*.db-shm
+cli.py
+Dockerfile
+pyproject.toml
+render.yaml
+requirements.txt
+.pytest_cache/
+__pycache__/

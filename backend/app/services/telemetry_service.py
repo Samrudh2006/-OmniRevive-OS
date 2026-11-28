@@ -1,7 +1,8 @@
+import logging
+import threading
 import time
 import uuid
-import logging
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 from prometheus_client import Counter, Histogram
 
 try:
@@ -32,10 +33,21 @@ RECOVERY_REQUESTS_TOTAL = Counter(
     "Total count of revenue recovery requests processed",
     ["status", "failure_class"]
 )
-RECOVERED_GMV_INR = Counter(
-    "omnirevive_recovered_gmv_inr_total",
-    "Total Gross Merchandise Value recovered in INR"
+RECOVERY_INITIATED_GMV_INR = Counter(
+    "omnirevive_recovery_initiated_gmv_inr_total",
+    "Total GMV in INR where recovery links or delayed retries were initiated (not yet payment confirmed)"
 )
+PAYMENT_CONFIRMED_RECOVERED_GMV_INR = Counter(
+    "omnirevive_payment_confirmed_recovered_gmv_inr_total",
+    "Total GMV in INR confirmed recovered by payment.captured gateway events"
+)
+SETTLEMENT_CONFIRMED_GMV_INR = Counter(
+    "omnirevive_settlement_confirmed_gmv_inr_total",
+    "Total GMV in INR confirmed settled by payment.settled gateway settlement events"
+)
+# Backward-compatible alias bound strictly to payment-confirmed recovered GMV (never initiation)
+RECOVERED_GMV_INR = PAYMENT_CONFIRMED_RECOVERED_GMV_INR
+
 DIAGNOSTIC_LATENCY_HISTOGRAM = Histogram(
     "omnirevive_diagnostic_latency_seconds",
     "End-to-end diagnostic and hazard window latency in seconds",
@@ -46,7 +58,125 @@ IDEMPOTENCY_COLLISIONS_TOTAL = Counter(
     "Total count of concurrent duplicate attacks blocked by distributed mutex"
 )
 
+_STATS_LOCK = threading.Lock()
+LIVE_TELEMETRY_STATS: Dict[str, Any] = {
+    "recovery_initiated_count": 0,
+    "recovery_initiated_gmv_inr": 0.0,
+    "payment_confirmed_count": 0,
+    "payment_confirmed_gmv_inr": 0.0,
+    "settlement_confirmed_count": 0,
+    "settlement_confirmed_gmv_inr": 0.0,
+    "at_risk_gmv_ingested_inr": 0.0,
+    "human_escalations_count": 0,
+    "idempotency_collisions": 0,
+    "trai_outreach_evaluations": 0,
+    "trai_quiet_hours_blocked": 0,
+    "trai_violations": 0,
+    "cedar_allows": 0,
+    "cedar_denials": 0,
+    "latency_samples_ms": [],
+}
+
+
+def record_recovery_at_risk(amount_inr: float) -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["at_risk_gmv_ingested_inr"] += float(amount_inr)
+
+
+def record_recovery_initiated(amount_inr: float) -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["recovery_initiated_count"] += 1
+        LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"] += float(amount_inr)
+
+
+def record_payment_confirmed(amount_inr: float) -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["payment_confirmed_count"] += 1
+        LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"] += float(amount_inr)
+
+
+def record_settlement_confirmed(amount_inr: float) -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["settlement_confirmed_count"] += 1
+        LIVE_TELEMETRY_STATS["settlement_confirmed_gmv_inr"] += float(amount_inr)
+
+
+def record_human_escalation() -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["human_escalations_count"] += 1
+
+
+def record_idempotency_collision() -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["idempotency_collisions"] += 1
+
+
+def record_trai_evaluation(deferred_quiet_hours: bool = False, violation: bool = False) -> None:
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["trai_outreach_evaluations"] += 1
+        if deferred_quiet_hours:
+            LIVE_TELEMETRY_STATS["trai_quiet_hours_blocked"] += 1
+        if violation:
+            LIVE_TELEMETRY_STATS["trai_violations"] += 1
+
+
+def record_cedar_evaluation(decision: str) -> None:
+    with _STATS_LOCK:
+        if decision == "ALLOW":
+            LIVE_TELEMETRY_STATS["cedar_allows"] += 1
+        else:
+            LIVE_TELEMETRY_STATS["cedar_denials"] += 1
+
+
+def record_latency_sample(latency_ms: float) -> None:
+    with _STATS_LOCK:
+        samples = LIVE_TELEMETRY_STATS["latency_samples_ms"]
+        samples.append(float(latency_ms))
+        if len(samples) > 500:
+            samples.pop(0)
+
+
+def get_measured_telemetry_snapshot() -> Dict[str, Any]:
+    with _STATS_LOCK:
+        samples = list(LIVE_TELEMETRY_STATS["latency_samples_ms"])
+        mean_latency_ms = round(sum(samples) / len(samples), 2) if samples else None
+        trai_evals = LIVE_TELEMETRY_STATS["trai_outreach_evaluations"]
+        trai_violations = LIVE_TELEMETRY_STATS["trai_violations"]
+        trai_compliance_pct = (
+            round(((trai_evals - trai_violations) / trai_evals) * 100.0, 2)
+            if trai_evals > 0
+            else None
+        )
+        init_count = LIVE_TELEMETRY_STATS["recovery_initiated_count"]
+        confirmed_count = LIVE_TELEMETRY_STATS["payment_confirmed_count"]
+        confirmed_rate_pct = (
+            round((confirmed_count / init_count) * 100.0, 2)
+            if init_count > 0
+            else None
+        )
+        return {
+            "recovery_initiated_count": init_count,
+            "recovery_initiated_gmv_inr": round(LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"], 2),
+            "payment_confirmed_count": confirmed_count,
+            "payment_confirmed_gmv_inr": round(LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"], 2),
+            "settlement_confirmed_count": LIVE_TELEMETRY_STATS["settlement_confirmed_count"],
+            "settlement_confirmed_gmv_inr": round(LIVE_TELEMETRY_STATS["settlement_confirmed_gmv_inr"], 2),
+            "at_risk_gmv_ingested_inr": round(LIVE_TELEMETRY_STATS["at_risk_gmv_ingested_inr"], 2),
+            "payment_confirmed_recovery_rate_pct": confirmed_rate_pct,
+            "human_escalations_count": LIVE_TELEMETRY_STATS["human_escalations_count"],
+            "idempotency_collisions": LIVE_TELEMETRY_STATS["idempotency_collisions"],
+            "trai_outreach_evaluations": trai_evals,
+            "trai_quiet_hours_blocked": LIVE_TELEMETRY_STATS["trai_quiet_hours_blocked"],
+            "trai_violations": trai_violations,
+            "trai_compliance_pct": trai_compliance_pct,
+            "cedar_allows": LIVE_TELEMETRY_STATS["cedar_allows"],
+            "cedar_denials": LIVE_TELEMETRY_STATS["cedar_denials"],
+            "mean_latency_ms": mean_latency_ms,
+        }
+
+
 LIVE_LOGS_BUFFER: List[Dict[str, Any]] = []
+
 
 def log_system_event(level: str, module: str, message: str, trace_id: str = "tr_system", details: Optional[Dict[str, Any]] = None):
     s_logger.info(message, module=module, trace_id=trace_id, details=details or {})
@@ -65,11 +195,12 @@ def log_system_event(level: str, module: str, message: str, trace_id: str = "tr_
     if len(LIVE_LOGS_BUFFER) > 200:
         LIVE_LOGS_BUFFER.pop()
 
-# Initialize baseline logs
+
 log_system_event("INFO", "Bootstrap", "OmniRevive-OS Control Plane initialized in Sandbox/Test Mode.")
 log_system_event("INFO", "Security", "HMAC SHA-256 Verifier & Distributed Idempotency Mutex active.")
 log_system_event("INFO", "Policy", "TRAI Quiet Hours (21:00-09:00 IST) & Discount Clamping (<=10%, <=500 INR) active.")
 
+# Synthetic cohort reference only (distinct from live runtime telemetry)
 LATEST_BENCHMARK_CACHE = {
     "total_transactions": 100,
     "at_risk_gmv": 983603.69,
@@ -97,18 +228,18 @@ ACTIVE_SECURITY_ALERTS = [
     {
         "id": "alt_01",
         "severity": "HIGH",
-        "title": "Suspicious Velocity Spike Detected",
+        "title": "Suspicious Velocity Spike Detected (Simulated Rule Drill)",
         "description": "5 rapid card declines within 60s from IP 192.168.1.104. Automated defense triggered: Outreach suppressed and rerouted to fraud team.",
-        "timestamp": "10 minutes ago",
+        "timestamp": "Sandbox Fixture",
         "status": "CONTAINED",
         "action_taken": "SAFETY_SUPPRESSION"
     },
     {
         "id": "alt_02",
         "severity": "MEDIUM",
-        "title": "HDFC Gateway Latency Spike (504)",
+        "title": "HDFC Gateway Latency Spike (Simulated Fixture)",
         "description": "Issuing bank HDFC node response time exceeded 4500ms. Recovery hazard model shifted retry windows to +45m peak.",
-        "timestamp": "25 minutes ago",
+        "timestamp": "Sandbox Fixture",
         "status": "MONITORING",
         "action_taken": "HAZARD_PEAK_SHIFT"
     }

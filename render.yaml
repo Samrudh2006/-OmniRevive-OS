@@ -1,13 +1,18 @@
 # OmniRevive-OS Single-Node Control Plane Render Blueprint
-# Note: Deploys a single web instance using SQLite WAL (MUTEX_BACKEND=sqlite_wal).
-# Multi-node horizontal scaling requires provisioning an external managed Redis (REDIS_URL)
-# and PostgreSQL store; SAFE_DEMO_MODE remains enabled by default for sandbox safety.
+# Single-instance persistent deployment with Render Starter Disk (/var/data).
+# For multi-replica horizontal HA scaling, migrate DATABASE_PATH -> managed PostgreSQL
+# (DATABASE_URL) and provision external managed Redis (REDIS_URL).
 services:
   - type: web
     name: razorrevive-os
     runtime: python
+    plan: starter
     buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
     startCommand: "uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT"
+    disk:
+      name: omnirevive-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
@@ -19,5 +24,7 @@ services:
         value: INFO
       - key: MUTEX_BACKEND
         value: sqlite_wal
+      - key: DATABASE_PATH
+        value: /var/data/recovery_audit.db
     healthCheckPath: /health/ready
     autoDeploy: true

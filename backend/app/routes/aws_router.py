@@ -15,17 +15,19 @@ class CedarEvaluationPayload(BaseModel):
 @router.get("/api/v1/aws/cedar/policies", tags=["AWS Zero-Trust Security"])
 async def get_cedar_policies():
     """Returns active AWS Cedar formal zero-trust authorization policies."""
+    import cedarpy
     from aws.cedar.cedar_engine import get_cedar_engine
     engine = get_cedar_engine()
-    rule_count = engine.raw_policies.count("permit (") + engine.raw_policies.count("forbid (")
     return {
         "success": True,
         "data": {
-            "specification": "AWS Cedar v3.0",
+            "specification": "Cedar Policy Language (Official Rust Engine via cedarpy)",
+            "evaluator_backend": engine.evaluator_backend,
+            "cedarpy_version": getattr(cedarpy, "__version__", "4.x"),
             "policy_sha256": engine.policy_hash,
             "raw_policies": engine.raw_policies,
-            "rule_count": rule_count,
-            "enforcement_mode": "STRICT_ZERO_TRUST"
+            "rule_count": engine.rule_count,
+            "enforcement_mode": "STRICT_ZERO_TRUST_CEDARPY"
         },
         "timestamp": time.time()
     }

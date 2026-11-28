@@ -279,13 +279,12 @@
           queryTitle = " Telemetry: What's happening today?";
           answerHtml = `
             <div class="space-y-1.5">
-              <div class="text-teal-600 dark:text-teal-400 font-bold">Real-Time Control Plane Status (Today's Telemetry)</div>
-              <div>• <strong>Total Volume Processed</strong>: <span class="copilot-title-text font-semibold">₹48,20,000</span> across 1,928 transactions.</div>
-              <div>• <strong>Failures Intercepted</strong>: <span class="text-rose-600 dark:text-rose-400 font-semibold">142</span> (down from 260 unmanaged baseline).</div>
-              <div>• <strong>Autonomously Recovered</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">111 transactions (78.17% Yield)</span>.</div>
-              <div>• <strong>Net Recovered GMV</strong>: <span class="copilot-title-text font-bold">₹4,25,600</span> rescued from terminal drop.</div>
-              <div>• <strong>Active Rail States</strong>: HDFC (<span class="text-amber-600 dark:text-amber-400">Degraded 504</span>), SBI (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>), Axis (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>), PhonePe (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>).</div>
-              <div>• <strong>Idempotency Collisions</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double-debits</span> across 50 concurrent retry threads.</div>
+              <div class="text-teal-600 dark:text-teal-400 font-bold">Control Plane Telemetry &amp; Simulated Benchmark Scope</div>
+              <div>• <strong>Simulated 100-Case Cohort At-Risk</strong>: <span class="copilot-title-text font-semibold">₹9,83,603.69</span> across 100 failed payments.</div>
+              <div>• <strong>Simulated Tx Recovery</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">77 / 100 transactions (77.0% count)</span>.</div>
+              <div>• <strong>Simulated Net GMV Yield</strong>: <span class="copilot-title-text font-bold">₹4,15,450.31 (42.24% GMV)</span> in held-out cohort simulation.</div>
+              <div>• <strong>Live Production Settlements</strong>: <span class="text-amber-600 dark:text-amber-400 font-semibold">Running in SAFE_DEMO_MODE (0 real money movements)</span>.</div>
+              <div>• <strong>Idempotency &amp; Cedar Guard</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double-debits</span> across 50-thread CAS benchmark; Rust <code>cedarpy</code> runtime active.</div>
             </div>
           `;
           break;

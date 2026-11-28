@@ -48,7 +48,13 @@ def _make_http_fetcher(base_url: str) -> Callable[[str], Tuple[int, str, Optiona
 
     def _fetch(path: str) -> Tuple[int, str, Optional[Dict[str, Any]]]:
         url = f"{root}{path}"
-        req = urllib.request.Request(url, headers={"Accept": "application/json, text/html"})
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Accept": "application/json, text/html",
+                "User-Agent": "OmniRevive-DeploymentVerifier/1.2.0",
+            },
+        )
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 status = resp.getcode()
@@ -118,9 +124,16 @@ def run_verification(base_url: Optional[str] = None) -> Dict[str, Any]:
 
     # 8. /aws/cedar/policies
     st, _, data = fetch("/aws/cedar/policies")
-    rule_count = data.get("data", {}).get("rule_count", 0) if isinstance(data, dict) else 0
+    cedar_data = data.get("data", {}) if isinstance(data, dict) else {}
+    rule_count = cedar_data.get("rule_count", 0)
     ok = st == 200 and rule_count >= 5
-    record("cedar_policies", ok, f"status={st}, rule_count={rule_count}")
+    record("cedar_policies", ok, f"status={st}, rule_count={rule_count}, backend={cedar_data.get('evaluator_backend')}")
+
+    # 9. /api/v1/dashboard/summary (Verify measured telemetry & not stale hardcoded values)
+    st, _, data = fetch("/api/v1/dashboard/summary")
+    kpi_data = data.get("data", {}).get("kpis", {}) if isinstance(data, dict) else {}
+    ok = st == 200 and isinstance(kpi_data, dict) and kpi_data.get("measurement_status") == "MEASURED_RUNTIME_COUNTERS"
+    record("dashboard_measured_kpis", ok, f"status={st}, measurement_status={kpi_data.get('measurement_status')}, system_status={data.get('data', {}).get('system_status') if isinstance(data, dict) else None}")
 
     all_passed = all(c["passed"] for c in checks)
     return {

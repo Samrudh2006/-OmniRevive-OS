@@ -6,6 +6,9 @@ class OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final emerald = isDark ? const Color(0xFF34D399) : const Color(0xFF047857);
+    final blue = isDark ? const Color(0xFF60A5FA) : const Color(0xFF0A58CA);
+    final subtle = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -31,27 +34,35 @@ class OverviewScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.between,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF00D285),
-                            shape: BoxShape.circle,
+                        ExcludeSemantics(
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: emerald,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'LIVE RECOVERY ENGINE',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
-                            color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0C6CF2),
+                        Flexible(
+                          child: Text(
+                            'SANDBOX RECOVERY BENCHMARK',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                              color: blue,
+                            ),
                           ),
                         ),
                       ],
@@ -59,20 +70,20 @@ class OverviewScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00D285).withOpacity(0.15),
+                        color: emerald.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF00D285).withOpacity(0.4)),
+                        border: Border.all(color: emerald.withOpacity(0.4)),
                       ),
-                      child: const Text(
-                        '18.4ms SLA',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF00D285)),
+                      child: Text(
+                        'SAFE_DEMO_MODE',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: emerald),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  '₹4,25,840',
+                  '₹4,15,450',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
@@ -83,7 +94,7 @@ class OverviewScreen extends StatelessWidget {
                   'Simulated 100-Case Benchmark: 77.0% Tx Count (42.24% Net GMV)',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.grey[400] : const Color(0xFF475569),
+                    color: subtle,
                   ),
                 ),
               ],
@@ -91,78 +102,119 @@ class OverviewScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 20),
-          const Text(
-            'Core Control Plane Invariants',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Semantics(
+            header: true,
+            child: const Text(
+              'Core Control Plane Invariants',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(height: 12),
 
-          // 4 Grid KPI Cards
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.25,
-            children: [
-              _buildMetricCard(
-                title: 'CAS MUTEX GATE',
-                value: '0.23ms',
-                subtitle: 'Zero Double-Debits',
-                icon: Icons.lock_clock,
-                accentColor: const Color(0xFF0C6CF2),
-                isDark: isDark,
-              ),
-              _buildMetricCard(
-                title: 'WEIBULL HAZARD',
-                value: 'β = 0.74',
-                subtitle: 'Dynamic Retries',
-                icon: Icons.timeline,
-                accentColor: const Color(0xFF00D285),
-                isDark: isDark,
-              ),
-              _buildMetricCard(
-                title: 'CEDAR ZERO-TRUST',
-                value: '100% Safe',
-                subtitle: 'RBI / TRAI Guard',
-                icon: Icons.shield,
-                accentColor: const Color(0xFF7C3AED),
-                isDark: isDark,
-              ),
-              _buildMetricCard(
-                title: 'MERKLE CHAIN',
-                value: '635 Tests',
-                subtitle: 'SHA-256 Verified',
-                icon: Icons.verified_user,
-                accentColor: const Color(0xFFD97706),
-                isDark: isDark,
-              ),
-            ],
+          // Adaptive Metric Cards (safe across textScaleFactor changes)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = MediaQuery.textScaleFactorOf(context) > 1.35 || constraints.maxWidth < 320;
+              final cards = [
+                _buildMetricCard(
+                  title: 'CAS MUTEX GATE',
+                  value: '0.23ms',
+                  subtitle: 'Zero Double-Debits',
+                  icon: Icons.lock_clock,
+                  accentColor: blue,
+                  isDark: isDark,
+                ),
+                _buildMetricCard(
+                  title: 'WEIBULL HAZARD',
+                  value: 'β = 0.74',
+                  subtitle: 'Dynamic Retries',
+                  icon: Icons.timeline,
+                  accentColor: emerald,
+                  isDark: isDark,
+                ),
+                _buildMetricCard(
+                  title: 'CEDAR RUNTIME',
+                  value: 'cedarpy Rust',
+                  subtitle: 'RBI / TRAI Guard',
+                  icon: Icons.shield,
+                  accentColor: isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
+                  isDark: isDark,
+                ),
+                _buildMetricCard(
+                  title: 'MERKLE CHAIN',
+                  value: '661+ Tests',
+                  subtitle: 'SHA-256 Verified',
+                  icon: Icons.verified_user,
+                  accentColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                  isDark: isDark,
+                ),
+              ];
+              if (isNarrow) {
+                return Column(
+                  children: cards
+                      .map((c) => Padding(padding: const EdgeInsets.only(bottom: 12), child: c))
+                      .toList(),
+                );
+              }
+              return Column(
+                children: [
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: cards[0]),
+                        const SizedBox(width: 12),
+                        Expanded(child: cards[1]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: cards[2]),
+                        const SizedBox(width: 12),
+                        Expanded(child: cards[3]),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
 
           const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.between,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Active Payment Rails Telemetry',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: const Text(
+                    'Simulated Payment Rails Telemetry',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
               Text(
-                '18/18 Online',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.green[500]),
+                'Sandbox Mode',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: emerald,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Rail status list
-          _buildRailTile('Juspay HyperSDK', '18.4ms Switch', '99.98% Health', isDark),
-          _buildRailTile('PhonePe UPI 2.0', '12.1ms Intent', '100% Health', isDark),
-          _buildRailTile('CRED High-Ticket', '22.0ms Auto-Route', '99.95% Health', isDark),
-          _buildRailTile('Cashfree Payouts', '16.5ms Mutex', '100% Health', isDark),
-          _buildRailTile('Razorpay Core', '14.2ms Direct', '99.99% Health', isDark),
+          // Rail status list (clearly labeled simulated)
+          _buildRailTile('Juspay HyperSDK', '18.4ms Sim', 'Simulated', isDark),
+          _buildRailTile('PhonePe UPI 2.0', '12.1ms Sim', 'Simulated', isDark),
+          _buildRailTile('CRED High-Ticket', '22.0ms Sim', 'Simulated', isDark),
+          _buildRailTile('Cashfree Payouts', '16.5ms Sim', 'Simulated', isDark),
+          _buildRailTile('Razorpay Core', '14.2ms Sim', 'Simulated', isDark),
         ],
       ),
     );
@@ -176,103 +228,120 @@ class OverviewScreen extends StatelessWidget {
     required Color accentColor,
     required bool isDark,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF071328) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0),
+    final subtle = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF071328) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.6,
+                      color: subtle,
+                    ),
+                  ),
                 ),
+                ExcludeSemantics(child: Icon(icon, size: 16, color: accentColor)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: accentColor,
               ),
-              Icon(icon, size: 16, color: accentColor),
-            ],
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: accentColor,
             ),
-          ),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 10,
-              color: isDark ? Colors.grey[500] : const Color(0xFF64748B),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 11,
+                color: subtle,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildRailTile(String name, String latency, String health, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF071328) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0),
+    final badgeColor = isDark ? const Color(0xFF34D399) : const Color(0xFF047857);
+    final blue = isDark ? const Color(0xFF38BDF8) : const Color(0xFF0A58CA);
+    return MergeSemantics(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF071328) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0),
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.between,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF00D285),
-                  shape: BoxShape.circle,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: badgeColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      name,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                Text(
+                  latency,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                    color: blue,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                name,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Text(
-                latency,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontFamily: 'monospace',
-                  color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0C6CF2),
+                const SizedBox(width: 8),
+                Text(
+                  health,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: badgeColor),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                health,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF00D285)),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

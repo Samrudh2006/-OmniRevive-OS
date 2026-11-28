@@ -168,6 +168,58 @@ def verify_razorpay_signature(
         logger.warning("[SECURITY] Cryptographic signature mismatch.")
     return matched
 
+
+def resolve_webhook_merchant_identity(
+    raw_payload: bytes,
+    signature: Optional[str],
+    timestamp: Optional[int] = None,
+    max_drift_seconds: int = 300,
+    require_timestamp: bool = False,
+) -> Tuple[bool, Optional[str], str]:
+    """
+    Verifies Razorpay webhook HMAC-SHA256 signature and resolves tenant identity strictly
+    from cryptographic key bindings (`settings.MERCHANT_WEBHOOK_SECRETS`), never trusting
+    unsigned HTTP headers.
+
+    Returns: `(is_valid, verified_merchant_id, auth_source)`
+    """
+    if not signature:
+        logger.warning("[SECURITY] Missing X-Razorpay-Signature header.")
+        return False, None, "missing_signature"
+
+    if require_timestamp and timestamp is None:
+        logger.warning("[SECURITY] Missing required X-Razorpay-Event-Time header.")
+        return False, None, "missing_timestamp"
+
+    if timestamp is not None:
+        current_time = int(time.time())
+        if abs(current_time - timestamp) > max_drift_seconds:
+            logger.warning(f"[SECURITY] Webhook timestamp drifted by {abs(current_time - timestamp)}s > {max_drift_seconds}s. Rejecting replay.")
+            return False, None, "expired_timestamp"
+
+    sig_bytes = signature.encode("utf-8")
+    merchant_secrets = getattr(settings, "MERCHANT_WEBHOOK_SECRETS", {}) or {}
+
+    # 1. Check per-merchant signing keys first (cryptographically binds payload -> verified merchant_id)
+    for m_id, m_secret in merchant_secrets.items():
+        if not m_secret:
+            continue
+        expected = hmac.new(key=m_secret.encode("utf-8"), msg=raw_payload, digestmod=hashlib.sha256).hexdigest()
+        if constant_time.bytes_eq(expected.encode("utf-8"), sig_bytes):
+            return True, str(m_id), "merchant_signing_key"
+
+    # 2. Fallback to global webhook secret + rotation ring (returns None for merchant binding)
+    if verify_razorpay_signature(
+        raw_payload=raw_payload,
+        signature=signature,
+        timestamp=timestamp,
+        max_drift_seconds=max_drift_seconds,
+        require_timestamp=require_timestamp,
+    ):
+        return True, None, "global_webhook_secret"
+
+    return False, None, "invalid_signature"
+
 class DistributedIdempotencyStore:
     """
     Atomic Distributed Mutex Lock & Durable Execution Store.

@@ -117,6 +117,8 @@
   <!-- High-Resolution Electric Lightning Fintech Favicon -->
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5' y1='3' x2='27' y2='29' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230c55ea'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5' y1='3' x2='27' y2='29' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230c55ea'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
   <link rel="shortcut icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5' y1='3' x2='27' y2='29' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230c55ea'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
   <link rel="apple-touch-icon"
@@ -153,9 +155,9 @@
   <link rel="stylesheet" href="/static/styles/tailwind.css?v=1">
   <link rel="preload" as="style" href="/static/styles/main.css?v=3.3">
   <link rel="stylesheet" href="/static/styles/main.css?v=3.3">
-  <link rel="stylesheet" href="/static/styles/refresh.css?v=4.0" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/static/styles/refresh.css?v=4.1" media="print" onload="this.media='all'">
   <noscript>
-    <link rel="stylesheet" href="/static/styles/refresh.css?v=4.0">
+    <link rel="stylesheet" href="/static/styles/refresh.css?v=4.1">
   </noscript>
   <script>
     window.COPILOT_AVATAR_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='cg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230c55ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='20' cy='20' r='20' fill='url(%23cg)'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%23ffffff'/%3E%3Cpath d='M10 32c0-5.5 4.5-9 10-9s10 3.5 10 9' fill='%23ffffff' opacity='0.95'/%3E%3Ccircle cx='27' cy='12' r='2.2' fill='%2338bdf8'/%3E%3C/svg%3E";
@@ -365,20 +367,20 @@
       color: #4b5d72 !important;
     }
 
-    /* Accent & Brand Colors in Light Mode */
+    /* Accent & Brand Colors in Light Mode (WCAG 2.1 AA >= 4.5:1 on white) */
     html.light main .text-sky-300,
     html.light main .text-sky-400 {
-      color: #0284c7 !important;
+      color: #0369a1 !important;
     }
 
     html.light main .text-emerald-300,
     html.light main .text-emerald-400 {
-      color: #059669 !important;
+      color: #047857 !important;
     }
 
     html.light main .text-amber-300,
     html.light main .text-amber-400 {
-      color: #d97706 !important;
+      color: #b45309 !important;
     }
 
     html.light main .text-purple-300,
@@ -845,11 +847,16 @@
       html.dark .hero-scenic-bg::before {
         background-image: linear-gradient(180deg, rgba(7, 14, 28, 0.25) 0%, rgba(7, 14, 28, 0) 40%, rgba(7, 14, 28, 0.85) 100%), url('/assets/hero_fintech_india_night.webp?v=3.1');
       }
+
       @media (max-width: 767px) {
-        .backdrop-blur-xl, .backdrop-blur-lg, .backdrop-blur-md {
+
+        .backdrop-blur-xl,
+        .backdrop-blur-lg,
+        .backdrop-blur-md {
           -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
         }
+
         .blur-3xl {
           display: none !important;
         }
@@ -865,9 +872,13 @@
     class="min-h-screen bg-[#070e1c] text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white transition-all duration-300">
 
     <!-- Transparent Safe Demo / Simulation Disclaimer Banner -->
-    <div class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
+    <div
+      class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
       <span class="font-bold">⚠️ Architectural Prototype (SAFE_DEMO_MODE):</span>
-      Financial metrics (77.0% transaction recovery, 42.24% net GMV yield), gateway adapters, and NPCI switches are evaluated on a held-out 100-case simulated cohort (<a href="/benchmarks" class="underline font-bold hover:text-amber-500">methodology &amp; test report</a>). Live gateway execution requires configured merchant API keys.
+      Financial metrics (77.0% transaction recovery, 42.24% net GMV yield), gateway adapters, and NPCI switches are
+      evaluated on a held-out 100-case simulated cohort (<a href="/benchmarks"
+        class="underline font-bold hover:text-amber-500">methodology &amp; test report</a>). Live gateway execution
+      requires configured merchant API keys.
     </div>
 
     <!-- ULTRA-SPACIOUS HIGH-PRECISION LANDING NAVBAR -->
@@ -1043,8 +1054,10 @@
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
               <span>SIMULATED BENCHMARK</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1">77.0% <span class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ 42.2% GMV</span></div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">77/100 txs resolved (₹4.15L / ₹9.83L GMV) · Held-out cohort</div>
+            <div class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1">77.0% <span
+                class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ 42.2% GMV</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">77/100 txs resolved (₹4.15L / ₹9.83L
+              GMV) · Held-out cohort</div>
           </div>
 
           <!-- Card 3: Regulatory Guard -->
@@ -1373,32 +1386,35 @@
                 <span>Active AWS Cedar Policies (policies.cedar)</span>
               </span>
               <span
-                class="px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono">4
-                Formal Rules</span>
+                class="px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono">7
+                Formal Rules (cedarpy Rust)</span>
             </div>
 
-            <pre
+            <pre tabindex="0" aria-label="Active Cedar Zero-Trust Policies"
               class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-[12px] font-mono text-[#e6edf3] overflow-x-auto overflow-y-auto max-h-[340px] leading-relaxed select-all shadow-inner">
 // POLICY 1: SRE Admin Circuit Breaker Override
 permit (
-    principal in Role::"SRE_Admin",
+    principal == Role::"SRE_Admin",
     action in [Action::"TripCircuitBreaker", Action::"ResetCircuitBreaker"],
     resource is BankingSwitch
 ) when { context.mfa_verified == true && context.system_risk_score <= 85 };
 
 // POLICY 2: B2B Voice Agent GSTIN Tax Invoice Mutation
 permit (
-    principal in [Role::"Finance_Officer", Agent::"BedrockVoiceAgent"],
+    principal,
     action in [Action::"MutateInvoiceGSTIN", Action::"ApprovePTP"],
     resource is B2BInvoice
-) when { context.proposed_gstin like "??[A-Z0-9]*" && context.invoice_amount <= 500000 };
+) when {
+    (principal == Role::"Finance_Officer" || principal == Agent::"BedrockVoiceAgent") &&
+    context.gstin_valid == true && context.invoice_amount <= 500000
+};
 
 // POLICY 3: Autonomous Dialogue Turn Execution
 permit (
-    principal in [Agent::"BedrockVoiceAgent", Role::"SRE_Admin"],
+    principal,
     action in [Action::"ExecuteVoiceDialogueTurn", Action::"DispatchTaxInvoiceEmail"],
     resource is B2BInvoice
-);
+) when { principal == Agent::"BedrockVoiceAgent" || principal == Role::"SRE_Admin" };
 
 // POLICY 4: Universal Immutability Guard
 forbid (
@@ -1880,13 +1896,13 @@ forbid (
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Annual Revenue Recovered
                 </div>
                 <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">₹6.1 Cr</div>
-                <div class="text-[10px] text-emerald-500/70 font-mono">Assumes 42% recovery (simulated 100-case
+                <div class="text-[10px] text-emerald-300 font-mono">Assumes 42% recovery (simulated 100-case
                   benchmark)</div>
               </div>
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Customer Accounts Saved</div>
                 <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">1,21,651</div>
-                <div class="text-[10px] text-sky-500/70 font-mono">At an assumed ₹500 average ticket</div>
+                <div class="text-[10px] text-sky-300 font-mono">At an assumed ₹500 average ticket</div>
               </div>
             </div>
 
@@ -2933,14 +2949,14 @@ forbid (
           <!-- SYSTEM STATUS FOOTER CARD -->
           <div class="p-3 rounded-lg bg-[#081224] border border-[#142442] space-y-1.5">
             <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">System Status</div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-[#10b981]">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#10b981]" id="sidebar-status-row">
               <svg class="w-4 h-4 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span>All Systems Operational</span>
+              <span id="sidebar-system-status">Checking live probes...</span>
             </div>
-            <div class="text-[10px] text-slate-400 mono">v1.0.0</div>
+            <div class="text-[10px] text-slate-400 mono" id="sidebar-version-label">v1.2.0</div>
           </div>
 
         </aside>
@@ -2956,11 +2972,11 @@ forbid (
             <!-- 6 TOP KPI CARDS (Clear Dataset Attribution) -->
             <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
 
-              <!-- Card 1: Live Cohort Recovery Rate -->
+              <!-- Card 1: Measured Recovery Yield -->
               <div
                 class="custom-card spotlight-card spotlight-radial p-4 border-t-2 border-t-[#10b981] transition-all hover:-translate-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 font-semibold tracking-tight">Live Yield</span>
+                  <span class="text-xs text-slate-400 font-semibold tracking-tight">Confirmed Yield</span>
                   <div
                     class="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-[#10b981]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2971,28 +2987,28 @@ forbid (
                 </div>
                 <div
                   class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono metric-value-glow tracking-tight"
-                  id="kpi-net-recovery">77.0%</div>
+                  id="kpi-net-recovery">n/a</div>
                 <div class="flex items-center gap-1.5 mt-1">
-                  <span class="text-[10px] text-emerald-400 font-semibold mono">Simulated 100-Case (42.24% Net GMV)</span>
+                  <span class="text-[10px] text-emerald-400 font-semibold mono" id="kpi-net-recovery-sub">0 confirmed • Sim. ref: 77.0% Tx</span>
                 </div>
               </div>
 
-              <!-- Card 2: Recovered GMV -->
+              <!-- Card 2: Payment-Confirmed Recovered GMV -->
               <div
                 class="custom-card spotlight-card spotlight-radial p-4 border-t-2 border-t-[#2bb5e6] transition-all hover:-translate-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 font-semibold tracking-tight">Recovered GMV</span>
+                  <span class="text-xs text-slate-400 font-semibold tracking-tight">Confirmed GMV</span>
                   <div
                     class="w-6 h-6 rounded-md bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-[#2bb5e6] font-bold text-xs">
                     ₹
                   </div>
                 </div>
                 <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight"
-                  id="kpi-recovered-gmv">₹4,25,600</div>
-                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate">From ₹5,42,850 Cohort</div>
+                  id="kpi-recovered-gmv">₹0.00</div>
+                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate" id="kpi-initiated-sub">Initiated: ₹0.00 • Captured only</div>
               </div>
 
-              <!-- Card 3: At-Risk GMV -->
+              <!-- Card 3: At-Risk / Settlement GMV -->
               <div
                 class="custom-card spotlight-card spotlight-radial p-4 border-t-2 border-t-[#f59e0b] transition-all hover:-translate-y-1">
                 <div class="flex items-center justify-between">
@@ -3006,11 +3022,11 @@ forbid (
                   </div>
                 </div>
                 <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight"
-                  id="kpi-at-risk-gmv">₹5,42,850</div>
-                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate">Active Sandbox Stream</div>
+                  id="kpi-at-risk-gmv">₹0.00</div>
+                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate" id="kpi-settled-sub">Settled GMV: ₹0.00</div>
               </div>
 
-              <!-- Card 4: Idempotency Violations -->
+              <!-- Card 4: Idempotency Violations & Collisions -->
               <div
                 class="custom-card spotlight-card spotlight-radial p-4 border-t-2 border-t-[#10b981] transition-all hover:-translate-y-1">
                 <div class="flex items-center justify-between">
@@ -3024,8 +3040,8 @@ forbid (
                   </div>
                 </div>
                 <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight"
-                  id="kpi-idempotency">0</div>
-                <div class="text-[10px] text-emerald-400/90 font-medium mt-1 truncate">CAS Mutex Gate</div>
+                  id="kpi-idempotency">n/a</div>
+                <div class="text-[10px] text-emerald-400/90 font-medium mt-1 truncate" id="kpi-idempotency-sub">Checking CAS mutex...</div>
               </div>
 
               <!-- Card 5: TRAI Quiet-Hours Logic -->
@@ -3042,8 +3058,8 @@ forbid (
                   </div>
                 </div>
                 <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight" id="kpi-trai">
-                  100%</div>
-                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate">0 Night Outreach (9PM-9AM)</div>
+                  n/a</div>
+                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate" id="kpi-trai-sub">0 outbound attempts</div>
               </div>
 
               <!-- Card 6: Orchestration Latency -->
@@ -3059,8 +3075,8 @@ forbid (
                     </svg>
                   </div>
                 </div>
-                <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight">n/a</div>
-                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate">End-to-End Latency (not benchmarked)
+                <div class="text-2xl sm:text-[26px] font-extrabold text-white mt-2 mono tracking-tight" id="kpi-mean-latency">n/a</div>
+                <div class="text-[10px] text-slate-400 font-medium mt-1 truncate" id="kpi-latency-sub">Measured pipeline runtime
                 </div>
               </div>
 
@@ -4944,8 +4960,8 @@ forbid (
 
                 <div
                   class="rounded-xl overflow-hidden bg-black border border-[#142442] flex flex-col items-center justify-center p-2">
-                  <video controls class="w-full max-h-96 rounded-lg shadow-2xl" poster="docs/images/hero.jpg">
-                    <source src="docs/Architecting_an_Autonomous_Revenue_Recovery_Control_Plane.mp4" type="video/mp4">
+                  <video controls class="w-full max-h-96 rounded-lg shadow-2xl" poster="docs-assets/images/hero.jpg">
+                    <source src="docs-assets/Architecting_an_Autonomous_Revenue_Recovery_Control_Plane.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                   </video>
                 </div>
@@ -7570,27 +7586,27 @@ forbid (
       </script>
 
       <script>
-    window.__loadMainModule = function(cb) {
-      if (window.__mainModuleLoaded) { if (cb) cb(); return; }
-      window.__mainModuleLoaded = true;
-      var s = document.createElement("script");
-      s.type = "module";
-      s.src = "/static/main.js";
-      if (cb) s.onload = cb;
-      document.body.appendChild(s);
-    };
-    if (!window.launchControlPlane) {
-      window.launchControlPlane = function(tab) {
-        if (window.__loadInlineAppBundles) window.__loadInlineAppBundles();
-        window.__loadMainModule(function() {
-          if (window.landingGateway) window.landingGateway.launchControlPlane(tab);
-        });
-      };
-    }
-    window.addEventListener("pointerdown", function() { window.__loadMainModule(); }, { once: true, passive: true });
-    window.addEventListener("keydown", function() { window.__loadMainModule(); }, { once: true, passive: true });
-    setTimeout(function() { window.__loadMainModule(); }, 12000);
-  </script>
+        window.__loadMainModule = function (cb) {
+          if (window.__mainModuleLoaded) { if (cb) cb(); return; }
+          window.__mainModuleLoaded = true;
+          var s = document.createElement("script");
+          s.type = "module";
+          s.src = "/static/main.js";
+          if (cb) s.onload = cb;
+          document.body.appendChild(s);
+        };
+        if (!window.launchControlPlane) {
+          window.launchControlPlane = function (tab) {
+            if (window.__loadInlineAppBundles) window.__loadInlineAppBundles();
+            window.__loadMainModule(function () {
+              if (window.landingGateway) window.landingGateway.launchControlPlane(tab);
+            });
+          };
+        }
+        window.addEventListener("pointerdown", function () { window.__loadMainModule(); }, { once: true, passive: true });
+        window.addEventListener("keydown", function () { window.__loadMainModule(); }, { once: true, passive: true });
+        setTimeout(function () { window.__loadMainModule(); }, 12000);
+      </script>
 </body>
 
 </html>

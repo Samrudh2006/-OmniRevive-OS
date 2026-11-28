@@ -1643,10 +1643,9 @@ async function runBenchmarkAction() {
     const data = await safeApiCall("/api/v1/benchmark/run", "POST");
     const s = data.summary;
 
-    // Animate metrics rolling up smoothly
-    countUpValue("kpi-net-recovery", 0, s.recovery_rate_pct, 1200, "", "%", 2);
-    countUpValue("kpi-recovered-gmv", 0, s.recovered_gmv, 1400, "₹", "", 0);
-    countUpValue("kpi-at-risk-gmv", 0, s.at_risk_gmv, 1400, "₹", "", 0);
+    // Update benchmark cohort cards only (separate from confirmed payment KPIs)
+    const netRecSub = document.getElementById("kpi-net-recovery-sub");
+    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
     const humanEscKpi = document.getElementById("kpi-human-escalations");
     if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
 
@@ -3161,10 +3160,54 @@ function countUpValue(elementId, start, end, duration = 1200, prefix = "", suffi
   requestAnimationFrame(update);
 }
 
+async function refreshDashboardSummary() {
+  try {
+    const data = await safeApiCall("/api/v1/dashboard/summary");
+    if (!data || !data.kpis) return;
+    const k = data.kpis;
+    const netEl = document.getElementById("kpi-net-recovery");
+    const netSub = document.getElementById("kpi-net-recovery-sub");
+    const recEl = document.getElementById("kpi-recovered-gmv");
+    const initSub = document.getElementById("kpi-initiated-sub");
+    const riskEl = document.getElementById("kpi-at-risk-gmv");
+    const setSub = document.getElementById("kpi-settled-sub");
+    const idemEl = document.getElementById("kpi-idempotency");
+    const idemSub = document.getElementById("kpi-idempotency-sub");
+    const traiEl = document.getElementById("kpi-trai");
+    const traiSub = document.getElementById("kpi-trai-sub");
+    const latEl = document.getElementById("kpi-mean-latency");
+    const latSub = document.getElementById("kpi-latency-sub");
+    const statusText = document.getElementById("sidebar-system-status");
+    const verLabel = document.getElementById("sidebar-version-label");
+
+    if (netEl) netEl.textContent = k.net_confirmed_recovery_rate_pct !== null && k.net_confirmed_recovery_rate_pct !== undefined ? `${Number(k.net_confirmed_recovery_rate_pct).toFixed(2)}%` : "n/a";
+    if (netSub && data.simulated_benchmark_reference) {
+      netSub.textContent = `Confirmed runtime • Sim ref: ${data.simulated_benchmark_reference.recovery_rate_pct}% Tx`;
+    }
+    if (recEl) recEl.textContent = `₹${Number(k.payment_confirmed_recovered_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (initSub) initSub.textContent = `Initiated: ₹${Number(k.recovery_initiated_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • Captured only`;
+    if (riskEl) riskEl.textContent = k.at_risk_gmv || "₹0.00";
+    if (setSub) setSub.textContent = `Settled GMV: ₹${Number(k.settlement_confirmed_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    if (idemEl) idemEl.textContent = k.idempotency_violations === null || k.idempotency_violations === undefined ? "n/a" : String(k.idempotency_violations);
+    if (idemSub) idemSub.textContent = `${k.idempotency_collisions_blocked || 0} duplicates blocked (CAS)`;
+
+    if (traiEl) traiEl.textContent = k.trai_compliance_pct !== null && k.trai_compliance_pct !== undefined ? `${Number(k.trai_compliance_pct).toFixed(1)}%` : "n/a";
+    if (traiSub) traiSub.textContent = k.trai_compliance_pct !== null ? `${k.trai_quiet_hours_blocked || 0} deferred in quiet hours` : "Unavailable (0 outbound attempts)";
+
+    if (latEl) latEl.textContent = k.mean_latency_ms !== null && k.mean_latency_ms !== undefined ? `${Number(k.mean_latency_ms).toFixed(2)}ms` : "n/a";
+    if (latSub) latSub.textContent = k.mean_latency_ms !== null ? "Measured runtime decision latency" : "Unavailable (0 pipeline runs)";
+
+    if (statusText) statusText.textContent = data.system_status || "Status unavailable";
+    if (verLabel) verLabel.textContent = `v${data.version || "1.2.0"} • ${data.cedar_runtime?.evaluator_backend || "cedar"}`;
+  } catch (err) {
+    const statusText = document.getElementById("sidebar-system-status");
+    if (statusText) statusText.textContent = "Telemetry probe unavailable";
+  }
+}
+
 function animateAllKpis() {
-  countUpValue('kpi-net-recovery', 0, 77.0, 1300, '', '%', 1);
-  countUpValue('kpi-recovered-gmv', 0, 415450, 1500, '₹', '', 0);
-  countUpValue('kpi-at-risk-gmv', 0, 983604, 1500, '₹', '', 0);
+  refreshDashboardSummary();
 }
 
 // =========================================================================
@@ -3327,6 +3370,7 @@ function bootControlPlaneTelemetry() {
     } else {
       setInterval(refreshAuditLedger, 5000);
       setInterval(refreshFullNPCISwitchView, 10000);
+      setInterval(refreshDashboardSummary, 10000);
     }
   }
   nextStep();

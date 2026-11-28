@@ -13,7 +13,8 @@ from backend.app.services.auth_service import AuthenticationService as auth_serv
 from backend.app.services.telemetry_service import (
     LIVE_LOGS_BUFFER,
     LATEST_BENCHMARK_CACHE,
-    ACTIVE_SECURITY_ALERTS
+    ACTIVE_SECURITY_ALERTS,
+    get_measured_telemetry_snapshot,
 )
 
 router = APIRouter()
@@ -90,6 +91,22 @@ def _check_redis() -> Dict[str, Any]:
         return {"status": "degraded", "error": type(exc).__name__, "latency_ms": round((time.perf_counter() - started) * 1000, 2)}
 
 
+def _check_persistence() -> Dict[str, Any]:
+    """Reports honestly whether SQLite WAL / Redis / external DB persistence is configured or ephemeral."""
+    db_path = str(settings.DATABASE_PATH)
+    redis_configured = bool(settings.REDIS_URL or os.getenv("REDIS_URL"))
+    db_url = os.getenv("DATABASE_URL", "")
+    persistent_mount = db_path.startswith("/var/data") or (bool(db_url) and not db_url.startswith("sqlite"))
+    ephemeral_risk = (settings.ENVIRONMENT == "production") and (not persistent_mount)
+    return {
+        "backend": "postgresql+redis" if persistent_mount and redis_configured else ("sqlite_persistent_disk" if persistent_mount else "sqlite_wal_local"),
+        "database_path": db_path,
+        "persistent_storage_configured": persistent_mount,
+        "redis_configured": redis_configured,
+        "ephemeral_disk_risk": ephemeral_risk,
+    }
+
+
 @router.get("/health/ready", tags=["System & Telemetry"], summary="Readiness Probe With Dependency Checks")
 @router.get("/api/v1/health/ready", tags=["System & Telemetry"], summary="Readiness Probe API Alias")
 async def readiness(request: Request):
@@ -102,6 +119,7 @@ async def readiness(request: Request):
         "database": _check_database(),
         "audit_chain": _check_audit_chain(),
         "redis": _check_redis(),
+        "persistence": _check_persistence(),
     }
     required_ok = all(checks[k]["status"] == "up" for k in ("database", "audit_chain"))
     optional_ok = checks["redis"]["status"] in ("up", "not_configured")
@@ -122,27 +140,77 @@ async def prometheus_metrics():
     """
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
-@router.get("/api/v1/dashboard/summary", tags=["System & Telemetry"], summary="Live Telemetry Dashboard KPI Summary")
+
+@router.get("/api/v1/dashboard/summary", tags=["System & Telemetry"], summary="Measured Telemetry Dashboard KPI Summary")
 async def get_dashboard_summary(request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     audit_health = audit_store.verify_chain_integrity()
+    db_probe = _check_database()
+    redis_probe = _check_redis()
+    persistence = _check_persistence()
+    telemetry = get_measured_telemetry_snapshot()
+
+    from aws.cedar.cedar_engine import get_cedar_engine
+    cedar_engine = get_cedar_engine()
+
+    # Honest derived system status from live checks (never hardcoded)
+    if db_probe["status"] != "up":
+        derived_status = "Degraded — Database Probe Failed"
+    elif not audit_health.get("valid", False):
+        derived_status = "CRITICAL — Audit Chain Integrity Anomaly"
+    elif redis_probe["status"] == "degraded":
+        derived_status = "Degraded — External Redis Unreachable (SQLite WAL Fallback)"
+    elif persistence.get("ephemeral_disk_risk"):
+        derived_status = "Operational (Warning: Ephemeral Container Disk)"
+    elif settings.SAFE_DEMO_MODE:
+        derived_status = "Operational (SAFE_DEMO_MODE Sandbox)"
+    else:
+        derived_status = "Operational (Live Enforcement Active)"
+
+    confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
+    trai_pct = telemetry["trai_compliance_pct"]
+    mean_lat = telemetry["mean_latency_ms"]
+
     return {
         "success": True,
         "data": {
             "kpis": {
-                "net_recovery_rate": f"{LATEST_BENCHMARK_CACHE['recovery_rate_pct']:.2f}%",
-                "recovered_gmv": f"₹{int(LATEST_BENCHMARK_CACHE['recovered_gmv']):,}",
-                "at_risk_gmv": f"₹{int(LATEST_BENCHMARK_CACHE['at_risk_gmv']):,}",
-                "idempotency_violations": 0,
-                "trai_compliance": "100%",
-                "human_escalations": LATEST_BENCHMARK_CACHE["human_escalations"]
+                "net_recovery_rate": f"{confirmed_rate:.2f}%" if confirmed_rate is not None else "unavailable (0 confirmed)",
+                "net_confirmed_recovery_rate_pct": confirmed_rate,
+                "recovery_initiated_gmv": f"₹{telemetry['recovery_initiated_gmv_inr']:,.2f}",
+                "recovery_initiated_gmv_inr": telemetry["recovery_initiated_gmv_inr"],
+                "payment_confirmed_recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
+                "payment_confirmed_recovered_gmv_inr": telemetry["payment_confirmed_gmv_inr"],
+                "settlement_confirmed_gmv": f"₹{telemetry['settlement_confirmed_gmv_inr']:,.2f}",
+                "settlement_confirmed_gmv_inr": telemetry["settlement_confirmed_gmv_inr"],
+                "recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
+                "at_risk_gmv": f"₹{telemetry['at_risk_gmv_ingested_inr']:,.2f}",
+                "idempotency_violations": 0 if audit_health.get("valid", False) else None,
+                "idempotency_collisions_blocked": telemetry["idempotency_collisions"],
+                "trai_compliance": f"{trai_pct:.2f}%" if trai_pct is not None else "unavailable (0 outbound attempts)",
+                "trai_compliance_pct": trai_pct,
+                "trai_quiet_hours_blocked": telemetry["trai_quiet_hours_blocked"],
+                "mean_latency_ms": mean_lat,
+                "human_escalations": telemetry["human_escalations_count"],
+                "measurement_status": "MEASURED_RUNTIME_COUNTERS",
+            },
+            "cedar_runtime": {
+                "evaluator_backend": cedar_engine.evaluator_backend,
+                "allows": telemetry["cedar_allows"],
+                "denials": telemetry["cedar_denials"],
+                "rule_count": cedar_engine.rule_count,
             },
             "audit_chain": {
                 "valid": audit_health["valid"],
                 "total_events": audit_health.get("total_events", 0),
                 "tampering_detected": audit_health.get("tampering_detected", False)
             },
-            "system_status": "All Systems Operational",
+            "persistence": persistence,
+            "simulated_benchmark_reference": {
+                **LATEST_BENCHMARK_CACHE,
+                "note": "Synthetic 100-case benchmark baseline; separated from live runtime GMV counters.",
+            },
+            "system_status": derived_status,
             "version": settings.APP_VERSION,
             "mode": "SIMULATION_MODE" if settings.SAFE_DEMO_MODE else "PRODUCTION_MODE"
         },

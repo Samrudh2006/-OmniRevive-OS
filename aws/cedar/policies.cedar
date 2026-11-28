@@ -1,13 +1,26 @@
 // ==============================================================================
-// AWS CEDAR ZERO-TRUST AUTHORIZATION POLICIES
-// Target: OmniRevive-OS Banking SRE & Autonomous Invoice Recovery Engine
-// Specification: Cedar Policy Language v3.0 (Amazon Web Services)
+// AWS CEDAR ZERO-TRUST AUTHORIZATION POLICIES (Official Cedar Compiler Validated)
+// Target: OmniRevive-OS Banking SRE, Fast-Loop Recovery, & B2B Engine
+// Specification: Cedar Policy Language (Executed via official Rust cedarpy)
 // ==============================================================================
 
-// POLICY 1: SRE Admin Authorization for Banking Switch Circuit Breaker Overrides
-// Ensures only verified SRE Engineers can trip or reset NPCI bank switches (e.g. SBI, HDFC)
+// POLICY 0 (policy0 -> policy_tenant_isolation_forbid):
+// Global Cross-Tenant Isolation Guard
+forbid (
+    principal,
+    action,
+    resource
+)
+when {
+    context has merchant_id &&
+    context has resource_tenant_id &&
+    context.merchant_id != context.resource_tenant_id
+};
+
+// POLICY 1 (policy1 -> policy_sre_circuit_breaker_permit):
+// SRE Admin Authorization for Banking Switch Circuit Breaker Overrides
 permit (
-    principal in Role::"SRE_Admin",
+    principal == Role::"SRE_Admin",
     action in [Action::"TripCircuitBreaker", Action::"ResetCircuitBreaker"],
     resource is BankingSwitch
 )
@@ -16,43 +29,63 @@ when {
     context.system_risk_score <= 85
 };
 
-// POLICY 2: B2B Voice Agent & Finance Officer GSTIN Tax Invoice Mutation Policy
-// Permitted only when mutation difference is within authorized compliance limits (< INR 5,00,000)
+// POLICY 2 (policy2 -> policy_b2b_gstin_mutation_permit):
+// B2B Voice Agent & Finance Officer GSTIN Tax Invoice Mutation / PTP Policy
 permit (
-    principal in [Role::"Finance_Officer", Agent::"BedrockVoiceAgent"],
+    principal,
     action in [Action::"MutateInvoiceGSTIN", Action::"ApprovePTP"],
     resource is B2BInvoice
 )
 when {
-    context.proposed_gstin like "??[A-Z0-9]*" &&
+    (principal == Role::"Finance_Officer" || principal == Agent::"BedrockVoiceAgent" || principal == Role::"SRE_Admin") &&
     context.invoice_amount <= 500000 &&
+    context.gstin_valid == true &&
     context.regulatory_compliance == "GST_RULE_46"
 };
 
-// POLICY 3: Autonomous Voice Turn Execution & Live Email Dispatch
+// POLICY 3 (policy3 -> policy_voice_turn_dispatch_permit):
+// Autonomous Voice Turn Execution & Tax Email Dispatch
 permit (
-    principal in [Agent::"BedrockVoiceAgent", Role::"SRE_Admin"],
+    principal,
     action in [Action::"ExecuteVoiceDialogueTurn", Action::"DispatchTaxInvoiceEmail"],
     resource is B2BInvoice
-);
+)
+when {
+    principal == Agent::"BedrockVoiceAgent" ||
+    principal == Role::"SRE_Admin" ||
+    principal == Role::"Finance_Officer"
+};
 
-// POLICY 4: Universal Immutability Guard for Recovery Audit Trail
-// Forbids any deletion or truncation of the SQLite/DynamoDB audit log under any circumstance
+// POLICY 4 (policy4 -> policy_audit_immutability_forbid):
+// Universal Immutability Guard for Recovery Audit Trail
 forbid (
     principal,
     action in [Action::"DeleteAuditRecord", Action::"TruncateAuditLog"],
     resource is AuditLog
 );
 
-// POLICY 5: Fast-Loop Recovery Engine Mandate & Payment Link Execution Policy
-// Ensures only authorized agents can execute mandate recoveries within INR ceiling, quiet hours, and tenant isolation
+// POLICY 5 (policy5 -> policy_fastloop_recovery_permit):
+// Fast-Loop Recovery Engine Mandate & Payment Link Execution Policy
 permit (
-    principal in [Agent::"FastLoopRecoveryEngine", Role::"SRE_Admin"],
+    principal,
     action in [Action::"ExecuteMandateRecovery", Action::"DispatchRecoveryLink"],
     resource is RecoveryWorkflow
 )
 when {
+    (principal == Agent::"FastLoopRecoveryEngine" || principal == Role::"SRE_Admin" || principal == Role::"RecoveryWorker") &&
     context.amount_inr <= 500000 &&
     context.cedar_kill_switch == false &&
-    context.quiet_hours_blocked == false
+    (!(action == Action::"DispatchRecoveryLink") || context.quiet_hours_blocked == false)
+};
+
+// POLICY 6 (policy6 -> policy_cfo_approval_permit):
+// Executive CFO Escalation Approval / Rejection Policy
+permit (
+    principal,
+    action in [Action::"ApproveCFOEscalation", Action::"RejectCFOEscalation"],
+    resource
+)
+when {
+    (resource is CFOApproval || resource is CFOEscalation) &&
+    (principal == Role::"CFO" || principal == Role::"SRE_Admin" || principal == Role::"Executive_Approver")
 };

@@ -10,11 +10,20 @@ from pydantic import BaseModel, Field, ConfigDict, ValidationError
 
 from backend.app.config import settings
 from backend.app.schemas import BulkRecoveryItem
-from backend.app.security import verify_razorpay_signature, idempotency_store
+from backend.app.audit_store import audit_store
+from backend.app.security import verify_razorpay_signature, resolve_webhook_merchant_identity, idempotency_store
 from backend.app.token_lifecycle import card_token_manager
 from backend.app.bulk_processor import bulk_processor
 from backend.app.services.recovery_execution_service import execute_recovery_pipeline
-from backend.app.services.telemetry_service import log_system_event, IDEMPOTENCY_COLLISIONS_TOTAL
+from backend.app.services.telemetry_service import (
+    log_system_event,
+    IDEMPOTENCY_COLLISIONS_TOTAL,
+    PAYMENT_CONFIRMED_RECOVERED_GMV_INR,
+    SETTLEMENT_CONFIRMED_GMV_INR,
+    record_idempotency_collision,
+    record_payment_confirmed,
+    record_settlement_confirmed,
+)
 from backend.app.services.auth_service import AuthenticationService as auth_service
 
 router = APIRouter(tags=["Fast-Loop Recovery Engine"])
@@ -72,14 +81,20 @@ async def razorpay_webhook_receiver(
     if len(raw_body) > settings.MAX_WEBHOOK_BYTES:
         raise HTTPException(status_code=413, detail="Webhook payload exceeds maximum allowed size.")
 
-    # 1. Cryptographic HMAC Verification + Replay Window + Secret Rotation Ring
+    # 1. Optional API credential verification (if provided, binds tenant scope in request.state)
+    if auth_service.extract_token_or_key(request):
+        auth_service.verify_request_auth(request)
+    token_merchant = getattr(request.state, "authorized_merchant_id", None)
+
+    # 2. Cryptographic HMAC Verification + Replay Window + Per-Merchant Signing Secret Resolution
     require_ts = (not settings.SAFE_DEMO_MODE) or settings.WEBHOOK_REQUIRE_TIMESTAMP
-    if not x_razorpay_signature or not verify_razorpay_signature(
+    sig_valid, sig_merchant, auth_source = resolve_webhook_merchant_identity(
         raw_body,
         x_razorpay_signature,
         timestamp=x_razorpay_event_time,
         require_timestamp=require_ts,
-    ):
+    )
+    if not sig_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid cryptographic HMAC signature, or expired replay window."
@@ -102,15 +117,53 @@ async def razorpay_webhook_receiver(
     payment_id = payment_entity.get("id") or validated_hook.id or f"pay_{uuid.uuid4().hex[:8]}"
 
     notes = payment_entity.get("notes") if isinstance(payment_entity.get("notes"), dict) else {}
-    merchant_id = str(x_merchant_id or notes.get("merchant_id") or "default_merchant")
+    claimed_note_merchant = str(notes["merchant_id"]) if notes.get("merchant_id") else None
+
+    # 3. Resolve Tenant Identity ONLY from verified cryptographic bindings (never trust unsigned X-Merchant-Id)
+    if sig_merchant:
+        if x_merchant_id and x_merchant_id != sig_merchant:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Unsigned X-Merchant-Id conflicts with cryptographic webhook signing key identity."
+            )
+        if claimed_note_merchant and claimed_note_merchant != sig_merchant:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Payload merchant_id conflicts with cryptographic webhook signing key identity."
+            )
+        merchant_id = sig_merchant
+        tenant_binding_source = auth_source
+    elif token_merchant:
+        if x_merchant_id and x_merchant_id != token_merchant:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Unsigned X-Merchant-Id conflicts with verified merchant API credential."
+            )
+        if claimed_note_merchant and claimed_note_merchant != token_merchant:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Payload merchant_id conflicts with verified merchant API credential."
+            )
+        merchant_id = token_merchant
+        tenant_binding_source = "verified_merchant_token"
+    else:
+        if x_merchant_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Unsigned X-Merchant-Id header rejected: configure MERCHANT_WEBHOOK_SECRETS or verified merchant credential."
+            )
+        merchant_id = "default_merchant"
+        tenant_binding_source = auth_source
 
     payload_hash = hashlib.sha256(raw_body).hexdigest()
-    idempotency_key = f"wh_{payment_id}"
+    event_key_prefix = "wh_cap" if event_type == "payment.captured" else ("wh_set" if event_type in ("payment.settled", "settlement.processed") else "wh")
+    idempotency_key = f"{event_key_prefix}_{payment_id}"
 
-    # 2. Tenant-Scoped Atomic Idempotency Claim
+    # 4. Tenant-Scoped Atomic Idempotency Claim
     acquired = idempotency_store.acquire_lock(key=idempotency_key, payload_hash=payload_hash, merchant_id=merchant_id)
     if not acquired:
         IDEMPOTENCY_COLLISIONS_TOTAL.inc()
+        record_idempotency_collision()
         return {
             "success": True,
             "data": {
@@ -118,19 +171,98 @@ async def razorpay_webhook_receiver(
                 "message": "Duplicate event delivery safely ignored by atomic distributed mutex.",
                 "payment_id": payment_id,
                 "merchant_id": merchant_id,
+                "tenant_binding_source": tenant_binding_source,
             },
             "trace_id": trace_id,
             "timestamp": time.time()
         }
 
-    # Extract parameters for async recovery
     amount = float(payment_entity.get("amount", 0)) / 100.0 if payment_entity.get("amount") else 2499.0
+
+    # Handle confirmed payment capture and settlement distinctly from recovery initiation
+    if event_type == "payment.captured":
+        PAYMENT_CONFIRMED_RECOVERED_GMV_INR.inc(amount)
+        record_payment_confirmed(amount)
+        audit_commit = audit_store.record_event(
+            trace_id=trace_id,
+            merchant_id=merchant_id,
+            payment_id=payment_id,
+            event_type="payment.captured",
+            failure_class="NONE",
+            decision={"recovery_stage": "PAYMENT_CONFIRMED", "tenant_binding_source": tenant_binding_source},
+            policy_verdict="CONFIRMED",
+            action_taken="RECORD_PAYMENT_CONFIRMED",
+            gateway_result={"amount_inr": amount, "status": "captured"},
+        )
+        idempotency_store.mark_completed(
+            key=idempotency_key,
+            result_payload={"status": "payment_confirmed", "amount_inr": amount, "audit_event_id": audit_commit["event_id"]},
+            merchant_id=merchant_id,
+        )
+        return {
+            "success": True,
+            "data": {
+                "status": "payment_confirmed",
+                "payment_id": payment_id,
+                "merchant_id": merchant_id,
+                "tenant_binding_source": tenant_binding_source,
+                "event": event_type,
+                "payment_confirmed_recovered_gmv_inr": round(amount, 2),
+                "settlement_confirmed_gmv_inr": 0.0,
+                "audit_event_id": audit_commit["event_id"],
+            },
+            "trace_id": trace_id,
+            "timestamp": time.time(),
+        }
+
+    if event_type in ("payment.settled", "settlement.processed"):
+        SETTLEMENT_CONFIRMED_GMV_INR.inc(amount)
+        record_settlement_confirmed(amount)
+        audit_commit = audit_store.record_event(
+            trace_id=trace_id,
+            merchant_id=merchant_id,
+            payment_id=payment_id,
+            event_type=event_type,
+            failure_class="NONE",
+            decision={"recovery_stage": "SETTLEMENT_CONFIRMED", "tenant_binding_source": tenant_binding_source},
+            policy_verdict="CONFIRMED",
+            action_taken="RECORD_SETTLEMENT_CONFIRMED",
+            gateway_result={"amount_inr": amount, "status": "settled"},
+        )
+        idempotency_store.mark_completed(
+            key=idempotency_key,
+            result_payload={"status": "settlement_confirmed", "amount_inr": amount, "audit_event_id": audit_commit["event_id"]},
+            merchant_id=merchant_id,
+        )
+        return {
+            "success": True,
+            "data": {
+                "status": "settlement_confirmed",
+                "payment_id": payment_id,
+                "merchant_id": merchant_id,
+                "tenant_binding_source": tenant_binding_source,
+                "event": event_type,
+                "settlement_confirmed_gmv_inr": round(amount, 2),
+                "audit_event_id": audit_commit["event_id"],
+            },
+            "trace_id": trace_id,
+            "timestamp": time.time(),
+        }
+
+    # Extract parameters for async failed-payment recovery initiation
     error_code = payment_entity.get("error_code", "GATEWAY_ERROR")
     error_desc = payment_entity.get("error_description", "Bank gateway failure")
     customer_phone = payment_entity.get("contact", "+919876543210")
     customer_email = payment_entity.get("email", "customer@example.com")
     attempt_count = notes.get("attempt_count", 1)
-    exec_meta = {**notes, "merchant_id": merchant_id, "webhook_idempotency_key": idempotency_key}
+    safe_notes = {k: v for k, v in notes.items() if k != "merchant_id"}
+    exec_meta = {
+        **safe_notes,
+        "merchant_id": merchant_id,
+        "tenant_binding_source": tenant_binding_source,
+        "claimed_note_merchant_id": claimed_note_merchant,
+        "webhook_idempotency_key": idempotency_key,
+    }
 
     # Execute recovery asynchronously
     background_tasks.add_task(
@@ -145,7 +277,10 @@ async def razorpay_webhook_receiver(
             "status": "accepted_for_recovery",
             "payment_id": payment_id,
             "merchant_id": merchant_id,
-            "event": event_type
+            "tenant_binding_source": tenant_binding_source,
+            "event": event_type,
+            "recovery_initiated_gmv_inr": round(amount, 2),
+            "payment_confirmed_recovered_gmv_inr": 0.0,
         },
         "trace_id": trace_id,
         "timestamp": time.time()

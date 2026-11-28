@@ -114,62 +114,79 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       appBar: AppBar(
         elevation: 0,
         backgroundColor: isDark ? const Color(0xFF050C1B) : Colors.white,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0C6CF2).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.bolt, color: Color(0xFF0C6CF2), size: 20),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'OmniRevive',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                color: isDark ? Colors.white : const Color(0xFF0C2340),
-              ),
-            ),
-            Text(
-              '-OS',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0C6CF2),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.cyan.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.cyan.withOpacity(0.4)),
-              ),
-              child: Text(
-                'v1.1',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.cyan : const Color(0xFF0E7490),
+        foregroundColor: isDark ? Colors.white : const Color(0xFF0C2340),
+        iconTheme: IconThemeData(
+          color: isDark ? Colors.white : const Color(0xFF0C2340),
+        ),
+        title: Semantics(
+          header: true,
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0C6CF2).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.bolt,
+                  color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0A58CA),
+                  size: 20,
+                  semanticLabel: 'OmniRevive logo',
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'OmniRevive',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    color: isDark ? Colors.white : const Color(0xFF0C2340),
+                  ),
+                ),
+              ),
+              Text(
+                '-OS',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0A58CA),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.cyan.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.cyan.withOpacity(0.4)),
+                ),
+                child: Text(
+                  'v1.2',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? const Color(0xFF67E8F9) : const Color(0xFF0E7490),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           IconButton(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode, size: 20),
             onPressed: widget.onToggleTheme,
-            tooltip: 'Toggle Theme',
+            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications_none, size: 20),
-            tooltip: 'Notifications',
-            onPressed: () {},
+          const IconButton(
+            constraints: BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: Icon(Icons.notifications_none, size: 20),
+            tooltip: 'System alerts (read-only)',
+            onPressed: null,
           ),
         ],
       ),
@@ -178,7 +195,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: isDark ? const BorderSide(color: Color(0xFF142442)).color : const Color(0xFFD4E5F9),
+              color: isDark ? const Color(0xFF142442) : const Color(0xFFD4E5F9),
               width: 1,
             ),
           ),
@@ -188,8 +205,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           onTap: (index) => setState(() => _currentIndex = index),
           type: BottomNavigationBarType.fixed,
           backgroundColor: isDark ? const Color(0xFF040918) : Colors.white,
-          selectedItemColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0C55EA),
-          unselectedItemColor: isDark ? Colors.grey : const Color(0xFF64748B),
+          selectedItemColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0A58CA),
+          unselectedItemColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
           unselectedLabelStyle: const TextStyle(fontSize: 10),
           items: const [

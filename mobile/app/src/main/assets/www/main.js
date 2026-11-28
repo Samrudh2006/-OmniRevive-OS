@@ -414,9 +414,8 @@ export async function runBenchmarkAction() {
     const data = await safeApiCall("/api/v1/benchmark/run", "POST");
     const s = data.summary;
 
-    countUpValue("kpi-net-recovery", 0, s.recovery_rate_pct, 1200, "", "%", 2);
-    countUpValue("kpi-recovered-gmv", 0, s.recovered_gmv, 1400, "₹", "", 0);
-    countUpValue("kpi-at-risk-gmv", 0, s.at_risk_gmv, 1400, "₹", "", 0);
+    const netRecSub = document.getElementById("kpi-net-recovery-sub");
+    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
     const humanEscKpi = document.getElementById("kpi-human-escalations");
     if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
 
@@ -1328,9 +1327,9 @@ export function countUpValue(elementId, start, end, duration = 1200, prefix = ""
 }
 
 export function animateAllKpis() {
-  countUpValue("kpi-net-recovery", 0, 77.0, 1300, "", "%", 1);
-  countUpValue("kpi-recovered-gmv", 0, 415450, 1500, "₹", "", 0);
-  countUpValue("kpi-at-risk-gmv", 0, 983604, 1500, "₹", "", 0);
+  if (typeof window.refreshDashboardSummary === "function") {
+    window.refreshDashboardSummary();
+  }
 }
 
 // =========================================================================

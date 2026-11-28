@@ -54,6 +54,10 @@ class _VoiceScreenState extends State<VoiceScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dialogue = _dialogues[_selectedLang]!;
+    final purple = isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
+    final emerald = isDark ? const Color(0xFF34D399) : const Color(0xFF047857);
+    final blue = isDark ? const Color(0xFF60A5FA) : const Color(0xFF0A58CA);
+    final subtle = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -61,32 +65,37 @@ class _VoiceScreenState extends State<VoiceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.between,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Voice AI Studio',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: const Text(
+                    'Voice AI Studio',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7C3AED).withOpacity(0.15),
+                  color: purple.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF7C3AED).withOpacity(0.3)),
+                  border: Border.all(color: purple.withOpacity(0.3)),
                 ),
-                child: const Text(
-                  '180ms Turn Latency',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF7C3AED)),
+                child: Text(
+                  '180ms Simulated Turn',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: purple),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Autonomous trilingual B2B invoice dispute negotiation and PTP calendar booking.',
+            'Simulated trilingual B2B invoice dispute negotiation and PTP calendar booking.',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
+              color: subtle,
             ),
           ),
           const SizedBox(height: 16),
@@ -98,34 +107,38 @@ class _VoiceScreenState extends State<VoiceScreen> {
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isSelected
-                          ? const Color(0xFF7C3AED)
-                          : (isDark ? const Color(0xFF071328) : Colors.white),
-                      foregroundColor: isSelected
-                          ? Colors.white
-                          : (isDark ? Colors.grey[300] : const Color(0xFF1E293B)),
-                      elevation: isSelected ? 2 : 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(
-                          color: isSelected
-                              ? const Color(0xFF7C3AED)
-                              : (isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0)),
+                  child: Semantics(
+                    selected: isSelected,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isSelected
+                            ? const Color(0xFF6D28D9)
+                            : (isDark ? const Color(0xFF071328) : Colors.white),
+                        foregroundColor: isSelected
+                            ? Colors.white
+                            : (isDark ? Colors.grey[200] : const Color(0xFF1E293B)),
+                        minimumSize: const Size(48, 44),
+                        elevation: isSelected ? 2 : 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: BorderSide(
+                            color: isSelected
+                                ? purple
+                                : (isDark ? const Color(0xFF142442) : const Color(0xFFE2E8F0)),
+                          ),
                         ),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _selectedLang = lang;
-                        _isPlaying = false;
-                      });
-                    },
-                    child: Text(
-                      _dialogues[lang]!['title']!,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      onPressed: () {
+                        setState(() {
+                          _selectedLang = lang;
+                          _isPlaying = false;
+                        });
+                      },
+                      child: Text(
+                        _dialogues[lang]!['title']!,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ),
@@ -149,55 +162,65 @@ class _VoiceScreenState extends State<VoiceScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.between,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 24,
-                          backgroundColor: const Color(0xFF7C3AED).withOpacity(0.15),
-                          child: IconButton(
-                            icon: Icon(
-                              _isPlaying ? Icons.pause : Icons.play_arrow,
-                              color: isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
-                              size: 22,
-                            ),
-                            tooltip: _isPlaying ? 'Pause synthetic voice' : 'Play synthetic voice',
-                            onPressed: _togglePlay,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              dialogue['audioTag']!,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                            ),
-                            Text(
-                              _isPlaying ? 'Playing synthetic audio...' : 'Tap play to synthesize voice',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 24,
+                            backgroundColor: purple.withOpacity(0.15),
+                            child: IconButton(
+                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                              icon: Icon(
+                                _isPlaying ? Icons.pause : Icons.play_arrow,
+                                color: purple,
+                                size: 22,
                               ),
+                              tooltip: _isPlaying ? 'Pause synthetic voice' : 'Play synthetic voice',
+                              onPressed: _togglePlay,
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  dialogue['audioTag']!,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                ),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    _isPlaying ? 'Playing simulated synthetic audio...' : 'Tap play to preview transcript',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: subtle,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     if (_isPlaying)
-                      Row(
-                        children: List.generate(5, (i) {
-                          return Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                            width: 3,
-                            height: 8.0 + (i % 3) * 6,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF7C3AED),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          );
-                        }),
+                      ExcludeSemantics(
+                        child: Row(
+                          children: List.generate(5, (i) {
+                            return Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                              width: 3,
+                              height: 8.0 + (i % 3) * 6,
+                              decoration: BoxDecoration(
+                                color: purple,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            );
+                          }),
+                        ),
                       ),
                   ],
                 ),
@@ -207,20 +230,20 @@ class _VoiceScreenState extends State<VoiceScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7C3AED).withOpacity(0.08),
+                    color: purple.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF7C3AED).withOpacity(0.2)),
+                    border: Border.all(color: purple.withOpacity(0.2)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'REAL-TIME SPEECH STREAM',
+                      Text(
+                        'SIMULATED SPEECH STREAM',
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.8,
-                          color: Color(0xFF7C3AED),
+                          color: purple,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -242,31 +265,32 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'EXTRACTED INTENT & COMMITMENT',
-                            style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: subtle),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             dialogue['intent']!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00D285),
+                              color: emerald,
                             ),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0.1),
+                        color: blue.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         dialogue['fsmState']!,
-                        style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.blue),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: blue),
                       ),
                     ),
                   ],
