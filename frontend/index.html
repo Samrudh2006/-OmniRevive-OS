@@ -1203,7 +1203,7 @@
               for(var i=0;i<text.length;i+=2){span.textContent=text.slice(0,i+2);if(!(await wait(11,g)))return false;}
               span.textContent=text;term.appendChild(document.createTextNode('\n'));return true;}
             function showFinal(c,n){fill(c);SC.forEach(function(x,i){x.chip.classList.toggle('on',i===n)});
-              for(var i=0;i<5;i++)stEls[i].classList.add('on');
+              for(var i=0;i<5;i++)stEls[i].classList.add('on');stEls[4].innerHTML='<i>STAGE 5</i>5. '+(c.gated?'Held for CFO':STAGES[4]);
               term.textContent='';lines(c).forEach(function(t){term.appendChild(document.createTextNode('> '+t+'\n'))});
               setBadge(c.gated?'APPROVAL GATED':'RECOVERED',c.gated?'gate':'ok');
               $('rd-dec').textContent=c.decision+' \u00b7 '+c.win;setFlow('ok');}
@@ -1212,7 +1212,7 @@
                 var c=SC[idx],n=idx;idx=(idx+1)%SC.length;
                 var spec=$('rd-spec'),out=$('rd-out');
                 spec.classList.add('out');out.style.opacity='0';if(!(await wait(350,g)))return;
-                fill(c);term.textContent='';for(var i=0;i<5;i++){stEls[i].className='rd-st';}
+                fill(c);term.textContent='';for(var i=0;i<5;i++){stEls[i].className='rd-st';}stEls[4].innerHTML='<i>STAGE 5</i>5. '+(c.gated?'Held for CFO':STAGES[4]);
                 SC.forEach(function(x,i){x.chip.classList.toggle('on',i===n)});
                 setBadge('FAILED','fail');setFlow('fail');$('rd-dec').textContent='Waiting for a failed payment';
                 spec.classList.remove('out');out.style.opacity='1';
