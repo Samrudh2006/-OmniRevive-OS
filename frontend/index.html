@@ -1284,7 +1284,7 @@
             var paused=false;
             function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
             function bfmt(n,k){return k==='i'?String(Math.round(n)):k==='r'?'\u20b9'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)+'% (77/100 Tx)'}
-            function setAll(e){$('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+            function setAll(e){var f=e>=1?1:Math.min(e,.99999);$('k-yield').textContent=(Math.floor(77*f*10)/10).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(Math.floor(415450*f));$('k-risk').textContent='\u20b9'+fmt(Math.floor(983604*f));
               [].forEach.call(cp.querySelectorAll('[data-n]'),function(x){x.textContent=bfmt(parseFloat(x.getAttribute('data-n'))*e,x.getAttribute('data-k'))});donut(Math.round(100*e))}
             async function count(g,ms){var t0=performance.now();setAll(0);while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);setAll(e);
               if(p>=1)break;if(!(await wait(32,g)))return false}return true}
