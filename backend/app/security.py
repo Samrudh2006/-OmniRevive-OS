@@ -21,10 +21,13 @@ from backend.app.config import settings
 
 logger = logging.getLogger("OmniRevive.Security")
 
-# Thread-local storage & tracked registry for SQLite connections in WAL mode
+# Thread-local storage & tracked registry for SQLite connections in WAL mode.
+# Keyed by (id(thread), db_path) while holding a strong ref to Thread so OS thread-ID
+# reuse can never overwrite and leak an unclosed connection from an exited thread.
 _local = threading.local()
 _conn_registry_lock = threading.Lock()
-_conn_registry: Dict[tuple, Tuple[sqlite3.Connection, threading.Thread]] = {}
+_conn_registry: Dict[Tuple[int, str], Tuple[sqlite3.Connection, threading.Thread]] = {}
+_registry_epoch: int = 0
 
 
 def _prune_dead_thread_connections() -> None:
@@ -47,8 +50,17 @@ def _prune_dead_thread_connections() -> None:
 
 def get_db_connection(db_path: str) -> sqlite3.Connection:
     _prune_dead_thread_connections()
+    current_epoch = _registry_epoch
     attr_name = f"conn_{db_path}"
-    conn = getattr(_local, attr_name, None)
+    cached = getattr(_local, attr_name, None)
+    conn: Optional[sqlite3.Connection] = None
+    if isinstance(cached, tuple) and len(cached) == 2:
+        cached_conn, cached_epoch = cached
+        if cached_epoch == current_epoch:
+            conn = cached_conn
+    elif cached is not None:
+        conn = cached
+
     if conn is None:
         conn = sqlite3.connect(db_path, check_same_thread=False, timeout=10.0)
         conn.execute("PRAGMA busy_timeout = 10000;")  # wait for competing writers instead of failing with "database is locked"
@@ -57,16 +69,27 @@ def get_db_connection(db_path: str) -> sqlite3.Connection:
             conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA synchronous = NORMAL;")
         conn.execute("PRAGMA foreign_keys = ON;")
-        setattr(_local, attr_name, conn)
+        th = threading.current_thread()
+        reg_key = (id(th), db_path)
         with _conn_registry_lock:
-            _conn_registry[(threading.get_ident(), db_path)] = (conn, threading.current_thread())
+            stale = _conn_registry.pop(reg_key, None)
+            _conn_registry[reg_key] = (conn, th)
+            current_epoch = _registry_epoch
+        if stale is not None and stale[0] is not conn:
+            try:
+                stale[0].close()
+            except Exception:
+                pass
+        setattr(_local, attr_name, (conn, current_epoch))
     return conn
 
 
 def close_all_db_connections() -> int:
     """Gracefully closes all tracked SQLite connections on application shutdown or test teardown."""
+    global _registry_epoch
     closed = 0
     with _conn_registry_lock:
+        _registry_epoch += 1
         items = list(_conn_registry.items())
         _conn_registry.clear()
     for (_, db_path), (conn, _) in items:

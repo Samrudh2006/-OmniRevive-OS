@@ -209,3 +209,62 @@ def test_readiness_persistence_and_measured_dashboard_summary(monkeypatch):
     assert body["kpis"]["measurement_status"] == "MEASURED_RUNTIME_COUNTERS"
     assert body["cedar_runtime"]["evaluator_backend"] == "cedarpy_official_rust"
     assert body["simulated_benchmark_reference"]["is_simulated"] is True
+
+
+def test_db_connection_registry_tracks_threads_and_epoch_resets(tmp_path):
+    import gc
+    import threading
+    import warnings
+    from backend.app import security
+
+    db_path = str(tmp_path / "thread_registry.db")
+    security.close_all_db_connections()
+    assert len(security._conn_registry) == 0
+
+    def _open_and_query():
+        conn = security.get_db_connection(db_path)
+        assert conn.execute("SELECT 1").fetchone()[0] == 1
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+
+        # Finished worker threads remain keyed distinctly by Thread object identity until pruned
+        for _ in range(2):
+            t = threading.Thread(target=_open_and_query)
+            t.start()
+            t.join()
+        assert len(security._conn_registry) == 2
+
+        # Main-thread lookup prunes finished threads cleanly and opens main connection
+        main_conn = security.get_db_connection(db_path)
+        assert main_conn.execute("SELECT 1").fetchone()[0] == 1
+        assert len(security._conn_registry) == 1
+
+        # A still-alive worker thread recovers cleanly after close_all_db_connections()
+        ready = threading.Event()
+        proceed = threading.Event()
+        worker_results = []
+
+        def _live_worker():
+            c1 = security.get_db_connection(db_path)
+            assert c1.execute("SELECT 1").fetchone()[0] == 1
+            ready.set()
+            assert proceed.wait(timeout=5.0)
+            c2 = security.get_db_connection(db_path)
+            assert c2.execute("SELECT 1").fetchone()[0] == 1
+            worker_results.append(c1 is not c2)
+
+        wt = threading.Thread(target=_live_worker)
+        wt.start()
+        assert ready.wait(timeout=5.0)
+        closed_count = security.close_all_db_connections()
+        assert closed_count == 2
+        proceed.set()
+        wt.join(timeout=5.0)
+        assert not wt.is_alive()
+        assert worker_results == [True]
+
+        assert security.close_all_db_connections() == 1
+        gc.collect()
+
+    assert [w for w in caught if issubclass(w.category, ResourceWarning)] == []
