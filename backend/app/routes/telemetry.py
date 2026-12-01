@@ -2,11 +2,13 @@ import time
 import uuid
 from typing import Optional, List
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 
+from backend.app.config import settings
 from backend.app.telemetry_npci import npci_telemetry
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
+from backend.app.streaming.wasm_pos_kernel import wasm_pos_kernel
 
 router = APIRouter()
 
@@ -155,4 +157,45 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
         "data": context7_data,
         "trace_id": trace_id,
         "timestamp": time.time()
+    }
+
+
+@router.get(
+    "/api/v1/telemetry/wasm-pos-kernel.wasm",
+    tags=["System & Telemetry"],
+    summary="Serve Executable On-Device WASM POS Diagnostic Kernel",
+)
+async def get_wasm_pos_kernel_binary(request: Request):
+    """Serves the <16KB WebAssembly v1 POS diagnostic binary with SHA-256 integrity headers."""
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    wasm_bytes = wasm_pos_kernel.get_wasm_binary()
+    sha256_hex = wasm_pos_kernel.get_sha256()
+    return Response(
+        content=wasm_bytes,
+        media_type="application/wasm",
+        headers={
+            "ETag": f'"{sha256_hex}"',
+            "X-WASM-SHA256": sha256_hex,
+            "X-WASM-Size-Bytes": str(len(wasm_bytes)),
+            "Cache-Control": "public, max-age=86400, immutable",
+            "X-Trace-ID": trace_id,
+        },
+    )
+
+
+@router.get(
+    "/api/v1/telemetry/wasm-pos-kernel/meta",
+    tags=["System & Telemetry"],
+    summary="Fetch WASM POS Diagnostic Kernel Metadata, Export Specs & Semantics",
+)
+async def get_wasm_pos_kernel_metadata(request: Request):
+    """Returns byte size (<16384), SHA-256 digest, export specifications, deterministic semantics, and SAFE_DEMO_MODE note."""
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    active_settings = getattr(request.app.state, "settings", settings)
+    meta = wasm_pos_kernel.get_metadata(safe_demo_mode=active_settings.SAFE_DEMO_MODE)
+    return {
+        "success": True,
+        "data": meta,
+        "trace_id": trace_id,
+        "timestamp": time.time(),
     }
