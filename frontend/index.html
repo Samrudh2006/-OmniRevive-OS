@@ -1097,23 +1097,23 @@
           .rd-flow li[data-k="ok"].on{border-color:rgba(16,185,129,.8);color:#059669}
           .rd-flow li.on span{color:inherit}
           .rd-flow li:hover{transform:translateY(-3px)}
-          .cp{display:grid;grid-template-columns:200px 1fr;border-radius:1rem;background:#060b16;border:1px solid #1f2c40;overflow:hidden;box-shadow:0 18px 40px -24px rgba(2,6,23,.6);font-size:.7rem;line-height:1.35;text-align:left}
+          .cp{display:grid;grid-template-columns:225px 1fr;border-radius:.9rem;background:#050a14;border:1px solid #1f2c40;overflow:hidden;box-shadow:0 18px 40px -24px rgba(2,6,23,.6);font-size:.7rem;line-height:1.35;text-align:left}
           .cp,.cp *{color:#cbd5e1 !important}
           .cp b,.cp .w{color:#fff !important}
           .cp .mut{color:#94a3b8 !important}
           .cp .g{color:#34d399 !important}.cp .bl{color:#38bdf8 !important}.cp .am{color:#fbbf24 !important}.cp .pu{color:#c084fc !important}.cp .rd{color:#f87171 !important}
-          .cp-side{background:#08101f;border-right:1px solid #1a2740;padding:.9rem .6rem}
+          .cp-side{background:#070d1a;border-right:1px solid #16223a;padding:0 .7rem .9rem}.cp-logo{display:flex;align-items:center;gap:.5rem;height:46px;margin:0 -.7rem .6rem;padding:0 .9rem;border-bottom:1px solid #16223a;font-weight:800;font-size:.85rem}.cp-logo b{font-size:.85rem}.cp-sr{display:flex;align-items:center;gap:.4rem;border:1px solid #243450;border-radius:.5rem;padding:.3rem .6rem;font-size:.6rem;min-width:170px}.cp-sr kbd{margin-left:auto;font:inherit;font-size:.5rem;border:1px solid #334155;border-radius:.25rem;padding:0 .25rem}
           .cp-side h6{display:flex;justify-content:space-between;font-size:.6rem;font-weight:700;margin:.9rem .4rem .35rem;color:#38bdf8 !important;letter-spacing:.02em}
           .cp-side h6:first-child{margin-top:.1rem}
-          .cp-it{display:flex;justify-content:space-between;align-items:center;gap:.3rem;padding:.38rem .5rem;border-radius:.45rem;font-size:.66rem;transition:background .35s,color .35s}
+          .cp-it{display:flex;justify-content:space-between;align-items:center;gap:.3rem;padding:.42rem .55rem;border-radius:.45rem;font-size:.68rem;transition:background .35s,color .35s}
           .cp-it.on{background:#1d4ed8}.cp-it.on,.cp-it.on *{color:#fff !important}
           .cp-tg{font-size:.52rem;font-weight:700;padding:.08rem .35rem;border-radius:.25rem;border:1px solid #334155}
           .cp-main{padding:0;min-width:0}
-          .cp-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.6rem .9rem;border-bottom:1px solid #1a2740}
+          .cp-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;min-height:46px;padding:.3rem .9rem;border-bottom:1px solid #16223a}
           .cp-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.85rem}
           .cp-pill{border:1px solid #243450;border-radius:999px;padding:.28rem .7rem;font-size:.62rem;font-weight:600}
           .cp-sim{border:1px solid rgba(250,204,21,.5);color:#facc15 !important;border-radius:999px;padding:.22rem .6rem;font-size:.6rem;font-weight:700}
-          .cp-body{padding:.9rem}
+          .cp-body{padding:1rem 1rem 1.1rem}
           .cp-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin-bottom:.8rem}
           .cp-k{border:1px solid #1a2740;border-radius:.7rem;padding:.65rem .7rem;background:#08101f}
           .cp-k small{display:block;font-size:.58rem}
@@ -1174,6 +1174,7 @@
         </ol>
         <div class="cp rd-reveal" id="cp" role="img" aria-label="Self-running simulated control plane dashboard: fast loop recovery, voice loop invoice dispute, decision trace and benchmark summary" style="--d:120ms">
           <aside class="cp-side" aria-hidden="true">
+            <div class="cp-logo"><span class="bl">&#9889;</span><span class="w">OmniRevive-OS</span></div>
             <h6><span>Recovery Engines</span><span class="mut">Core</span></h6>
             <div class="cp-it on" data-s="ov"><span>Overview</span></div>
             <div class="cp-it" data-s="fast"><span>Fast Loop (B2C)</span><span class="cp-tg g">Live</span></div>
@@ -1195,8 +1196,8 @@
           </aside>
           <div class="cp-main">
             <div class="cp-top">
-              <div class="cp-brand"><span class="bl">&#9889;</span><span class="w">OmniRevive-OS</span><span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b>Overview</b></span></div>
-              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><span class="cp-pill">Demo Studio</span><span class="cp-pill">Cedar &middot; <span class="am">SIM</span></span><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div>
+              <div class="cp-brand"><span class="mut">&#9638;</span><span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b>Overview</b></span></div><div class="cp-sr"><span class="mut">&#9906;</span><span class="mut">Search commands...</span><kbd>&#8984;K</kbd></div>
+              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><span class="cp-pill">&#9679; Demo Studio &#9662;</span><span class="cp-pill">Bedrock &middot; Cedar <span class="am">SIM</span></span><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div>
             </div>
             <div class="cp-body">
               <div class="cp-kpis">
