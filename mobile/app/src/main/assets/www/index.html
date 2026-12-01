@@ -1061,11 +1061,11 @@
           <!-- Card 3: Regulatory Guard -->
           <div
             class="p-5 sm:p-6 rounded-3xl bg-white/85 dark:bg-[#050c1b]/85 backdrop-blur-lg border border-white/80 dark:border-sky-500/20 shadow-xl dark:shadow-2xl tilt-card space-y-1 transition hover:scale-[1.02]">
-            <div class="flex items-center gap-2 text-xs font-bold text-emerald-500 uppercase tracking-wider">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
               <span>POLICY GUARD</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1">4 Cedar Rules</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">3 permit, 1 forbid, in policies.cedar
+            <div class="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 pt-1">7 Cedar Rules</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">5 permit, 2 forbid (cedarpy Rust)
             </div>
           </div>
 
@@ -1076,8 +1076,8 @@
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
               <span>VERIFIED INVARIANTS</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-sky-500 dark:text-sky-400 pt-1">635 Tests</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">635 tests collected, 100% passing</div>
+            <div class="text-3xl sm:text-4xl font-black text-sky-700 dark:text-sky-400 pt-1">781 Tests</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">781 pytest checks, 87% coverage</div>
           </div>
 
         </div>
@@ -1088,55 +1088,68 @@
           .rd-head h2{font-size:1.875rem;line-height:1.15;font-weight:800;letter-spacing:-.01em}
           .rd-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.25rem 0 1.25rem;padding:0;list-style:none}
           .rd-flow li{padding:.8rem 1rem;border-radius:.9rem;border:1px solid rgba(100,116,139,.35);font-size:.8rem;font-weight:700;transition:border-color .4s,box-shadow .4s,transform .25s}
-          .rd-flow li span{display:block;font-weight:500;font-size:.72rem;opacity:.75;margin-top:.15rem}
+          .rd-flow li span{display:block;font-weight:500;font-size:.72rem;color:#475569;margin-top:.15rem}
+          html.dark .rd-flow li span{color:#cbd5e1}
           .rd-flow li.on{box-shadow:0 0 0 1px currentColor inset}
-          .rd-flow li[data-k="fail"].on{border-color:rgba(244,63,94,.8);color:#e11d48}
-          .rd-flow li[data-k="run"].on{border-color:rgba(14,165,233,.8);color:#0284c7}
-          .rd-flow li[data-k="ok"].on{border-color:rgba(16,185,129,.8);color:#059669}
-          .rd-flow li.on span{color:inherit}
+          .rd-flow li[data-k="fail"].on{border-color:#be123c;color:#be123c}
+          .rd-flow li[data-k="run"].on{border-color:#0369a1;color:#0369a1}
+          .rd-flow li[data-k="ok"].on{border-color:#047857;color:#047857}
+          html.dark .rd-flow li[data-k="fail"].on{border-color:rgba(251,113,133,.8);color:#fda4af}
+          html.dark .rd-flow li[data-k="run"].on{border-color:rgba(56,189,248,.8);color:#7dd3fc}
+          html.dark .rd-flow li[data-k="ok"].on{border-color:rgba(52,211,153,.8);color:#6ee7b7}
+          .rd-flow li.on span{color:inherit;opacity:1}
           .rd-flow li:hover{transform:translateY(-3px)}
-          .cp{display:grid;grid-template-columns:225px 1fr;border-radius:.9rem;background:#050a14;border:1px solid #1f2c40;overflow:hidden;box-shadow:0 18px 40px -24px rgba(2,6,23,.6);font-size:.7rem;line-height:1.35;text-align:left}
-          .cp,.cp *{color:#cbd5e1 !important}
-          .cp b,.cp .w{color:#fff !important}
-          .cp .mut{color:#94a3b8 !important}
-          .cp .g{color:#34d399 !important}.cp .bl{color:#38bdf8 !important}.cp .am{color:#fbbf24 !important}.cp .pu{color:#c084fc !important}.cp .rd{color:#f87171 !important}
+          #recovery-demo #cp{display:grid;grid-template-columns:225px 1fr;border-radius:.9rem;background:#050a14;border:1px solid #1f2c40;overflow:hidden;box-shadow:0 18px 40px -24px rgba(2,6,23,.6);font-size:.7rem;line-height:1.35;text-align:left}
+          #recovery-demo #cp,#recovery-demo #cp *,#recovery-demo #cp p,#recovery-demo #cp span,#recovery-demo #cp label,#recovery-demo #cp li,#recovery-demo #cp div{color:#e2e8f0 !important}
+          #recovery-demo #cp b,#recovery-demo #cp strong,#recovery-demo #cp .w,#recovery-demo #cp h4,#recovery-demo #cp .cpv-head h3{color:#ffffff !important}
+          #recovery-demo #cp .mut{color:#94a3b8 !important}
+          #recovery-demo #cp .g{color:#34d399 !important}#recovery-demo #cp .bl{color:#38bdf8 !important}#recovery-demo #cp .am{color:#fbbf24 !important}#recovery-demo #cp .pu{color:#c4b5fd !important}#recovery-demo #cp .rd{color:#fda4af !important}
           .cp-side{background:#070d1a;border-right:1px solid #16223a;padding:0 .7rem .9rem}.cp-logo{display:flex;align-items:center;gap:.5rem;height:46px;margin:0 -.7rem .6rem;padding:0 .9rem;border-bottom:1px solid #16223a;font-weight:800;font-size:.85rem}.cp-logo b{font-size:.85rem}.cp-sr{display:flex;align-items:center;gap:.4rem;border:1px solid #243450;border-radius:.5rem;padding:.3rem .6rem;font-size:.6rem;min-width:170px}.cp-sr kbd{margin-left:auto;font:inherit;font-size:.5rem;border:1px solid #334155;border-radius:.25rem;padding:0 .25rem}
-          .cp-side h6{display:flex;justify-content:space-between;font-size:.6rem;font-weight:700;margin:.9rem .4rem .35rem;color:#38bdf8 !important;letter-spacing:.02em}
-          .cp-side h6:first-child{margin-top:.1rem}
+          #recovery-demo #cp .cp-side h6{display:flex;justify-content:space-between;font-size:.6rem;font-weight:700;margin:.9rem .4rem .35rem;color:#38bdf8 !important;letter-spacing:.02em}
+          #recovery-demo #cp .cp-side h6:first-child{margin-top:.1rem}
           .cp-it{display:flex;justify-content:space-between;align-items:center;gap:.3rem;padding:.42rem .55rem;border-radius:.45rem;font-size:.68rem;transition:background .35s,color .35s}
-          .cp-l{display:flex;align-items:center;gap:.5rem}.cp-ic{width:13px;height:13px;flex:none;color:#64748b !important}.cp-ic *{color:inherit !important}.cp-it.on .cp-ic{color:#fff !important}.cp-it.on{background:#2563eb}.cp-it.on,.cp-it.on *{color:#fff !important}
+          .cp-l{display:flex;align-items:center;gap:.5rem}#recovery-demo #cp .cp-ic{width:13px;height:13px;flex:none;color:#94a3b8 !important}#recovery-demo #cp .cp-ic *{color:inherit !important}#recovery-demo #cp .cp-it.on .cp-ic{color:#fff !important}.cp-it.on{background:#1d4ed8}#recovery-demo #cp .cp-it.on,#recovery-demo #cp .cp-it.on *{color:#fff !important}
           .cp-tg{font-size:.52rem;font-weight:700;padding:.08rem .35rem;border-radius:.25rem;border:1px solid #334155}
           .cp-main{padding:0;min-width:0}
           .cp-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;min-height:46px;padding:.3rem .9rem;border-bottom:1px solid #16223a}
           .cp-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.85rem}
-          .cp-pill{border:1px solid #243450;border-radius:999px;padding:.28rem .7rem;font-size:.62rem;font-weight:600}
-          .cp-sim{border:1px solid rgba(250,204,21,.5);color:#facc15 !important;border-radius:999px;padding:.22rem .6rem;font-size:.6rem;font-weight:700}
+          .cp-pill{border:1px solid #243450;border-radius:999px;padding:.28rem .7rem;font-size:.62rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem}
+          #recovery-demo #cp .cp-sim{border:1px solid rgba(250,204,21,.5);color:#fde047 !important;border-radius:999px;padding:.22rem .6rem;font-size:.6rem;font-weight:700}
+          .cpv-acts{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:-.3rem 0 .8rem}#recovery-demo #cp .cpv-btn{border:0;border-radius:.5rem;padding:.45rem .8rem;font-size:.64rem;font-weight:700;background:#1d4ed8 !important;color:#fff !important;cursor:pointer;transition:filter .2s,transform .1s}.cpv-btn:hover{filter:brightness(1.15)}.cpv-btn:active{transform:scale(.97)}.cpv-btn:disabled{opacity:.55;cursor:default}#recovery-demo #cp .cpv-btn.sec{background:transparent !important;border:1px solid #475569 !important;color:#e2e8f0 !important}
+          .cpv-toast{font-size:.62rem;opacity:0;transition:opacity .3s;margin-left:.3rem}.cpv-toast.on{opacity:1}.cpv-rng{display:flex;align-items:center;gap:.6rem;font-size:.64rem}.cpv-rng input{accent-color:#2563eb;width:160px}
+          .cpv-t tr{transition:background .3s}.cpv-t tr.hot{background:rgba(37,99,235,.18)}.cpv-new{animation:cpvIn .5s ease}@keyframes cpvIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}.cpv-t th:hover{color:#38bdf8 !important}.cpv-t tr.shake{animation:cpvShake .4s}@keyframes cpvShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.cpv-x td{padding:.4rem .6rem !important;background:#0a1426;font-size:.6rem}
+          .cp-view{min-height:640px}.cp-view[hidden]{display:none!important}.cpv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap;margin-bottom:.9rem}.cpv-head h3{font-size:1rem;font-weight:800;margin:0;color:#fff !important}.cpv-head p{font-size:.66rem;margin:.15rem 0 0}
+          .cpv-a{opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease;transition-delay:calc(var(--i,0)*70ms)}.cp-view.go .cpv-a{opacity:1;transform:none}
+          .cpv-t{width:100%;border-collapse:collapse;font-size:.64rem}#recovery-demo #cp .cpv-t th{text-align:left;font-size:.55rem;font-weight:700;color:#94a3b8 !important;padding:.3rem .4rem;border-bottom:1px solid #1a2740;text-transform:uppercase;letter-spacing:.04em}#recovery-demo #cp .cpv-t td{padding:.5rem .4rem;border-bottom:1px solid #111b2f;vertical-align:top;color:#e2e8f0 !important}.cpv-t tr:last-child td{border-bottom:0}
+          .cpv-two{grid-template-columns:1.5fr 1fr}.cpv-bar{display:grid;grid-template-columns:105px 1fr 38px;gap:.5rem;align-items:center;margin:.55rem 0;font-size:.62rem}.cpv-bar div{height:8px;border-radius:99px;background:#111b2f;overflow:hidden}.cpv-bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1) .3s}.cpv-bar em{font-style:normal;text-align:right}
+          .cpv-kv{display:flex;flex-direction:column;gap:.1rem;padding:.5rem 0;border-bottom:1px solid #111b2f;font-size:.64rem}.cpv-kv:last-child{border:0}.cpv-svg{width:100%;height:auto}.cpv-curve{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease .3s}.cp-view.go .cpv-curve{stroke-dashoffset:0}
+          @media (max-width:980px){.cpv-two{grid-template-columns:1fr}}
           .cp-body{padding:1rem 1rem 1.1rem}
           .cp-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin-bottom:.8rem}
           .cp-k{border:1px solid #1a2740;border-radius:.7rem;padding:.65rem .7rem;background:#08101f}
           .cp-k small{display:block;font-size:.58rem}
-          .cp-k strong{display:block;font-size:1.05rem;font-weight:800;margin:.25rem 0 .1rem;color:#fff !important;font-variant-numeric:tabular-nums}
+          #recovery-demo #cp .cp-k strong{display:block;font-size:1.05rem;font-weight:800;margin:.25rem 0 .1rem;color:#fff !important;font-variant-numeric:tabular-nums}
           .cp-k em{font-style:normal;font-size:.55rem}
           .cp-two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem}
           .cp-card{border:1px solid #1a2740;border-radius:.8rem;padding:.8rem;background:#08101f;min-width:0}
-          .cp-card h4{font-size:.8rem;font-weight:800;margin:0 0 .15rem;color:#fff !important}
-          .cp-card p{font-size:.6rem;margin:0 0 .6rem;color:#94a3b8 !important}
+          #recovery-demo #cp .cp-card h4{font-size:.8rem;font-weight:800;margin:0 0 .15rem;color:#fff !important}
+          #recovery-demo #cp .cp-card p{font-size:.6rem;margin:0 0 .6rem;color:#cbd5e1 !important}
           .cp-in{border:1px solid #243450;border-radius:.45rem;padding:.38rem .5rem;font-size:.62rem;background:#060b16;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-          .cp-f{display:grid;gap:.4rem;margin-bottom:.5rem}.cp-f label{font-size:.55rem;color:#94a3b8 !important;display:block;margin-bottom:.15rem}
+          .cp-f{display:grid;gap:.4rem;margin-bottom:.5rem}#recovery-demo #cp .cp-f label{font-size:.55rem;color:#94a3b8 !important;display:block;margin-bottom:.15rem}
           .cp-chain{display:flex;justify-content:space-between;align-items:flex-start;gap:.15rem;margin:.7rem 0}
-          .cp-n{flex:1;text-align:center;font-size:.54rem;min-width:0;opacity:.45;transition:opacity .45s}
+          .cp-n{flex:1;text-align:center;font-size:.54rem;min-width:0;opacity:.78;transition:opacity .45s}
           .cp-n i{display:grid;place-items:center;width:1.7rem;height:1.7rem;margin:0 auto .25rem;border-radius:50%;border:1px solid #334155;font-style:normal;font-size:.7rem;transition:all .45s}
           .cp-n.on{opacity:1}
-          .cp-n.on i{border-color:#34d399;background:rgba(16,185,129,.18);box-shadow:0 0 12px rgba(16,185,129,.35)}
-          .cp-n.pu.on i{border-color:#a855f7;background:rgba(168,85,247,.18);box-shadow:0 0 12px rgba(168,85,247,.35)}
-          .cp-n.am.on i{border-color:#f59e0b;background:rgba(245,158,11,.2);box-shadow:0 0 12px rgba(245,158,11,.35)}
+          .cp-n.on i{border-color:#34d399;background:rgba(16,185,129,.18)}
+          .cp-n.pu.on i{border-color:#a855f7;background:rgba(168,85,247,.18)}
+          .cp-n.am.on i{border-color:#f59e0b;background:rgba(245,158,11,.2)}
           .cp-n b{display:block;font-size:.56rem}
           .cp-n span{display:block;font-size:.5rem;min-height:.7rem}
-          .cp-rec{display:grid;grid-template-columns:repeat(3,auto);gap:.5rem;border:1px solid #1a2740;border-radius:.55rem;padding:.5rem .6rem;font-size:.58rem;opacity:.3;transition:opacity .5s}
+          .cp-rec{display:grid;grid-template-columns:repeat(3,auto);gap:.5rem;border:1px solid #1a2740;border-radius:.55rem;padding:.5rem .6rem;font-size:.58rem;opacity:.78;transition:opacity .5s}
           .cp-rec.on{opacity:1}
-          .cp-gate{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border:1px solid rgba(180,83,9,.5);background:rgba(120,53,15,.18);border-radius:.55rem;padding:.5rem .6rem;font-size:.58rem;opacity:.3;transition:opacity .5s}
+          .cp-gate{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border:1px solid rgba(180,83,9,.5);background:rgba(120,53,15,.18);border-radius:.55rem;padding:.5rem .6rem;font-size:.58rem;opacity:.82;transition:opacity .5s}
           .cp-gate.on{opacity:1}
-          .cp-gate em{font-style:normal;font-weight:700;border:1px solid rgba(245,158,11,.6);border-radius:.3rem;padding:.12rem .4rem;color:#fbbf24 !important;font-size:.52rem;white-space:nowrap}
+          #recovery-demo #cp .cp-gate em{font-style:normal;font-weight:700;border:1px solid rgba(245,158,11,.6);border-radius:.3rem;padding:.12rem .4rem;color:#fbbf24 !important;font-size:.52rem;white-space:nowrap}
           .cp-tr{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
           .cp-tl{list-style:none;margin:0;padding:0}
           .cp-tl li{display:grid;grid-template-columns:1rem 1fr;gap:.45rem;padding:.2rem 0;font-size:.58rem;opacity:0;transform:translateY(5px);transition:all .45s}
@@ -1152,25 +1165,34 @@
           .cp-donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-size:.5rem}
           .cp-donut span b{display:block;font-size:.9rem}
           .cp-lg{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .5rem;font-size:.48rem;margin-top:.3rem}
-          .cp-btn{border-radius:.5rem;text-align:center;padding:.5rem .4rem;font-size:.6rem;font-weight:700;color:#fff !important}.cp-btn,.cp-btn *{color:#fff !important}
-          .rd-note{font-size:.75rem;opacity:.7;margin-top:.9rem}
-          @media (max-width:980px){.cp{grid-template-columns:1fr}.cp-side{display:none}.cp-kpis{grid-template-columns:repeat(3,1fr)}.cp-two,.cp-tr{grid-template-columns:1fr}}
+          #recovery-demo #cp .cp-btn{border-radius:.5rem;text-align:center;padding:.5rem .4rem;font-size:.6rem;font-weight:700;color:#fff !important;cursor:default}#recovery-demo #cp .cp-btn,#recovery-demo #cp .cp-btn *{color:#fff !important}
+          .rd-note{font-size:.75rem;color:#475569;margin-top:.9rem}
+          html.dark .rd-note{color:#94a3b8}
+          @media (max-width:980px){#recovery-demo #cp{grid-template-columns:1fr}.cp-side{display:none}.cp-kpis{grid-template-columns:repeat(3,1fr)}.cp-two,.cp-tr{grid-template-columns:1fr}}
           @media (max-width:560px){.cp-kpis{grid-template-columns:repeat(2,1fr)}.cp-bm{grid-template-columns:1fr}.rd-flow{grid-template-columns:1fr}.cp-chain{flex-wrap:wrap}.cp-n{flex:0 0 33%;margin-bottom:.4rem}}
           .rd-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0ms)}
           .rd-reveal.rd-in{opacity:1;transform:none}
           @media (prefers-reduced-motion:reduce){.rd-reveal{opacity:1;transform:none;transition:none}.rd-flow li:hover{transform:none}.cp *{transition:none !important}}
         </style>
-        <div class="rd-head space-y-2 max-w-3xl rd-reveal">
-          <div class="eyebrow text-xs font-bold uppercase tracking-wider">Control plane</div>
-          <h2 class="text-[#0c2340] dark:text-white">The control plane, running by itself</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">A failed payment goes through the fast loop, then a high-value invoice goes through the voice loop, and every step lands in the decision trace. Simulated data only, nothing is sent to a bank or a customer.</p>
+        <div class="rd-head flex flex-col sm:flex-row sm:items-end justify-between gap-4 rd-reveal">
+          <div class="space-y-2 max-w-3xl">
+            <div class="eyebrow text-xs font-bold uppercase tracking-wider">Control plane</div>
+            <h2 class="text-[#0c2340] dark:text-white">The control plane, running by itself</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Animated walkthrough &amp; interactive sidebar preview: a failed payment runs through the fast loop, a high-value invoice enters the voice loop, and every step logs to the trace. Simulated data only.</p>
+          </div>
+          <button type="button" onclick="launchControlPlane()"
+            style="align-self:flex-end;white-space:nowrap;height:auto;padding:.55rem 1rem;"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-sky-500/40 bg-white dark:bg-[#081224] text-slate-800 dark:text-sky-300 hover:border-[#0284c7] text-xs font-bold shrink-0 cursor-pointer transition">
+            <span>Open Live Workspace</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
         </div>
         <ol class="rd-flow" id="rd-flow" aria-label="Recovery flow">
           <li class="rd-reveal" data-k="fail" style="--d:80ms">1. Payment fails<span>Webhook arrives with a gateway error</span></li>
           <li class="rd-reveal" data-k="run" style="--d:160ms">2. Engines run<span>Fast loop, then the voice loop, step by step</span></li>
           <li class="rd-reveal" data-k="ok" style="--d:240ms">3. Decision logged<span>Simulated in SAFE_DEMO_MODE</span></li>
         </ol>
-        <div class="cp rd-reveal" id="cp" role="img" aria-label="Self-running simulated control plane dashboard: fast loop recovery, voice loop invoice dispute, decision trace and benchmark summary" style="--d:120ms">
+        <div class="cp rd-reveal" id="cp" role="region" aria-label="Interactive animated preview of the simulated control plane: click any sidebar section to inspect workflows" style="--d:120ms">
           <aside class="cp-side" aria-hidden="true">
             <div class="cp-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="cpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="url(#cpg)" stroke="#2bb5e6" stroke-width="1" stroke-linejoin="round"/></svg><span class="w">OmniRevive-OS</span></div>
             <h6><span>Recovery Engines</span><span class="mut">Core</span></h6>
@@ -1190,70 +1212,112 @@
             <div class="cp-it" data-s="bm"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>100-Case Benchmark</span><span class="cp-tg g">100</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>AI Evaluation Suite</span><span class="cp-tg pu">Ragas</span></div>
             <h6><span>Observability &amp; Docs</span><span class="mut">SRE</span></h6>
-            <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>Weibull Analytics</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Control Plane Config</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg>Structured Event Logs</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Security &amp; SRE Alerts</span><span class="cp-tg rd">2</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Playbook &amp; Video Docs</span></div>
+            <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>Weibull Analytics</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Control Plane Config</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg>Structured Event Logs</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Security &amp; SRE Alerts</span><span class="cp-tg rd" data-al="1">2</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Playbook &amp; Video Docs</span></div>
           </aside>
           <div class="cp-main">
             <div class="cp-top">
-              <div class="cp-brand"><span class="mut">&#9638;</span><span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b>Overview</b></span></div><div class="cp-sr"><span class="mut">&#9906;</span><span class="mut">Search commands...</span><kbd>&#8984;K</kbd></div>
-              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><span class="cp-pill">&#9679; Demo Studio &#9662;</span><span class="cp-pill">Bedrock &middot; Cedar <span class="am">SIM</span></span><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div>
+              <div class="cp-brand">
+                <svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+                <span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b id="cp-crumb">Overview</b></span>
+              </div>
+              <div class="cp-sr">
+                <svg class="cp-ic" style="width:11px;height:11px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span class="mut">Search commands...</span><kbd>&#8984;K</kbd>
+              </div>
+              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+                <span class="cp-pill">
+                  <svg style="width:11px;height:11px" class="bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+                  Demo Studio
+                </span>
+                <span class="cp-pill">Cedar <span class="g">cedarpy Rust</span></span>
+                <span class="cp-sim">Animated Preview &middot; SAFE_DEMO_MODE</span>
+              </div>
             </div>
+            <div class="cp-view cp-body" id="cp-view" hidden></div>
             <div class="cp-body">
               <div class="cp-kpis">
-                <div class="cp-k"><small class="mut">Live Yield</small><strong id="k-yield">0.0%</strong><em class="g">Simulated cohort</em></div>
-                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">&#8377;0</strong><em class="mut">Held-out 100 cases</em></div>
-                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8377;0</strong><em class="mut">Simulated stream</em></div>
-                <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates (simulated)</em></div>
-                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Sim.</strong><em class="mut">Quiet-hours rule (sample)</em></div>
-                <div class="cp-k"><small class="mut">Mean Latency</small><strong>n/a</strong><em class="mut">Not measured</em></div>
+                <div class="cp-k"><small class="mut">Simulated Tx Rate</small><strong id="k-yield">0.0%</strong><em class="g">77/100 cohort ref</em></div>
+                <div class="cp-k"><small class="mut">Simulated GMV</small><strong id="k-rec">&#8377;0</strong><em class="mut">42.24% net yield</em></div>
+                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8377;0</strong><em class="mut">Synthetic stream</em></div>
+                <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates (CAS)</em></div>
+                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00&ndash;09:00 IST</em></div>
+                <div class="cp-k"><small class="mut">Diag. Latency</small><strong>0.33ms</strong><em class="bl">CLI benchmark</em></div>
               </div>
               <div class="cp-two">
                 <div class="cp-card">
-                  <h4 style="display:flex;justify-content:space-between;gap:.4rem"><span><span class="bl">&#9889;</span> Fast-Loop: Ingestion &amp; Recovery Engine</span><span class="cp-tg bl" style="border-color:#1e5a8a">Tier 1 &amp; 2</span></h4>
+                  <h4 style="display:flex;justify-content:space-between;gap:.4rem">
+                    <span style="display:inline-flex;align-items:center;gap:.35rem">
+                      <svg style="width:13px;height:13px" class="bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                      Fast-Loop: Ingestion &amp; Recovery Engine
+                    </span>
+                    <span class="cp-tg bl" style="border-color:#1e5a8a">Tier 1 &amp; 2</span>
+                  </h4>
                   <p>Real-time handling of failed payments &amp; subscription mandates</p>
                   <div class="cp-f"><div><label>Failure Scenario</label><div class="cp-in">GATEWAY_ERROR &bull; HDFC Bank Timeout 504 (Weibull Hazard Retry)</div></div>
                     <div style="display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:.4rem"><div><label>Amount (INR)</label><div class="cp-in">2499</div></div><div><label>Customer</label><div class="cp-in">+91 98765 43210</div></div><div><label>Payment ID</label><div class="cp-in">pay_HDFC_9A12BC34</div></div></div></div>
                   <div class="cp-chain" id="ch-fast"></div>
-                  <div class="cp-rec" id="rec-fast" style="margin-bottom:.6rem"><div><span class="mut">Recommended action</span><br><b>Weibull Hazard Retry</b></div><div><span class="mut">Retry window</span><br><b class="g">T+45m</b></div><div><span class="mut">Sample confidence</span><br><b class="g">95.4%</b></div></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:.5rem"><div class="cp-btn" style="background:#1d4ed8">Ingest Webhook &amp; Trigger Recovery Pipeline</div><div class="cp-btn" style="background:rgba(6,78,59,.5);border:1px solid #047857">Preview WhatsApp</div></div>
+                  <div class="cp-rec" id="rec-fast" style="margin-bottom:.6rem"><div><span class="mut">Recommended action</span><br><b>Weibull Hazard Retry</b></div><div><span class="mut">Retry window</span><br><b class="g">T+45m</b></div><div><span class="mut">Sample confidence</span><br><b class="g">95.4%</b></div></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:.5rem"><div class="cp-btn" style="background:#1d4ed8">Ingest Webhook &amp; Trigger Pipeline</div><div class="cp-btn" style="background:#065f46;border:1px solid #047857">Preview WhatsApp</div></div>
                 </div>
                 <div class="cp-card">
-                  <h4 style="display:flex;justify-content:space-between;gap:.4rem"><span><span class="pu">&#9673;</span> Deep-Loop: B2B Voice &amp; PTP Engine</span><span class="cp-tg pu" style="border-color:#6d28d9">Deep Loop</span></h4>
+                  <h4 style="display:flex;justify-content:space-between;gap:.4rem">
+                    <span style="display:inline-flex;align-items:center;gap:.35rem">
+                      <svg style="width:13px;height:13px" class="pu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+                      Deep-Loop: B2B Voice &amp; PTP Engine
+                    </span>
+                    <span class="cp-tg pu" style="border-color:#6d28d9">Deep Loop</span>
+                  </h4>
                   <p>Autonomous conversational recovery for high-value invoices</p>
                   <div class="cp-f"><div><label>Customer objection (Telugu / Hindi / English)</label><div class="cp-in">"Mawa, invoice lo GST number thappu undi, kothadi 29AABCU9603R1Z2 pampistha upda...</div></div>
                     <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:.4rem"><div><label>Invoice ID</label><div class="cp-in">inv_enterprise_998</div></div><div><label>Value (INR)</label><div class="cp-in">85000</div></div><div><label>Customer</label><div class="cp-in">Acme Enterprise Pvt Ltd</div></div></div></div>
                   <div class="cp-chain" id="ch-deep"></div>
-                  <div class="cp-gate" id="gate" style="margin-bottom:.6rem"><span><b class="am">Financial Governance Gate:</b> Invoices &gt; &#8377;50,000 flagged for CFO sign-off before tax ledger mutation</span><em>APPROVAL_GATED</em></div><div class="cp-btn" style="background:#0ea5e9">Execute Autonomous B2B Voice Turn &amp; Dispatch Actions</div>
+                  <div class="cp-gate" id="gate" style="margin-bottom:.6rem"><span><b class="am">Financial Governance Gate:</b> Invoices &gt; &#8377;50,000 flagged for CFO sign-off before tax ledger mutation</span><em>APPROVAL_GATED</em></div><div class="cp-btn" style="background:#0369a1">Execute Autonomous B2B Voice Turn &amp; Dispatch Actions</div>
                 </div>
               </div>
               <div class="cp-two" style="margin-bottom:0">
                 <div class="cp-card">
                   <h4>Decision Trace <span class="mut" style="font-weight:500">(simulated trace)</span></h4><p>Auditable end-to-end telemetry and confidence attribution</p>
                   <div class="cp-tr"><ul class="cp-tl" id="tl"></ul>
-                    <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b>0.95 (Calibrated)</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>TRAI quiet hours + 10% clamp</span></div></div></div>
+                    <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b>0.95 (Calibrated)</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>cedarpy Rust + quiet hours + 10% clamp</span></div></div></div>
                 </div>
                 <div class="cp-card">
                   <h4>100-Batch Benchmark Summary</h4><p>Held-out evaluation across 100 simulated Indian payment failure scenarios</p>
                   <div class="cp-bm"><div>
-                    <div class="r"><span class="mut">Total Transactions</span><b>100</b></div>
-                    <div class="r"><span class="mut">Total At-Risk GMV</span><b>&#8377;9,83,603.69</b></div>
-                    <div class="r"><span class="mut">Recovered GMV</span><b class="g">&#8377;4,15,450.31</b></div>
-                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g">42.24% (77/100 Tx)</b></div>
+                    <div class="r"><span class="mut">Total Transactions</span><b data-n="100" data-k="i">100</b></div>
+                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-n="983603.69" data-k="r">&#8377;9,83,603.69</b></div>
+                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-n="415450.31" data-k="r">&#8377;4,15,450.31</b></div>
+                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-n="42.24" data-k="p">42.24% (77/100 Tx)</b></div>
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="g">0 (simulated)</b></div>
-                    <div class="r"><span class="mut">Safety Suppressions</span><b>0</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Violations</span><b class="g">0 (simulated)</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">n/a</b></div></div>
-                    <div><div class="cp-donut" id="donut"><span><div><b>100</b>Total cases</div></span></div>
+                    <div class="r"><span class="mut">Safety Suppressions</span><b>0</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Violations</span><b class="g">0 (simulated)</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">0.33ms</b></div></div>
+                    <div><div class="cp-donut" id="donut"><span><div><b data-n="100" data-k="i">100</b>Total cases</div></span></div>
                     <div class="cp-lg"><span>Bank Outage 35%</span><span>Soft Declines 25%</span><span>Expired Tokens 20%</span><span>Abandoned 2FA 10%</span><span>Velocity Spikes 10%</span></div></div></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <p class="rd-note">Sample data from the sandbox and the 100-case simulated benchmark. Figures are demo data, not production measurements.</p>
+        <p class="rd-note">Sample data from the sandbox and the 100-case simulated benchmark. Figures are demo data, not live production revenue.</p>
         <script>
           (function () {
             var $=function(i){return document.getElementById(i)};
             var sec=$('recovery-demo'),cp=$('cp'),flow=$('rd-flow').children;
             var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var FAST=[['&#9889;','Webhook Ingested',''],['&#9670;','HMAC Verified',''],['&#9632;','Idempotency Lock','LOCKED'],['&#9733;','AI Diagnosis','95% confidence'],['&#10003;','Policy Check','ALLOWED'],['&#9719;','Action Scheduled','Retry in 45m']];
-            var DEEP=[['&#9673;','Voice Input',''],['&#9889;','Intent Extracted','GST Dispute'],['&#9998;','Mutation Proposal','GSTIN Update'],['&#9670;','Policy Check','ALLOWED'],['&#9636;','Mutation Proposed','Pending CFO Sign-off','am'],['&#9635;','PTP Registered','Fri 11:00 AM']];
+            var sv=function(p){return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+            var FAST=[
+              [sv('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),'Webhook Ingested',''],
+              [sv('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>'),'HMAC Verified',''],
+              [sv('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),'Idempotency Lock','LOCKED'],
+              [sv('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),'AI Diagnosis','95% confidence'],
+              [sv('<polyline points="20 6 9 17 4 12"/>'),'Policy Check','ALLOWED'],
+              [sv('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),'Action Scheduled','Retry in 45m']
+            ];
+            var DEEP=[
+              [sv('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>'),'Voice Input',''],
+              [sv('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),'Intent Extracted','GST Dispute'],
+              [sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),'Mutation Proposal','GSTIN Update'],
+              [sv('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>'),'Cedar Gate','CFO_GATED','am'],
+              [sv('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),'Mutation Held','Pending CFO Sign-off','am'],
+              [sv('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),'PTP Registered','Fri 11:00 AM']
+            ];
             function chain(id,arr,cls){var el=$(id);arr.forEach(function(n){var d=document.createElement('div');d.className='cp-n '+(n[3]||cls);d.innerHTML='<i>'+n[0]+'</i><b>'+n[1]+'</b><span class="'+(n[3]==='am'?'am':'mut')+'">'+n[2]+'</span><span class="mut ts"></span>';el.appendChild(d)});return el.children}
             var fN=chain('ch-fast',FAST,'g'),dN=chain('ch-deep',DEEP,'pu');
             var TR=[['Webhook Received','payment.failed \u2022 pay_HDFC_9A12BC34'],['HMAC Signature Verified','Valid signature'],['Idempotency Lock Acquired','Lock held for this payment'],['AI Diagnosis Completed','GATEWAY_ERROR \u2022 95% confidence'],['Recovery Strategy Selected','Weibull Hazard Retry'],['Policy Engine Check','ALLOWED \u2022 within quiet-hours rule'],['Action Scheduled','Next retry at T+45m']];
@@ -1267,42 +1331,178 @@
             function clock(){return new Date().toLocaleTimeString('en-GB')}
             function reset(){[].forEach.call(fN,function(n){n.classList.remove('on');n.querySelector('.ts').textContent=''});[].forEach.call(dN,function(n){n.classList.remove('on');n.querySelector('.ts').textContent=''});
               [].forEach.call(tlI,function(l){l.classList.remove('on')});$('rec-fast').classList.remove('on');$('gate').classList.remove('on');
-              $('k-yield').textContent='0.0%';$('k-rec').textContent='\u20b90';$('k-risk').textContent='\u20b90';donut(0);setActive('ov');setFlow('');}
+              setActive('ov');setFlow('');}
             function final(){reset();[].forEach.call(fN,function(n){n.classList.add('on')});[].forEach.call(dN,function(n){n.classList.add('on')});[].forEach.call(tlI,function(l){l.classList.add('on')});$('rec-fast').classList.add('on');$('gate').classList.add('on');
               $('k-yield').textContent='77.0%';$('k-rec').textContent='\u20b9'+fmt(415450);$('k-risk').textContent='\u20b9'+fmt(983604);donut(100);setActive('ov');setFlow('ok');}
             var gen=0,running=false;
-            function wait(ms,g){return new Promise(function(r){setTimeout(function(){r(g===gen)},ms)})}
-            async function count(g,ms){var t0=performance.now();while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);
-              $('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+            var paused=false;
+            function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
+            function bfmt(n,k){return k==='i'?String(Math.round(n)):k==='r'?'\u20b9'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)+'% (77/100 Tx)'}
+            function setAll(e){$('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+              [].forEach.call(cp.querySelectorAll('[data-n]'),function(x){x.textContent=bfmt(parseFloat(x.getAttribute('data-n'))*e,x.getAttribute('data-k'))});donut(Math.round(100*e))}
+            async function count(g,ms){var t0=performance.now();setAll(0);while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);setAll(e);
               if(p>=1)break;if(!(await wait(32,g)))return false}return true}
             async function play(g){
               while(g===gen){
-                reset();if(!(await wait(900,g)))return;
-                setFlow('fail');setActive('fast');
-                if(!(await count(g,1400)))return;
-                if(!(await wait(500,g)))return;
+                reset();setFlow('fail');setActive('fast');
+                if(!(await count(g,1800)))return;
+                if(!(await wait(300,g)))return;
                 setFlow('run');
                 for(var i=0;i<6;i++){fN[i].classList.add('on');fN[i].querySelector('.ts').textContent=clock();
                   if(i<TR.length){var li=tlI[i];li.querySelector('.tt').textContent=clock();li.classList.add('on')}
                   if(!(await wait(650,g)))return}
-                tlI[6].querySelector('.tt').textContent=clock();tlI[6].classList.add('on');$('rec-fast').classList.add('on');
+                tlI[6].querySelector('.tt').textContent=clock();tlI[6].classList.add('on');$('rec-fast').classList.add('on');setFlow('ok');
                 if(!(await wait(900,g)))return;
                 setActive('deep');
                 for(var j=0;j<6;j++){dN[j].classList.add('on');dN[j].querySelector('.ts').textContent=clock();if(!(await wait(600,g)))return}
                 $('gate').classList.add('on');
                 if(!(await wait(700,g)))return;
                 setActive('bm');setFlow('ok');
-                var t0=performance.now();while(true){var p=Math.min(1,(performance.now()-t0)/1400);donut(Math.round(100*(1-Math.pow(1-p,3))));if(p>=1)break;if(!(await wait(40,g)))return}
-                if(!(await wait(4500,g)))return;
+                
+                if(!(await wait(3000,g)))return;
               }
             }
-            function start(){if(running)return;running=true;gen++;play(gen)}
-            function stop(){running=false;gen++}
+            function start(){if(hold)return;if(running){paused=false;return}running=true;paused=false;gen++;play(gen)}
+            function pause(){paused=true}
+            function stop(){running=false;paused=false;gen++}
+            /* sidebar views: simulated, labelled sample data only */
+            var B=function(a){return a};
+            var DIST=[['Bank Outage',35,'#2563eb'],['Soft Declines',25,'#f97316'],['Expired Tokens',20,'#a855f7'],['Velocity Spikes',10,'#06b6d4'],['Abandoned 2FA',10,'#eab308']];
+            var VIEWS={
+            'Fast Loop (B2C)':{t:'Fast-Loop: Ingestion & Recovery Engine',s:'Real-time handling of failed payments & subscription mandates',k:[['Scenario','HDFC Timeout 504','Sample scenario'],['Amount','\u20b92,499','Sample payment'],['Retry window','T+45m','Weibull hazard retry'],['Sample confidence','95.4%','Sandbox sample']],
+              c:['Stage','Detail','Result'],r:[['Webhook Ingested','payment.failed \u2022 pay_HDFC_9A12BC34','OK|g'],['HMAC Signature Verified','Valid signature','OK|g'],['Idempotency Lock','Lock held for this payment','LOCKED|bl'],['AI Diagnosis','GATEWAY_ERROR \u2022 95% confidence','OK|g'],['Policy Check','Within quiet-hours rule','ALLOWED|g'],['Action Scheduled','Retry in T+45m','SCHEDULED|am']],
+              side:['bars','Failure types in the 100-case sample',DIST]},
+            'Deep Loop (Voice)':{t:'Deep-Loop: B2B Voice & PTP Engine',s:'Autonomous conversational recovery for high-value invoices',k:[['Invoice','inv_enterprise_998','Sample invoice'],['Value','\u20b985,000','Sample'],['Customer','Acme Enterprise Pvt Ltd','Sample customer'],['Gate','APPROVAL_GATED','Pending CFO sign-off']],
+              c:['Stage','Detail','Result'],r:[['Voice Input','Telugu / Hindi / English objection','HEARD|g'],['Intent Extracted','GST Dispute','OK|g'],['Mutation Proposal','GSTIN Update','PROPOSED|bl'],['Cedar Gate','Invoice above \u20b950,000 gated','CFO_GATED|am'],['Mutation Held','Pending CFO sign-off','GATED|am'],['PTP Registered','Fri 11:00 AM','PENDING|mut']],
+              side:['kv','Financial Governance Gate',[['Rule','Invoices \u2265 \u20b950,000 need CFO sign-off before tax ledger mutation'],['Status','APPROVAL_GATED'],['Mode','Simulated, SAFE_DEMO_MODE']]]},
+            'Bulk Batch CSV':{t:'Bulk Batch CSV',s:'Run many failed payments through the engines in one upload',k:[['Batch size','100','Simulated cases'],['Format','CSV','payment_id, amount, error'],['Mode','Dry run','SAFE_DEMO_MODE'],['Status','Sample','No real upload']],
+              c:['Case','Scenario','Amount','Planned action'],r:[['case_001','HDFC bank timeout 504','\u20b92,499','Weibull retry|g'],['case_002','UPI U16 risk decline','\u20b9799','Cool-off retry|g'],['case_003','Card token expired','\u20b91,299','Token refresh|bl'],['case_004','Velocity spike','\u20b9499','Throttle & retry|am'],['case_005','Abandoned 2FA','\u20b9999','Nudge on WhatsApp|pu'],['case_006','GST invoice dispute','\u20b985,000','CFO gate|am']],
+              side:['bars','Scenario mix',DIST]},
+            'Financial Yield & ROI':{t:'Financial Yield & ROI',s:'Held-out evaluation across 100 simulated Indian payment failure scenarios',k:[['Simulated Tx Rate','77.0%','77/100 Tx, simulated'],['Simulated GMV','\u20b94,15,450.31','Held-out 100 cases'],['At-Risk GMV','\u20b99,83,603.69','Simulated stream'],['Net GMV Recovery','42.24%','77/100 Tx']],
+              c:['Metric','Value'],r:[['Total Transactions Ingested','100'],['Successfully Recovered GMV','\u20b94,15,450.31|g'],['Direct Intervention Cost','\u20b9135.00'],['Human Support Escalations','10|am'],['Double-Deduction Violations','0 (simulated)|g']],
+              side:['bars','Recovered vs unrecovered (of at-risk GMV)',[['Recovered',42.24,'#10b981'],['Unrecovered',57.76,'#334155']]]},
+            'NPCI Switch Radar':{t:'NPCI Switch Radar',s:'Rail-level signals that feed the diagnosis step',k:[['Rails watched','UPI, IMPS, Cards','Sample'],['Signal source','Simulated','No live NPCI feed'],['Sample code','UPI U16','Risk-control decline'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Rail / code','Sample signal','Engine handling'],r:[['UPI U16','Risk-control decline','Cool-off retry|g'],['HDFC 504','Bank timeout','Weibull hazard retry|g'],['Card network','Soft decline','Retry after window|bl'],['Issuer outage','Bank outage pattern','Defer & re-route|am']],
+              side:['bars','Bank Outage vs other causes (100-case sample)',DIST]},
+            'Card Token Lifecycle':{t:'Card Token Lifecycle',s:'Detect expiring or expired tokens before they fail',k:[['Tracked states','4','Active, Expiring, Expired, Refreshed'],['Expired Tokens','20%','Of 100-case sample'],['Action','Token refresh','Simulated'],['Mode','SAFE_DEMO_MODE','No real cards']],
+              c:['Token (sample)','State','Planned action'],r:[['tok_sample_01','Active','Monitor|g'],['tok_sample_02','Expiring','Request refresh|am'],['tok_sample_03','Expired','Token refresh|bl'],['tok_sample_04','Refreshed','Retry payment|g']],
+              side:['bars','Share of failures from expired tokens',[['Expired Tokens',20,'#a855f7'],['Other causes',80,'#334155']]]},
+            'PTP Scheduling Matrix':{t:'PTP Scheduling Matrix',s:'Promise-to-pay slots registered by the voice loop',k:[['Sample slot','Fri 11:00 AM','From Deep-Loop sample'],['Quiet hours','TRAI rule','Respected'],['Clamp','10%','Policy engine'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Invoice','Customer','Promise slot','Status'],r:[['inv_enterprise_998','Acme Enterprise Pvt Ltd','Fri 11:00 AM','Pending CFO sign-off|am'],['inv_sample_02','Sample customer','Mon 10:30 AM','Scheduled|g'],['inv_sample_03','Sample customer','Tue 04:00 PM','Scheduled|g']],
+              side:['kv','Scheduling rules',[['Quiet hours','TRAI quiet-hours rule enforced'],['Window','Within allowed call hours only'],['Gate','\u2265 \u20b950,000 needs CFO sign-off']]]},
+            'Policy Guardrails':{t:'Policy Guardrails',s:'Cedar policy checks that run before any action',k:[['Policy engine','Cedar','cedarpy Rust'],['Rules loaded','7','5 permit, 2 forbid'],['Max attempts','3','Per payment'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Guardrail','What it does','Result'],r:[['TRAI quiet hours','Blocks contact outside allowed hours','ALLOWED|g'],['10% clamp','Caps adjustment per action','ALLOWED|g'],['Max attempts 3/3','Stops endless retries','ALLOWED|g'],['Idempotency lock','No double charge on one payment','LOCKED|bl'],['CFO sign-off \u2265 \u20b950,000','Holds tax-ledger mutations','GATED|am']],
+              side:['kv','Policy result',[['Last decision','ALLOWED'],['Reason','Within quiet-hours rule + 10% clamp'],['Source','cedarpy Rust evaluator']]]},
+            'Red-Team Attack Lab':{t:'Red-Team Attack Lab',s:'Simulated attacks against the recovery engines',k:[['Attacks shown','5','Simulated'],['Blocked','5','In this sample'],['Mode','Sandbox','No real systems'],['Status','Demo','SAFE_DEMO_MODE']],
+              c:['Simulated attack','Defence','Result'],r:[['Replay the same webhook','Idempotency lock','BLOCKED|rd'],['Forged webhook signature','HMAC verification','REJECTED|rd'],['Prompt injection in voice objection','Intent allow-list','IGNORED|rd'],['Retry beyond limit','Max attempts 3/3','BLOCKED|rd'],['Skip CFO sign-off','Governance gate','GATED|am']],
+              side:['kv','Note',[['Scope','Sample scenarios only'],['Data','No real customer data'],['Mode','Simulated, SAFE_DEMO_MODE']]]},
+            'Immutable Audit Ledger':{t:'Immutable Audit Ledger',s:'Append-only record of every decision',k:[['Entries shown','6','Sample trace'],['Ledger type','Append-only','Hash-chained'],['Trace','tr_sample','Simulated trace'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['#','Event','Hash (sample)'],r:[['1','Webhook Received','9f3a\u20261c|mut'],['2','HMAC Signature Verified','b71d\u20260e|mut'],['3','Idempotency Lock Acquired','4c02\u2026a9|mut'],['4','AI Diagnosis Completed','e5a8\u202677|mut'],['5','Recovery Strategy Selected','12bf\u202665|mut'],['6','Action Scheduled','a0d4\u2026f3|mut']],
+              side:['kv','Why it matters',[['Tamper-evident','Each entry links to the one before'],['Replayable','Any decision can be re-checked'],['Hashes','Sample values, not real']]]},
+            '100-Case Benchmark':{t:'100-Case Benchmark',s:'Held-out empirical evaluation across 100 diverse Indian payment failure scenarios',k:[['Total Transactions','100','Simulated'],['Net GMV Recovery','42.24%','77/100 Tx'],['Recovered GMV','\u20b94,15,450.31','Held-out'],['Escalations','10','Human support']],
+              c:['Metric','Value'],r:[['Total At-Risk GMV','\u20b99,83,603.69'],['Safety Suppressions','0'],['TRAI Quiet-Hour Violations','0 (simulated)|g'],['Double-Deduction Violations','0 (simulated)|g'],['Mean Processing Latency','0.33ms|bl']],
+              side:['bars','Failure Type Distribution (100 calibrated cases)',DIST]},
+            'AI Evaluation Suite':{t:'AI Evaluation Suite',s:'Ragas-style checks on the diagnosis and voice answers',k:[['Framework','Ragas','Planned checks'],['Measured now','None','Not run in this demo'],['Model','diagnostic-ensemble-v2.1','Sample label'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Check','Value','Status'],r:[['Faithfulness','n/a','Not measured|mut'],['Answer relevancy','n/a','Not measured|mut'],['Context precision','n/a','Not measured|mut'],['Policy adherence','0 violations (simulated)','Sample|g']],
+              side:['kv','Honest note',[['Scores','Not published until measured'],['Source','Nothing invented for this demo']]]},
+            'Weibull Analytics':{t:'Weibull Analytics',s:'Hazard-based retry timing',k:[['Strategy','WEIBULL_HAZARD_RETRY','Sample strategy'],['Retry window','T+45m','Sample'],['Max attempts','3 / 3','Policy'],['Curve','Illustrative','Not real data']],
+              c:['Attempt','Timing','Reason'],r:[['1','T+45m','Peak recovery window|g'],['2','Next allowed window','Respect quiet hours|bl'],['3','Final window','Max attempts reached|am']],
+              side:['curve','Illustrative hazard curve (not measured data)']},
+            'Control Plane Config':{t:'Control Plane Config',s:'Settings the demo runs with',k:[['Mode','Simulated','SAFE_DEMO_MODE on'],['Policy engine','Cedar','cedarpy Rust'],['Max attempts','3','Per payment'],['CFO gate','\u2265 \u20b950,000','Sample rule']],
+              c:['Setting','Value'],r:[['SAFE_DEMO_MODE','true|g'],['Quiet hours','TRAI rule'],['Adjustment clamp','10%'],['CFO sign-off threshold','\u20b950,000'],['Diagnostic model','diagnostic-ensemble-v2.1']],
+              side:['kv','Read-only in the demo',[['Edit','Disabled in simulated mode'],['Live systems','Not connected']]]},
+            'Structured Event Logs':{t:'Structured Event Logs',s:'Machine-readable events behind the Decision Trace',k:[['Format','JSON lines','Sample'],['Trace','tr_sample','Simulated'],['Events','6','This run'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Level','Event','Fields'],r:[['INFO','webhook.received','payment=pay_HDFC_9A12BC34|g'],['INFO','signature.verified','valid=true|g'],['INFO','idempotency.locked','key=merchant_123:pay_9A12BC34|bl'],['INFO','diagnosis.completed','class=TRANSIENT_GATEWAY conf=0.95|g'],['INFO','policy.checked','result=ALLOWED|g'],['INFO','action.scheduled','retry=T+45m|am']],
+              side:['kv','Log notes',[['Source','Sample events from the sandbox trace'],['Customer data','None']]]},
+            'Security & SRE Alerts':{t:'Security & SRE Alerts',s:'Open items needing attention (sample)',k:[['Open alerts','2','Simulated'],['Critical','0','None in sample'],['Mode','SAFE_DEMO_MODE','Simulated'],['Source','Sandbox','No live monitoring']],
+              c:['Severity','Alert','State'],r:[['Medium','Replay attempt blocked by idempotency lock','BLOCKED|bl'],['Medium','CFO sign-off pending on inv_enterprise_998','OPEN|am']],
+              side:['kv','Note',[['Alerts','Samples for the demo, not live incidents']]]},
+            'Playbook & Video Docs':{t:'Playbook & Video Docs',s:'Runbooks for the two recovery loops',k:[['Runbooks','4','Titles only'],['Videos','None','Not embedded'],['Status','Sample','Simulated'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Playbook','Covers'],r:[['Failed-payment recovery','Fast-Loop stages and retry rules'],['GST invoice dispute','Voice loop and CFO sign-off'],['Quiet hours & clamps','Policy guardrails'],['Incident response','Alerts and audit ledger']],
+              side:['kv','About these docs',[['Content','Short outlines for the demo'],['Links','Not connected in simulated mode']]]}
+            };
+            var vEl=$('cp-view'),bodyEl=sec.querySelector('.cp-body:not(.cp-view)'),hold=false;
+            function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+            function cell(v){var p=String(v).split('|');return p[1]?'<span class="'+p[1]+'">'+esc(p[0])+'</span>':esc(p[0])}
+            function sideHtml(sd){var h='<div class="cp-card cpv-a" style="--i:5"><h4>'+esc(sd[1])+'</h4>';
+              if(sd[0]==='bars'){sd[2].forEach(function(b){h+='<div class="cpv-bar"><span>'+esc(b[0])+'</span><div><i data-w="'+b[1]+'" style="background:'+b[2]+'"></i></div><em>'+b[1]+'%</em></div>'})}
+              else if(sd[0]==='kv'){sd[2].forEach(function(x){h+='<div class="cpv-kv"><span class="mut">'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'})}
+              else{h+='<svg viewBox="0 0 300 130" class="cpv-svg"><path d="M10 120 H290 M10 10 V120" stroke="#1a2740" fill="none"/><path class="cpv-curve" d="M10 110 C60 100 90 30 140 28 C190 26 220 80 290 60" fill="none" stroke="#38bdf8" stroke-width="2.5" pathLength="1"/><circle class="cpv-dot" cx="140" cy="28" r="4" fill="#fbbf24"/><text x="146" y="22" fill="#94a3b8" font-size="9">T+45m</text></svg>'}
+              return h+'</div>'}
+            var NUM=/(?<![A-Za-z_\d.:+\u2026])\d[\d,]*(?:\.\d+)?(?![A-Za-z_\d:\u2026])/g;
+            function animNums(root){if(reduce)return;var nodes=[];[].forEach.call(root.querySelectorAll('.cpv-k strong,.cpv-t td,.cpv-bar em,.cpv-kv b'),function(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);var n;while((n=w.nextNode())){NUM.lastIndex=0;if(NUM.test(n.nodeValue))nodes.push([n,n.nodeValue])}});
+              if(!nodes.length)return;var t0=performance.now(),D=1300;
+              (function step(){var p=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-p,3);
+                nodes.forEach(function(x){if(!x[0].parentNode)return;x[0].nodeValue=x[1].replace(NUM,function(m){var d=(m.split('.')[1]||'').length,v=parseFloat(m.replace(/,/g,''))*e;return m.indexOf(',')>-1?v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}):v.toFixed(d)})});
+                if(p<1&&!vEl.hidden)requestAnimationFrame(step);else nodes.forEach(function(x){if(x[0].parentNode)x[0].nodeValue=x[1]})})()}
+            /* light interactions per view: vanilla JS, simulated only */
+            var sl=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+            var STAT={'OK':'g','LOCKED':'bl','ALLOWED':'g','SCHEDULED':'am','HEARD':'g','PROPOSED':'bl','GATED':'am','PENDING':'mut','BLOCKED':'rd','REJECTED':'rd','IGNORED':'rd'};
+            function mkAPI(root,tok){var A={root:root,
+              rows:function(){return [].slice.call(root.querySelectorAll('tbody tr:not(.cpv-x)'))},
+              set:function(tr,i,t){tr.cells[i].innerHTML=cell(t)},
+              hot:function(tr){[].forEach.call(root.querySelectorAll('tbody tr.hot'),function(r){r.classList.remove('hot')});if(tr)tr.classList.add('hot')},
+              live:function(){return tok===vEl._tok&&!vEl.hidden},
+              toast:function(m,c){var t=root.querySelector('.cpv-toast');t.className='cpv-toast on '+(c||'g');t.textContent=m;clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},4200)},
+              btn:function(l,fn,sec){var b=document.createElement('button');b.type='button';b.className='cpv-btn'+(sec?' sec':'');b.textContent=l;b.onclick=function(){if(b.disabled)return;b.disabled=true;Promise.resolve(fn(b)).then(function(){b.disabled=false},function(){b.disabled=false})};root.querySelector('.cpv-acts').insertBefore(b,root.querySelector('.cpv-toast'));return b},
+              seq:async function(list,fn,ms){for(var i=0;i<list.length;i++){await sl(ms);if(!A.live())return false;fn(list[i],i)}return true},
+              add:function(cells,top){var tb=root.querySelector('tbody'),tr=document.createElement('tr');tr.className='cpv-new hot';tr.innerHTML=cells.map(function(c){return '<td>'+cell(c)+'</td>'}).join('');top?tb.insertBefore(tr,tb.firstChild):tb.appendChild(tr);return tr},
+              kpi:function(i,t){var e=root.querySelectorAll('.cpv-k strong')[i];if(e)e.textContent=t}};return A}
+            function runSteps(A,col,res,ms,pre,done,dc){var rows=A.rows();rows.forEach(function(r){A.set(r,col,pre||'queued|mut')});
+              return A.seq(rows,function(tr,i){A.hot(tr);A.set(tr,col,res[i])},ms).then(function(ok){A.hot(null);if(ok)A.toast(done,dc)})}
+            var HOOK={
+            'Fast Loop (B2C)':function(A){A.btn('Ingest sample webhook',function(){return runSteps(A,2,['OK|g','OK|g','LOCKED|bl','OK|g','ALLOWED|g','SCHEDULED|am'],620,'waiting|mut','Done: retry scheduled at T+45m (simulated)')})},
+            'Deep Loop (Voice)':function(A){var run=A.btn('Run voice turn',function(){return runSteps(A,2,['HEARD|g','OK|g','PROPOSED|bl','CFO_GATED|am','GATED|am','PENDING|mut'],620,'waiting|mut','Mutation held for CFO sign-off (simulated)','am')});
+              A.btn('CFO approve (sim)',function(){var r=A.rows();A.set(r[4],2,'APPROVED|g');A.set(r[5],2,'REGISTERED|g');A.kpi(3,'APPROVED');A.hot(r[4]);A.toast('Approved in the demo: PTP registered Fri 11:00 AM (simulated)')},true)},
+            'Bulk Batch CSV':function(A){A.btn('Run dry batch',function(){var r=A.rows(),o=r.map(function(x){return x.cells[3].textContent});A.kpi(3,'Running');
+              return A.seq(r,function(tr,i){A.hot(tr);A.set(tr,3,'running...|bl')},0).then(function(){return A.seq(r,function(tr,i){A.set(tr,3,o[i]+' (done)|g')},450)}).then(function(ok){A.hot(null);if(ok){A.kpi(3,'Done');A.toast('6 of 6 processed. Dry run, nothing sent.')}})})},
+            'Financial Yield & ROI':function(A){A.btn('Replay 100-case run',function(){renderView('Financial Yield & ROI')})},
+            '100-Case Benchmark':function(A){A.btn('Re-run benchmark',function(){renderView('100-Case Benchmark')})},
+            'NPCI Switch Radar':function(A){var P=[['Issuer 5xx','Bank outage pattern','Defer & re-route|am'],['UPI U30','Beneficiary bank slow','Backoff retry|g'],['3DS failure','Auth challenge failed','Offer alternate rail|bl'],['UPI U16','Risk-control decline','Cool-off retry|g']],n=0;
+              A.btn('Inject sample signal',function(){var p=P[n++%P.length];A.hot(null);A.add(p,true);A.toast('Signal "'+p[0]+'" diagnosed and routed (simulated)')})},
+            'Card Token Lifecycle':function(A){var ST=['Active','Expiring','Expired','Refreshed'],AC={'Active':'Monitor|g','Expiring':'Request refresh|am','Expired':'Token refresh|bl','Refreshed':'Retry payment|g'},CL={'Active':'g','Expiring':'am','Expired':'rd','Refreshed':'bl'};
+              A.btn('Advance lifecycle',function(){var r=A.rows();return A.seq(r,function(tr){var s=ST[(ST.indexOf(tr.cells[1].textContent.trim())+1)%4];A.hot(tr);A.set(tr,1,s+'|'+CL[s]);A.set(tr,2,AC[s])},380).then(function(ok){A.hot(null);if(ok)A.toast('Each sample token moved one step (simulated)')})})},
+            'PTP Scheduling Matrix':function(A){var S=['Wed 03:30 PM','Thu 11:15 AM','Fri 05:00 PM'],n=0;
+              A.btn('Register promise',function(){var k=A.rows().length+1;A.hot(null);A.add(['inv_sample_0'+k,'Sample customer',S[n++%3],'Scheduled|g']);A.toast('Promise registered inside allowed call hours (simulated)')})},
+            'Policy Guardrails':function(A){A.btn('Test sample action',function(){return runSteps(A,2,['ALLOWED|g','ALLOWED|g','ALLOWED|g','LOCKED|bl','GATED|am'],560,'queued|mut','Action allowed with 1 gate: CFO sign-off (simulated)','am')})},
+            'Red-Team Attack Lab':function(A){A.btn('Launch attacks',function(){return runSteps(A,2,['BLOCKED|rd','REJECTED|rd','IGNORED|rd','BLOCKED|rd','GATED|am'],560,'attacking...|mut','All 5 stopped by guardrails (simulated)')})},
+            'Immutable Audit Ledger':function(A){A.btn('Append entry',function(){var n=A.rows().length+1,h=Math.random().toString(16).slice(2,6)+'\u2026'+Math.random().toString(16).slice(2,4);A.hot(null);A.add([String(n),['Retry Executed (sample)','Payment Recovered (sample)','Decision Logged (sample)'][n%3],h+'|mut']);A.kpi(0,String(n));A.toast('Entry '+n+' appended, linked to entry '+(n-1)+' (sample hash)')})},
+            'AI Evaluation Suite':function(A){A.btn('Run eval',function(){var r=A.rows();return A.seq(r,function(tr){A.hot(tr)},380).then(function(){A.hot(null);A.toast('Not run: this demo shows no scores until they are measured','am')})})},
+            'Weibull Analytics':function(A){var w=document.createElement('label');w.className='cpv-rng';w.innerHTML='<span>Retry at <b>T+45m</b></span><input type="range" min="15" max="120" step="5" value="45">';var root=A.root;root.querySelector('.cpv-acts').insertBefore(w,root.querySelector('.cpv-toast'));
+              var inp=w.querySelector('input'),pa=root.querySelector('.cpv-curve'),dot=root.querySelector('.cpv-dot'),tx=root.querySelector('.cpv-svg text');
+              inp.oninput=function(){var m=+inp.value,f=(m-15)/105,pt=pa.getPointAtLength(f*pa.getTotalLength());dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);tx.setAttribute('x',Math.min(pt.x+6,262));tx.setAttribute('y',pt.y-7);tx.textContent='T+'+m+'m';w.querySelector('b').textContent='T+'+m+'m';A.kpi(1,'T+'+m+'m');var r=A.rows();r[0].cells[1].textContent='T+'+m+'m'}},
+            'Control Plane Config':function(A){var c=0;A.btn('Clamp 10% / 5%',function(){var r=A.rows();c^=1;r[2].cells[1].textContent=c?'5%':'10%';A.hot(r[2]);A.toast('Clamp set to '+(c?'5%':'10%')+' in the simulation only')});
+              A.btn('Try disabling SAFE_DEMO_MODE',function(){var r=A.rows();A.hot(r[0]);r[0].classList.add('shake');setTimeout(function(){r[0].classList.remove('shake')},500);A.toast('Locked on: SAFE_DEMO_MODE cannot be turned off here','am')},true)},
+            'Structured Event Logs':function(A){var P=[['INFO','retry.executed','attempt=1 window=T+45m|g'],['INFO','payment.recovered','amount=2499 sim=true|g'],['WARN','quiet_hours.deferred','next_window=09:00|am'],['INFO','audit.appended','entry=sample|bl'],['INFO','webhook.received','payment=pay_HDFC_9A12BC34|g']],n=0,on=true;
+              var b=A.btn('Pause stream',function(){on=!on;b.textContent=on?'Pause stream':'Resume stream'},true);
+              vEl._iv=setInterval(function(){if(!A.live()){clearInterval(vEl._iv);return}if(!on)return;var tb=vEl.querySelector('tbody');var p=P[n++%P.length];A.add([p[0],p[1],p[2]],false);A.hot(tb.lastChild);while(tb.rows.length>9)tb.deleteRow(0)},1400)},
+            'Security & SRE Alerts':function(A){A.btn('Acknowledge next',function(){var r=A.rows().filter(function(x){return /OPEN|BLOCKED/.test(x.cells[2].textContent)});if(!r.length){A.toast('Nothing left to acknowledge','am');return}A.set(r[0],2,'ACKNOWLEDGED|g');A.hot(r[0]);var bd=document.querySelector('#cp .cp-tg[data-al]');var left=A.rows().filter(function(x){return !/ACK/.test(x.cells[2].textContent)}).length;A.kpi(0,String(left));if(bd){bd.textContent=left;bd.style.display=left?'':'none'}A.toast('Acknowledged (simulated). '+left+' open.')})},
+            'Playbook & Video Docs':function(A){var D={'Failed-payment recovery':'1 Ingest the failed payment. 2 Verify signature. 3 Lock idempotency. 4 Diagnose. 5 Check policy. 6 Schedule the retry.','GST invoice dispute':'1 Capture the objection. 2 Extract intent. 3 Propose the GSTIN update. 4 Hold for CFO sign-off. 5 Register the promise to pay.','Quiet hours & clamps':'Contact only in allowed hours. Cap any adjustment at the clamp. Defer to the next window.','Incident response':'Check alerts. Confirm the audit ledger entry. Acknowledge. Review the decision trace.'};
+              function tog(tr){var nx=tr.nextSibling;if(nx&&nx.classList.contains('cpv-x')){nx.remove();return}var x=document.createElement('tr');x.className='cpv-x';x.innerHTML='<td colspan="2" class="mut">'+esc(D[tr.cells[0].textContent])+' (outline only)</td>';tr.parentNode.insertBefore(x,tr.nextSibling)}
+              A.rows().forEach(function(tr){tr.style.cursor='pointer';tr.onclick=function(){tog(tr)}});A.btn('Expand all',function(){A.rows().forEach(function(tr){var nx=tr.nextSibling;if(!(nx&&nx.classList.contains('cpv-x')))tog(tr)})})}
+            };
+            function renderView(label){var v=VIEWS[label];if(!v)return;
+              var h='<div class="cpv-head cpv-a" style="--i:0"><div><h3>'+esc(v.t)+'</h3><p class="mut">'+esc(v.s)+'</p></div><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div><div class="cpv-acts cpv-a" style="--i:1"><span class="cpv-toast"></span></div><div class="cp-kpis cpv-k">';
+              v.k.forEach(function(k,i){h+='<div class="cp-k cpv-a" style="--i:'+(i+1)+'"><small class="mut">'+esc(k[0])+'</small><strong>'+esc(k[1])+'</strong><em class="mut">'+esc(k[2])+'</em></div>'});
+              h+='</div><div class="cp-two cpv-two"><div class="cp-card cpv-a" style="--i:4"><h4>'+esc(v.t.split(':')[0])+' details</h4><table class="cpv-t"><thead><tr>'+v.c.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
+              v.r.forEach(function(r,i){h+='<tr class="cpv-a" style="--i:'+(5+i)+'">'+r.map(function(c){return '<td>'+cell(c)+'</td>'}).join('')+'</tr>'});
+              h+='</tbody></table></div>'+sideHtml(v.side)+'</div>';
+              clearInterval(vEl._iv);vEl._tok=(vEl._tok||0)+1;vEl.innerHTML=h;vEl.scrollTop=0;animNums(vEl);buildActs(label);
+              requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(vEl.querySelectorAll('.cpv-bar i'),function(i){i.style.width=i.getAttribute('data-w')+'%'});vEl.classList.add('go')})})}
+            function buildActs(label){var A=mkAPI(vEl,vEl._tok);var f=HOOK[label];if(f)f(A);
+              [].forEach.call(vEl.querySelectorAll('th'),function(th,ci){th.style.cursor='pointer';th.title='Sort';var asc=1;th.onclick=function(){var tb=vEl.querySelector('tbody'),rs=[].slice.call(tb.rows).filter(function(r){return !r.classList.contains('cpv-x')});
+                rs.sort(function(a,b){var x=a.cells[ci].textContent.trim(),y=b.cells[ci].textContent.trim(),nx=parseFloat(x.replace(/[^\d.]/g,'')),ny=parseFloat(y.replace(/[^\d.]/g,''));return (isNaN(nx)||isNaN(ny)?x.localeCompare(y):nx-ny)*asc});asc=-asc;rs.forEach(function(r){tb.appendChild(r)})}})}
+            function showView(label,el){var cr=$('cp-crumb');if(cr)cr.textContent=label;
+              if(label==='Overview'){hold=false;vEl.hidden=true;bodyEl.hidden=false;sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.remove('on')});
+                if(reduce){final();}else{reset();stop();start();}return;}
+              hold=true;stop();bodyEl.hidden=true;vEl.hidden=false;vEl.classList.remove('go');
+              sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.toggle('on',e===el)});setFlow('');renderView(label)}
+            sec.querySelectorAll('.cp-it').forEach(function(el){var lb=el.querySelector('.cp-l');var label=(lb||el).textContent.trim();el.style.cursor='pointer';el.addEventListener('click',function(){showView(label,el)})});
             if(reduce||!('IntersectionObserver' in window)){final();sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
-            reset();
+            final();
             var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
             sec.querySelectorAll('.rd-reveal').forEach(function(e){io.observe(e)});
-            new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():stop()})},{threshold:0.25}).observe(cp);
+            new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():pause()})},{threshold:0.1}).observe(cp);
           })();
         </script>
       </section>
