@@ -100,6 +100,60 @@ html.dark .text-emerald-500\/70,
 .dark .text-emerald-500\/70 { color: #34d399 !important; }
 html.dark .text-sky-500\/70,
 .dark .text-sky-500\/70 { color: #38bdf8 !important; }
+
+/* Demo Studio Interactive Tours & Benchmarks Cards (Dark + Light High-Contrast) */
+.scenario-action-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+.scenario-action-card:hover { background-color: #eff6ff !important; border-color: #0284c7 !important; }
+.scenario-action-card:active { transform: scale(0.98); }
+html.dark .scenario-action-card,
+.dark .scenario-action-card {
+  background-color: #081224 !important;
+  border: 1px solid #1e3a6a !important;
+  color: #f1f5f9 !important;
+}
+html.dark .scenario-action-card:hover,
+.dark .scenario-action-card:hover { background-color: #0f213d !important; border-color: #38bdf8 !important; }
+.scenario-action-title { font-weight: 700; font-size: 12px; color: #0f172a; }
+html.dark .scenario-action-title, .dark .scenario-action-title { color: #f8fafc !important; }
+.scenario-action-desc { font-size: 10.5px; line-height: 1.35; margin-top: 2px; color: #475569; }
+html.dark .scenario-action-desc, .dark .scenario-action-desc { color: #cbd5e1 !important; }
+.scenario-action-icon {
+  width: 2rem; height: 2rem; border-radius: 0.5rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background-color: #ffffff; border: 1px solid #cbd5e1; color: #0369a1;
+}
+.scenario-action-icon--emerald { color: #047857; }
+html.dark .scenario-action-icon, .dark .scenario-action-icon {
+  background-color: #0c1f3a !important; border-color: #1e3a6a !important; color: #38bdf8 !important;
+}
+html.dark .scenario-action-icon--emerald, .dark .scenario-action-icon--emerald { color: #34d399 !important; }
+.scenario-pill-sky {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+  background-color: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1;
+}
+html.dark .scenario-pill-sky, .dark .scenario-pill-sky {
+  background-color: #0c2942 !important; border-color: #1e4b75 !important; color: #7dd3fc !important;
+}
+.scenario-pill-emerald {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+  background-color: #d1fae5; border: 1px solid #a7f3d0; color: #065f46;
+}
+html.dark .scenario-pill-emerald, .dark .scenario-pill-emerald {
+  background-color: #063b2c !important; border-color: #0e5a44 !important; color: #6ee7b7 !important;
+}
 html:not(.dark) body .dark\:text-slate-400.text-slate-500 { color: #475569 !important; }
 html.light #landing-gateway-container .text-slate-500.dark\:text-slate-400,
 html:not(.dark) #landing-gateway-container .text-slate-500.dark\:text-slate-400 { color: #475569 !important; }
