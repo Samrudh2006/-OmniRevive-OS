@@ -797,7 +797,7 @@
         }
       }
 
-      #product-view,
+      #recovery-demo,
       #showcase-constellation,
       #showcase-cedar-security,
       #showcase-decision-trail,
@@ -1085,17 +1085,69 @@
         </div>
       </section>
 
-      <section id="product-view" class="px-4 sm:px-8 pt-12 sm:pt-16 mt-8 sm:mt-12 pb-12 max-w-6xl mx-auto w-full">
-        <figure class="space-y-3">
-          <picture>
-            <source srcset="/assets/product_control_plane.webp?v=3.5" type="image/webp"><img
-              src="/assets/product_control_plane.jpg?v=3.5" width="1400" height="1250" loading="lazy" decoding="async"
-              alt="OmniRevive-OS control plane overview: live yield, recovered GMV, fast-loop and deep-loop engines, decision trace"
-              class="w-full h-auto rounded-xl border border-slate-800">
-          </picture>
-          <figcaption class="text-sm text-slate-500 dark:text-slate-400">Control plane running on the built-in simulated
-            payment stream. Figures on screen are demo data, not production measurements.</figcaption>
-        </figure>
+      <section id="recovery-demo" class="rd-section scroll-mt-24 px-4 sm:px-8 pt-12 sm:pt-16 mt-8 sm:mt-12 pb-12 max-w-6xl mx-auto w-full">
+        <style>
+          .rd-head h2{font-size:1.875rem;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+          .rd-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.5rem 0 1.75rem;padding:0;list-style:none}
+          .rd-flow li{position:relative;padding:.9rem 1rem;border-radius:.9rem;border:1px solid rgba(100,116,139,.35);font-size:.8rem;font-weight:700}
+          .rd-flow li span{display:block;font-weight:500;font-size:.72rem;opacity:.75;margin-top:.15rem}
+          .rd-flow li:nth-child(1){border-color:rgba(244,63,94,.5)}
+          .rd-flow li:nth-child(3){border-color:rgba(16,185,129,.55)}
+          .rd-clips{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
+          .rd-clip{margin:0}
+          .rd-clip video{width:100%;height:auto;display:block;border-radius:.9rem;border:1px solid rgba(100,116,139,.4);background:#030712;aspect-ratio:1120/700}
+          .rd-clip figcaption{font-size:.8rem;margin-top:.55rem;opacity:.8}
+          .rd-clip b{display:block;font-size:.9rem;opacity:1}
+          .rd-note{font-size:.75rem;opacity:.7;margin-top:1rem}
+          @media (max-width:760px){.rd-clips{grid-template-columns:1fr}.rd-flow{grid-template-columns:1fr}}
+          .rd-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0ms)}
+          .rd-reveal.rd-in{opacity:1;transform:none}
+          .rd-flow li,.rd-clip video{transition:transform .25s ease,box-shadow .25s ease}
+          .rd-flow li:hover,.rd-clip:hover video{transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(14,165,233,.45)}
+          @media (prefers-reduced-motion:reduce){.rd-reveal{opacity:1;transform:none;transition:none}.rd-flow li:hover,.rd-clip:hover video{transform:none}}
+        </style>
+        <div class="rd-head space-y-2 max-w-3xl rd-reveal">
+          <div class="eyebrow text-xs font-bold uppercase tracking-wider">Watch it run</div>
+          <h2 class="text-[#0c2340] dark:text-white">Watch a failed payment recover</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Two short screen recordings of the sandbox below, captured from this page. Same simulated data, nothing is sent to a bank or a customer.</p>
+        </div>
+        <ol class="rd-flow" aria-label="Recovery flow">
+          <li class="rd-reveal" style="--d:80ms">1. Payment fails<span>Gateway timeout or declined</span></li>
+          <li class="rd-reveal" style="--d:160ms">2. Five stages run<span>Ingest, lock, retry timing, policy check, dispatch</span></li>
+          <li class="rd-reveal" style="--d:240ms">3. Recovery sent<span>Simulated in SAFE_DEMO_MODE</span></li>
+        </ol>
+        <div class="rd-clips">
+          <figure class="rd-clip rd-reveal" style="--d:120ms">
+            <video muted loop playsinline preload="none" poster="/assets/demo/sandbox-poster.jpg?v=1" aria-label="Screen recording of the sandbox running an HDFC timeout and a UPI U16 failure through the five stages" disablepictureinpicture disableremoteplayback data-rd-video>
+              <source src="/assets/demo/sandbox.webm?v=1" type="video/webm"><source src="/assets/demo/sandbox.mp4?v=1" type="video/mp4">
+            </video>
+            <figcaption><b>Sandbox: HDFC timeout, then UPI U16</b>Run the simulation and the five stages light up in order. Simulated demo, SAFE_DEMO_MODE.</figcaption>
+          </figure>
+          <figure class="rd-clip rd-reveal" style="--d:200ms">
+            <video muted loop playsinline preload="none" poster="/assets/demo/cedar-poster.jpg?v=1" aria-label="Screen recording of the Cedar policy playground returning an allow and then a deny" disablepictureinpicture disableremoteplayback data-rd-video>
+              <source src="/assets/demo/cedar.webm?v=1" type="video/webm"><source src="/assets/demo/cedar.mp4?v=1" type="video/mp4">
+            </video>
+            <figcaption><b>Cedar policy: allow, then deny</b>The same policy check run twice with different inputs. Simulated demo, SAFE_DEMO_MODE.</figcaption>
+          </figure>
+        </div>
+        <p class="rd-note">Recorded on the built-in simulated payment stream. Figures on screen are demo data, not production measurements.</p>
+        <script>
+          (function () {
+            var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var sec = document.getElementById('recovery-demo');
+            var vids = sec.querySelectorAll('[data-rd-video]');
+            if (reduce) { vids.forEach(function (v) { v.controls = true; }); return; }
+            if (!('IntersectionObserver' in window)) { sec.querySelectorAll('.rd-reveal').forEach(function (e) { e.classList.add('rd-in'); }); return; }
+            var io = new IntersectionObserver(function (es) {
+              es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rd-in'); io.unobserve(e.target); } });
+            }, { threshold: 0.15 });
+            sec.querySelectorAll('.rd-reveal').forEach(function (e) { io.observe(e); });
+            var vo = new IntersectionObserver(function (es) {
+              es.forEach(function (e) { var v = e.target; if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); } });
+            }, { threshold: 0.4 });
+            vids.forEach(function (v) { vo.observe(v); });
+          })();
+        </script>
       </section>
 
       <!-- =========================================================================
@@ -7607,6 +7659,21 @@ forbid (
         window.addEventListener("keydown", function () { window.__loadMainModule(); }, { once: true, passive: true });
         setTimeout(function () { window.__loadMainModule(); }, 12000);
       </script>
+<style>
+  html.sr-ready .sr-item{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  html.sr-ready .sr-item.sr-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){html.sr-ready .sr-item{opacity:1;transform:none;transition:none}}
+</style>
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  var items=document.querySelectorAll('#showcase-constellation,#showcase-cedar-security,#showcase-decision-trail,#showcase-sandbox,#showcase-voice-studio,#showcase-workspace');
+  if(!items.length)return;
+  document.documentElement.classList.add('sr-ready');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('sr-in');io.unobserve(e.target);}});},{threshold:0.08});
+  items.forEach(function(el){el.classList.add('sr-item');io.observe(el);});
+})();
+</script>
 </body>
 
 </html>
