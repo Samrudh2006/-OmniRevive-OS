@@ -35,6 +35,9 @@ class Settings(BaseSettings):
 
     # Security & Execution Modes
     SAFE_DEMO_MODE: bool = True
+    # Controls exposure of experimental research & streaming showcase routers/routes.
+    # None defaults to enabled when SAFE_DEMO_MODE=True and disabled when SAFE_DEMO_MODE=False.
+    EXPOSE_EXPERIMENTAL_RESEARCH_ROUTES: Optional[bool] = None
     # No built-in default secret: set API_AUTH_KEY / CFO_AUTH_KEY in the environment.
     # Without them a random per-process key is generated, so nothing is guessable from the repo.
     API_AUTH_KEY: str = secrets.token_urlsafe(32)
@@ -67,6 +70,13 @@ class Settings(BaseSettings):
     ENABLE_TRAI_COMPLIANCE: bool = True
     TRAI_QUIET_START_HOUR_IST: int = 21 # 9:00 PM IST
     TRAI_QUIET_END_HOUR_IST: int = 9   # 9:00 AM IST
+
+    @property
+    def experimental_research_routes_enabled(self) -> bool:
+        """Return whether experimental research and streaming showcase routes should be exposed."""
+        if self.EXPOSE_EXPERIMENTAL_RESEARCH_ROUTES is not None:
+            return bool(self.EXPOSE_EXPERIMENTAL_RESEARCH_ROUTES)
+        return bool(self.SAFE_DEMO_MODE)
 
     def validate_production_readiness(self) -> list[str]:
         """Returns a list of warnings/blockers if running outside SAFE_DEMO_MODE."""
