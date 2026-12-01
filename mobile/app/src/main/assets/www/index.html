@@ -1338,7 +1338,7 @@
             var paused=false;
             function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
             function bfmt(n,k){return k==='i'?String(Math.round(n)):k==='r'?'\u20b9'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)+'% (77/100 Tx)'}
-            function setAll(e){$('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+            function setAll(e){var f=e>=1?1:Math.min(e,.99999);$('k-yield').textContent=(Math.floor(77*f*10)/10).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(Math.floor(415450*f));$('k-risk').textContent='\u20b9'+fmt(Math.floor(983604*f));
               [].forEach.call(cp.querySelectorAll('[data-n]'),function(x){x.textContent=bfmt(parseFloat(x.getAttribute('data-n'))*e,x.getAttribute('data-k'))});donut(Math.round(100*e))}
             async function count(g,ms){var t0=performance.now();setAll(0);while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);setAll(e);
               if(p>=1)break;if(!(await wait(32,g)))return false}return true}
@@ -1360,6 +1360,7 @@
                 setActive('bm');setFlow('ok');
                 
                 if(!(await wait(3000,g)))return;
+                if(tourOn&&!manual){tourTok++;runTour(0,tourTok);return}
               }
             }
             function start(){if(hold)return;if(running){paused=false;return}running=true;paused=false;gen++;play(gen)}
@@ -1421,6 +1422,19 @@
               c:['Playbook','Covers'],r:[['Failed-payment recovery','Fast-Loop stages and retry rules'],['GST invoice dispute','Voice loop and CFO sign-off'],['Quiet hours & clamps','Policy guardrails'],['Incident response','Alerts and audit ledger']],
               side:['kv','About these docs',[['Content','Short outlines for the demo'],['Links','Not connected in simulated mode']]]}
             };
+            /* auto tour: runs through the views by itself; any click pauses it, resumes after 12s idle */
+            var ORDER=['Fast Loop (B2C)','Deep Loop (Voice)','Bulk Batch CSV','Financial Yield & ROI','NPCI Switch Radar','Card Token Lifecycle','PTP Scheduling Matrix','Policy Guardrails','Red-Team Attack Lab','Immutable Audit Ledger','100-Case Benchmark','AI Evaluation Suite','Weibull Analytics','Control Plane Config','Structured Event Logs','Security & SRE Alerts','Playbook & Video Docs'];
+            var tourTok=0,idleT=null,cur='Overview',itemOf={},manual=false,tourOn=!reduce;
+            function tw(ms,t){return new Promise(function(r){var rem=ms;(function tick(){if(t!==tourTok)return r(false);if(paused){setTimeout(tick,150);return}if(rem<=0)return r(true);var st=Math.min(rem,50);setTimeout(function(){rem-=st;tick()},st)})()})}
+            async function runTour(from,t){
+              for(var i=from;i<ORDER.length;i++){if(t!==tourTok)return;var lb=ORDER[i];cur=lb;showView(lb,itemOf[lb]);if(!(await tw(1500,t)))return;
+                var rg=vEl.querySelector('input[type=range]');
+                if(rg){for(var k=0;k<=20;k++){rg.value=45+Math.round(k*2.25/5)*5;rg.dispatchEvent(new Event('input'));if(!(await tw(70,t)))return}for(k=20;k>=9;k--){rg.value=45+Math.round(k*2.25/5)*5;rg.dispatchEvent(new Event('input'));if(!(await tw(70,t)))return}if(!(await tw(1500,t)))return;continue}
+                var bs=[].slice.call(vEl.querySelectorAll('.cpv-btn')).filter(function(b){return !/Pause|Replay|Re-run|disabling/.test(b.textContent)});
+                if(!bs.length){if(!(await tw(lb==='Structured Event Logs'?6500:3800,t)))return;continue}
+                for(var j=0;j<bs.length;j++){if(t!==tourTok)return;if(!bs[j].disabled)bs[j].click();if(!(await tw(j===0&&bs.length>1?4300:(bs.length===1?4300:2600),t)))return}
+                if(!(await tw(1000,t)))return}
+              if(t===tourTok){cur='Overview';showView('Overview',itemOf['Overview'])}}
             var vEl=$('cp-view'),bodyEl=sec.querySelector('.cp-body:not(.cp-view)'),hold=false;
             function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
             function cell(v){var p=String(v).split('|');return p[1]?'<span class="'+p[1]+'">'+esc(p[0])+'</span>':esc(p[0])}
@@ -1497,7 +1511,8 @@
                 if(reduce){final();}else{reset();stop();start();}return;}
               hold=true;stop();bodyEl.hidden=true;vEl.hidden=false;vEl.classList.remove('go');
               sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.toggle('on',e===el)});setFlow('');renderView(label)}
-            sec.querySelectorAll('.cp-it').forEach(function(el){var lb=el.querySelector('.cp-l');var label=(lb||el).textContent.trim();el.style.cursor='pointer';el.addEventListener('click',function(){showView(label,el)})});
+            sec.querySelectorAll('.cp-it').forEach(function(el){var lb=el.querySelector('.cp-l');var label=(lb||el).textContent.trim();el.style.cursor='pointer';itemOf[label]=el;el.addEventListener('click',function(){cur=label;showView(label,el)})});
+            cp.addEventListener('pointerdown',function(){manual=true;tourTok++;clearTimeout(idleT);idleT=setTimeout(function(){manual=false;if(cur!=='Overview'&&hold){var i=ORDER.indexOf(cur);tourTok++;runTour(i+1,tourTok)}},12000)},true);
             if(reduce||!('IntersectionObserver' in window)){final();sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
             final();
             var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
