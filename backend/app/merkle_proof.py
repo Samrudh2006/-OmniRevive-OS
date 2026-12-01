@@ -14,9 +14,17 @@ Generates and cryptographically verifies Merkle Audit Inclusion Proofs:
 import hashlib
 import json
 import logging
+import time
 from typing import Dict, List, Any, Optional, Tuple
 
+from backend.app.pqc_merkle import (
+    HybridPQCMerkleSigner,
+    PQCMerkleKeyring,
+    verify_hybrid_pqc_merkle_signature,
+)
+
 logger = logging.getLogger("OmniRevive.MerkleProof")
+_default_merkle_keyring = PQCMerkleKeyring()
 
 def sha256_bytes(data: bytes) -> str:
     """Computes standard SHA-256 hexadecimal digest."""
@@ -93,6 +101,119 @@ class CompactMerkleTree:
             "tree_size": len(self.leaf_hashes),
             "audit_path": audit_path
         }
+
+    def sign_root_snapshot(
+        self,
+        signer: Optional[HybridPQCMerkleSigner] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Signs this tree's RFC 6962 Merkle root snapshot using FIPS-205 WOTS+ Merkle + Ed25519."""
+        snapshot: Dict[str, Any] = dict(metadata) if metadata else {}
+        snapshot.setdefault("schema_version", "audit-merkle-snapshot-v1")
+        snapshot["merkle_root"] = self.root_hash
+        snapshot["tree_size"] = len(self.leaf_hashes)
+        snapshot.setdefault("total_events", len(self.raw_leaves))
+        snapshot.setdefault("snapshot_timestamp", round(time.time(), 6))
+        return sign_merkle_root_snapshot(snapshot, signer=signer)
+
+
+def canonicalize_audit_event_leaf(event: Dict[str, Any]) -> str:
+    """Produces a deterministic canonical JSON leaf string for an audit ledger event."""
+    canonical_record = {
+        "sequence_id": event.get("sequence_id"),
+        "event_id": event.get("event_id"),
+        "trace_id": event.get("trace_id"),
+        "timestamp": event.get("timestamp"),
+        "merchant_id": event.get("merchant_id"),
+        "payment_id": event.get("payment_id"),
+        "event_type": event.get("event_type"),
+        "failure_class": event.get("failure_class"),
+        "decision": event.get("decision", {}),
+        "policy_verdict": event.get("policy_verdict"),
+        "action_taken": event.get("action_taken"),
+        "gateway_result": event.get("gateway_result", {}),
+        "prev_hash": event.get("prev_hash"),
+        "current_hash": event.get("current_hash"),
+    }
+    return json.dumps(
+        canonical_record,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+        ensure_ascii=True,
+    )
+
+
+def build_merkle_root_snapshot(
+    events: List[Dict[str, Any]],
+    merchant_id: Optional[str] = None,
+    latest_head_hash: Optional[str] = None,
+    ledger_valid: bool = True,
+    snapshot_timestamp: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Builds a deterministic RFC 6962 Merkle tree snapshot from audit events."""
+    ordered_events = sorted(
+        events,
+        key=lambda evt: (evt.get("sequence_id") is None, evt.get("sequence_id", 0)),
+    )
+    leaves = [canonicalize_audit_event_leaf(evt) for evt in ordered_events]
+    tree = CompactMerkleTree(leaves)
+    ts = snapshot_timestamp if snapshot_timestamp is not None else time.time()
+    head_hash = (
+        latest_head_hash
+        or (ordered_events[-1].get("current_hash") if ordered_events else None)
+        or ("0" * 64)
+    )
+    return {
+        "schema_version": "audit-merkle-snapshot-v1",
+        "merkle_root": tree.root_hash,
+        "tree_size": len(tree.leaf_hashes),
+        "total_events": len(ordered_events),
+        "first_sequence_id": ordered_events[0].get("sequence_id", 0) if ordered_events else 0,
+        "latest_sequence_id": ordered_events[-1].get("sequence_id", 0) if ordered_events else 0,
+        "latest_head_hash": head_hash,
+        "merchant_id": merchant_id,
+        "ledger_valid": bool(ledger_valid),
+        "snapshot_timestamp": round(float(ts), 6),
+    }
+
+
+def sign_merkle_root_snapshot(
+    snapshot: Dict[str, Any],
+    signer: Optional[HybridPQCMerkleSigner] = None,
+) -> Dict[str, Any]:
+    """Signs a Merkle root snapshot with FIPS-205 WOTS+ Merkle + Ed25519 hybrid signature."""
+    if signer is not None:
+        return signer.sign_merkle_snapshot(snapshot)
+    return _default_merkle_keyring.sign_snapshot(snapshot)
+
+
+def verify_signed_merkle_root_snapshot(
+    signed_bundle: Dict[str, Any],
+    trusted_public_key: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Verifies a hybrid PQC + Ed25519 signed Merkle root snapshot offline."""
+    return verify_hybrid_pqc_merkle_signature(
+        signed_bundle,
+        trusted_public_key=trusted_public_key,
+    )
+
+
+def verify_signed_merkle_root_offline(
+    signed_bundle: Dict[str, Any],
+    trusted_public_key: Optional[Dict[str, Any]] = None,
+) -> Tuple[bool, str]:
+    """Tuple-returning wrapper matching verify_merkle_inclusion_proof semantics."""
+    result = verify_signed_merkle_root_snapshot(
+        signed_bundle,
+        trusted_public_key=trusted_public_key,
+    )
+    if result["valid"]:
+        return (
+            True,
+            f"Hybrid PQC Merkle + Ed25519 signature verified for root {result['audit_merkle_root'][:16]}...",
+        )
+    return False, str(result.get("failure_reason") or "Signed Merkle root verification failed")
 
 
 def verify_merkle_inclusion_proof(proof: Dict[str, Any]) -> Tuple[bool, str]:
