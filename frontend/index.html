@@ -1113,6 +1113,12 @@
           .cp-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.85rem}
           .cp-pill{border:1px solid #243450;border-radius:999px;padding:.28rem .7rem;font-size:.62rem;font-weight:600}
           .cp-sim{border:1px solid rgba(250,204,21,.5);color:#facc15 !important;border-radius:999px;padding:.22rem .6rem;font-size:.6rem;font-weight:700}
+          .cp-view{min-height:640px}.cp-view[hidden]{display:none!important}.cpv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap;margin-bottom:.9rem}.cpv-head h3{font-size:1rem;font-weight:800;margin:0;color:#fff !important}.cpv-head p{font-size:.66rem;margin:.15rem 0 0}
+          .cpv-a{opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease;transition-delay:calc(var(--i,0)*70ms)}.cp-view.go .cpv-a{opacity:1;transform:none}
+          .cpv-t{width:100%;border-collapse:collapse;font-size:.64rem}.cpv-t th{text-align:left;font-size:.55rem;font-weight:700;color:#64748b !important;padding:.3rem .4rem;border-bottom:1px solid #1a2740;text-transform:uppercase;letter-spacing:.04em}.cpv-t td{padding:.5rem .4rem;border-bottom:1px solid #111b2f;vertical-align:top}.cpv-t tr:last-child td{border-bottom:0}
+          .cpv-two{grid-template-columns:1.5fr 1fr}.cpv-bar{display:grid;grid-template-columns:105px 1fr 38px;gap:.5rem;align-items:center;margin:.55rem 0;font-size:.62rem}.cpv-bar div{height:8px;border-radius:99px;background:#111b2f;overflow:hidden}.cpv-bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1) .3s}.cpv-bar em{font-style:normal;text-align:right}
+          .cpv-kv{display:flex;flex-direction:column;gap:.1rem;padding:.5rem 0;border-bottom:1px solid #111b2f;font-size:.64rem}.cpv-kv:last-child{border:0}.cpv-svg{width:100%;height:auto}.cpv-curve{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease .3s}.cp-view.go .cpv-curve{stroke-dashoffset:0}
+          @media (max-width:980px){.cpv-two{grid-template-columns:1fr}}
           .cp-body{padding:1rem 1rem 1.1rem}
           .cp-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin-bottom:.8rem}
           .cp-k{border:1px solid #1a2740;border-radius:.7rem;padding:.65rem .7rem;background:#08101f}
@@ -1196,9 +1202,10 @@
           </aside>
           <div class="cp-main">
             <div class="cp-top">
-              <div class="cp-brand"><span class="mut">&#9638;</span><span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b>Overview</b></span></div><div class="cp-sr"><span class="mut">&#9906;</span><span class="mut">Search commands...</span><kbd>&#8984;K</kbd></div>
+              <div class="cp-brand"><span class="mut">&#9638;</span><span class="mut" style="font-weight:500;font-size:.62rem">Recovery operations &rsaquo; <b id="cp-crumb">Overview</b></span></div><div class="cp-sr"><span class="mut">&#9906;</span><span class="mut">Search commands...</span><kbd>&#8984;K</kbd></div>
               <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><span class="cp-pill">&#9679; Demo Studio &#9662;</span><span class="cp-pill">Bedrock &middot; Cedar <span class="am">SIM</span></span><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div>
             </div>
+            <div class="cp-view cp-body" id="cp-view" hidden></div>
             <div class="cp-body">
               <div class="cp-kpis">
                 <div class="cp-k"><small class="mut">Live Yield</small><strong id="k-yield">0.0%</strong><em class="g">Simulated cohort</em></div>
@@ -1235,13 +1242,13 @@
                 <div class="cp-card">
                   <h4>100-Batch Benchmark Summary</h4><p>Held-out evaluation across 100 simulated Indian payment failure scenarios</p>
                   <div class="cp-bm"><div>
-                    <div class="r"><span class="mut">Total Transactions</span><b>100</b></div>
-                    <div class="r"><span class="mut">Total At-Risk GMV</span><b>&#8377;9,83,603.69</b></div>
-                    <div class="r"><span class="mut">Recovered GMV</span><b class="g">&#8377;4,15,450.31</b></div>
-                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g">42.24% (77/100 Tx)</b></div>
+                    <div class="r"><span class="mut">Total Transactions</span><b data-n="100" data-k="i">100</b></div>
+                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-n="983603.69" data-k="r">&#8377;9,83,603.69</b></div>
+                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-n="415450.31" data-k="r">&#8377;4,15,450.31</b></div>
+                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-n="42.24" data-k="p">42.24% (77/100 Tx)</b></div>
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="g">0 (simulated)</b></div>
                     <div class="r"><span class="mut">Safety Suppressions</span><b>0</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Violations</span><b class="g">0 (simulated)</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">n/a</b></div></div>
-                    <div><div class="cp-donut" id="donut"><span><div><b>100</b>Total cases</div></span></div>
+                    <div><div class="cp-donut" id="donut"><span><div><b data-n="100" data-k="i">100</b>Total cases</div></span></div>
                     <div class="cp-lg"><span>Bank Outage 35%</span><span>Soft Declines 25%</span><span>Expired Tokens 20%</span><span>Abandoned 2FA 10%</span><span>Velocity Spikes 10%</span></div></div></div>
                 </div>
               </div>
@@ -1269,20 +1276,21 @@
             function clock(){return new Date().toLocaleTimeString('en-GB')}
             function reset(){[].forEach.call(fN,function(n){n.classList.remove('on');n.querySelector('.ts').textContent=''});[].forEach.call(dN,function(n){n.classList.remove('on');n.querySelector('.ts').textContent=''});
               [].forEach.call(tlI,function(l){l.classList.remove('on')});$('rec-fast').classList.remove('on');$('gate').classList.remove('on');
-              $('k-yield').textContent='0.0%';$('k-rec').textContent='\u20b90';$('k-risk').textContent='\u20b90';donut(0);setActive('ov');setFlow('');}
+              setActive('ov');setFlow('');}
             function final(){reset();[].forEach.call(fN,function(n){n.classList.add('on')});[].forEach.call(dN,function(n){n.classList.add('on')});[].forEach.call(tlI,function(l){l.classList.add('on')});$('rec-fast').classList.add('on');$('gate').classList.add('on');
               $('k-yield').textContent='77.0%';$('k-rec').textContent='\u20b9'+fmt(415450);$('k-risk').textContent='\u20b9'+fmt(983604);donut(100);setActive('ov');setFlow('ok');}
             var gen=0,running=false;
             function wait(ms,g){return new Promise(function(r){setTimeout(function(){r(g===gen)},ms)})}
-            async function count(g,ms){var t0=performance.now();while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);
-              $('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+            function bfmt(n,k){return k==='i'?String(Math.round(n)):k==='r'?'\u20b9'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)+'% (77/100 Tx)'}
+            function setAll(e){$('k-yield').textContent=(77*e).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(415450*e);$('k-risk').textContent='\u20b9'+fmt(983604*e);
+              [].forEach.call(cp.querySelectorAll('[data-n]'),function(x){x.textContent=bfmt(parseFloat(x.getAttribute('data-n'))*e,x.getAttribute('data-k'))});donut(Math.round(100*e))}
+            async function count(g,ms){var t0=performance.now();setAll(0);while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);setAll(e);
               if(p>=1)break;if(!(await wait(32,g)))return false}return true}
             async function play(g){
               while(g===gen){
-                reset();if(!(await wait(900,g)))return;
-                setFlow('fail');setActive('fast');
-                if(!(await count(g,1400)))return;
-                if(!(await wait(500,g)))return;
+                reset();setFlow('fail');setActive('fast');
+                if(!(await count(g,1800)))return;
+                if(!(await wait(300,g)))return;
                 setFlow('run');
                 for(var i=0;i<6;i++){fN[i].classList.add('on');fN[i].querySelector('.ts').textContent=clock();
                   if(i<TR.length){var li=tlI[i];li.querySelector('.tt').textContent=clock();li.classList.add('on')}
@@ -1294,14 +1302,92 @@
                 $('gate').classList.add('on');
                 if(!(await wait(700,g)))return;
                 setActive('bm');setFlow('ok');
-                var t0=performance.now();while(true){var p=Math.min(1,(performance.now()-t0)/1400);donut(Math.round(100*(1-Math.pow(1-p,3))));if(p>=1)break;if(!(await wait(40,g)))return}
-                if(!(await wait(4500,g)))return;
+                
+                if(!(await wait(3000,g)))return;
               }
             }
-            function start(){if(running)return;running=true;gen++;play(gen)}
+            function start(){if(running||hold)return;running=true;gen++;play(gen)}
             function stop(){running=false;gen++}
+            /* sidebar views: simulated, labelled sample data only */
+            var B=function(a){return a};
+            var DIST=[['Bank Outage',35,'#2563eb'],['Soft Declines',25,'#f97316'],['Expired Tokens',20,'#a855f7'],['Velocity Spikes',10,'#06b6d4'],['Abandoned 2FA',10,'#eab308']];
+            var VIEWS={
+            'Fast Loop (B2C)':{t:'Fast-Loop: Ingestion & Recovery Engine',s:'Real-time handling of failed payments & subscription mandates',k:[['Scenario','HDFC Timeout 504','Sample scenario'],['Amount','\u20b92,499','Sample payment'],['Retry window','T+45m','Weibull hazard retry'],['Sample confidence','95.4%','Sandbox sample']],
+              c:['Stage','Detail','Result'],r:[['Webhook Ingested','payment.failed \u2022 pay_HDFC_9A12BC34','OK|g'],['HMAC Signature Verified','Valid signature','OK|g'],['Idempotency Lock','Lock held for this payment','LOCKED|bl'],['AI Diagnosis','GATEWAY_ERROR \u2022 95% confidence','OK|g'],['Policy Check','Within quiet-hours rule','ALLOWED|g'],['Action Scheduled','Retry in T+45m','SCHEDULED|am']],
+              side:['bars','Failure types in the 100-case sample',DIST]},
+            'Deep Loop (Voice)':{t:'Deep-Loop: B2B Voice & PTP Engine',s:'Autonomous conversational recovery for high-value invoices',k:[['Invoice','inv_enterprise_998','Sample invoice'],['Value','\u20b985,000','Sample'],['Customer','Acme Enterprise Pvt Ltd','Sample customer'],['Gate','APPROVAL_GATED','Pending CFO sign-off']],
+              c:['Stage','Detail','Result'],r:[['Voice Input','Telugu / Hindi / English objection','HEARD|g'],['Intent Extracted','GST Dispute','OK|g'],['Mutation Proposal','GSTIN Update','PROPOSED|bl'],['Policy Check','Invoice above \u20b950,000 flagged','ALLOWED|g'],['Mutation Proposed','Pending CFO sign-off','GATED|am'],['PTP Registered','Fri 11:00 AM','PENDING|mut']],
+              side:['kv','Financial Governance Gate',[['Rule','Invoices \u2265 \u20b950,000 need CFO sign-off before tax ledger mutation'],['Status','APPROVAL_GATED'],['Mode','Simulated, SAFE_DEMO_MODE']]]},
+            'Bulk Batch CSV':{t:'Bulk Batch CSV',s:'Run many failed payments through the engines in one upload',k:[['Batch size','100','Simulated cases'],['Format','CSV','payment_id, amount, error'],['Mode','Dry run','SAFE_DEMO_MODE'],['Status','Sample','No real upload']],
+              c:['Case','Scenario','Amount','Planned action'],r:[['case_001','HDFC bank timeout 504','\u20b92,499','Weibull retry|g'],['case_002','UPI U16 risk decline','\u20b9799','Cool-off retry|g'],['case_003','Card token expired','\u20b91,299','Token refresh|bl'],['case_004','Velocity spike','\u20b9499','Throttle & retry|am'],['case_005','Abandoned 2FA','\u20b9999','Nudge on WhatsApp|pu'],['case_006','GST invoice dispute','\u20b985,000','CFO gate|am']],
+              side:['bars','Scenario mix',DIST]},
+            'Financial Yield & ROI':{t:'Financial Yield & ROI',s:'Held-out evaluation across 100 simulated Indian payment failure scenarios',k:[['Live Yield','77.0%','77/100 Tx, simulated'],['Recovered GMV','\u20b94,15,450.31','Held-out 100 cases'],['At-Risk GMV','\u20b99,83,603.69','Simulated stream'],['Net GMV Recovery','42.24%','77/100 Tx']],
+              c:['Metric','Value'],r:[['Total Transactions Ingested','100'],['Successfully Recovered GMV','\u20b94,15,450.31|g'],['Direct Intervention Cost','\u20b9135.00'],['Human Support Escalations','10|am'],['Double-Deduction Violations','0 (simulated)|g']],
+              side:['bars','Recovered vs unrecovered (of at-risk GMV)',[['Recovered',42.24,'#10b981'],['Unrecovered',57.76,'#334155']]]},
+            'NPCI Switch Radar':{t:'NPCI Switch Radar',s:'Rail-level signals that feed the diagnosis step',k:[['Rails watched','UPI, IMPS, Cards','Sample'],['Signal source','Simulated','No live NPCI feed'],['Sample code','UPI U16','Risk-control decline'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Rail / code','Sample signal','Engine handling'],r:[['UPI U16','Risk-control decline','Cool-off retry|g'],['HDFC 504','Bank timeout','Weibull hazard retry|g'],['Card network','Soft decline','Retry after window|bl'],['Issuer outage','Bank outage pattern','Defer & re-route|am']],
+              side:['bars','Bank Outage vs other causes (100-case sample)',DIST]},
+            'Card Token Lifecycle':{t:'Card Token Lifecycle',s:'Detect expiring or expired tokens before they fail',k:[['Tracked states','4','Active, Expiring, Expired, Refreshed'],['Expired Tokens','20%','Of 100-case sample'],['Action','Token refresh','Simulated'],['Mode','SAFE_DEMO_MODE','No real cards']],
+              c:['Token (sample)','State','Planned action'],r:[['tok_sample_01','Active','Monitor|g'],['tok_sample_02','Expiring','Request refresh|am'],['tok_sample_03','Expired','Token refresh|bl'],['tok_sample_04','Refreshed','Retry payment|g']],
+              side:['bars','Share of failures from expired tokens',[['Expired Tokens',20,'#a855f7'],['Other causes',80,'#334155']]]},
+            'PTP Scheduling Matrix':{t:'PTP Scheduling Matrix',s:'Promise-to-pay slots registered by the voice loop',k:[['Sample slot','Fri 11:00 AM','From Deep-Loop sample'],['Quiet hours','TRAI rule','Respected'],['Clamp','10%','Policy engine'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Invoice','Customer','Promise slot','Status'],r:[['inv_enterprise_998','Acme Enterprise Pvt Ltd','Fri 11:00 AM','Pending CFO sign-off|am'],['inv_sample_02','Sample customer','Mon 10:30 AM','Scheduled|g'],['inv_sample_03','Sample customer','Tue 04:00 PM','Scheduled|g']],
+              side:['kv','Scheduling rules',[['Quiet hours','TRAI quiet-hours rule enforced'],['Window','Within allowed call hours only'],['Gate','\u2265 \u20b950,000 needs CFO sign-off']]]},
+            'Policy Guardrails':{t:'Policy Guardrails',s:'Cedar policy checks that run before any action',k:[['Policy engine','Cedar','SIM'],['Rules shown','5','Sample'],['Max attempts','3','Per payment'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Guardrail','What it does','Result'],r:[['TRAI quiet hours','Blocks contact outside allowed hours','ALLOWED|g'],['10% clamp','Caps adjustment per action','ALLOWED|g'],['Max attempts 3/3','Stops endless retries','ALLOWED|g'],['Idempotency lock','No double charge on one payment','LOCKED|bl'],['CFO sign-off \u2265 \u20b950,000','Holds tax-ledger mutations','GATED|am']],
+              side:['kv','Policy result',[['Last decision','ALLOWED'],['Reason','Within quiet-hours rule + 10% clamp'],['Source','Simulated policy engine']]]},
+            'Red-Team Attack Lab':{t:'Red-Team Attack Lab',s:'Simulated attacks against the recovery engines',k:[['Attacks shown','5','Simulated'],['Blocked','5','In this sample'],['Mode','Sandbox','No real systems'],['Status','Demo','SAFE_DEMO_MODE']],
+              c:['Simulated attack','Defence','Result'],r:[['Replay the same webhook','Idempotency lock','BLOCKED|rd'],['Forged webhook signature','HMAC verification','REJECTED|rd'],['Prompt injection in voice objection','Intent allow-list','IGNORED|rd'],['Retry beyond limit','Max attempts 3/3','BLOCKED|rd'],['Skip CFO sign-off','Governance gate','GATED|am']],
+              side:['kv','Note',[['Scope','Sample scenarios only'],['Data','No real customer data'],['Mode','Simulated, SAFE_DEMO_MODE']]]},
+            'Immutable Audit Ledger':{t:'Immutable Audit Ledger',s:'Append-only record of every decision',k:[['Entries shown','6','Sample trace'],['Ledger type','Append-only','Hash-chained'],['Trace','tr_sample','Simulated trace'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['#','Event','Hash (sample)'],r:[['1','Webhook Received','9f3a\u20261c|mut'],['2','HMAC Signature Verified','b71d\u20260e|mut'],['3','Idempotency Lock Acquired','4c02\u2026a9|mut'],['4','AI Diagnosis Completed','e5a8\u202677|mut'],['5','Recovery Strategy Selected','12bf\u202665|mut'],['6','Action Scheduled','a0d4\u2026f3|mut']],
+              side:['kv','Why it matters',[['Tamper-evident','Each entry links to the one before'],['Replayable','Any decision can be re-checked'],['Hashes','Sample values, not real']]]},
+            '100-Case Benchmark':{t:'100-Case Benchmark',s:'Held-out empirical evaluation across 100 diverse Indian payment failure scenarios',k:[['Total Transactions','100','Simulated'],['Net GMV Recovery','42.24%','77/100 Tx'],['Recovered GMV','\u20b94,15,450.31','Held-out'],['Escalations','10','Human support']],
+              c:['Metric','Value'],r:[['Total At-Risk GMV','\u20b99,83,603.69'],['Safety Suppressions','0'],['TRAI Quiet-Hour Violations','0 (simulated)|g'],['Double-Deduction Violations','0 (simulated)|g'],['Mean Processing Latency','n/a|bl']],
+              side:['bars','Failure Type Distribution (100 calibrated cases)',DIST]},
+            'AI Evaluation Suite':{t:'AI Evaluation Suite',s:'Ragas-style checks on the diagnosis and voice answers',k:[['Framework','Ragas','Planned checks'],['Measured now','None','Not run in this demo'],['Model','diagnostic-ensemble-v2.1','Sample label'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Check','Value','Status'],r:[['Faithfulness','n/a','Not measured|mut'],['Answer relevancy','n/a','Not measured|mut'],['Context precision','n/a','Not measured|mut'],['Policy adherence','0 violations (simulated)','Sample|g']],
+              side:['kv','Honest note',[['Scores','Not published until measured'],['Source','Nothing invented for this demo']]]},
+            'Weibull Analytics':{t:'Weibull Analytics',s:'Hazard-based retry timing',k:[['Strategy','WEIBULL_HAZARD_RETRY','Sample strategy'],['Retry window','T+45m','Sample'],['Max attempts','3 / 3','Policy'],['Curve','Illustrative','Not real data']],
+              c:['Attempt','Timing','Reason'],r:[['1','T+45m','Peak recovery window|g'],['2','Next allowed window','Respect quiet hours|bl'],['3','Final window','Max attempts reached|am']],
+              side:['curve','Illustrative hazard curve (not measured data)']},
+            'Control Plane Config':{t:'Control Plane Config',s:'Settings the demo runs with',k:[['Mode','Simulated','SAFE_DEMO_MODE on'],['Policy engine','Cedar','SIM'],['Max attempts','3','Per payment'],['CFO gate','\u2265 \u20b950,000','Sample rule']],
+              c:['Setting','Value'],r:[['SAFE_DEMO_MODE','true|g'],['Quiet hours','TRAI rule'],['Adjustment clamp','10%'],['CFO sign-off threshold','\u20b950,000'],['Diagnostic model','diagnostic-ensemble-v2.1']],
+              side:['kv','Read-only in the demo',[['Edit','Disabled in simulated mode'],['Live systems','Not connected']]]},
+            'Structured Event Logs':{t:'Structured Event Logs',s:'Machine-readable events behind the Decision Trace',k:[['Format','JSON lines','Sample'],['Trace','tr_sample','Simulated'],['Events','6','This run'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Level','Event','Fields'],r:[['INFO','webhook.received','payment=pay_HDFC_9A12BC34|g'],['INFO','signature.verified','valid=true|g'],['INFO','idempotency.locked','key=merchant_123:pay_9A12BC34|bl'],['INFO','diagnosis.completed','class=TRANSIENT_GATEWAY conf=0.95|g'],['INFO','policy.checked','result=ALLOWED|g'],['INFO','action.scheduled','retry=T+45m|am']],
+              side:['kv','Log notes',[['Source','Sample events from the sandbox trace'],['Customer data','None']]]},
+            'Security & SRE Alerts':{t:'Security & SRE Alerts',s:'Open items needing attention (sample)',k:[['Open alerts','2','Simulated'],['Critical','0','None in sample'],['Mode','SAFE_DEMO_MODE','Simulated'],['Source','Sandbox','No live monitoring']],
+              c:['Severity','Alert','State'],r:[['Medium','Replay attempt blocked by idempotency lock','BLOCKED|bl'],['Medium','CFO sign-off pending on inv_enterprise_998','OPEN|am']],
+              side:['kv','Note',[['Alerts','Samples for the demo, not live incidents']]]},
+            'Playbook & Video Docs':{t:'Playbook & Video Docs',s:'Runbooks for the two recovery loops',k:[['Runbooks','4','Titles only'],['Videos','None','Not embedded'],['Status','Sample','Simulated'],['Mode','SAFE_DEMO_MODE','Simulated']],
+              c:['Playbook','Covers'],r:[['Failed-payment recovery','Fast-Loop stages and retry rules'],['GST invoice dispute','Voice loop and CFO sign-off'],['Quiet hours & clamps','Policy guardrails'],['Incident response','Alerts and audit ledger']],
+              side:['kv','About these docs',[['Content','Short outlines for the demo'],['Links','Not connected in simulated mode']]]}
+            };
+            var vEl=$('cp-view'),bodyEl=sec.querySelector('.cp-body:not(.cp-view)'),hold=false;
+            function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+            function cell(v){var p=String(v).split('|');return p[1]?'<span class="'+p[1]+'">'+esc(p[0])+'</span>':esc(p[0])}
+            function sideHtml(sd){var h='<div class="cp-card cpv-a" style="--i:5"><h4>'+esc(sd[1])+'</h4>';
+              if(sd[0]==='bars'){sd[2].forEach(function(b){h+='<div class="cpv-bar"><span>'+esc(b[0])+'</span><div><i data-w="'+b[1]+'" style="background:'+b[2]+'"></i></div><em>'+b[1]+'%</em></div>'})}
+              else if(sd[0]==='kv'){sd[2].forEach(function(x){h+='<div class="cpv-kv"><span class="mut">'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'})}
+              else{h+='<svg viewBox="0 0 300 130" class="cpv-svg"><path d="M10 120 H290 M10 10 V120" stroke="#1a2740" fill="none"/><path class="cpv-curve" d="M10 110 C60 100 90 30 140 28 C190 26 220 80 290 60" fill="none" stroke="#38bdf8" stroke-width="2.5" pathLength="1"/><circle class="cpv-dot" cx="140" cy="28" r="4" fill="#fbbf24"/><text x="146" y="22" fill="#94a3b8" font-size="9">T+45m</text></svg>'}
+              return h+'</div>'}
+            function renderView(label){var v=VIEWS[label];if(!v)return;
+              var h='<div class="cpv-head cpv-a" style="--i:0"><div><h3>'+esc(v.t)+'</h3><p class="mut">'+esc(v.s)+'</p></div><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div><div class="cp-kpis cpv-k">';
+              v.k.forEach(function(k,i){h+='<div class="cp-k cpv-a" style="--i:'+(i+1)+'"><small class="mut">'+esc(k[0])+'</small><strong>'+esc(k[1])+'</strong><em class="mut">'+esc(k[2])+'</em></div>'});
+              h+='</div><div class="cp-two cpv-two"><div class="cp-card cpv-a" style="--i:4"><h4>'+esc(v.t.split(':')[0])+' details</h4><table class="cpv-t"><thead><tr>'+v.c.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
+              v.r.forEach(function(r,i){h+='<tr class="cpv-a" style="--i:'+(5+i)+'">'+r.map(function(c){return '<td>'+cell(c)+'</td>'}).join('')+'</tr>'});
+              h+='</tbody></table></div>'+sideHtml(v.side)+'</div>';
+              vEl.innerHTML=h;vEl.scrollTop=0;
+              requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(vEl.querySelectorAll('.cpv-bar i'),function(i){i.style.width=i.getAttribute('data-w')+'%'});vEl.classList.add('go')})})}
+            function showView(label,el){var cr=$('cp-crumb');if(cr)cr.textContent=label;
+              if(label==='Overview'){hold=false;vEl.hidden=true;bodyEl.hidden=false;sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.remove('on')});
+                if(reduce){final();}else{reset();stop();start();}return;}
+              hold=true;stop();bodyEl.hidden=true;vEl.hidden=false;vEl.classList.remove('go');
+              sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.toggle('on',e===el)});setFlow('');renderView(label)}
+            sec.querySelectorAll('.cp-it').forEach(function(el){var lb=el.querySelector('.cp-l');var label=(lb||el).textContent.trim();el.style.cursor='pointer';el.addEventListener('click',function(){showView(label,el)})});
             if(reduce||!('IntersectionObserver' in window)){final();sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
-            reset();
+            final();
             var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
             sec.querySelectorAll('.rd-reveal').forEach(function(e){io.observe(e)});
             new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():stop()})},{threshold:0.25}).observe(cp);
