@@ -1088,64 +1088,144 @@
       <section id="recovery-demo" class="rd-section scroll-mt-24 px-4 sm:px-8 pt-12 sm:pt-16 mt-8 sm:mt-12 pb-12 max-w-6xl mx-auto w-full">
         <style>
           .rd-head h2{font-size:1.875rem;line-height:1.15;font-weight:800;letter-spacing:-.01em}
-          .rd-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.5rem 0 1.75rem;padding:0;list-style:none}
-          .rd-flow li{position:relative;padding:.9rem 1rem;border-radius:.9rem;border:1px solid rgba(100,116,139,.35);font-size:.8rem;font-weight:700}
+          .rd-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.5rem 0 1.25rem;padding:0;list-style:none}
+          .rd-flow li{padding:.85rem 1rem;border-radius:.9rem;border:1px solid rgba(100,116,139,.35);font-size:.8rem;font-weight:700;transition:border-color .4s,box-shadow .4s,transform .25s}
           .rd-flow li span{display:block;font-weight:500;font-size:.72rem;opacity:.75;margin-top:.15rem}
-          .rd-flow li:nth-child(1){border-color:rgba(244,63,94,.5)}
-          .rd-flow li:nth-child(3){border-color:rgba(16,185,129,.55)}
-          .rd-clips{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
-          .rd-clip{margin:0}
-          .rd-clip video{width:100%;height:auto;display:block;border-radius:.9rem;border:1px solid rgba(100,116,139,.4);background:#030712;aspect-ratio:1120/700}
-          .rd-clip figcaption{font-size:.8rem;margin-top:.55rem;opacity:.8}
-          .rd-clip b{display:block;font-size:.9rem;opacity:1}
-          .rd-note{font-size:.75rem;opacity:.7;margin-top:1rem}
-          @media (max-width:760px){.rd-clips{grid-template-columns:1fr}.rd-flow{grid-template-columns:1fr}}
+          .rd-flow li.on{box-shadow:0 0 0 1px currentColor inset}
+          .rd-flow li[data-k="fail"].on{border-color:rgba(244,63,94,.8);color:#e11d48}
+          .rd-flow li[data-k="run"].on{border-color:rgba(14,165,233,.8);color:#0284c7}
+          .rd-flow li[data-k="ok"].on{border-color:rgba(16,185,129,.8);color:#059669}
+          .rd-flow li.on span{color:inherit}
+          .rd-dash{border-radius:1rem;background:#030712;border:1px solid #1f2c40;color:#cbd5e1;overflow:hidden;box-shadow:0 18px 40px -24px rgba(2,6,23,.6)}
+          .rd-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid #1f2c40;font-size:.7rem}
+          .rd-bar b{color:#fff;letter-spacing:.06em;text-transform:uppercase;font-size:.68rem}
+          .rd-tag{padding:.15rem .55rem;border-radius:999px;border:1px solid rgba(250,204,21,.45);color:#facc15;font-weight:700;font-size:.65rem}
+          .rd-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.75rem 1rem 0}
+          .rd-chip{font-size:.7rem;font-weight:600;padding:.3rem .7rem;border-radius:999px;border:1px solid #1f2c40;color:#94a3b8;transition:all .35s}
+          .rd-chip.on{background:rgba(14,165,233,.18);border-color:#38bdf8;color:#e0f2fe}
+          .rd-body{display:grid;grid-template-columns:5fr 7fr;gap:1rem;padding:1rem}
+          .rd-card{border:1px solid #1f2c40;border-radius:.8rem;padding:1rem;background:#05080f;font-size:.75rem}
+          .rd-row{display:flex;justify-content:space-between;gap:.75rem;padding:.3rem 0}
+          .rd-row span:first-child{color:#94a3b8}
+          .rd-row span:last-child{color:#fff;font-weight:600;text-align:right}
+          .rd-amt{font-size:1.15rem!important;font-weight:800!important}
+          .rd-badge{display:inline-block;padding:.2rem .6rem;border-radius:.4rem;font-family:ui-monospace,monospace;font-size:.65rem;font-weight:700;border:1px solid;transition:all .4s}
+          .rd-badge.fail{color:#fb7185;background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.4)}
+          .rd-badge.run{color:#7dd3fc;background:rgba(14,165,233,.14);border-color:rgba(56,189,248,.4)}
+          .rd-badge.ok{color:#6ee7b7;background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.45)}
+          .rd-badge.gate{color:#fcd34d;background:rgba(245,158,11,.14);border-color:rgba(251,191,36,.45)}
+          .rd-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:.8rem}
+          .rd-st{border:1px solid #1f2c40;border-radius:.6rem;padding:.55rem .3rem;text-align:center;font-size:.62rem;font-weight:700;color:#64748b;transition:all .4s}
+          .rd-st i{display:block;font-style:normal;font-family:ui-monospace,monospace;font-size:.55rem;opacity:.7;margin-bottom:.1rem}
+          .rd-st.on{color:#6ee7b7;border-color:#34d399;background:rgba(16,185,129,.16);box-shadow:0 0 18px rgba(16,185,129,.3);transform:translateY(-2px)}
+          .rd-st.now{border-color:#38bdf8;color:#7dd3fc;background:rgba(14,165,233,.14)}
+          .rd-term{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.7rem;line-height:1.6;min-height:10.6rem;white-space:pre-wrap;color:#7dd3fc}
+          .rd-term .l0{color:#6ee7b7;font-weight:700}
+          .rd-out{margin-top:.8rem;padding:.7rem .8rem;border:1px solid #1f2c40;border-radius:.7rem;background:#0a1220;font-size:.72rem;min-height:3.4rem;transition:opacity .5s}
+          .rd-out small{display:block;color:#94a3b8;margin-bottom:.15rem;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase}
+          .rd-note{font-size:.75rem;opacity:.7;margin-top:.9rem}
+          .rd-fade{transition:opacity .4s}.rd-fade.out{opacity:0}
+          @media (max-width:860px){.rd-body{grid-template-columns:1fr}.rd-flow{grid-template-columns:1fr}.rd-stages{grid-template-columns:repeat(5,minmax(0,1fr))}.rd-st{font-size:.55rem}}
           .rd-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0ms)}
           .rd-reveal.rd-in{opacity:1;transform:none}
-          .rd-flow li,.rd-clip video{transition:transform .25s ease,box-shadow .25s ease}
-          .rd-flow li:hover,.rd-clip:hover video{transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(14,165,233,.45)}
-          @media (prefers-reduced-motion:reduce){.rd-reveal{opacity:1;transform:none;transition:none}.rd-flow li:hover,.rd-clip:hover video{transform:none}}
+          .rd-flow li:hover{transform:translateY(-3px)}
+          @media (prefers-reduced-motion:reduce){.rd-reveal{opacity:1;transform:none;transition:none}.rd-flow li:hover{transform:none}.rd-st,.rd-badge,.rd-chip{transition:none}}
         </style>
         <div class="rd-head space-y-2 max-w-3xl rd-reveal">
-          <div class="eyebrow text-xs font-bold uppercase tracking-wider">Watch it run</div>
+          <div class="eyebrow text-xs font-bold uppercase tracking-wider">Live walkthrough</div>
           <h2 class="text-[#0c2340] dark:text-white">Watch a failed payment recover</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">Two short screen recordings of the sandbox below, captured from this page. Same simulated data, nothing is sent to a bank or a customer.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300">The same four sandbox scenarios below, running on their own. Simulated data only, nothing is sent to a bank or a customer.</p>
         </div>
-        <ol class="rd-flow" aria-label="Recovery flow">
-          <li class="rd-reveal" style="--d:80ms">1. Payment fails<span>Gateway timeout or declined</span></li>
-          <li class="rd-reveal" style="--d:160ms">2. Five stages run<span>Ingest, lock, retry timing, policy check, dispatch</span></li>
-          <li class="rd-reveal" style="--d:240ms">3. Recovery sent<span>Simulated in SAFE_DEMO_MODE</span></li>
+        <ol class="rd-flow" id="rd-flow" aria-label="Recovery flow">
+          <li class="rd-reveal" data-k="fail" style="--d:80ms">1. Payment fails<span>Gateway timeout or declined</span></li>
+          <li class="rd-reveal" data-k="run" style="--d:160ms">2. Five stages run<span>Ingest, lock, retry timing, policy check, dispatch</span></li>
+          <li class="rd-reveal" data-k="ok" style="--d:240ms">3. Recovery action<span>Simulated in SAFE_DEMO_MODE</span></li>
         </ol>
-        <div class="rd-clips">
-          <figure class="rd-clip rd-reveal" style="--d:120ms">
-            <video muted loop playsinline preload="none" poster="/assets/demo/sandbox-poster.jpg?v=1" aria-label="Screen recording of the sandbox running an HDFC timeout and a UPI U16 failure through the five stages" disablepictureinpicture disableremoteplayback data-rd-video>
-              <source src="/assets/demo/sandbox.webm?v=1" type="video/webm"><source src="/assets/demo/sandbox.mp4?v=1" type="video/mp4">
-            </video>
-            <figcaption><b>Sandbox: HDFC timeout, then UPI U16</b>Run the simulation and the five stages light up in order. Simulated demo, SAFE_DEMO_MODE.</figcaption>
-          </figure>
-          <figure class="rd-clip rd-reveal" style="--d:200ms">
-            <video muted loop playsinline preload="none" poster="/assets/demo/cedar-poster.jpg?v=1" aria-label="Screen recording of the Cedar policy playground returning an allow and then a deny" disablepictureinpicture disableremoteplayback data-rd-video>
-              <source src="/assets/demo/cedar.webm?v=1" type="video/webm"><source src="/assets/demo/cedar.mp4?v=1" type="video/mp4">
-            </video>
-            <figcaption><b>Cedar policy: allow, then deny</b>The same policy check run twice with different inputs. Simulated demo, SAFE_DEMO_MODE.</figcaption>
-          </figure>
+        <div class="rd-dash rd-reveal" id="rd-dash" role="img" aria-label="Self-running simulated dashboard cycling through four payment failure scenarios and the five recovery stages" style="--d:120ms">
+          <div class="rd-bar"><b>Recovery pipeline</b><span class="rd-tag">Simulated demo &middot; SAFE_DEMO_MODE</span></div>
+          <div class="rd-chips" id="rd-chips"></div>
+          <div class="rd-body">
+            <div class="rd-card rd-fade" id="rd-spec">
+              <div class="rd-row"><span>Status</span><span><span class="rd-badge fail" id="rd-badge">FAILED</span></span></div>
+              <div class="rd-row"><span>Error</span><span id="rd-err" style="font-family:ui-monospace,monospace;font-size:.68rem"></span></div>
+              <div class="rd-row"><span>Transaction value</span><span class="rd-amt" id="rd-amt"></span></div>
+              <div class="rd-row"><span>Customer</span><span id="rd-cust"></span></div>
+              <div class="rd-row"><span>Payment ID</span><span id="rd-pid" style="font-family:ui-monospace,monospace"></span></div>
+              <div class="rd-row"><span>Sample confidence</span><span id="rd-conf" style="color:#6ee7b7"></span></div>
+            </div>
+            <div>
+              <div class="rd-stages" id="rd-stages"></div>
+              <div class="rd-card"><div class="rd-term" id="rd-term" aria-hidden="true"></div></div>
+              <div class="rd-out" id="rd-out"><small>Recovery action</small><span id="rd-dec">Waiting for a failed payment</span></div>
+            </div>
+          </div>
         </div>
-        <p class="rd-note">Recorded on the built-in simulated payment stream. Figures on screen are demo data, not production measurements.</p>
+        <p class="rd-note">Scenario data and pipeline stages are the same sample data as the sandbox below. Figures are demo data, not production measurements.</p>
         <script>
           (function () {
-            var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var sec = document.getElementById('recovery-demo');
-            var vids = sec.querySelectorAll('[data-rd-video]');
-            if (reduce) { vids.forEach(function (v) { v.controls = true; }); return; }
-            if (!('IntersectionObserver' in window)) { sec.querySelectorAll('.rd-reveal').forEach(function (e) { e.classList.add('rd-in'); }); return; }
-            var io = new IntersectionObserver(function (es) {
-              es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rd-in'); io.unobserve(e.target); } });
-            }, { threshold: 0.15 });
-            sec.querySelectorAll('.rd-reveal').forEach(function (e) { io.observe(e); });
-            var vo = new IntersectionObserver(function (es) {
-              es.forEach(function (e) { var v = e.target; if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); } });
-            }, { threshold: 0.4 });
-            vids.forEach(function (v) { vo.observe(v); });
+            var SC = [
+              {k:'HDFC Timeout 504',amount:"\u20b92,499.00",customer:'Aarav Sharma (+91 98765 43210)',pid:'pay_HDFC_9A12BC34',error:'GATEWAY_TIMEOUT_504',conf:'95.4%',decision:'Weibull Hazard Retry at T+45m (Optimal Inflection)',win:'45 mins',policy:'ALLOWED (TRAI Quiet Hours & Discount Guard Passed)'},
+              {k:'UPI U16 Insufficient Funds',amount:"\u20b94,999.00",customer:'Priya Patel (+91 98112 34567)',pid:'pay_UPI_88KD109A',error:'NPCI_U16_INSUFFICIENT_FUNDS',conf:'91.8%',decision:'Trilingual Voice Outreach -> PTP Booked for Salary Date',win:'5 Days (Fri 11:00 AM)',policy:'ALLOWED (Non-Coercive Outreach & WhatsApp Fallback)'},
+              {k:'Card Token Expired',amount:"\u20b912,500.00",customer:'Karan Verma (+91 97654 32109)',pid:'pay_CARD_77LM0021',error:'COF_CRYPT_EXPIRED',conf:'98.2%',decision:'Network Token Cryptogram Refreshed & Instant Re-dispatch',win:'Instant',policy:'ALLOWED (RBI Card Tokenization Compliance Verified)'},
+              {k:"\u20b985k GST Invoice Dispute",amount:"\u20b985,000.00",customer:'Acme Enterprise Pvt Ltd',pid:'inv_enterprise_998',error:'GST_INVOICE_DISPUTE',conf:'88.6%',decision:'GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off',win:'Approval Gated',policy:'APPROVAL_GATED (Invoice > \u20b950,000 Threshold Breached)',gated:true}
+            ];
+            var STAGES=['Ingested','Mutex Lock','Weibull Math','Cedar Policy','Dispatched'];
+            var $=function(i){return document.getElementById(i)};
+            var sec=$('recovery-demo'),chips=$('rd-chips'),stg=$('rd-stages'),term=$('rd-term'),badge=$('rd-badge'),flow=$('rd-flow').children;
+            var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+            SC.forEach(function(c,i){var d=document.createElement('span');d.className='rd-chip';d.textContent=c.k;chips.appendChild(d);c.chip=d;});
+            STAGES.forEach(function(n,i){var d=document.createElement('div');d.className='rd-st';d.innerHTML='<i>STAGE '+(i+1)+'</i>'+(i+1)+'. '+n;stg.appendChild(d);});
+            var stEls=stg.children;
+            function setFlow(k){for(var i=0;i<flow.length;i++)flow[i].classList.toggle('on',flow[i].getAttribute('data-k')===k);}
+            function fill(c){$('rd-err').textContent=c.error;$('rd-amt').textContent=c.amount;$('rd-cust').textContent=c.customer;$('rd-pid').textContent=c.pid;$('rd-conf').textContent=c.conf;}
+            function setBadge(t,cls){badge.textContent=t;badge.className='rd-badge '+cls;}
+            function lines(c){return [
+              'INGESTION: HMAC-SHA256 signature validated. Payload schema verified.',
+              'MUTEX: Redis CAS atomic lock acquired. Idempotency lock held.',
+              'STRATEGY: '+c.decision+'.',
+              'CEDAR POLICY: '+c.policy+'.',
+              c.gated?'HELD: waiting for CFO dual-key sign-off (simulated).':'ACTION DISPATCHED: recovery executed (simulated). Merkle block sealed.'
+            ];}
+            var gen=0,running=false,idx=0;
+            function wait(ms,g){return new Promise(function(r){setTimeout(function(){r(g===gen)},ms)})}
+            function now(){return new Date().toLocaleTimeString()}
+            async function typeLine(text,cls,g){var span=document.createElement('span');if(cls)span.className=cls;term.appendChild(span);
+              for(var i=0;i<text.length;i+=2){span.textContent=text.slice(0,i+2);if(!(await wait(11,g)))return false;}
+              span.textContent=text;term.appendChild(document.createTextNode('\n'));return true;}
+            function showFinal(c,n){fill(c);SC.forEach(function(x,i){x.chip.classList.toggle('on',i===n)});
+              for(var i=0;i<5;i++)stEls[i].classList.add('on');
+              term.textContent='';lines(c).forEach(function(t){term.appendChild(document.createTextNode('> '+t+'\n'))});
+              setBadge(c.gated?'APPROVAL GATED':'RECOVERED',c.gated?'gate':'ok');
+              $('rd-dec').textContent=c.decision+' \u00b7 '+c.win;setFlow('ok');}
+            async function play(g){
+              while(g===gen){
+                var c=SC[idx],n=idx;idx=(idx+1)%SC.length;
+                var spec=$('rd-spec'),out=$('rd-out');
+                spec.classList.add('out');out.style.opacity='0';if(!(await wait(350,g)))return;
+                fill(c);term.textContent='';for(var i=0;i<5;i++){stEls[i].className='rd-st';}
+                SC.forEach(function(x,i){x.chip.classList.toggle('on',i===n)});
+                setBadge('FAILED','fail');setFlow('fail');$('rd-dec').textContent='Waiting for a failed payment';
+                spec.classList.remove('out');out.style.opacity='1';
+                if(!(await wait(1100,g)))return;
+                setFlow('run');setBadge('RECOVERING','run');
+                var L=lines(c);
+                for(var s=0;s<5;s++){
+                  stEls[s].classList.add('now');
+                  if(!(await typeLine('> ['+now()+'] '+L[s],s===0?'l0':'',g)))return;
+                  stEls[s].classList.remove('now');stEls[s].classList.add('on');
+                  if(!(await wait(260,g)))return;
+                }
+                setBadge(c.gated?'APPROVAL GATED':'RECOVERED',c.gated?'gate':'ok');setFlow('ok');
+                $('rd-dec').textContent=c.decision+' \u00b7 '+c.win;
+                if(!(await wait(3600,g)))return;
+              }
+            }
+            function start(){if(running)return;running=true;gen++;play(gen);}
+            function stop(){running=false;gen++;}
+            if(reduce||!('IntersectionObserver' in window)){showFinal(SC[0],0);sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
+            var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
+            sec.querySelectorAll('.rd-reveal').forEach(function(e){io.observe(e)});
+            new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():stop()})},{threshold:0.3}).observe($('rd-dash'));
           })();
         </script>
       </section>
