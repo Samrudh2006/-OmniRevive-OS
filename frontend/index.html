@@ -1154,6 +1154,7 @@
           .cp-donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-size:.5rem}
           .cp-donut span b{display:block;font-size:.9rem}
           .cp-lg{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .5rem;font-size:.48rem;margin-top:.3rem}
+          .cp-btn{border-radius:.5rem;text-align:center;padding:.5rem .4rem;font-size:.6rem;font-weight:700;color:#fff !important}.cp-btn,.cp-btn *{color:#fff !important}
           .rd-note{font-size:.75rem;opacity:.7;margin-top:.9rem}
           @media (max-width:980px){.cp{grid-template-columns:1fr}.cp-side{display:none}.cp-kpis{grid-template-columns:repeat(3,1fr)}.cp-two,.cp-tr{grid-template-columns:1fr}}
           @media (max-width:560px){.cp-kpis{grid-template-columns:repeat(2,1fr)}.cp-bm{grid-template-columns:1fr}.rd-flow{grid-template-columns:1fr}.cp-chain{flex-wrap:wrap}.cp-n{flex:0 0 33%;margin-bottom:.4rem}}
@@ -1189,6 +1190,8 @@
             <div class="cp-it" data-s="log"><span>Immutable Audit Ledger</span></div>
             <div class="cp-it" data-s="bm"><span>100-Case Benchmark</span><span class="cp-tg g">100</span></div>
             <div class="cp-it"><span>AI Evaluation Suite</span><span class="cp-tg pu">Ragas</span></div>
+            <h6><span>Observability &amp; Docs</span><span class="mut">SRE</span></h6>
+            <div class="cp-it"><span>Weibull Analytics</span></div><div class="cp-it"><span>Control Plane Config</span></div><div class="cp-it"><span>Structured Event Logs</span></div><div class="cp-it"><span>Security &amp; SRE Alerts</span><span class="cp-tg rd">2</span></div><div class="cp-it"><span>Playbook &amp; Video Docs</span></div>
           </aside>
           <div class="cp-main">
             <div class="cp-top">
@@ -1206,27 +1209,27 @@
               </div>
               <div class="cp-two">
                 <div class="cp-card">
-                  <h4><span class="bl">&#9889;</span> Fast-Loop: Ingestion &amp; Recovery Engine</h4>
+                  <h4 style="display:flex;justify-content:space-between;gap:.4rem"><span><span class="bl">&#9889;</span> Fast-Loop: Ingestion &amp; Recovery Engine</span><span class="cp-tg bl" style="border-color:#1e5a8a">Tier 1 &amp; 2</span></h4>
                   <p>Real-time handling of failed payments &amp; subscription mandates</p>
                   <div class="cp-f"><div><label>Failure Scenario</label><div class="cp-in">GATEWAY_ERROR &bull; HDFC Bank Timeout 504 (Weibull Hazard Retry)</div></div>
                     <div style="display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:.4rem"><div><label>Amount (INR)</label><div class="cp-in">2499</div></div><div><label>Customer</label><div class="cp-in">+91 98765 43210</div></div><div><label>Payment ID</label><div class="cp-in">pay_HDFC_9A12BC34</div></div></div></div>
                   <div class="cp-chain" id="ch-fast"></div>
-                  <div class="cp-rec" id="rec-fast"><div><span class="mut">Recommended action</span><br><b>Weibull Hazard Retry</b></div><div><span class="mut">Retry window</span><br><b class="g">T+45m</b></div><div><span class="mut">Sample confidence</span><br><b class="g">95.4%</b></div></div>
+                  <div class="cp-rec" id="rec-fast" style="margin-bottom:.6rem"><div><span class="mut">Recommended action</span><br><b>Weibull Hazard Retry</b></div><div><span class="mut">Retry window</span><br><b class="g">T+45m</b></div><div><span class="mut">Sample confidence</span><br><b class="g">95.4%</b></div></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:.5rem"><div class="cp-btn" style="background:#1d4ed8">Ingest Webhook &amp; Trigger Recovery Pipeline</div><div class="cp-btn" style="background:rgba(6,78,59,.5);border:1px solid #047857">Preview WhatsApp</div></div>
                 </div>
                 <div class="cp-card">
-                  <h4><span class="pu">&#9673;</span> Deep-Loop: B2B Voice &amp; PTP Engine</h4>
+                  <h4 style="display:flex;justify-content:space-between;gap:.4rem"><span><span class="pu">&#9673;</span> Deep-Loop: B2B Voice &amp; PTP Engine</span><span class="cp-tg pu" style="border-color:#6d28d9">Deep Loop</span></h4>
                   <p>Autonomous conversational recovery for high-value invoices</p>
                   <div class="cp-f"><div><label>Customer objection (Telugu / Hindi / English)</label><div class="cp-in">"Mawa, invoice lo GST number thappu undi, kothadi 29AABCU9603R1Z2 pampistha upda...</div></div>
                     <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:.4rem"><div><label>Invoice ID</label><div class="cp-in">inv_enterprise_998</div></div><div><label>Value (INR)</label><div class="cp-in">85000</div></div><div><label>Customer</label><div class="cp-in">Acme Enterprise Pvt Ltd</div></div></div></div>
                   <div class="cp-chain" id="ch-deep"></div>
-                  <div class="cp-gate" id="gate"><span><b class="am">Financial Governance Gate:</b> Invoices &gt; &#8377;50,000 flagged for CFO sign-off before tax ledger mutation</span><em>APPROVAL_GATED</em></div>
+                  <div class="cp-gate" id="gate" style="margin-bottom:.6rem"><span><b class="am">Financial Governance Gate:</b> Invoices &gt; &#8377;50,000 flagged for CFO sign-off before tax ledger mutation</span><em>APPROVAL_GATED</em></div><div class="cp-btn" style="background:#0ea5e9">Execute Autonomous B2B Voice Turn &amp; Dispatch Actions</div>
                 </div>
               </div>
               <div class="cp-two" style="margin-bottom:0">
                 <div class="cp-card">
-                  <h4>Decision Trace</h4><p>Auditable end-to-end telemetry and confidence attribution</p>
+                  <h4>Decision Trace <span class="mut" style="font-weight:500">(simulated trace)</span></h4><p>Auditable end-to-end telemetry and confidence attribution</p>
                   <div class="cp-tr"><ul class="cp-tl" id="tl"></ul>
-                    <div class="cp-det" id="det"><div><b>Decision Details</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Policy Engine</span><span>TRAI quiet hours + 10% clamp</span></div></div></div>
+                    <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b>0.95 (Calibrated)</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>TRAI quiet hours + 10% clamp</span></div></div></div>
                 </div>
                 <div class="cp-card">
                   <h4>100-Batch Benchmark Summary</h4><p>Held-out evaluation across 100 simulated Indian payment failure scenarios</p>
@@ -1236,7 +1239,7 @@
                     <div class="r"><span class="mut">Recovered GMV</span><b class="g">&#8377;4,15,450.31</b></div>
                     <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g">42.24% (77/100 Tx)</b></div>
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="g">0 (simulated)</b></div>
-                    <div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">n/a</b></div></div>
+                    <div class="r"><span class="mut">Safety Suppressions</span><b>0</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Violations</span><b class="g">0 (simulated)</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">n/a</b></div></div>
                     <div><div class="cp-donut" id="donut"><span><div><b>100</b>Total cases</div></span></div>
                     <div class="cp-lg"><span>Bank Outage 35%</span><span>Soft Declines 25%</span><span>Expired Tokens 20%</span><span>Abandoned 2FA 10%</span><span>Velocity Spikes 10%</span></div></div></div>
                 </div>
