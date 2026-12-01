@@ -1,9 +1,13 @@
+import hashlib
 import time
 import uuid
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException, Request
 from backend.app.services.auth_service import AuthenticationService as auth_service
+from backend.app.config import settings
+from backend.app.audit_store import audit_store
+from backend.app.security import idempotency_store
 
 from backend.app.gateways import multi_rail_router
 
@@ -450,6 +454,166 @@ def trigger_synthetic_bank_scan():
         "message": f"Successfully probed {len(scan_results)} banking switches",
         "data": scan_results,
         "timestamp": time.time()
+    }
+
+
+class CrossBorderRecoverRequest(BaseModel):
+    corridor_id: str = Field(..., description="Cross-border A2A corridor: UPI_PAYNOW_SG or UPI_NIPL_AE")
+    amount: float = Field(..., description="Positive transaction amount in source_currency")
+    source_currency: str = Field(..., description="Source ISO 4217 currency code (INR, SGD, AED)")
+    target_currency: str = Field(..., description="Target ISO 4217 currency code (INR, SGD, AED)")
+    debtor_account: str = Field(..., description="Sender proxy/account (+65 mobile, UEN, NRIC/FIN, AE IBAN, +971 mobile, or UPI VPA)")
+    creditor_account: str = Field(..., description="Beneficiary proxy/account (+65 mobile, UEN, NRIC/FIN, AE IBAN, +971 mobile, or UPI VPA)")
+    debtor_name: Optional[str] = Field(default="Cross-Border Payer", max_length=140)
+    creditor_name: Optional[str] = Field(default="OmniRevive Merchant", max_length=140)
+    payment_id: Optional[str] = Field(default=None, max_length=64)
+    remittance_info: Optional[str] = Field(default=None, max_length=140)
+    purpose_code: Optional[str] = Field(default=None, max_length=16)
+    failed_rail: Optional[str] = Field(default=None, max_length=64)
+    degraded_rails: Optional[List[str]] = Field(default=None)
+    is_customer_initiated: bool = Field(default=False)
+    current_epoch: Optional[float] = Field(default=None, description="Optional epoch timestamp for deterministic TRAI quiet-hours evaluation")
+    idempotency_key: Optional[str] = Field(default=None, max_length=128)
+
+
+@router.get("/cross-border/corridors", summary="List Supported Cross-Border A2A Corridors & Specs")
+def list_cross_border_corridors(request: Request):
+    """
+    Returns strict Phase 1 corridor specifications for UPI_PAYNOW_SG (Singapore PayNow)
+    and UPI_NIPL_AE (UAE NIPL / Aani), including supported currency pairs, identifier rules,
+    ISO 20022 pacs.008.001.08 schema metadata, and failover chains.
+    """
+    from backend.app.gateways.fx_arbitrage_engine import fx_arbitrage_engine
+
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    corridors = fx_arbitrage_engine.get_cross_border_corridors()
+    return {
+        "success": True,
+        "data": {
+            "corridors": corridors,
+            "total_corridors": len(corridors),
+            "iso_standard": "ISO 20022 pacs.008.001.08",
+            "is_live_bank_rail": False,
+            "safe_demo_mode": bool(settings.SAFE_DEMO_MODE),
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
+@router.post("/cross-border/recover", summary="Execute Cross-Border A2A Failover Recovery & ISO 20022 pacs.008 Generation")
+def recover_cross_border_a2a(req: CrossBorderRecoverRequest, request: Request):
+    """
+    Orchestrates cross-border account-to-account recovery for UPI_PAYNOW_SG and UPI_NIPL_AE.
+    Enforces fail-closed Role::SRE_Admin auth, strict identifier/currency/amount validation (HTTP 422),
+    TRAI quiet-hours compliance, CAS idempotency lock, Merkle audit trail, and ISO 20022 pacs.008.001.08.
+    """
+    _, actor, auth_mode = auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+
+    from backend.app.gateways.fx_arbitrage_engine import (
+        CrossBorderValidationError,
+        _mask_a2a_identifier,
+        fx_arbitrage_engine,
+    )
+
+    resolved_payment_id = req.payment_id or f"pay_xborder_{uuid.uuid4().hex[:10]}"
+    resolved_debtor_name = "Cross-Border Payer" if req.debtor_name is None else req.debtor_name
+    resolved_creditor_name = "OmniRevive Merchant" if req.creditor_name is None else req.creditor_name
+
+    # Validate inputs strictly BEFORE acquiring CAS lock so invalid requests fail fast with HTTP 422
+    try:
+        recovery_result = fx_arbitrage_engine.orchestrate_cross_border_a2a_recovery(
+            corridor_id=req.corridor_id,
+            amount=req.amount,
+            source_currency=req.source_currency,
+            target_currency=req.target_currency,
+            debtor_account=req.debtor_account,
+            creditor_account=req.creditor_account,
+            debtor_name=resolved_debtor_name,
+            creditor_name=resolved_creditor_name,
+            payment_id=resolved_payment_id,
+            remittance_info=req.remittance_info,
+            purpose_code=req.purpose_code,
+            failed_rail=req.failed_rail,
+            degraded_rails=req.degraded_rails,
+            is_customer_initiated=req.is_customer_initiated,
+            current_epoch=req.current_epoch,
+        )
+    except CrossBorderValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    idem_key = f"xborder:{req.idempotency_key.strip()}" if req.idempotency_key and req.idempotency_key.strip() else f"xborder:{resolved_payment_id}:{trace_id}"
+    payload_digest = hashlib.sha256(
+        f"{recovery_result['corridor_id']}|{req.amount}|{req.source_currency}|{req.target_currency}|{req.debtor_account}|{req.creditor_account}".encode("utf-8")
+    ).hexdigest()
+
+    acquired, owner_token = idempotency_store.acquire_lock_with_token(
+        key=idem_key,
+        payload_hash=payload_digest,
+        merchant_id="cross_border_ops",
+    )
+    if not acquired:
+        raise HTTPException(
+            status_code=409,
+            detail="Duplicate cross-border recovery request blocked by atomic CAS idempotency lock.",
+        )
+
+    try:
+        debtor_meta = recovery_result["validated_accounts"]["debtor"]
+        creditor_meta = recovery_result["validated_accounts"]["creditor"]
+        audit_entry = audit_store.record_event(
+            trace_id=trace_id,
+            merchant_id="cross_border_ops",
+            payment_id=resolved_payment_id,
+            event_type="cross_border.a2a.recovery",
+            failure_class=req.failed_rail or "CROSS_BORDER_A2A_RECOVERY",
+            decision={
+                "corridor_id": recovery_result["corridor_id"],
+                "selected_rail": recovery_result["selected_rail"]["rail_id"] if recovery_result["selected_rail"] else None,
+                "failover_triggered": recovery_result["failover_triggered"],
+                "debtor_masked": _mask_a2a_identifier(debtor_meta["normalized"], debtor_meta["identifier_type"]),
+                "creditor_masked": _mask_a2a_identifier(creditor_meta["normalized"], creditor_meta["identifier_type"]),
+                "uetr": recovery_result["iso_identifiers"]["UETR"],
+                "is_live_bank_rail": recovery_result["is_live_bank_rail"],
+            },
+            policy_verdict=recovery_result["trai_compliance"]["action"],
+            action_taken=recovery_result["recovery_status"],
+            gateway_result={
+                "msg_id": recovery_result["iso_identifiers"]["MsgId"],
+                "end_to_end_id": recovery_result["iso_identifiers"]["EndToEndId"],
+                "settlement_amount": recovery_result["fx_conversion"]["settlement_amount"],
+                "target_currency": recovery_result["fx_conversion"]["target_currency"],
+            },
+        )
+        idempotency_store.mark_completed(
+            key=idem_key,
+            result_payload={
+                "corridor_id": recovery_result["corridor_id"],
+                "uetr": recovery_result["iso_identifiers"]["UETR"],
+                "audit_event_id": audit_entry["event_id"],
+            },
+            merchant_id="cross_border_ops",
+            owner_token=owner_token,
+        )
+    except Exception:
+        idempotency_store.release_lock(
+            key=idem_key,
+            merchant_id="cross_border_ops",
+            owner_token=owner_token,
+        )
+        raise
+
+    recovery_result["audit_event_id"] = audit_entry["event_id"]
+    recovery_result["audit_hash"] = audit_entry["current_hash"]
+
+    return {
+        "success": True,
+        "data": recovery_result,
+        "trace_id": trace_id,
+        "auth_mode": auth_mode,
+        "actor": actor,
+        "timestamp": time.time(),
     }
 
 
