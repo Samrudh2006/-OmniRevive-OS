@@ -3788,7 +3788,7 @@ forbid (
                         onclick="openAwsCedarModal()" title="View Amazon Bedrock Generative AI Pipeline">
                         <img src="aws_logo.png" onerror="this.src='/assets/aws_logo.png'" alt="AWS"
                           class="h-3.5 w-auto object-contain shrink-0">
-                        <span>Amazon Bedrock (Claude 3.5)</span>
+                        <span id="voice-engine-chip">Inference engine not yet used</span>
                       </span>
                       <span
                         class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 mono flex items-center gap-1">
@@ -3806,13 +3806,13 @@ forbid (
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    <span>SHA-256 Verified</span>
+                    <span id="voice-bar-hash-text">No voice turn signed yet</span>
                   </span>
                   <button onclick="openAwsCedarModal()" id="voice-bar-cedar-chip"
                     class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-[#141238] hover:bg-indigo-100 dark:hover:bg-[#1e1b4b] text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono flex items-center gap-1.5 cursor-pointer transition shadow-xs">
-                    <span> Cedar Zero-Trust</span>
-                    <span
-                      class="px-1 py-0.2 text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold">ALLOW</span>
+                    <span> Cedar policy</span>
+                    <span id="voice-bar-cedar-verdict"
+                      class="px-1 py-0.2 text-[9px] bg-slate-500/20 text-slate-400 rounded font-bold">NOT RUN</span>
                   </button>
                 </div>
               </div>

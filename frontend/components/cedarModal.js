@@ -133,6 +133,12 @@ export async function runCedarTestEvaluation() {
     });
 
     const d = resp?.data || resp;
+    const voiceVerdict = document.getElementById("voice-bar-cedar-verdict");
+    if (voiceVerdict && d && d.decision) {
+      voiceVerdict.textContent = d.decision;
+      voiceVerdict.className = `px-1 py-0.2 text-[9px] rounded font-bold ${d.decision === "ALLOW"
+        ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}`;
+    }
     if (d && d.decision) {
       if (badge) {
         if (d.decision === "ALLOW") {

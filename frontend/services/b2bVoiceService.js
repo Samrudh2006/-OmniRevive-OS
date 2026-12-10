@@ -73,6 +73,15 @@ export async function triggerVoiceTurnAction() {
       tts_model: ttsModel
     });
 
+    const hashText = document.getElementById("voice-bar-hash-text");
+    if (hashText) hashText.textContent = data.audit_hash
+      ? `Ledger block ${data.audit_hash.slice(0, 12)}…`
+      : "Turn not committed to ledger";
+    const engineChip = document.getElementById("voice-engine-chip");
+    if (engineChip) engineChip.textContent = data.bedrock_inference
+      ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
+      : "Rule engine";
+
     if (data.acoustic_telemetry) {
       const telemEl = document.getElementById("acoustic-pipeline-label");
       if (telemEl) {
