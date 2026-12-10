@@ -1401,18 +1401,42 @@ async function downloadAuditCertificate() {
 }
 
 function toggleScenariosMenu() {
-  const drop = document.getElementById("scenarios-dropdown");
-  drop.classList.toggle("hidden");
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown) setScenariosMenuOpen(dropdown.classList.contains("hidden"));
 }
+
+function setScenariosMenuOpen(open, restoreFocus = false) {
+  const dropdown = document.getElementById("scenarios-dropdown");
+  const trigger = document.getElementById("scenarios-btn");
+  if (!dropdown || !trigger) return;
+  dropdown.classList.toggle("hidden", !open);
+  trigger.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) trigger.focus();
+}
+
+function closeScenariosMenu() {
+  setScenariosMenuOpen(false);
+}
+
+window.closeScenariosMenu = closeScenariosMenu;
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !event.target.closest("#scenarios-btn, #scenarios-dropdown")) return;
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown && !dropdown.classList.contains("hidden")) {
+    event.preventDefault();
+    setScenariosMenuOpen(false, true);
+  }
+});
 
 window.onclick = function (event) {
   if (!event.target.closest('#scenarios-btn') && !event.target.closest('#scenarios-dropdown')) {
-    document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+    closeScenariosMenu();
   }
 };
 
 function selectScenario(type) {
-  document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+  closeScenariosMenu();
 
   if (type === 'A') {
     switchNavTab('overview');

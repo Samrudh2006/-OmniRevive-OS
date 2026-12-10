@@ -304,13 +304,27 @@ export function applyThemePalette(paletteName, silent = false) {
 // Demo Scenarios Selector
 // =========================================================================
 export function toggleScenariosMenu() {
-  const drop = document.getElementById("scenarios-dropdown");
-  if (drop) drop.classList.toggle("hidden");
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown) setScenariosMenuOpen(dropdown.classList.contains("hidden"));
 }
 
+function setScenariosMenuOpen(open, restoreFocus = false) {
+  const dropdown = document.getElementById("scenarios-dropdown");
+  const trigger = document.getElementById("scenarios-btn");
+  if (!dropdown || !trigger) return;
+  dropdown.classList.toggle("hidden", !open);
+  trigger.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) trigger.focus();
+}
+
+function closeScenariosMenu() {
+  setScenariosMenuOpen(false);
+}
+
+window.closeScenariosMenu = closeScenariosMenu;
+
 export function selectScenario(type) {
-  const drop = document.getElementById("scenarios-dropdown");
-  if (drop) drop.classList.add("hidden");
+  closeScenariosMenu();
 
   if (type === "A") {
     switchNavTab("overview");
@@ -1466,10 +1480,19 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !event.target.closest("#scenarios-btn, #scenarios-dropdown")) return;
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown && !dropdown.classList.contains("hidden")) {
+    event.preventDefault();
+    setScenariosMenuOpen(false, true);
+  }
+});
+
 // Click outside to dismiss dropdowns
 window.onclick = function (event) {
   if (!event.target.closest("#scenarios-btn") && !event.target.closest("#scenarios-dropdown")) {
-    document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+    closeScenariosMenu();
   }
   if (!event.target.closest("#theme-palette-btn") && !event.target.closest("#theme-palette-dropdown")) {
     document.getElementById("theme-palette-dropdown")?.classList.add("hidden");
