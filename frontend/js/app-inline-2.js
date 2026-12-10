@@ -270,88 +270,35 @@
       if (input) input.placeholder = "Query with context (e.g. 'Audit trace pay_hdfc_99812')...";
     }
 
-    function triggerCopilotSuggestion(actionKey) {
+    async function triggerCopilotSuggestion(actionKey) {
       let queryTitle = "";
       let answerHtml = "";
 
       switch (actionKey) {
         case "whats_happening_today":
           queryTitle = " Telemetry: What's happening today?";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-teal-600 dark:text-teal-400 font-bold">Control Plane Telemetry &amp; Simulated Benchmark Scope</div>
-              <div>• <strong>Simulated 100-Case Cohort At-Risk</strong>: <span class="copilot-title-text font-semibold">₹9,83,603.69</span> across 100 failed payments.</div>
-              <div>• <strong>Simulated Tx Recovery</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">77 / 100 transactions (77.0% count)</span>.</div>
-              <div>• <strong>Simulated Net GMV Yield</strong>: <span class="copilot-title-text font-bold">₹4,15,450.31 (42.24% GMV)</span> in held-out cohort simulation.</div>
-              <div>• <strong>Live Production Settlements</strong>: <span class="text-amber-600 dark:text-amber-400 font-semibold">Running in SAFE_DEMO_MODE (0 real money movements)</span>.</div>
-              <div>• <strong>Idempotency &amp; Cedar Guard</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double-debits</span> across 50-thread CAS benchmark; Rust <code>cedarpy</code> runtime active.</div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("whats_happening_today");
           break;
 
         case "find_failed_payments":
           queryTitle = " Diagnostic: Intercepted Payment Failures";
-          answerHtml = `
-            <div class="space-y-2">
-              <div class="text-sky-600 dark:text-sky-400 font-bold">Recent Intercepted Payment Failures</div>
-              <div class="p-2 rounded-xl copilot-diagnostic-box space-y-0.5">
-                <div class="flex justify-between items-center"><strong class="copilot-title-text">pay_hdfc_99812</strong> <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹85,000</span></div>
-                <div class="text-[10.5px]">Failure: <code class="text-rose-600 dark:text-rose-400 font-mono">504 Gateway Timeout</code> (HDFC CBS)</div>
-                <div class="text-[10px] text-cyan-700 dark:text-cyan-300">Action: Fast-Loop shifted to Weibull peak (+45m). B2B Voice agent dispatched.</div>
-              </div>
-              <div class="p-2 rounded-xl copilot-diagnostic-box space-y-0.5">
-                <div class="flex justify-between items-center"><strong class="copilot-title-text">pay_sbi_44109</strong> <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹3,499</span></div>
-                <div class="text-[10.5px]">Failure: <code class="text-amber-600 dark:text-amber-400 font-mono">SOFT_DECLINE_INSUFFICIENT_FUNDS</code></div>
-                <div class="text-[10px] text-cyan-700 dark:text-cyan-300">Action: 1-Click WhatsApp dynamic UPI QR link dispatched.</div>
-              </div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("find_failed_payments");
           break;
 
         case "show_revenue_at_risk":
           queryTitle = " Financial Risk: Current Volume at Risk";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-amber-600 dark:text-amber-400 font-bold">Revenue at Risk Assessment (Current Cohort)</div>
-              <div>• <strong>Total Volume at Risk</strong>: <span class="text-rose-600 dark:text-rose-400 font-bold">₹12,40,000</span> (12.5% merchant failure rate).</div>
-              <div>• <strong>High-Ticket B2B Invoices (&gt;₹50,000)</strong>: <span class="copilot-title-text font-semibold">₹8,15,000</span> (65.7% of risk).</div>
-              <div>• <strong>Consumer Soft Declines (&lt;₹10,000)</strong>: <span class="copilot-title-text font-semibold">₹4,25,000</span> (34.3% of risk).</div>
-              <div>• <strong>Projected Salvageable GMV</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹9,72,000</span> using OmniRevive Multi-Rail.</div>
-              <div>• <strong>Merchant Margin Protected</strong>: <span class="copilot-title-text font-semibold">₹1,94,400</span> (at 200 bps standard take rate).</div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("show_revenue_at_risk");
           break;
 
         case "analyze_recovery_rate":
           queryTitle = " Benchmark: Net Recovery Yield Analysis";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-cyan-600 dark:text-cyan-400 font-bold">100-Case Held-Out Benchmark Analysis (Simulated)</div>
-              <div>• <strong>Transaction Count Recovery</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">77.0%</span> <span class="text-xs text-slate-400">(77 / 100 cases)</span></div>
-              <div>• <strong>Net GMV Recovery Yield</strong>: <span class="text-cyan-700 dark:text-cyan-300 font-bold">42.24%</span> <span class="text-xs text-slate-400">(₹4.15L / ₹9.83L at-risk)</span></div>
-              <div>• <strong>Static Retry Baseline (GMV)</strong>: <span class="copilot-subtitle-text font-semibold">35.00%</span></div>
-              <div>• <strong>Net Recovery Lift</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">+20.69% Relative GMV Gain</span></div>
-              <div class="pt-1 text-[11px] copilot-msg-subtext leading-relaxed">
-                <strong>Key Insight</strong>: Instant retries fail during bank switch outages. Shifting to the Weibull hazard density peak (+45m) avoids queue lock contention and allows bank CBS buffers to drain. High-value suspicious velocity cases (10% of cohort) are safely escalated rather than blindly debited, explaining the 42.24% GMV yield vs 77.0% transaction count recovery.
-              </div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("analyze_recovery_rate");
           break;
 
         case "explain_this_metric":
         case "explain_weibull":
           queryTitle = " Deep Dive: Weibull Hazard Survival Model";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-amber-600 dark:text-yellow-400 font-bold">Weibull Hazard Function h(t)</div>
-              <div class="font-mono text-cyan-700 dark:text-cyan-300 text-[11px] copilot-diagnostic-box p-2 rounded-lg">
-                h(t) = (k / λ) * (t / λ)^(k - 1)
-              </div>
-              <div>• <strong>Shape Parameter (k = 2.14)</strong>: Models wear-in / switch recovery acceleration after bank queue drain.</div>
-              <div>• <strong>Scale Parameter (λ = 45m)</strong>: Empirical half-life peak of Indian banking CBS gateway timeouts.</div>
-              <div>• <strong>Impact</strong>: Lifts recovery yield to 77.0% transaction recovery (42.24% net GMV) without rate-limit triggers.</div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("explain_this_metric");
           break;
 
         case "start_guided_tour":
@@ -437,27 +384,12 @@
 
         case "inspect_cas_mutex":
           queryTitle = " Safety: Distributed Atomic CAS Mutex";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-emerald-600 dark:text-emerald-400 font-bold">Concurrency protection (50-thread test)</div>
-              <div>• <strong>Compare-And-Swap (CAS)</strong>: Acquired on <code>merchant_id:payment_id</code>.</div>
-              <div>• <strong>Webhook Storm Resilience</strong>: Tested under 50 simultaneous retry threads; secondary threads rejected with <code>HTTP 409 Conflict</code>.</div>
-              <div>• <strong>Result</strong>: Exactly <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double debits</span> and 0 idempotency violations.</div>
-            </div>
-          `;
+          answerHtml = await window.OmniCopilotAnswer("inspect_cas_mutex");
           break;
 
         case "trace_pay_hdfc":
-          queryTitle = " Trace Audit: pay_hdfc_99812";
-          answerHtml = `
-            <div class="space-y-1.5">
-              <div class="text-sky-600 dark:text-sky-400 font-bold">Transaction Trace: pay_hdfc_99812 (₹85,000)</div>
-              <div>• <strong>Merchant</strong>: Acme Enterprise Solutions</div>
-              <div>• <strong>Original Error</strong>: <code>504 Gateway Timeout (CBS contention)</code></div>
-              <div>• <strong>Weibull Shift</strong>: Scheduled for <strong>T+45m</strong> peak window.</div>
-              <div>• <strong>Status</strong>: <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-emerald-500/40">MUTEX_LOCKED</span></div>
-            </div>
-          `;
+          queryTitle = " Trace Audit";
+          answerHtml = await window.OmniCopilotAnswer("trace_pay_hdfc");
           break;
 
         default:

@@ -22,6 +22,7 @@
     safetySuppressions: null,
     quietHourDeferrals: null,
     latency: null,
+    breakdown: null,
     measuredAt: null,
     cohortGenerated: true
   };
@@ -62,12 +63,13 @@
             state.safetySuppressions = num(d.safety_suppressions);
             state.quietHourDeferrals = num(d.quiet_hour_deferrals);
             state.latency = num(d.mean_latency_ms);
+            state.breakdown = (d.breakdown && typeof d.breakdown === "object") ? d.breakdown : null;
             state.measuredAt = d.measured_at || null;
           } else {
             state.rate = null; state.txRate = null; state.total = null; state.atRisk = null;
             state.recovered = null; state.cost = null; state.escalations = null;
             state.safetySuppressions = null; state.quietHourDeferrals = null;
-            state.latency = null; state.measuredAt = null;
+            state.latency = null; state.breakdown = null; state.measuredAt = null;
           }
           state.loaded = true;
           notify();
