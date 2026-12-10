@@ -169,6 +169,7 @@ class CryptographicAuditLedger:
                 "valid": True,
                 "total_events": 0,
                 "tampering_detected": False,
+                "latest_head_hash": GENESIS_HASH,
                 "message": "Audit chain is empty. Genesis state valid."
             }
 

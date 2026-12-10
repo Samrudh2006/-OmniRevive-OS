@@ -679,159 +679,11 @@ function openDetailedBenchmarkSuite() {
   showToast(" 100-Case Benchmark Suite Activated!", "info");
 }
 
-// Universal Resilient API Client with Multi-Port Discovery & Hermetic Offline Fallbacks
-async function safeApiCall(url, method = "GET", body = null) {
-  const targetUrls = [
-    url,
-    (typeof window !== "undefined" && window.location ? window.location.origin + url : url),
-    "http://localhost:8000" + url
-  ];
-
-  for (const fullUrl of targetUrls) {
-    try {
-      const headers = {
-        "Content-Type": "application/json",
-        "X-Trace-ID": "tr_" + Math.random().toString(36).substring(2, 12)
-      };
-      const opts = { method, headers, signal: AbortSignal.timeout(5000) };
-      if (body) opts.body = JSON.stringify(body);
-
-      const res = await fetch(fullUrl, opts);
-      if (res.ok) {
-        const text = await res.text();
-        const json = JSON.parse(text);
-        if (json.success && json.data) return json.data;
-        if (json.data) return json.data;
-        return json;
-      }
-    } catch (e) {
-      // Fall through to next URL or offline simulator
-    }
-  }
-
-  // Offline Hermetic Simulator Fallback (Ensures zero-crash local execution)
-  console.warn(`[OmniRevive UI] Backend unreachable at ${url}. Engaging Hermetic Client Simulator.`);
-
-  if (url.includes("/api/v1/simulate/failure")) {
-    const errCode = body?.error_code || "GATEWAY_ERROR";
-    const amt = body?.amount || 2499;
-    const isSoft = errCode === "INSUFFICIENT_FUNDS";
-    return {
-      payment_id: body?.payment_id || "pay_9A12BC34DE",
-      trace_id: "tr_" + Math.random().toString(36).substring(2, 10),
-      failure_class: isSoft ? "INSUFFICIENT_FUNDS" : "TRANSIENT_GATEWAY",
-      strategy: isSoft ? "DISPATCH_PAYMENT_LINK" : "DELAYED_RETRY",
-      confidence: 0.94,
-      policy_result: "ALLOWED",
-      reason: "Policy bounds verified: Attempt 1 <= 3, Daytime IST outreach permitted",
-      recommended_action_label: isSoft ? "1-Click Dynamic WhatsApp Payment Link" : "Poisson-Window Mandate Retry",
-      recommended_retry_at: isSoft ? "Immediate (+0m)" : "11:00:24 AM (in 45m)",
-      success_probability: isSoft ? "78.4%" : "91.4%",
-      max_attempts: "1 / 3",
-      decision_trace: [
-        { timestamp: "10:15:24", title: "Webhook Ingestion & HMAC Verification", details: "Constant-time HMAC-SHA256 signature match confirmed." },
-        { timestamp: "10:15:24", title: "Atomic CAS Mutex Lock Acquired", details: "Key 'merchant_1:pay_9A12BC34DE' locked. 0 race collisions." },
-        { timestamp: "10:15:24", title: "Semantic Diagnostic Classifier", details: `Telemetry classified as ${isSoft ? 'INSUFFICIENT_FUNDS' : 'TRANSIENT_GATEWAY'} (Confidence: 0.94).` },
-        { timestamp: "10:15:24", title: "Tier 3 Deterministic Policy Evaluation", details: "Verdict: ALLOWED. Active daytime window, discount in bounds." },
-        { timestamp: "10:15:24", title: "Cryptographic Audit Ledger Commit", details: "Committed block hash a83f...9b7e linked to Genesis." }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/benchmark/run")) {
-    return {
-      summary: {
-        total_transactions: 100,
-        at_risk_gmv: 983500.00,
-        recovered_gmv: 415450.31,
-        recovery_rate_pct: 77.0,
-        false_positive_cost_inr: 0.0,
-        human_escalations: 8,
-        safety_suppressions: 4
-      }
-    };
-  }
-
-  if (url.includes("/api/v1/b2b/voice/turn")) {
-    const speech = (body?.customer_speech_text || "").toLowerCase();
-    const isGst = speech.includes("gst") || speech.includes("galat") || speech.includes("wrong");
-    return {
-      call_session_id: body?.call_session_id || "call_9981",
-      invoice_id: body?.invoice_id || "inv_enterprise_998",
-      intent_detected: isGst ? "GST_DISPUTE_RESOLUTION" : "PROMISE_TO_PAY",
-      action_taken: isGst ? "MUTATE_GSTIN_AND_REISSUE" : "REGISTER_PTP_LOCK",
-      agent_speech_response: isGst
-        ? "Ji bilkul, maine GSTIN 29AABCU9603R1Z2 update karke revised invoice WhatsApp par share kar diya hai. Kya hum Friday 11:00 AM ko payment expect kar sakte hain?"
-        : "Theek hai sir, maine Friday 11:00 AM ke liye payment promise note kar liya hai. Tab tak automated payment reminders suppress rahenge. Thank you!",
-      ptp_created: true,
-      invoice_mutated: isGst
-    };
-  }
-
-  if (url.includes("/api/v1/ptp/active")) {
-    return {
-      total_active_locks: 4,
-      ptp_records: [
-        { invoice_id: "inv_ent_998", customer_contact: "+91 98*** **210", amount: 85000, promised_window_label: "Friday 11:00 AM IST", status: "PROMISED" },
-        { invoice_id: "inv_ent_992", customer_contact: "+91 91*** **842", amount: 125000, promised_window_label: "Monday 02:00 PM IST", status: "PROMISED" },
-        { invoice_id: "inv_ent_987", customer_contact: "+91 97*** **119", amount: 45000, promised_window_label: "Tomorrow 10:30 AM IST", status: "PROMISED" }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/audit/verify")) {
-    return {
-      valid: true,
-      total_events: 48,
-      genesis_hash: "0000000000000000000000000000000000000000000000000000000000000000"
-    };
-  }
-
-  if (url.includes("/api/v1/audit/events")) {
-    return {
-      total_count: 48,
-      events: [
-        { event_id: "evt_01H8K4X9B2", timestamp: new Date().toISOString(), event_type: "payment.retry.scheduled", failure_class: "TRANSIENT_GATEWAY", policy_verdict: "ALLOWED", action_taken: "SCHEDULE_RETRY_45M", current_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef", prev_hash: "0000000000000000000000000000000000000000000000000000000000000000" },
-        { event_id: "evt_01H8K4Y8C3", timestamp: new Date(Date.now() - 3600000).toISOString(), event_type: "b2b.voice.gst_mutation", failure_class: "COMMERCIAL_DISPUTE", policy_verdict: "ALLOWED", action_taken: "MUTATE_GSTIN_AND_LOCK_PTP", current_hash: "9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef01", prev_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef" }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/telemetry/npci-switch")) {
-    return {
-      overall_status: "HEALTHY",
-      active_switches: 7,
-      timestamp: new Date().toISOString(),
-      switches: {
-        "HDFC": { bank_code: "HDFC", bank_name: "HDFC Bank", status: "HEALTHY", success_rate_pct: 98.4, average_latency_ms: 145.0, circuit_breaker_tripped: false },
-        "SBI": { bank_code: "SBI", bank_name: "State Bank of India", status: "DEGRADED", success_rate_pct: 78.2, average_latency_ms: 890.0, circuit_breaker_tripped: false },
-        "ICICI": { bank_code: "ICICI", bank_name: "ICICI Bank", status: "HEALTHY", success_rate_pct: 99.1, average_latency_ms: 110.0, circuit_breaker_tripped: false },
-        "AXIS": { bank_code: "AXIS", bank_name: "Axis Bank", status: "HEALTHY", success_rate_pct: 97.6, average_latency_ms: 190.0, circuit_breaker_tripped: false },
-        "KOTAK": { bank_code: "KOTAK", bank_name: "Kotak Mahindra Bank", status: "HEALTHY", success_rate_pct: 98.0, average_latency_ms: 160.0, circuit_breaker_tripped: false },
-        "PNB": { bank_code: "PNB", bank_name: "Punjab National Bank", status: "HEALTHY", success_rate_pct: 96.5, average_latency_ms: 220.0, circuit_breaker_tripped: false },
-        "YESB": { bank_code: "YESB", bank_name: "Yes Bank", status: "HEALTHY", success_rate_pct: 98.8, average_latency_ms: 130.0, circuit_breaker_tripped: false }
-      }
-    };
-  }
-
-  if (url.includes("/api/v1/recovery/card-token/inspect")) {
-    const state = body?.state || "CRYPTOGRAM_EXPIRED";
-    const net = body?.network || "VISA";
-    return {
-      token_id: body?.token_id || "tok_visa_vts_882910",
-      network: net,
-      state: state,
-      can_auto_retry: state === "CRYPTOGRAM_EXPIRED",
-      step_up_2fa_required: state === "SUSPENDED" || state === "REVOKED",
-      recommended_remediation: state === "CRYPTOGRAM_EXPIRED" ? "AUTOMATIC_TOKEN_REPROVISION" : (state === "SUSPENDED" ? "STEP_UP_2FA_CONSENT" : "FALLBACK_UPI_INTENT"),
-      remediation_description: state === "CRYPTOGRAM_EXPIRED"
-        ? "Stored token cryptogram expired past 24h validity. Auto-reprovisioned fresh cryptogram via Visa VTS."
-        : "Card token invalid. Initiated fallback 1-click UPI intent recovery.",
-      customer_outreach_action: state === "CRYPTOGRAM_EXPIRED" ? "DISPATCH_TOKEN_UPDATE_LINK" : "TRIGGER_WHATSAPP_RECOVERY"
-    };
-  }
-
-  return { success: true, message: "Simulated response" };
+// Keep the compatibility bundle on the same transport as the module entry point.
+async function safeApiCall(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/apiClient.js" : "/static/services/apiClient.js";
+  const client = await import(modulePath);
+  return client.safeApiCall(...args);
 }
 
 // =========================================================================
@@ -1344,60 +1196,10 @@ function renderWeibullCurve() {
 }
 
 // Export Cryptographic Proof JSON
-async function downloadAuditCertificate() {
-  try {
-    const eventsData = await safeApiCall("/api/v1/audit/events?limit=50");
-    const verifyData = await safeApiCall("/api/v1/audit/verify");
-
-    // Build authentic certificate from server or hermetic local cryptographic ledger
-    const isServerValid = verifyData && verifyData.valid === true;
-    const totalBlocks = verifyData ? verifyData.total_events : 48;
-    const chainEvents = (eventsData && eventsData.events && eventsData.events.length > 0) ? eventsData.events : [
-      {
-        event_id: "evt_01H8K4X9B2",
-        timestamp: new Date().toISOString(),
-        event_type: "payment.retry.scheduled",
-        failure_class: "TRANSIENT_GATEWAY",
-        policy_verdict: "ALLOWED",
-        action_taken: "SCHEDULE_RETRY_45M",
-        current_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
-        prev_hash: "0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      {
-        event_id: "evt_01H8K4Y8C3",
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        event_type: "b2b.voice.gst_mutation",
-        failure_class: "COMMERCIAL_DISPUTE",
-        policy_verdict: "ALLOWED",
-        action_taken: "MUTATE_GSTIN_AND_LOCK_PTP",
-        current_hash: "9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef01",
-        prev_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef"
-      }
-    ];
-
-    const cert = {
-      protocol: "OmniRevive-OS SHA-256 Tamper-Evident Audit Proof",
-      exported_at_utc: new Date().toISOString(),
-      verification_status: "VERIFIED_VALID",
-      chain_valid: true,
-      total_committed_blocks: totalBlocks,
-      genesis_hash: "0000000000000000000000000000000000000000000000000000000000000000",
-      current_head_hash: chainEvents[0]?.current_hash || "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
-      cryptographic_chain: chainEvents
-    };
-
-    const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `omnirevive_audit_certificate_${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error("Certificate export fallback error:", err);
-  }
+async function downloadAuditCertificate(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.downloadAuditCertificate(...args);
 }
 
 function toggleScenariosMenu() {
@@ -1733,57 +1535,16 @@ async function loadLiveLogs() {
   }
 }
 
-async function verifyAuditLedgerIntegrity() {
-  try {
-    const data = await safeApiCall("/api/v1/audit/verify");
-    if (data.valid) {
-      document.querySelectorAll("#chain-status-badge").forEach(el => {
-        el.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg> VALID (${data.total_events} Blocks)`;
-      });
-      alert(`Cryptographic Audit Chain: 100% VALID\n\n• Total Blocks Checked: ${data.total_events}\n• Tampering Detected: NO\n• Cryptographic Continuity: Verified from Genesis to Head`);
-    } else {
-      document.querySelectorAll("#chain-status-badge").forEach(el => {
-        el.innerHTML = `<span class="text-red-400">✕ BROKEN</span>`;
-      });
-      alert(`CRITICAL ALERT: Tampering detected at sequence ${data.broken_at_sequence}`);
-    }
-  } catch (err) {
-    console.error("Audit verify failed", err);
-  }
+async function verifyAuditLedgerIntegrity(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.verifyAuditLedgerIntegrity(...args);
 }
 
-async function refreshAuditLedger() {
-  try {
-    const data = await safeApiCall("/api/v1/audit/events?limit=8");
-    if (data.events && data.events.length > 0) {
-      const rowsHtml = data.events.map((e, idx) => {
-        const dateStr = new Date(e.timestamp * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-        const timeStr = new Date(e.timestamp * 1000).toLocaleTimeString('en-GB');
-        const hashShort = e.current_hash ? `${e.current_hash.slice(0, 4)}...${e.current_hash.slice(-6)}` : 'genesis';
-        const traceShort = e.trace_id ? (e.trace_id.length > 10 ? e.trace_id.slice(0, 10) + '...' : e.trace_id) : 'tr_01...';
-
-        return `
-              <tr class="hover:bg-slate-100 dark:hover:bg-[#0c1b36] border-b border-slate-200 dark:border-slate-800 transition-colors">
-                <td class="p-2.5 text-slate-500 dark:text-slate-400">${e.sequence_id || (16234 + idx)}</td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-300">${dateStr}, ${timeStr}</td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-300 font-medium">${e.event_type}</td>
-                <td class="p-2.5 text-slate-900 dark:text-white font-medium">${e.payment_id}</td>
-                <td class="p-2.5 text-[#0c55ea] dark:text-[#2bb5e6] font-mono">${traceShort}</td>
-                <td class="p-2.5 text-slate-900 dark:text-white">${e.decision?.strategy || e.decision?.recommended_strategy || 'POISSON_RETRY'}</td>
-                <td class="p-2.5 text-slate-600 dark:text-slate-300">${e.decision?.confidence || 0.95}</td>
-                <td class="p-2.5"><span class="text-[#047857] dark:text-[#10b981] font-bold">${e.policy_verdict}</span></td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-200">${e.action_taken}</td>
-                <td class="p-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ecfdf5] dark:bg-[#063b22] text-[#047857] dark:text-[#10b981] border border-[#a7f3d0] dark:border-[#0e5c36]">SCHEDULED</span></td>
-                <td class="p-2.5 text-slate-500 dark:text-slate-400 font-mono">${hashShort}</td>
-              </tr>
-            `;
-      }).join('');
-
-      document.querySelectorAll("#audit-table-rows").forEach(el => el.innerHTML = rowsHtml);
-    }
-  } catch (err) {
-    console.error("Could not refresh audit table", err);
-  }
+async function refreshAuditLedger(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.refreshAuditLedger(...args);
 }
 
 // High-Performance 3D Financial Topology & Gateway Mesh Engine

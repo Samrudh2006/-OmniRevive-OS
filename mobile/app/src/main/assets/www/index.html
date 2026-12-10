@@ -4290,6 +4290,7 @@ forbid (
                 </h2>
                 <p class="text-xs text-slate-400 mt-0.5">Immutable event stream with zero-trust mathematical integrity
                   verification from Genesis to Head</p>
+                <p id="audit-verification-status" role="status" class="mt-1 text-xs font-medium text-slate-400">Not verified</p>
               </div>
               <div class="flex items-center gap-2.5">
                 <button onclick="downloadAuditCertificate()"
@@ -6421,12 +6422,7 @@ forbid (
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-1.5 text-xs text-slate-300">
             <span class="text-slate-400 font-medium">Chain Status:</span>
-            <span class="text-[#10b981] font-bold flex items-center gap-1" id="chain-status-badge">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-              </svg>
-              VALID
-            </span>
+            <span class="text-slate-400 font-bold" id="chain-status-badge" role="status">Not verified</span>
           </div>
           <button onclick="switchNavTab('audit_ledger')"
             class="text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1">
@@ -6454,20 +6450,7 @@ forbid (
             </tr>
           </thead>
           <tbody id="audit-table-rows" class="divide-y divide-[#142442]">
-            <tr class="hover:bg-[#0c1b36] transition-colors">
-              <td class="p-2.5 text-slate-400">16234</td>
-              <td class="p-2.5 text-slate-300">25 May 2025, 10:15:24</td>
-              <td class="p-2.5 text-slate-300">payment.failed</td>
-              <td class="p-2.5 text-white font-medium">pay_9A12BC34DE</td>
-              <td class="p-2.5 text-[#2bb5e6]">tr_01H8K4...</td>
-              <td class="p-2.5 text-white">WEIBULL_HAZARD_RETRY</td>
-              <td class="p-2.5 text-slate-300">0.95</td>
-              <td class="p-2.5"><span class="text-[#10b981] font-bold">ALLOWED</span></td>
-              <td class="p-2.5 text-slate-200">Retry Scheduled</td>
-              <td class="p-2.5"><span
-                  class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">SCHEDULED</span></td>
-              <td class="p-2.5 text-slate-400">a83f...9b7e2d</td>
-            </tr>
+            <tr><td colspan="11" class="p-3 text-slate-400">Loading ledger events…</td></tr>
           </tbody>
         </table>
       </div>
