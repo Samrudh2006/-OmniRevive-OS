@@ -39,3 +39,11 @@ def test_context7_reads_the_invoice_it_is_given():
     data = client.get("/api/v1/telemetry/context7?bank_code=SBI&invoice_id=inv_enterprise_998").json()["data"]
     assert data["active_invoice_id"] == "inv_enterprise_998"
     assert data["dimensions"]["D3_enterprise_sla"]["invoice_value_inr"] == 85000.0
+
+
+def test_surge_stream_does_not_publish_a_throughput_claim():
+    data = client.get("/api/v1/streaming/surge-stream?rate_tps=200&duration_sec=0.1").json()["data"]
+    assert data["is_simulated"] is True
+    assert "actual_throughput_tps" not in data
+    assert data["events_generated"] == 20
+    assert "not app, payment-network or clearing throughput" in data["measurement_note"]

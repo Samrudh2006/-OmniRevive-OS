@@ -90,7 +90,10 @@ def test_interbank_stream_and_event_mesh():
     stream_res = interbank_simulator.generate_surge_stream(rate_tps=500, duration_seconds=0.1)
     assert stream_res["total_transactions_processed"] >= 50
     assert stream_res["event_mesh_buffer_depth"] > 0
-    assert stream_res["backpressure_status"] == "OPTIMAL_ZERO_DROPS"
+    assert stream_res["is_simulated"] is True
+    assert "actual_throughput_tps" not in stream_res
+    assert stream_res["generation_rate_events_per_sec"] > 0
+    assert stream_res["backpressure_status"] in {"NO_EVENTS_DROPPED", "EVENTS_EVICTED_FROM_BUFFER"}
 
 def test_columnar_olap_query_engine():
     olap_res = columnar_analytics_store.execute_olap_aggregation(bank_filter="HDFC")

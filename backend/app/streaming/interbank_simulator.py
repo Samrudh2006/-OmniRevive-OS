@@ -29,6 +29,10 @@ class ResilientEventMeshBuffer:
         self.total_dropped = 0
 
     def push_event(self, event: Dict[str, Any]):
+        # A full deque silently discards the oldest entry, so count the eviction
+        # instead of reporting a zero-drop buffer that is dropping.
+        if self.capacity and len(self.buffer) >= self.capacity:
+            self.total_dropped += 1
         self.buffer.append(event)
         self.total_ingested += 1
 
@@ -107,17 +111,30 @@ class InterBankClearingSimulator:
                 simulated_events.append(evt)
 
         elapsed = max(0.001, time.time() - start_time)
-        actual_tps = round(total_tx / elapsed, 1)
+        # This is how fast this process built synthetic events in memory. It is a
+        # real stopwatch reading of the loop below, and nothing more: it is not
+        # app throughput, not clearing throughput and not a benchmark. It used to
+        # be published as "actual_throughput_tps" next to the target, where a
+        # reader would take it for measured payment throughput.
+        generation_rate = round(total_tx / elapsed, 1)
 
         return {
+            "is_simulated": True,
             "simulated_tps_target": rate_tps,
-            "actual_throughput_tps": actual_tps,
+            "events_generated": total_tx,
+            "generation_elapsed_ms": round(elapsed * 1000.0, 2),
+            "generation_rate_events_per_sec": generation_rate,
+            "measurement_note": (
+                "generation_rate_events_per_sec times how fast this process built the "
+                "synthetic events in memory; it is not app, payment-network or clearing throughput"
+            ),
             "total_transactions_processed": total_tx,
             "failovers_dynamically_routed": failovers_triggered,
             "event_mesh_buffer_depth": len(self.event_mesh.buffer),
+            "event_mesh_evicted": self.event_mesh.total_dropped,
             "active_chaos_nodes": list(self.active_chaos_injections.keys()),
             "sample_stream_records": simulated_events,
-            "backpressure_status": "OPTIMAL_ZERO_DROPS"
+            "backpressure_status": "NO_EVENTS_DROPPED" if self.event_mesh.total_dropped == 0 else "EVENTS_EVICTED_FROM_BUFFER"
         }
 
 interbank_simulator = InterBankClearingSimulator()
