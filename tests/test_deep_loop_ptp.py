@@ -57,7 +57,7 @@ def test_neural_voice_synthesis_get_and_cache():
     res1 = client.get("/api/v1/b2b/voice/synthesize", params={"text": "Namaste Sir, Acme payment verify kar rahe hain.", "voice": "en-IN-NeerjaExpressiveNeural"})
     assert res1.status_code in [200, 502]
     if res1.status_code == 200:
-        assert res1.headers["content-type"] == "audio/mpeg"
+        assert res1.headers["content-type"] == "audio/wav"
         assert len(res1.content) > 1000
 
         # 2. Re-synthesize identical text -> Must hit SHA-256 in-memory cache

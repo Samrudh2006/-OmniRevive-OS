@@ -58,13 +58,13 @@ def test_synthesize_endpoint_auto_voice():
     res = client.get("/api/v1/b2b/voice/synthesize", params={"text": "Namaste mawa bagunnanu", "voice": "auto"})
     assert res.status_code in [200, 502]
     if res.status_code == 200:
-        assert res.headers["content-type"] == "audio/mpeg"
+        assert res.headers["content-type"] == "audio/wav"
 
     # Explicit Telugu voice query
     res2 = client.get("/api/v1/b2b/voice/synthesize", params={"text": "Repu kadathanu", "voice": "te-IN-ShrutiNeural"})
     assert res2.status_code in [200, 502]
     if res2.status_code == 200:
-        assert res2.headers["content-type"] == "audio/mpeg"
+        assert res2.headers["content-type"] == "audio/wav"
 
 def test_voice_turn_trilingual_gst_matching():
     # 1. Telugu GST Dispute -> Telugu response + Shruti voice

@@ -3780,7 +3780,7 @@ forbid (
                   <div>
                     <div class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2"
                       id="voice-agent-audio-title">
-                      <span>B2B Voice Channel (Autonomous Hinglish Engine)</span>
+                      <span>B2B Voice Channel</span>
                     </div>
                     <div class="flex items-center gap-2 mt-1">
                       <span
@@ -3792,7 +3792,7 @@ forbid (
                       </span>
                       <span
                         class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 mono flex items-center gap-1">
-                        LIVE SRE AUDIO
+                        <span id="voice-audio-state">Audio idle</span>
                       </span>
                     </div>
                   </div>
@@ -3937,15 +3937,13 @@ forbid (
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="active-voice-badge"
                       class="px-2 py-1 rounded-md text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 mono flex items-center gap-1 shrink-0">
-                      <span> Voice: Neerja (Studio Expressive)</span>
-                      <span
-                        class="px-1 py-0.2 text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold uppercase tracking-wider">NEURAL</span>
+                      <span>Voice ready</span>
                     </span>
 
                     <span id="acoustic-telemetry-badge"
                       class="inline-flex px-2 py-1 rounded-md text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/30 mono items-center gap-1.5 shrink-0"
                       title="Active Acoustic Engine Pipeline Telemetry">
-                      <span id="acoustic-pipeline-label">ASR: Conformer-600M | TTS: Indic-Parler &lt;65ms</span>
+                      <span id="acoustic-pipeline-label">Awaiting audio</span>
                     </span>
                   </div>
                 </div>

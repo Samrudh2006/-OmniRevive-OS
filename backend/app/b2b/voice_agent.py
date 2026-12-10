@@ -465,10 +465,12 @@ def query_external_llm_if_configured(speech: str, inv_id: str, amt: float) -> Op
         except Exception:
             pass
 
-    # 4. OpenRouter free tier (no API key needed for some models, fallback)
+    # 4. OpenRouter is only a configured fallback.
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY")
+    if not openrouter_key:
+        return None
     try:
         import httpx
-        openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
         headers = {"Content-Type": "application/json", "HTTP-Referer": "https://omnirevive.razorpay.com"}
         if openrouter_key:
             headers["Authorization"] = f"Bearer {openrouter_key}"

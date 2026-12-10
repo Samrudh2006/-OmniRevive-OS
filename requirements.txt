@@ -17,3 +17,4 @@ structlog>=24.1.0,<25.0.0
 prometheus-client>=0.20.0,<1.0.0
 cedarpy>=4.12.2,<5.0.0
 
+espeakng-loader==0.2.4
