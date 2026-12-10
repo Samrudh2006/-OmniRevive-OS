@@ -495,8 +495,8 @@ async def get_server_reach(request: Request):
             "is_simulated": True,
             "external_probes": False,
             "measurement_note": (
-                "node latencies, packet loss and SLA figures are a fixed illustration from "
-                "backend/app/routes/system.py; no node or switch is probed from this deployment"
+                "no latency, packet loss or SLA figure is published: this deployment runs one "
+                "process, has no regional nodes and no reachability agent, so nothing is probed"
             ),
             "cluster_status": "NOT_PROBED",
             "active_region": "ap-south-1 (Mumbai)",

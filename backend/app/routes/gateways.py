@@ -374,11 +374,20 @@ def get_live_fx_rates():
     from backend.app.gateways.fx_arbitrage_engine import fx_arbitrage_engine
     currencies = ["USD", "EUR", "GBP", "AED", "SGD"]
     rates = {c: fx_arbitrage_engine.get_spot_fx_rate(c) for c in currencies}
+    # No FX feed is connected, so the rate cells stay empty. The configured
+    # reference constants are still used inside the pricing engine, but they are
+    # not published as a rate: a constant in a rate cell reads as a live quote.
+    for _row in rates.values():
+        _row["spot_rate_inr"] = None
+        _row["hedged_7d_forward_inr"] = None
+        _row["annualized_volatility"] = None
+        _row["spread_basis_points"] = None
+        _row["quote_available"] = False
     return {
         "success": True,
         "data": rates,
         "is_live_quote": False,
-        "note": "configured reference rates, not a live FX quote",
+        "note": "no FX feed is connected, so no rate is published",
         "timestamp": time.time()
     }
 
