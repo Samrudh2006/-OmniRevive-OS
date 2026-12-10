@@ -19,6 +19,7 @@ try:
 except ImportError:
     structlog = None
 
+from backend.app.asset_versions import stamp_asset_versions
 from backend.app.config import Settings, settings
 from backend.app.middleware.rate_limiter import SlidingWindowRateLimiter
 from backend.app.middleware.resilience import RequestResilienceMiddleware
@@ -211,6 +212,7 @@ def _serve_seo_page(filename: str, request: Request):
     if os.path.exists(page_path):
         with open(page_path, "r", encoding="utf-8") as handle:
             body = _rewrite_public_host(handle.read(), request)
+        body = stamp_asset_versions(body, frontend_dir)
         return HTMLResponse(body, headers={"Cache-Control": "public, max-age=3600"})
     raise HTTPException(status_code=404, detail=f"Page {filename} not found")
 
@@ -346,7 +348,10 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         frontend_path = os.path.join(frontend_dir, "index.html")
         if os.path.exists(frontend_path):
             with open(frontend_path, "r", encoding="utf-8") as f:
-                return _rewrite_public_host(f.read(), request)
+                html = _rewrite_public_host(f.read(), request)
+            # Content-hash every /static/ reference so a new build gets a new URL.
+            html = stamp_asset_versions(html, frontend_dir)
+            return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
         return "<h1>OmniRevive-OS Universal Control Plane Running</h1>"
 
 
