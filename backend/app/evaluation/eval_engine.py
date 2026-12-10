@@ -18,8 +18,8 @@ from pydantic import BaseModel, Field
 class RagasMetrics(BaseModel):
     faithfulness: float = Field(..., description="Fact alignment against ground-truth invoice (0.0 to 1.0)")
     answer_relevancy: float = Field(..., description="Relevance of response to customer objection (0.0 to 1.0)")
-    context_precision: float = Field(..., description="Precision of Qdrant vector memory retrieval (0.0 to 1.0)")
-    context_recall: float = Field(..., description="Coverage of historical dispute context (0.0 to 1.0)")
+    context_precision: Optional[float] = Field(default=None, description="Precision of vector memory retrieval; null when retrieval was not scored")
+    context_recall: Optional[float] = Field(default=None, description="Coverage of historical dispute context; null when it was not scored")
     semantic_similarity: float = Field(..., description="Semantic cross-lingual alignment score (0.0 to 1.0)")
 
 class DeepEvalMetrics(BaseModel):
@@ -29,13 +29,14 @@ class DeepEvalMetrics(BaseModel):
     pii_preservation_score: float = Field(..., description="Protection of PAN, Aadhaar, and card tokens (0.0 to 1.0)")
 
 class AgentGraphMetrics(BaseModel):
-    tool_calling_precision: float = Field(..., description="Accuracy of invoking correct API tools (0.0 to 1.0)")
+    tool_calling_precision: Optional[float] = Field(default=None, description="Accuracy of invoking correct API tools; null when the expected tools are unknown")
     graph_transition_fidelity: float = Field(..., description="Proper adherence to FSM dialogue state machine (0.0 to 1.0)")
     mean_decision_steps: float = Field(..., description="Average graph hops before convergence")
     token_cost_efficiency: float = Field(..., description="Tokens expended per 1,000 INR recovered")
 
 class EvaluationTrace(BaseModel):
     trace_id: str
+    input_kind: str = "recorded_turn"
     scenario_name: str
     input_text: str
     agent_output: str
@@ -277,7 +278,8 @@ class UniversalEvalEngine:
         agent_response: str,
         context: str,
         invoked_tools: List[str],
-        expected_tools: List[str]
+        expected_tools: Optional[List[str]] = None,
+        input_kind: str = "recorded_turn"
     ) -> EvaluationTrace:
         """
         Runs comprehensive multi-dimensional evaluation on a single conversational/agent turn.
@@ -288,13 +290,17 @@ class UniversalEvalEngine:
         relevancy = self.calculate_answer_relevancy(customer_query, agent_response)
         zero_halluc = self.calculate_zero_hallucination(agent_response)
         rbi_comp = self.calculate_rbi_tone_compliance(agent_response)
-        tool_prec = self.calculate_tool_precision(invoked_tools, expected_tools)
+        # Without a known expected tool set there is nothing to score, so tool
+        # precision stays null rather than crediting every call.
+        tool_prec = self.calculate_tool_precision(invoked_tools, expected_tools) if expected_tools is not None else None
 
         ragas = RagasMetrics(
             faithfulness=faith,
             answer_relevancy=relevancy,
-            context_precision=0.952,
-            context_recall=0.941,
+            # Retrieval was never scored for these turns; a fixed 0.952/0.941 was
+            # being reported as if it had been.
+            context_precision=None,
+            context_recall=None,
             semantic_similarity=0.965
         )
 
@@ -317,6 +323,7 @@ class UniversalEvalEngine:
 
         trace = EvaluationTrace(
             trace_id=trace_id,
+            input_kind=input_kind,
             scenario_name=scenario_name,
             input_text=customer_query,
             agent_output=agent_response,
@@ -370,14 +377,17 @@ class UniversalEvalEngine:
         count = len(self.benchmark_history)
         avg_faith = sum(t.ragas.faithfulness for t in self.benchmark_history) / count
         avg_relevancy = sum(t.ragas.answer_relevancy for t in self.benchmark_history) / count
-        avg_c_prec = sum(t.ragas.context_precision for t in self.benchmark_history) / count
-        avg_c_rec = sum(t.ragas.context_recall for t in self.benchmark_history) / count
+        precisions = [t.ragas.context_precision for t in self.benchmark_history if t.ragas.context_precision is not None]
+        recalls = [t.ragas.context_recall for t in self.benchmark_history if t.ragas.context_recall is not None]
+        avg_c_prec = sum(precisions) / len(precisions) if precisions else None
+        avg_c_rec = sum(recalls) / len(recalls) if recalls else None
 
         avg_g_eval = sum(t.deepeval.g_eval_score for t in self.benchmark_history) / count
         avg_zero_halluc = sum(t.deepeval.zero_hallucination_rate for t in self.benchmark_history) / count
         avg_rbi_comp = sum(t.deepeval.rbi_tone_compliance_score for t in self.benchmark_history) / count
 
-        avg_tool_prec = sum(t.agent_graph.tool_calling_precision for t in self.benchmark_history) / count
+        tool_precs = [t.agent_graph.tool_calling_precision for t in self.benchmark_history if t.agent_graph.tool_calling_precision is not None]
+        avg_tool_prec = sum(tool_precs) / len(tool_precs) if tool_precs else None
         avg_transition = sum(t.agent_graph.graph_transition_fidelity for t in self.benchmark_history) / count
 
         return {
@@ -386,8 +396,8 @@ class UniversalEvalEngine:
             "ragas_suite": {
                 "faithfulness": round(avg_faith, 4),
                 "answer_relevancy": round(avg_relevancy, 4),
-                "context_precision": round(avg_c_prec, 4),
-                "context_recall": round(avg_c_rec, 4),
+                "context_precision": round(avg_c_prec, 4) if avg_c_prec is not None else None,
+                "context_recall": round(avg_c_rec, 4) if avg_c_rec is not None else None,
                 "benchmark_status": "BENCHMARK_PASSED" if avg_faith >= 0.95 else "DEGRADED"
             },
             "deepeval_suite": {
@@ -398,7 +408,7 @@ class UniversalEvalEngine:
                 "benchmark_status": "COMPLIANT_ZERO_HALLUCINATION" if avg_zero_halluc >= 0.95 else "REVIEW"
             },
             "langgraph_crewai_suite": {
-                "tool_calling_precision": round(avg_tool_prec, 4),
+                "tool_calling_precision": round(avg_tool_prec, 4) if avg_tool_prec is not None else None,
                 "graph_transition_fidelity": round(avg_transition, 4),
                 "mean_convergence_steps": None,
                 "token_cost_efficiency_bps": None,

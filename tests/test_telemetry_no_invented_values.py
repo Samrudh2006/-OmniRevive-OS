@@ -128,3 +128,21 @@ def test_eval_metrics_are_empty_until_a_suite_runs():
 def test_eval_traces_are_empty_until_a_suite_runs():
     data = client.get("/api/v1/eval/traces").json()["data"]
     assert data["total_traces"] == len(data["traces"])
+
+
+def test_run_suite_scores_recorded_turns_or_says_there_are_none():
+    body = client.post("/api/v1/eval/run-suite", json={"sample_size": 5}).json()
+    traces = body["data"]["recent_traces"]
+    assert body["recorded_turns_scored"] == sum(1 for t in traces if t["input_kind"] == "recorded_voice_turn")
+    if body["recorded_turns_scored"] == 0:
+        assert traces == []
+        assert body["input_source"] == "none recorded"
+        assert "nothing was evaluated" in body["message"]
+
+
+def test_scripted_fixture_only_runs_when_asked_and_is_labelled():
+    body = client.post("/api/v1/eval/run-suite", json={"sample_size": 5, "include_scripted_fixture": True}).json()
+    kinds = {t["input_kind"] for t in body["data"]["recent_traces"]}
+    assert "scripted_fixture" in kinds
+    fixture = next(t for t in body["data"]["recent_traces"] if t["input_kind"] == "scripted_fixture")
+    assert fixture["ragas"]["context_precision"] is None
