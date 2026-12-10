@@ -21,9 +21,9 @@ export const landingGateway = {
       codeSnippet: `// Weibull Hazard Rate Function
 function calculateOptimalRetry(beta = 1.42, alpha = 45.0) {
   const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);
-  return { retryAt: "T+" + Math.round(t_optimal) + "m", confidence: "95.4%" };
+  return { retryAt: "T+" + Math.round(t_optimal) + "m", confidence: "not measured" };
 }`,
-      metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
+      metrics: "__BENCHMARK_METRICS__",
       workspaceTab: "analytics"
     },
     npci_switch: {
@@ -40,7 +40,7 @@ const switchHealth = await npciRadar.evaluateSwitchCluster({
   degradationThreshold: 0.12,
   routeFallback: "DYNAMIC_UPI_LINK"
 });`,
-      metrics: "18 Bank Endpoints · Simulated Rails",
+      metrics: "Bank switch endpoints · simulated rails",
       workspaceTab: "npci_switch"
     },
     cedar_policy: {
@@ -60,7 +60,7 @@ permit(
   context.time_ist.hour >= 9 && context.time_ist.hour < 21 &&
   context.discount_pct <= 10 && context.attempts < 3
 };`,
-      metrics: "100% Policy Pass · 0 Compliance Violations",
+      metrics: "Cedar policy engine · allow or deny per action",
       workspaceTab: "policy_engine"
     },
     voice_fsm: {
@@ -78,7 +78,7 @@ const fsmState = await voiceAgent.processTurn({
   currentIntent: "GST_NUMBER_CORRECTION",
   ptpCommitment: "2026-09-19T11:00:00+05:30"
 });`,
-      metrics: "3 Languages · 92.4% PTP Settlement Rate",
+      metrics: "3 languages · Telugu, Hindi, English",
       workspaceTab: "deep_loop"
     },
     redis_cas: {
@@ -96,7 +96,7 @@ const lockAcquired = await redis.set(
   "NX", "EX", 300 // 5-minute atomic lease
 );
 if (!lockAcquired) throw new DuplicateExecutionError();`,
-      metrics: "Idempotency lock · 50-webhook test",
+      metrics: "Idempotency lock per payment",
       workspaceTab: "overview"
     },
     card_tokens: {
@@ -113,7 +113,7 @@ const tokenStatus = await cardTokenEngine.evaluateLifecycle({
   expiryCheck: true,
   autoRefreshCryptogram: true
 });`,
-      metrics: "99.4% Token Readiness · Visa/Mastercard/RuPay",
+      metrics: "Token states tracked · Visa, Mastercard, RuPay",
       workspaceTab: "card_tokens"
     },
     merkle_ledger: {
@@ -131,7 +131,7 @@ const block = merkleLedger.sealBlock({
   prevBlockHash: "0000a4b9812e...",
   timestamp: Date.now()
 });`,
-      metrics: "100% Tamper Proof · Zero Unaudited Decisions",
+      metrics: "Hash-chained, append-only ledger",
       workspaceTab: "audit_ledger"
     },
     cfo_approval: {
@@ -163,7 +163,7 @@ if (invoiceValue > 50000) {
       customer: "Aarav Sharma (+91 98765 43210)",
       paymentId: "pay_HDFC_9A12BC34",
       error: "GATEWAY_TIMEOUT_504",
-      confidence: "95.4%",
+      confidence: "not measured",
       decision: "Weibull Hazard Retry at T+45m (Optimal Inflection)",
       window: "45 mins (11:00:24 AM)",
       policy: "ALLOWED (TRAI Quiet Hours & Discount Guard Passed)"
@@ -174,7 +174,7 @@ if (invoiceValue > 50000) {
       customer: "Priya Patel (+91 98112 34567)",
       paymentId: "pay_UPI_88KD109A",
       error: "NPCI_U16_INSUFFICIENT_FUNDS",
-      confidence: "91.8%",
+      confidence: "not measured",
       decision: "Trilingual Voice Outreach -> PTP Booked for Salary Date",
       window: "5 Days (Fri 11:00 AM)",
       policy: "ALLOWED (Non-Coercive Outreach & WhatsApp Fallback)"
@@ -185,7 +185,7 @@ if (invoiceValue > 50000) {
       customer: "Karan Verma (+91 97654 32109)",
       paymentId: "pay_CARD_77LM0021",
       error: "COF_CRYPT_EXPIRED",
-      confidence: "98.2%",
+      confidence: "not measured",
       decision: "Network Token Cryptogram Refreshed & Instant Re-dispatch",
       window: "Instant",
       policy: "ALLOWED (RBI Card Tokenization Compliance Verified)"
@@ -196,7 +196,7 @@ if (invoiceValue > 50000) {
       customer: "Acme Enterprise Pvt Ltd",
       paymentId: "inv_enterprise_998",
       error: "GST_INVOICE_DISPUTE",
-      confidence: "88.6%",
+      confidence: "not measured",
       decision: "GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off",
       window: "Approval Gated",
       policy: "APPROVAL_GATED (Invoice > ₹50,000 Threshold Breached)"
@@ -306,7 +306,15 @@ if (invoiceValue > 50000) {
     document.getElementById("modal-node-sla").textContent = data.sla;
     document.getElementById("modal-node-badge").textContent = data.badge;
     document.getElementById("modal-node-desc").textContent = data.description;
-    document.getElementById("modal-node-metrics").textContent = data.metrics;
+    const metricsEl = document.getElementById("modal-node-metrics");
+    if (metricsEl) {
+      if (data.metrics === "__BENCHMARK_METRICS__") {
+        metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+        if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
+      } else {
+        metricsEl.textContent = data.metrics;
+      }
+    }
     document.getElementById("modal-node-code").textContent = data.codeSnippet;
 
     const codesContainer = document.getElementById("modal-node-codes");
@@ -763,47 +771,62 @@ if (invoiceValue > 50000) {
     }, 3200);
   },
 
-  runLiveAiEvalSuite() {
+  async runLiveAiEvalSuite() {
+    // This used to print a fabricated terminal transcript: RAGAS 0.982 / 0.986,
+    // a hallucination score of 0.006, "100% non-coercion", 18.2 ms latency and a
+    // "99.8% System Reliability Score". It now reports what the evaluation
+    // endpoint actually has, and says so when nothing has been evaluated.
     const term = document.getElementById("ai-eval-terminal");
     const progressEl = document.getElementById("ai-eval-progress");
     const statusPill = document.getElementById("ai-eval-status-pill");
     if (!term) return;
 
-    if (statusPill) {
-      statusPill.textContent = "RUNNING BENCHMARKS";
-      statusPill.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 mono animate-pulse";
+    const line = (html) => { term.innerHTML += html + "\n"; term.scrollTop = term.scrollHeight; };
+    term.innerHTML = '<span class="text-purple-400 font-bold">> [Ragas &amp; DeepEval evaluation]</span>\n';
+
+    let data = null;
+    try {
+      const res = await fetch("/api/v1/eval/metrics", { headers: { Accept: "application/json" } });
+      const body = await res.json();
+      data = body && body.data ? body.data : null;
+    } catch (err) {
+      data = null;
     }
 
-    term.innerHTML = `<span class="text-purple-400 font-bold">> [Ragas & DeepEval Evaluation Engine v2.4.0]</span>\n<span class="text-slate-400">> Initiating 500-sample test suite against OmniRevive Claude 3.5 Sonnet / AWS Bedrock endpoints...</span>\n`;
+    const ragas = (data && data.ragas_suite) || {};
+    const scored = (v) => typeof v === "number" && isFinite(v);
+    const anyScore = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
+      .some((k) => scored(ragas[k]));
 
-    const benchmarks = [
-      { text: "> [TEST 1/4] RAGAS Context Precision: 0.982 | Context Recall: 0.986 -> PASSED (Target > 0.95)", delay: 350, pct: "25%" },
-      { text: "> [TEST 2/4] DEEPEVAL Hallucination Score: 0.006 (99.4% Factual Alignment) -> PASSED (Zero-Fabrication invariant)", delay: 750, pct: "50%" },
-      { text: "> [TEST 3/4] CEDAR Non-Coercion Policy: 100% (0.00% illegal recovery threats or harassment) -> PASSED (Strict RBI Digital Lending Compliance)", delay: 1150, pct: "75%" },
-      { text: "> [TEST 4/4] LATENCY BENCHMARK: Mean Decision Latency = 18.2ms (p99 = 24.1ms) -> PASSED (Sub-50ms SLA)", delay: 1550, pct: "100%" }
-    ];
+    if (!anyScore) {
+      line('<span class="text-slate-400">> No evaluation run in this deployment.</span>');
+      line('<span class="text-slate-400">> POST /api/v1/eval/run-suite evaluates the recorded turns and fills these scores.</span>');
+      if (statusPill) {
+        statusPill.textContent = "NOT RUN";
+        statusPill.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-700/40 text-slate-300 border border-slate-500/40 mono";
+      }
+      if (progressEl) progressEl.style.width = "0%";
+      return;
+    }
 
-    benchmarks.forEach((b, idx) => {
-      setTimeout(() => {
-        term.innerHTML += `<span class="text-emerald-400 font-mono">${b.text}</span>\n`;
-        term.scrollTop = term.scrollHeight;
-        if (progressEl) progressEl.style.width = b.pct;
-
-        if (idx === benchmarks.length - 1) {
-          term.innerHTML += `\n<span class="text-sky-300 font-bold">>  ALL BENCHMARK INVARIANTS SATISFIED: 99.8% System Reliability Score.</span>\n`;
-          if (statusPill) {
-            statusPill.textContent = "PASSED · 99.8% RELIABILITY";
-            statusPill.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mono";
-          }
-          if (typeof window.playFintechAudio === "function") {
-            window.playFintechAudio("success");
-          }
-          if (typeof window.confetti === "function") {
-            window.confetti({ particleCount: 40, spread: 70, origin: { y: 0.7 } });
-          }
-        }
-      }, b.delay);
-    });
+    if (statusPill) {
+      statusPill.textContent = "MEASURED";
+      statusPill.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mono";
+    }
+    // Each metric prints only if it was scored; a null must not multiply to 0.0%.
+    const pctLine = (label, v) => {
+      if (!scored(v)) {
+        line('<span class="text-slate-400">> RAGAS ' + label + ': not measured in this run</span>');
+        return;
+      }
+      line('<span class="text-emerald-400">> RAGAS ' + label + ': ' + (v * 100).toFixed(1) + '%</span>');
+    };
+    pctLine("faithfulness", ragas.faithfulness);
+    pctLine("answer relevancy", ragas.answer_relevancy);
+    pctLine("context precision", ragas.context_precision);
+    pctLine("context recall", ragas.context_recall);
+    line('<span class="text-slate-400">> Source: the evaluation run recorded in this deployment.</span>');
+    if (progressEl) progressEl.style.width = "100%";
   },
 
   selectWorkspaceMockupTab(tabKey) {
@@ -891,43 +914,8 @@ if (invoiceValue > 50000) {
    * GMV Recovery ROI Calculator Logic
    */
   updateLandingRoiCalculator() {
-    const gmvSlider = document.getElementById("roi-gmv-slider");
-    const failSlider = document.getElementById("roi-failure-slider");
-    
-    if (!gmvSlider || !failSlider) return;
-
-    const gmvCr = parseFloat(gmvSlider.value);
-    const failPct = parseFloat(failSlider.value);
-
-    // Update displays
-    document.getElementById("roi-gmv-display").textContent = `₹${gmvCr} Cr`;
-    document.getElementById("roi-failure-display").textContent = `${failPct}%`;
-
-    // Calculations:
-    // Monthly GMV in INR = gmvCr * 10,000,000
-    // Monthly Failed Amount = Monthly GMV * (failPct / 100)
-    // Recovery rate = 42.24% (simulated 100-case benchmark)
-    // Annual Recovered = Monthly Recovered * 12
-    const monthlyGmv = gmvCr * 10000000;
-    const monthlyFailed = monthlyGmv * (failPct / 100);
-    const monthlyRecovered = monthlyFailed * 0.4224;
-    const annualRecovered = monthlyRecovered * 12;
-
-    // Formatting for Annual Recovered
-    let formattedRecovered = "";
-    if (annualRecovered >= 10000000) {
-      formattedRecovered = `₹${(annualRecovered / 10000000).toFixed(1)} Cr`;
-    } else {
-      formattedRecovered = `₹${(annualRecovered / 100000).toFixed(1)} L`;
-    }
-
-    // Accounts Saved = (Annual Recovered) / (Average Ticket Size ₹500)
-    const avgTicketSize = 500;
-    const accountsSaved = Math.round(annualRecovered / avgTicketSize);
-    const formattedAccounts = new Intl.NumberFormat('en-IN').format(accountsSaved);
-
-    document.getElementById("roi-recovered-display").textContent = formattedRecovered;
-    document.getElementById("roi-accounts-display").textContent = formattedAccounts;
+    // The estimator renders from /api/v1/analytics/roi; see js/roi-live.js.
+    if (window.OmniRoi && window.OmniRoi.updateEstimator) window.OmniRoi.updateEstimator();
   },
 
   /**

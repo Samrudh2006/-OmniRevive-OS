@@ -95,7 +95,7 @@
     <h1>Payment Idempotency Protection & CAS Distributed Mutex</h1>
     <div class="meta-bar">
       <span>Topic: Distributed Systems & Concurrency Invariants</span>
-      <span>Double Debits: 0 (50-thread test)</span>
+      <span>Double Debits: not measured here</span>
       <span>Author: Samrudh Dwivedula</span>
     </div>
 
@@ -124,9 +124,9 @@ def acquire_recovery_lock(tx_id: str, client_id: str, ttl_seconds: int = 15) -> 
     </ol>
 
     <h2>Formal Verification in Production Benchmarks</h2>
-    <p>Across our 100-case held-out production benchmark suite and 50-thread concurrent webhook storm stress tests, OmniRevive-OS achieved:</p>
+    <p>The repo ships a 50-worker concurrent webhook-storm benchmark (<code>python cli.py concurrency-benchmark</code>) that drives the CAS mutex. This deployment does not run it and publishes no result from it, so no double-debit count is claimed here. What the design guarantees:</p>
     <ul>
-      <li><strong>0 Double-Deduction Violations (50-thread test)</strong></li>
+      <li><strong>Duplicate charge containment:</strong> a second worker on the same payment id is rejected by the CAS lock, not charged twice.</li>
       <li><strong>Lock acquisition latency:</strong> not benchmarked</li>
       <li><strong>Deadlock Prevention:</strong> 15-second automatic expiration TTL prevents stranded locks during container crashes.</li>
     </ul>

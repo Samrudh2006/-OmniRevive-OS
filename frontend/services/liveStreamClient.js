@@ -29,18 +29,20 @@ async function initForexTicker() {
       if (resp.ok) {
         const data = await resp.json();
         const rates = data.rates || {};
-        const usdInr = rates.USD_INR || 96.02;
-        const eurInr = rates.EUR_INR || 110.46;
-        const gbpInr = rates.GBP_INR || 128.90;
+        // No invented fallback rate: a missing quote reads as an em dash.
+        const fmtRate = (v) => (typeof v === "number" && isFinite(v) ? "\u20b9" + v.toFixed(2) : "\u2014");
+        const usdInr = fmtRate(rates.USD_INR);
+        const eurInr = fmtRate(rates.EUR_INR);
+        const gbpInr = fmtRate(rates.GBP_INR);
 
         const tickerEl = document.getElementById("os-forex-ticker");
         if (tickerEl) {
           tickerEl.innerHTML = `
-            <span class="inline-flex items-center gap-1.5"><span class="text-emerald-400 font-bold">USD/INR</span> <span class="mono font-semibold">₹${usdInr}</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="text-emerald-400 font-bold">USD/INR</span> <span class="mono font-semibold">${usdInr}</span></span>
             <span class="text-slate-600">|</span>
-            <span class="inline-flex items-center gap-1.5"><span class="text-sky-400 font-bold">EUR/INR</span> <span class="mono font-semibold">₹${eurInr}</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="text-sky-400 font-bold">EUR/INR</span> <span class="mono font-semibold">${eurInr}</span></span>
             <span class="text-slate-600">|</span>
-            <span class="inline-flex items-center gap-1.5"><span class="text-amber-400 font-bold">GBP/INR</span> <span class="mono font-semibold">₹${gbpInr}</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="text-amber-400 font-bold">GBP/INR</span> <span class="mono font-semibold">${gbpInr}</span></span>
           `;
         }
       }
@@ -81,11 +83,11 @@ async function initBankPingerLoop() {
         const phonepe = rails.find(r => r.rail.includes("PhonePe"));
         setChip(document.getElementById("os-rail-sbi"), "PhonePe", phonepe);
 
-        // CAS Mutex Lock Latency
+        // CAS Mutex Lock Latency: this deployment does not measure it, so it is
+        // not printed. A random number here used to pass as a measurement.
         const casEl = document.getElementById("os-rail-cas");
         if (casEl) {
-          const jitter = (0.18 + Math.random() * 0.12).toFixed(2);
-          casEl.innerText = `CAS: ${jitter}ms`;
+          casEl.innerText = "CAS: not measured";
         }
       }
     } catch (e) {

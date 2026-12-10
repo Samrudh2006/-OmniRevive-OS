@@ -18,14 +18,21 @@ function display(field, value) {
   document.querySelectorAll(`[data-benchmark="${field}"]`).forEach(el => { el.textContent = value; });
 }
 function percent(n) { return `${n.toFixed(2)}%`; }
+function empty() {
+  // No run in this deployment: every benchmark field stays empty rather than
+  // keeping whatever placeholder the page shipped with.
+  document.querySelectorAll("[data-benchmark]").forEach(el => { el.textContent = "—"; });
+  document.querySelectorAll('[data-benchmark="status"]').forEach(el => { el.textContent = "No benchmark run in this deployment yet."; });
+}
 function render(s) {
-  if (!s?.run_count) return;
+  if (!s?.run_count) { empty(); return; }
   const values = {
     status: `Measured at ${stamp.format(new Date(s.measured_at * 1000))} IST · ${s.run_count} ${s.run_count === 1 ? "run" : "runs"} · ${s.total_transactions} cases in latest run`,
     total: s.total_transactions,
     atRisk: inr.format(s.at_risk_gmv),
     recovered: inr.format(s.recovered_gmv),
     yield: percent(s.gmv_recovery_rate_pct),
+    txRate: percent(s.recovery_rate_pct),
     cost: inr.format(s.false_positive_cost_inr),
     human: s.human_escalations,
     suppression: s.safety_suppressions,

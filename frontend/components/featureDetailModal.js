@@ -624,7 +624,7 @@ res = b2b_voice_engine.process_customer_turn(req)
     icon: "🏛️",
     metrics: [
       { label: "API Endpoints", value: "48 APIs", sub: "OpenAPI 3.1.0 Contract" },
-      { label: "Test Coverage", value: "600+ Tests", sub: "100% Pass Rate" },
+      { label: "Test Coverage", value: "see CI", sub: "this build publishes no count" },
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
       { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Qdrant · R2" }
     ],
@@ -723,7 +723,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
     metrics: [
       { label: "Builder", value: "Samrudh", sub: "Dwivedula — Solo Engineer" },
       { label: "Build Time", value: "72 Hours", sub: "Hackathon Sprint" },
-      { label: "Test Suite", value: "600+ Tests", sub: "100% Passing" },
+      { label: "Test Suite", value: "see CI", sub: "no count published here" },
       { label: "Stack", value: "Full-Stack", sub: "Python + JS + Flutter" }
     ],
     overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment — all on a $0 infrastructure budget.",
@@ -742,7 +742,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
 omnirevive = ControlPlane(
     ai_engines=["Weibull", "Qdrant", "Bedrock", "Indic-ASR"],
     rails=18,          # Indian banking rails
-    tests=600,  # 600+,         # All passing
+    tests=None,  # count comes from the CI run
     infra_cost="$0",   # Cloudflare + Antideploy free tier
     compliance=["RBI", "TRAI", "AWS-Cedar", "DPDP-2023"]
 )`,
@@ -751,16 +751,16 @@ omnirevive = ControlPlane(
 
   benchmarks_page: {
     category: "DISCOVER · BENCHMARKS",
-    title: "Production Benchmark Suite — 600+ Tests",
-    badge: "100-Case Held-Out Cohort · 600+ Automated Tests",
+    title: "Production Benchmark Suite",
+    badge: "100-Case Held-Out Cohort",
     icon: "🏆",
     metrics: [
-      { label: "Total Tests", value: "600+", sub: "Collected, all passing" },
+      { label: "Total Tests", value: "see CI", sub: "no count published here" },
       { label: "Recovery Accuracy", value: "Sim.", sub: "Simulated SBI/HDFC cohort" },
       { label: "Ragas Faithfulness", value: "n/a", sub: "Not evaluated" },
       { label: "Benchmark Suite", value: "300+", sub: "Enterprise Merchant Cohort" }
     ],
-    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. All 600+ automated pytest tests passed when counted on 26 Nov 2026.",
+    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in CI for each build; this page publishes no test count or coverage figure.",
     mathFormula: "Benchmark Score = (Passed Tests) / (Total Tests) = 100% (all collected tests pass)",
     architecture: [
       "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across 18 bank failure modes",
@@ -777,7 +777,7 @@ pytest tests/ -v --tb=short
 # test_adversarial.py .......... 12/12 BLOCKED
 # test_evaluation_metrics.py
 # test_audit_hash_chain.py ..... 100% Tamper-Proof
-# ====== 600+ passed ======`,
+# ====== suite passed ======`,
     tabId: "evaluation"
   },
 
@@ -843,7 +843,7 @@ curl https://razorrevive-os.onrender.com/health
     "merkle_ledger": "verified",
     "cloudflare_edge": "330+ PoPs"
   },
-  "tests_passing": "600+"
+  "tests_passing": null
 }`,
     tabId: "overview"
   },
@@ -868,7 +868,7 @@ curl https://razorrevive-os.onrender.com/health
       "/architecture — 3-Tier Control Plane: Edge + App + Data Architecture",
       "/idempotency-protection — Redis CAS Distributed Idempotency Mutex",
       "/audit-ledger — SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
-      "/benchmarks — 600+ Test Production Benchmark Suite & Ragas Evaluation",
+      "/benchmarks — Production Benchmark Suite & Ragas Evaluation",
       "/faq — Integration, Compliance & Performance FAQs",
       "/documentation — 48 REST API Endpoints & Developer Quickstart",
       "/about — Builder Profile & Razorpay AI Buildathon 2026 Context"

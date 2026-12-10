@@ -16,10 +16,25 @@ export async function triggerVoiceTurnAction() {
   const selectSpeech = document.querySelector("#voice-speech-select")?.value;
   const speech = customSpeech || selectSpeech || "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
   
-  let invId = "inv_enterprise_998";
+  let invId = "";
   document.querySelectorAll("#voice-inv-id").forEach(el => {
     if (el.value && el.value.trim()) invId = el.value.trim();
   });
+  if (!invId) {
+    showToast("Enter an invoice id first. For the sandbox invoice, run the GST dispute scenario in Tours & Tests.", "warning");
+    return;
+  }
+
+  const amountField = document.querySelector("#voice-inv-amount");
+  if (amountField && !amountField.value) {
+    showToast("Enter the invoice value in INR before starting the turn.", "warning");
+    amountField.focus();
+    return;
+  }
+
+  // The dispatch target is only ever what the operator selected.
+  const refText = document.getElementById("voice-invoice-ref-text");
+  if (refText) refText.textContent = `Target: ${invId} (₹${amountField ? amountField.value : "unknown value"})`;
 
   let amt = 85000;
   document.querySelectorAll("#voice-inv-amount").forEach(el => {
@@ -78,9 +93,23 @@ export async function triggerVoiceTurnAction() {
       ? `Ledger block ${data.audit_hash.slice(0, 12)}…`
       : "Turn not committed to ledger";
     const engineChip = document.getElementById("voice-engine-chip");
-    if (engineChip) engineChip.textContent = data.bedrock_inference
-      ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
-      : "Rule engine";
+    if (engineChip) {
+      try {
+        const chain = await safeApiCall("/api/v1/b2b/llm/chain");
+        const last = chain.last_answer;
+        if (last && last.answered_by_model) {
+          engineChip.textContent = `Answered by ${last.answered_by}`;
+          engineChip.title = `${last.model} · ${last.latency_ms}ms · ${(last.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ")}`;
+        } else {
+          engineChip.textContent = "Local responder (no model key)";
+          engineChip.title = (last?.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ") || "chain not run";
+        }
+      } catch (err) {
+        engineChip.textContent = data.bedrock_inference
+          ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
+          : "Rule engine";
+      }
+    }
 
     if (data.acoustic_telemetry) {
       const telemEl = document.getElementById("acoustic-pipeline-label");

@@ -79,7 +79,7 @@ const LANDING_SCENARIOS = {
     customer: "Aarav Sharma (+91 98765 43210)",
     paymentId: "pay_HDFC_9A12BC34",
     error: "GATEWAY_TIMEOUT_504",
-    confidence: "95.4%",
+    confidence: "not measured",
     decision: "Weibull Hazard Retry at T+45m (Optimal Inflection)",
     window: "45 mins (11:00:24 AM)",
     policy: "● Policy ALLOWED"
@@ -90,7 +90,7 @@ const LANDING_SCENARIOS = {
     customer: "Priya Patel (+91 91234 56789)",
     paymentId: "pay_UPI_U16_77812",
     error: "NPCI_U16_INSUFFICIENT_FUNDS",
-    confidence: "91.8%",
+    confidence: "not measured",
     decision: "Dynamic WhatsApp UPI Deep-Link Auto-Dispatched",
     window: "Instant (+0m)",
     policy: "● Policy ALLOWED"
@@ -101,7 +101,7 @@ const LANDING_SCENARIOS = {
     customer: "Vikram Malhotra (+91 99887 76655)",
     paymentId: "pay_COF_TOK_4419",
     error: "TOKEN_CRYPT_EXPIRED",
-    confidence: "98.2%",
+    confidence: "not measured",
     decision: "Silent Background COF Cryptogram Auto-Refresh",
     window: "Pre-Retry (-2m)",
     policy: "● Policy ALLOWED"
@@ -112,7 +112,7 @@ const LANDING_SCENARIOS = {
     customer: "Acme Enterprises (+91 98111 22334)",
     paymentId: "inv_CORP_GST_9918",
     error: "GSTIN_MISMATCH_DISPUTE",
-    confidence: "93.6%",
+    confidence: "not measured",
     decision: "GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off",
     window: "Approval Gated",
     policy: "APPROVAL_GATED (Invoice > ₹50,000 Threshold Breached)"
@@ -127,8 +127,8 @@ const ARCHITECTURE_NODES = {
     badge: "Mathematical Invariant",
     description: "Continuous Poisson & Weibull temporal hazard probability modeling that identifies the exact inflection point when downstream bank switches recover. Completely replaces blind exponential backoff that causes switch choking and rate-limit drops.",
     handledCodes: ["GATEWAY_504", "NPCI_TIMEOUT_91", "HDFC_DOWN_500", "BANK_SWITCH_DEGRADE"],
-    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: '95.4%' };\n}",
-    metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
+    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: null };\n}",
+    metrics: "__BENCHMARK_METRICS__",
     workspaceTab: "analytics"
   },
   npci_switch: {
@@ -139,7 +139,7 @@ const ARCHITECTURE_NODES = {
     description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
     codeSnippet: "// NPCI Switch Health Resolver\nconst switchHealth = await npciRadar.evaluateSwitchCluster({\n  banks: ['HDFC', 'ICICI', 'SBI'],\n  degradationThreshold: 0.12,\n  routeFallback: 'DYNAMIC_UPI_LINK'\n});",
-    metrics: "7 Bank Switches · Simulated Rails",
+    metrics: "Bank switch endpoints · simulated rails",
     workspaceTab: "npci_switch"
   },
   cedar_policy: {
@@ -150,7 +150,7 @@ const ARCHITECTURE_NODES = {
     description: "Formally verified zero-trust rules enforce TRAI quiet hours (21:00-09:00 IST), maximum discount clamping (<=10%, <=500 INR), and non-coercive regulatory compliance. AI recommendations never bypass policy.",
     handledCodes: ["POLICY_QUIET_HOURS", "DISCOUNT_EXCEEDED", "MAX_ATTEMPTS_BREACH", "COERCIVE_OUTREACH"],
     codeSnippet: "// AWS Cedar Deterministic Policy Rule\npermit(\n  principal == Role::\"RecoveryAgent\",\n  action == Action::\"TriggerRecovery\",\n  resource == Payment::\"FailedTransaction\"\n) when {\n  context.time_ist.hour >= 9 && context.time_ist.hour < 21 &&\n  context.discount_pct <= 10 && context.attempts < 3\n};",
-    metrics: "100% Policy Pass · 0 Compliance Violations",
+    metrics: "Cedar policy engine · allow or deny per action",
     workspaceTab: "policy_engine"
   },
   voice_fsm: {
@@ -161,7 +161,7 @@ const ARCHITECTURE_NODES = {
     description: "Autonomous multi-turn voice negotiation engine that extracts customer dispute intents, dynamically updates GSTIN invoice errors, and secures binding Promise-to-Pay (PTP) commitments.",
     handledCodes: ["INVOICE_DISPUTE_GST", "BILLING_MISMATCH", "PAYMENT_DEFERRED", "PARTIAL_DISPUTE"],
     codeSnippet: "// Trilingual Dialogue State Machine\nconst fsmState = await voiceAgent.processTurn({\n  audioStream: rawPCM,\n  detectedLanguage: 'te-IN',\n  currentIntent: 'GST_NUMBER_CORRECTION',\n  ptpCommitment: '2026-09-19T11:00:00+05:30'\n});",
-    metrics: "3 Languages · 92.4% PTP Settlement Rate",
+    metrics: "3 languages · Telugu, Hindi, English",
     workspaceTab: "deep_loop"
   },
   redis_cas: {
@@ -172,7 +172,7 @@ const ARCHITECTURE_NODES = {
     description: "Compare-And-Swap (CAS) distributed lock is designed to stop duplicate charges when webhooks arrive in bursts.",
     handledCodes: ["CONCURRENT_WEBHOOK", "DUPLICATE_RETRY", "RACE_CONDITION", "IDEMPOTENCY_COLLISION"],
     codeSnippet: "// Redis CAS Atomic Mutex Acquisition\nconst lockAcquired = await redis.set(\n  `idempotency:lock:${paymentId}`,\n  traceId,\n  'NX', 'EX', 300\n);\nif (!lockAcquired) throw new DuplicateExecutionError();",
-    metrics: "Idempotency lock · 50-webhook test",
+    metrics: "Idempotency lock per payment",
     workspaceTab: "overview"
   },
   card_tokens: {
@@ -183,7 +183,7 @@ const ARCHITECTURE_NODES = {
     description: "Monitors RBI-mandated network token lifecycles (Visa, Mastercard, RuPay) and automatically triggers fresh cryptograms prior to recurring mandate execution to prevent recurring subscription drops.",
     handledCodes: ["COF_CRYPT_EXPIRED", "TOKEN_DEACTIVATED", "CARD_SUSPENDED", "MANDATE_FAIL_RB03"],
     codeSnippet: "// Network Token Cryptogram Validator\nconst tokenStatus = await cardTokenEngine.evaluateLifecycle({\n  tokenRef: 'tok_visa_98124912',\n  expiryCheck: true,\n  autoRefreshCryptogram: true\n});",
-    metrics: "99.4% Token Readiness · Visa/Mastercard/RuPay",
+    metrics: "Token states tracked · Visa, Mastercard, RuPay",
     workspaceTab: "card_tokens"
   },
   merkle_ledger: {
@@ -194,7 +194,7 @@ const ARCHITECTURE_NODES = {
     description: "Every webhook diagnosis, policy evaluation, discount mutation, and recovery execution is cryptographically hashed into a tamper-proof sequential Merkle chain for auditors and CFOs.",
     handledCodes: ["AUDIT_PROOF_GEN", "CHAIN_INTEGRITY_CHECK", "REGULATORY_EXPORT", "TAMPER_DETECT"],
     codeSnippet: "// Sequential Merkle Audit Block Sealing\nconst block = merkleLedger.sealBlock({\n  traceId: 'tr_9a12bc34',\n  policyVerdict: 'ALLOWED',\n  prevBlockHash: '0000a4b9812e...',\n  timestamp: Date.now()\n});",
-    metrics: "100% Tamper Proof · Zero Unaudited Decisions",
+    metrics: "Hash-chained, append-only ledger",
     workspaceTab: "audit_ledger"
   },
   cfo_approval: {
@@ -470,7 +470,14 @@ function openNodeDeepDive(nodeKey) {
   if (slaEl) slaEl.textContent = data.sla;
   if (badgeEl) badgeEl.textContent = data.badge;
   if (descEl) descEl.textContent = data.description;
-  if (metricsEl) metricsEl.textContent = data.metrics;
+  if (metricsEl) {
+    if (data.metrics === "__BENCHMARK_METRICS__") {
+      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+      if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
+    } else {
+      metricsEl.textContent = data.metrics;
+    }
+  }
   if (codeEl) codeEl.textContent = data.codeSnippet;
 
   if (codesContainer && data.handledCodes) {
@@ -757,9 +764,10 @@ async function injectSimulatedNPCIStatus() {
   try {
     const res = await safeApiCall("/api/v1/telemetry/npci-switch/update", "POST", {
       bank_code: bank,
-      status: status,
+      state: status,
       success_rate_pct: sr,
-      average_latency_ms: lat
+      latency_ms: lat,
+      incidents: status === "HEALTHY" ? [] : [`Injected ${status} condition from the SRE console`]
     });
 
     if (feedback) {
@@ -843,38 +851,129 @@ function generateAndLoadSampleCsv() {
   showToast(" Loaded sample batch CSV (10 transactions)!", "success");
 }
 
+// CSV ingestion: a row missing a field the engine needs is reported back to the
+// operator instead of being filled in with a made-up value.
+const BULK_CSV_COLUMNS = {
+  payment_id: ["payment_id", "paymentid", "transaction_id", "txn_id", "order_id"],
+  amount: ["amount", "amount_inr", "txn_amount", "value"],
+  customer_phone: ["customer_phone", "phone", "mobile", "customer_mobile"],
+  error_code: ["error_code", "errorcode", "failure_code", "error"],
+  bank: ["bank", "bank_code", "issuer"],
+  customer_name: ["customer_name", "name", "customer"]
+};
+
+function parseBulkCsvLine(line) {
+  const cells = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function mapBulkCsvHeaders(headerCells) {
+  const normalized = headerCells.map((h) => h.trim().toLowerCase());
+  const index = {};
+  Object.entries(BULK_CSV_COLUMNS).forEach(([field, aliases]) => {
+    index[field] = normalized.findIndex((h) => aliases.includes(h));
+  });
+  return index;
+}
+
 async function handleBulkCsvFileSelected(e) {
   const file = e.target.files?.[0];
   if (!file) return;
 
+  const countEl = document.getElementById("bulk-table-count");
   const reader = new FileReader();
   reader.onload = async function (evt) {
     const text = evt.target.result;
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) {
-      showToast("CSV must have at least 1 data row.", "error");
+      showToast("CSV needs a header row and at least one data row.", "error");
       return;
     }
 
-    const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
-    const items = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map(c => c.trim());
-      if (cols.length >= 4) {
-        items.push({
-          payment_id: cols[0] || `pay_batch_${i}`,
-          amount: parseFloat(cols[1]) || 1999.0,
-          customer_phone: cols[2] || "+919876543210",
-          error_code: cols[3] || "GATEWAY_ERROR",
-          bank: cols[4] || "HDFC",
-          customer_name: cols[5] || `Customer ${i}`
-        });
-      }
+    const columnIndex = mapBulkCsvHeaders(parseBulkCsvLine(lines[0]));
+    const requiredColumns = ["payment_id", "amount", "customer_phone", "error_code"];
+    const missingColumns = requiredColumns.filter((field) => columnIndex[field] < 0);
+    if (missingColumns.length) {
+      showToast(`CSV is missing required column(s): ${missingColumns.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Import stopped: missing ${missingColumns.join(", ")}`;
+      return;
     }
 
-    await processBatchJsonItems(items);
-    showToast(` Processed ${items.length} CSV transactions in batch!`, "success");
+    const items = [];
+    const skipped = [];
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const cells = parseBulkCsvLine(lines[i]);
+      const pick = (field) => {
+        const at = columnIndex[field];
+        return at >= 0 && at < cells.length ? cells[at] : "";
+      };
+
+      const paymentId = pick("payment_id");
+      const amountText = pick("amount").replace(/[\u20b9,\s]/g, "");
+      const amount = Number(amountText);
+      const phone = pick("customer_phone");
+      const errorCode = pick("error_code");
+
+      const problems = [];
+      if (!paymentId) problems.push("payment_id");
+      if (!amountText || !Number.isFinite(amount) || amount <= 0) problems.push("amount");
+      if (phone.replace(/\D/g, "").length < 10) problems.push("customer_phone");
+      if (!errorCode) problems.push("error_code");
+      if (problems.length) {
+        skipped.push({ line: i + 1, problems });
+        continue;
+      }
+
+      const item = {
+        payment_id: paymentId,
+        amount: amount,
+        customer_phone: phone,
+        error_code: errorCode
+      };
+      const bank = pick("bank");
+      if (bank) item.bank_code = bank;
+      items.push(item);
+    }
+
+    if (!items.length) {
+      const first = skipped[0];
+      showToast(`No usable rows. Line ${first.line} is missing ${first.problems.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Rejected ${skipped.length} row(s); nothing was sent to the engine`;
+      return;
+    }
+
+    const accepted = await processBatchJsonItems(items);
+    if (!accepted) {
+      if (countEl) countEl.innerText = `${items.length} row(s) ready; the engine did not confirm the batch`;
+      return;
+    }
+
+    if (skipped.length) {
+      const detail = skipped.slice(0, 3).map((s) => `line ${s.line} (${s.problems.join(", ")})`).join("; ");
+      showToast(`Processed ${items.length} rows. Skipped ${skipped.length}: ${detail}${skipped.length > 3 ? "; …" : ""}.`, "warning");
+      if (countEl) countEl.innerText = `${countEl.innerText} · ${skipped.length} row(s) skipped for missing fields`;
+    } else {
+      showToast(`Processed ${items.length} CSV transactions in batch.`, "success");
+    }
   };
   reader.readAsText(file);
 }
@@ -884,8 +983,11 @@ async function processBatchJsonItems(items) {
     const res = await safeApiCall("/api/v1/recovery/batch-json", "POST", { items: items });
     window.latestBatchData = res;
     renderBatchResults(res);
+    return true;
   } catch (err) {
     console.error("Batch processing error", err);
+    showToast(err?.message || "The batch was not confirmed.", "error");
+    return false;
   }
 }
 
@@ -915,7 +1017,7 @@ function renderBatchResults(data) {
           <tr class="hover:bg-[#081224] transition-colors">
             <td class="p-2.5 text-white font-medium">${esc(item.payment_id)}</td>
             <td class="p-2.5 text-emerald-400 font-bold">₹${Number(item.amount || 0).toLocaleString('en-IN')}</td>
-            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'HDFC')}</td>
+            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'n/a')}</td>
             <td class="p-2.5 text-sky-400">${esc(item.failure_class)}</td>
             <td class="p-2.5 text-slate-200">${esc(item.strategy)}</td>
             <td class="p-2.5 text-slate-300">${esc(item.action_status || item.action)}</td>
@@ -940,7 +1042,7 @@ function exportBatchResolutionCsv() {
     csvRows.push([
       it.payment_id,
       it.amount,
-      it.bank || "HDFC",
+      it.bank || it.bank_code || "",
       it.failure_class,
       it.strategy,
       `"${it.action}"`,
@@ -1723,40 +1825,8 @@ function initTopologyNow() {
 })();
 
 function updateLiveRoiCalculator() {
-  const gmvInput = document.getElementById("slider-gmv");
-  const failInput = document.getElementById("slider-fail");
-  if (!gmvInput || !failInput) return;
-
-  const gmv = parseFloat(gmvInput.value);
-  const failRate = parseFloat(failInput.value);
-
-  const gmvLabel = document.getElementById("slider-gmv-val");
-  const failLabel = document.getElementById("slider-fail-val");
-
-  if (gmvLabel) {
-    if (gmv >= 10000000) {
-      gmvLabel.textContent = `₹${(gmv / 10000000).toFixed(2)} Cr`;
-    } else {
-      gmvLabel.textContent = `₹${(gmv / 100000).toFixed(0)} Lakhs`;
-    }
-  }
-  if (failLabel) {
-    failLabel.textContent = `${failRate.toFixed(1)}%`;
-  }
-
-  // Projections calibrated to 100-case held-out benchmark
-  const failedGmv = gmv * (failRate / 100.0);
-  const recoveredGmv = failedGmv * 0.4224;
-  const annualRecovered = recoveredGmv * 12;
-  const retainedUsers = Math.round((failedGmv / 2500) * 0.77);
-
-  const outMonthly = document.getElementById("roi-out-monthly");
-  const outAnnual = document.getElementById("roi-out-annual");
-  const outUsers = document.getElementById("roi-out-users");
-
-  if (outMonthly) outMonthly.textContent = `₹${Math.round(recoveredGmv).toLocaleString('en-IN')}`;
-  if (outAnnual) outAnnual.textContent = `₹${Math.round(annualRecovered).toLocaleString('en-IN')}`;
-  if (outUsers) outUsers.textContent = `${retainedUsers.toLocaleString('en-IN')} / mo`;
+  // Renders from /api/v1/analytics/roi; see js/roi-live.js.
+  if (window.OmniRoi && window.OmniRoi.updateLiveCalculator) window.OmniRoi.updateLiveCalculator();
 }
 
 // Global Theme Switcher (Dark Mode / High-Contrast Light Mode)
@@ -2660,7 +2730,7 @@ const TOUR_STEPS = [
     title: "1. Real-Time SRE Recovery Telemetry",
     badge: "Live Telemetry",
     badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-500/40",
-    description: "Monitors <strong>Simulated Benchmark Yield: 77.0% Transaction Count Recovery</strong> (77/100 events) and <strong>42.24% Net GMV Recovery</strong> (₹4.15L of ₹9.83L) with exactly <strong>0 double-debit collisions</strong>.",
+    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads an em dash. No double-debit figure is claimed here.",
     highlightPadding: 8
   },
   {
