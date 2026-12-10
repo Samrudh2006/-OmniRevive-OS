@@ -1407,7 +1407,7 @@ async function triggerFastLoopPipeline() {
 
     document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
     document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence.toFixed(2));
+    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence_label || "not measured");
     document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
     document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
     document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);

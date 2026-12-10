@@ -38,7 +38,8 @@ export async function triggerFastLoopPipeline() {
 
     document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
     document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = typeof data.confidence === "number" ? data.confidence.toFixed(2) : data.confidence);
+    // The diagnosis reports a basis, not a calibrated confidence.
+    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence_label || "not measured");
     document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
     document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
     document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
@@ -312,7 +313,7 @@ export function renderBatchResults(data) {
         <td class="p-2.5 text-slate-200">${escapeHtml(item.strategy)}</td>
         <td class="p-2.5 text-slate-300">${escapeHtml(item.action_status || item.action || 'SCHEDULED')}</td>
         <td class="p-2.5 text-purple-300">${escapeHtml(retryLabel)}</td>
-        <td class="p-2.5 text-slate-300">${Number(item.confidence || 0).toFixed(2)}</td>
+        <td class="p-2.5 text-slate-300">${item.confidence == null ? "not scored" : Number(item.confidence).toFixed(2)}</td>
         <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">${escapeHtml(item.policy_verdict || item.policy_result || 'ALLOWED')}</span></td>
       </tr>
     `;

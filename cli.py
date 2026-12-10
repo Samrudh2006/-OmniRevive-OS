@@ -233,7 +233,7 @@ def cmd_replay(args):
         error_code=item["error_code"],
         error_description=item["error_description"]
     )
-    print(f" [2/5] Open-Source Vector AI Diagnosis: {diag.failure_class} (Confidence: {diag.confidence * 100:.1f}%)")
+    print(f" [2/5] Open-Source Vector AI Diagnosis: {diag.failure_class} ({diag.confidence_basis})")
     print(f"       Strategy Proposed: {diag.recommended_strategy}")
     
     # Step 3: Hazard Calculation
