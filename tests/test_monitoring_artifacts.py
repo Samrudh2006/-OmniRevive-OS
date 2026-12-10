@@ -1,0 +1,57 @@
+"""The Grafana dashboard and the app's metrics endpoint must agree."""
+import json
+import re
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend.app.main import app
+
+DASHBOARD = Path("monitoring/grafana/dashboards/omnirevive-os.json")
+MONITORS = Path("monitoring/uptime-kuma/monitors.json")
+COMPOSE = Path("monitoring/docker-compose.yml")
+
+
+def _dashboard_metrics():
+    dashboard = json.loads(DASHBOARD.read_text())
+    exprs = [t["expr"] for p in dashboard["panels"] for t in p["targets"]]
+    names = set()
+    for expr in exprs:
+        names.update(re.findall(r"omnirevive_[a-z0-9_]+", expr))
+    return dashboard, exprs, names
+
+
+def test_dashboard_only_queries_metrics_the_app_exports():
+    _dashboard, exprs, names = _dashboard_metrics()
+    assert exprs, "dashboard has no queries"
+    client = TestClient(app)
+    client.get("/health")  # one real request so the duration histogram has an observation
+    exposed = client.get("/metrics").text
+    missing = sorted(n for n in names if n not in exposed)
+    assert missing == [], f"dashboard queries metrics the app does not export: {missing}"
+
+
+def test_metrics_endpoint_is_prometheus_text():
+    response = TestClient(app).get("/metrics")
+    assert response.status_code == 200
+    body = response.text
+    assert "# TYPE omnirevive_http_requests_total" in body
+    assert "omnirevive_diagnostic_latency_seconds_bucket" in body
+
+
+def test_uptime_kuma_monitors_point_at_the_live_host_and_one_is_inverted():
+    monitors = json.loads(MONITORS.read_text())["monitors"]
+    assert monitors
+    for monitor in monitors:
+        assert monitor["url"].startswith("https://omnirevive-os.antideploy.com"), monitor["url"]
+    cfo = next(m for m in monitors if "cfo/queue" in m["url"])
+    assert cfo["accepted_statuscodes"] == ["401"]
+
+
+def test_compose_stack_is_self_hosted_only():
+    text = COMPOSE.read_text()
+    for image in ("prom/prometheus:", "grafana/grafana-oss:", "louislam/uptime-kuma:"):
+        assert image in text, image
+    lowered = text.lower()
+    for paid in ("datadog", "newrelic", "sentry.io", "grafana-cloud", "api_key"):
+        assert paid not in lowered, paid
