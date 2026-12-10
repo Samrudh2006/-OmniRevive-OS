@@ -122,6 +122,7 @@
   <link rel="apple-touch-icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5' y1='3' x2='27' y2='29' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230c55ea'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
 
+  <script src="/static/js/roi-live.js?v=1"></script>
   <script>
     window.__loadVendorExtras = function () {
       if (window.__vendorExtrasLoaded) return;
@@ -1238,15 +1239,15 @@
                   Tours &amp; Tests
                 </span>
                 <span class="cp-pill">Cedar <span class="g">cedarpy Rust</span></span>
-                <span class="cp-sim">Illustrative preview &middot; the values below are examples, not live data</span>
+                <span class="cp-sim">Benchmark figures load from this deployment&#39;s newest run; other values are examples</span>
               </div>
             </div>
             <div class="cp-view cp-body" id="cp-view" hidden></div>
             <div class="cp-body">
               <div class="cp-kpis">
-                <div class="cp-k"><small class="mut">Simulated Tx Rate</small><strong id="k-yield">0.0%</strong><em class="g">77/100 cohort ref</em></div>
-                <div class="cp-k"><small class="mut">Simulated GMV</small><strong id="k-rec">&#8377;0</strong><em class="mut">42.24% net yield</em></div>
-                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8377;0</strong><em class="mut">Synthetic stream</em></div>
+                <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">&#8212;</strong><em class="g">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">&#8212;</strong><em class="mut">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8212;</strong><em class="mut">of the same cohort</em></div>
                 <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates (CAS)</em></div>
                 <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00&ndash;09:00 IST</em></div>
                 <div class="cp-k"><small class="mut">Diag. Latency</small><strong>0.33ms</strong><em class="bl">CLI benchmark</em></div>
@@ -1290,20 +1291,20 @@
                 <div class="cp-card">
                   <h4>100-Batch Benchmark Summary</h4><p>Held-out evaluation across 100 simulated Indian payment failure scenarios</p>
                   <div class="cp-bm"><div>
-                    <div class="r"><span class="mut">Total Transactions</span><b data-n="100" data-k="i">100</b></div>
-                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-n="983603.69" data-k="r">&#8377;9,83,603.69</b></div>
-                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-n="415450.31" data-k="r">&#8377;4,15,450.31</b></div>
-                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-n="42.24" data-k="p">42.24% (77/100 Tx)</b></div>
-                    <div class="r"><span class="mut">Double-Deduction Violations</span><b class="g">0 (simulated)</b></div>
-                    <div class="r"><span class="mut">Safety Suppressions</span><b>0</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Violations</span><b class="g">0 (simulated)</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl">0.33ms</b></div></div>
-                    <div><div class="cp-donut" id="donut"><span><div><b data-n="100" data-k="i">100</b>Total cases</div></span></div>
+                    <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">&#8212;</b></div>
+                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">&#8212;</b></div>
+                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-m="recovered" data-k="r">&#8212;</b></div>
+                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-m="rate" data-k="p">&#8212;</b></div>
+                    <div class="r"><span class="mut">Double-Deduction Violations</span><b class="mut">not measured</b></div>
+                    <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">&#8212;</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">&#8212;</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">&#8212;</b></div></div>
+                    <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">&#8212;</b>Total cases</div></span></div>
                     <div class="cp-lg"><span>Bank Outage 35%</span><span>Soft Declines 25%</span><span>Expired Tokens 20%</span><span>Abandoned 2FA 10%</span><span>Velocity Spikes 10%</span></div></div></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <p class="rd-note">Sample data from the sandbox and the 100-case simulated benchmark. Figures are demo data, not live production revenue.</p>
+        <p class="rd-note">Sandbox sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as &#8212;.</p>
         <script>
           (function () {
             var $=function(i){return document.getElementById(i)};
@@ -1341,13 +1342,36 @@
               [].forEach.call(tlI,function(l){l.classList.remove('on')});$('rec-fast').classList.remove('on');$('gate').classList.remove('on');
               setActive('ov');setFlow('');}
             function final(){reset();[].forEach.call(fN,function(n){n.classList.add('on')});[].forEach.call(dN,function(n){n.classList.add('on')});[].forEach.call(tlI,function(l){l.classList.add('on')});$('rec-fast').classList.add('on');$('gate').classList.add('on');
-              $('k-yield').textContent='77.0%';$('k-rec').textContent='\u20b9'+fmt(415450);$('k-risk').textContent='\u20b9'+fmt(983604);donut(100);setActive('ov');setFlow('ok');}
+              bmApply(1);donut(100);setActive('ov');setFlow('ok');}
             var gen=0,running=false;
             var paused=false;
             function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
-            function bfmt(n,k){return k==='i'?String(Math.round(n)):k==='r'?'\u20b9'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)+'% (77/100 Tx)'}
-            function setAll(e){var f=e>=1?1:Math.min(e,.99999);$('k-yield').textContent=(Math.floor(77*f*10)/10).toFixed(1)+'%';$('k-rec').textContent='\u20b9'+fmt(Math.floor(415450*f));$('k-risk').textContent='\u20b9'+fmt(Math.floor(983604*f));
-              [].forEach.call(cp.querySelectorAll('[data-n]'),function(x){x.textContent=bfmt(parseFloat(x.getAttribute('data-n'))*e,x.getAttribute('data-k'))});donut(Math.round(100*e))}
+            /* Benchmark figures come from this deployment's newest benchmark run (window.OmniRoi).
+               With no run every one of them renders as an em dash; nothing is filled in. */
+            var BM={ok:false,run:0,rate:null,txRate:null,total:null,at_risk:null,recovered:null,safety_suppressions:null,quiet_hour_deferrals:null,mean_latency_ms:null};
+            function bmFmt(k,v){if(v==null)return '\u2014';
+              if(k==='rate')return Number(v).toFixed(2)+'%';
+              if(k==='mean_latency_ms')return Number(v).toFixed(2)+'ms';
+              if(k==='total'||k==='safety_suppressions'||k==='quiet_hour_deferrals')return String(Math.round(v));
+              return '\u20b9'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+            function bmApply(e){var f=(e==null?1:e);
+              [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');x.textContent=BM.ok?bmFmt(k,BM[k]==null?null:BM[k]*f):'\u2014'});
+              var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
+              if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'\u2014';
+              if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'\u2014';
+              if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'\u2014'}
+            function bmLoad(){if(!window.OmniRoi){setTimeout(bmLoad,200);return}
+              window.OmniRoi.onReady(function(st){
+                BM.ok=!!(st.runCount>0&&st.rate!=null);BM.run=st.runCount;BM.rate=st.rate;BM.txRate=st.txRate;BM.total=st.total;
+                BM.at_risk=st.atRisk;BM.recovered=st.recovered;BM.safety_suppressions=st.safetySuppressions;
+                BM.quiet_hour_deferrals=st.quietHourDeferrals;BM.mean_latency_ms=st.latency;
+                var sim=sec.querySelector('.cp-sim');
+                if(sim)sim.textContent=BM.ok?('Benchmark figures from the newest run ('+BM.run+'); other values are examples'):'No benchmark run in this deployment: benchmark figures show as \u2014';
+                var note=document.querySelector('.rd-note');
+                if(note)note.textContent=BM.ok?('Sandbox sample data. Benchmark figures come from the newest benchmark run ('+BM.run+'), whose cohort is generated by the runner rather than real merchant traffic.'):'Sandbox sample data. No benchmark has run in this deployment, so benchmark figures show as \u2014.';
+                bmApply(1);});
+            }
+            function setAll(e){bmApply(e);donut(Math.round(100*e))}
             async function count(g,ms){var t0=performance.now();setAll(0);while(true){var p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);setAll(e);
               if(p>=1)break;if(!(await wait(32,g)))return false}return true}
             async function play(g){
@@ -1387,9 +1411,7 @@
             'Bulk Batch CSV':{t:'Bulk Batch CSV',s:'Run many failed payments through the engines in one upload',k:[['Batch size','100','Simulated cases'],['Format','CSV','payment_id, amount, error'],['Mode','Dry run','SAFE_DEMO_MODE'],['Status','Sample','No real upload']],
               c:['Case','Scenario','Amount','Planned action'],r:[['case_001','HDFC bank timeout 504','\u20b92,499','Weibull retry|g'],['case_002','UPI U16 risk decline','\u20b9799','Cool-off retry|g'],['case_003','Card token expired','\u20b91,299','Token refresh|bl'],['case_004','Velocity spike','\u20b9499','Throttle & retry|am'],['case_005','Abandoned 2FA','\u20b9999','Nudge on WhatsApp|pu'],['case_006','GST invoice dispute','\u20b985,000','CFO gate|am']],
               side:['bars','Scenario mix',DIST]},
-            'Financial Yield & ROI':{t:'Financial Yield & ROI',s:'Held-out evaluation across 100 simulated Indian payment failure scenarios',k:[['Simulated Tx Rate','77.0%','77/100 Tx, simulated'],['Simulated GMV','\u20b94,15,450.31','Held-out 100 cases'],['At-Risk GMV','\u20b99,83,603.69','Simulated stream'],['Net GMV Recovery','42.24%','77/100 Tx']],
-              c:['Metric','Value'],r:[['Total Transactions Ingested','100'],['Successfully Recovered GMV','\u20b94,15,450.31|g'],['Direct Intervention Cost','\u20b9135.00'],['Human Support Escalations','10|am'],['Double-Deduction Violations','0 (simulated)|g']],
-              side:['bars','Recovered vs unrecovered (of at-risk GMV)',[['Recovered',42.24,'#10b981'],['Unrecovered',57.76,'#334155']]]},
+            'Financial Yield & ROI':{t:'Financial Yield & ROI',s:'Figures from the newest benchmark run in this deployment',bm:true,k:[],c:['Metric','Value'],r:[],side:['kv','Where these come from',[['Source','POST /api/v1/benchmark/run'],['Cohort','Generated by the runner, not real traffic'],['Empty','Shown as \u2014 until a run exists']]]},
             'NPCI Switch Radar':{t:'NPCI Switch Radar',s:'Rail-level signals that feed the diagnosis step',k:[['Rails watched','UPI, IMPS, Cards','Sample'],['Signal source','Simulated','No live NPCI feed'],['Sample code','UPI U16','Risk-control decline'],['Mode','SAFE_DEMO_MODE','Simulated']],
               c:['Rail / code','Sample signal','Engine handling'],r:[['UPI U16','Risk-control decline','Cool-off retry|g'],['HDFC 504','Bank timeout','Weibull hazard retry|g'],['Card network','Soft decline','Retry after window|bl'],['Issuer outage','Bank outage pattern','Defer & re-route|am']],
               side:['bars','Bank Outage vs other causes (100-case sample)',DIST]},
@@ -1408,9 +1430,7 @@
             'Immutable Audit Ledger':{t:'Immutable Audit Ledger',s:'Append-only record of every decision',k:[['Entries shown','6','Sample trace'],['Ledger type','Append-only','Hash-chained'],['Trace','tr_sample','Simulated trace'],['Mode','SAFE_DEMO_MODE','Simulated']],
               c:['#','Event','Hash (sample)'],r:[['1','Webhook Received','9f3a\u20261c|mut'],['2','HMAC Signature Verified','b71d\u20260e|mut'],['3','Idempotency Lock Acquired','4c02\u2026a9|mut'],['4','AI Diagnosis Completed','e5a8\u202677|mut'],['5','Recovery Strategy Selected','12bf\u202665|mut'],['6','Action Scheduled','a0d4\u2026f3|mut']],
               side:['kv','Why it matters',[['Tamper-evident','Each entry links to the one before'],['Replayable','Any decision can be re-checked'],['Hashes','Sample values, not real']]]},
-            '100-Case Benchmark':{t:'100-Case Benchmark',s:'Held-out empirical evaluation across 100 diverse Indian payment failure scenarios',k:[['Total Transactions','100','Simulated'],['Net GMV Recovery','42.24%','77/100 Tx'],['Recovered GMV','\u20b94,15,450.31','Held-out'],['Escalations','10','Human support']],
-              c:['Metric','Value'],r:[['Total At-Risk GMV','\u20b99,83,603.69'],['Safety Suppressions','0'],['TRAI Quiet-Hour Violations','0 (simulated)|g'],['Double-Deduction Violations','0 (simulated)|g'],['Mean Processing Latency','0.33ms|bl']],
-              side:['bars','Failure Type Distribution (100 calibrated cases)',DIST]},
+            '100-Case Benchmark':{t:'100-Case Benchmark',s:'The newest held-out cohort generated by the benchmark runner',bm:true,k:[],c:['Metric','Value'],r:[],side:['bars','Failure Type Distribution (100 calibrated cases)',DIST]},
             'AI Evaluation Suite':{t:'AI Evaluation Suite',s:'Ragas-style checks on the diagnosis and voice answers',k:[['Framework','Ragas','Planned checks'],['Measured now','None','Not run in this demo'],['Model','diagnostic-ensemble-v2.1','Sample label'],['Mode','SAFE_DEMO_MODE','Simulated']],
               c:['Check','Value','Status'],r:[['Faithfulness','n/a','Not measured|mut'],['Answer relevancy','n/a','Not measured|mut'],['Context precision','n/a','Not measured|mut'],['Policy adherence','0 violations (simulated)','Sample|g']],
               side:['kv','Honest note',[['Scores','Not published until measured'],['Source','Nothing invented for this demo']]]},
@@ -1503,8 +1523,20 @@
               function tog(tr){var nx=tr.nextSibling;if(nx&&nx.classList.contains('cpv-x')){nx.remove();return}var x=document.createElement('tr');x.className='cpv-x';x.innerHTML='<td colspan="2" class="mut">'+esc(D[tr.cells[0].textContent])+' (outline only)</td>';tr.parentNode.insertBefore(x,tr.nextSibling)}
               A.rows().forEach(function(tr){tr.style.cursor='pointer';tr.onclick=function(){tog(tr)}});A.btn('Expand all',function(){A.rows().forEach(function(tr){var nx=tr.nextSibling;if(!(nx&&nx.classList.contains('cpv-x')))tog(tr)})})}
             };
-            function renderView(label){var v=VIEWS[label];if(!v)return;
-              var h='<div class="cpv-head cpv-a" style="--i:0"><div><h3>'+esc(v.t)+'</h3><p class="mut">'+esc(v.s)+'</p></div><span class="cp-sim">Simulated demo &middot; SAFE_DEMO_MODE</span></div><div class="cpv-acts cpv-a" style="--i:1"><span class="cpv-toast"></span></div><div class="cp-kpis cpv-k">';
+            function benchView(v){if(!v.bm)return v;
+              var o={t:v.t,s:v.s,bm:true,c:v.c,side:v.side};
+              function inr(n){return '\u20b9'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+              if(!BM.ok){o.s='No benchmark has run in this deployment, so this panel has nothing to report';
+                o.k=[['Recovery rate','\u2014','needs a run'],['Recovered GMV','\u2014','needs a run'],['At-risk GMV','\u2014','needs a run'],['Transactions','\u2014','needs a run']];
+                o.r=[['Total At-Risk GMV','\u2014'],['Recovered GMV','\u2014'],['Safety Suppressions','\u2014'],['Mean Processing Latency','\u2014']];
+                o.side=['kv','How this fills in',[['Run','POST /api/v1/benchmark/run'],['Then','This panel reports that run'],['Cohort','Generated by the runner, not real traffic']]];
+                return o}
+              o.s='Figures from the newest benchmark run in this deployment';
+              o.k=[['Tx Recovery Rate',(BM.txRate==null?'\u2014':BM.txRate.toFixed(1)+'%'),'run '+BM.run],['Recovered GMV',inr(BM.recovered),'measured'],['At-Risk GMV',inr(BM.at_risk),'measured'],['Net GMV Recovery',BM.rate.toFixed(2)+'%','run '+BM.run]];
+              o.r=[['Total Transactions',String(Math.round(BM.total))],['Recovered GMV',inr(BM.recovered)+'|g'],['Safety Suppressions',String(Math.round(BM.safety_suppressions))],['Quiet-Hour Deferrals',String(Math.round(BM.quiet_hour_deferrals))],['Mean Processing Latency',BM.mean_latency_ms.toFixed(2)+'ms|bl']];
+              return o}
+            function renderView(label){var v=VIEWS[label];if(!v)return;v=benchView(v);
+              var h='<div class="cpv-head cpv-a" style="--i:0"><div><h3>'+esc(v.t)+'</h3><p class="mut">'+esc(v.s)+'</p></div><span class="cp-sim">'+(v.bm?(BM.ok?'Measured: newest benchmark run ('+BM.run+')':'No benchmark run yet'):'Simulated demo &middot; SAFE_DEMO_MODE')+'</span></div><div class="cpv-acts cpv-a" style="--i:1"><span class="cpv-toast"></span></div><div class="cp-kpis cpv-k">';
               v.k.forEach(function(k,i){h+='<div class="cp-k cpv-a" style="--i:'+(i+1)+'"><small class="mut">'+esc(k[0])+'</small><strong>'+esc(k[1])+'</strong><em class="mut">'+esc(k[2])+'</em></div>'});
               h+='</div><div class="cp-two cpv-two"><div class="cp-card cpv-a" style="--i:4"><h4>'+esc(v.t.split(':')[0])+' details</h4><table class="cpv-t"><thead><tr>'+v.c.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
               v.r.forEach(function(r,i){h+='<tr class="cpv-a" style="--i:'+(5+i)+'">'+r.map(function(c){return '<td>'+cell(c)+'</td>'}).join('')+'</tr>'});
@@ -1521,6 +1553,7 @@
               sec.querySelectorAll('.cp-it').forEach(function(e){e.classList.toggle('on',e===el)});setFlow('');renderView(label)}
             sec.querySelectorAll('.cp-it').forEach(function(el){var lb=el.querySelector('.cp-l');var label=(lb||el).textContent.trim();el.style.cursor='pointer';itemOf[label]=el;el.addEventListener('click',function(){cur=label;showView(label,el)})});
             cp.addEventListener('pointerdown',function(){manual=true;tourTok++;clearTimeout(idleT);idleT=setTimeout(function(){manual=false;if(cur!=='Overview'&&hold){var i=ORDER.indexOf(cur);tourTok++;runTour(i+1,tourTok)}},12000)},true);
+            bmLoad();
             if(reduce||!('IntersectionObserver' in window)){final();sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
             final();
             var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
@@ -2324,21 +2357,21 @@ forbid (
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Annual Revenue Recovered
                 </div>
-                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">₹6.1 Cr</div>
-                <div class="text-[10px] text-emerald-500/70 font-mono">Assumes 42% recovery (simulated 100-case
-                  benchmark)</div>
+                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">&#8212;</div>
+                <div class="text-[10px] text-emerald-500/70 font-mono" id="roi-recovered-note">No benchmark run yet, so
+                  no rate to project</div>
               </div>
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Customer Accounts Saved</div>
-                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">1,21,651</div>
-                <div class="text-[10px] text-sky-500/70 font-mono">At an assumed ₹500 average ticket</div>
+                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">&#8212;</div>
+                <div class="text-[10px] text-sky-500/70 font-mono" id="roi-accounts-note">Needs the same measured rate</div>
               </div>
             </div>
 
             <!-- Mockup Footer -->
             <div
               class="flex items-center justify-between pt-3 border-t border-slate-800 text-[10px] text-slate-400 font-mono">
-              <span>Illustrative estimate, not a forecast</span>
+              <span id="roi-foot-note">Run the benchmark to get a measured rate</span>
               <span class="text-emerald-400 font-bold">Instant ROI Generation</span>
             </div>
 
@@ -4903,18 +4936,18 @@ forbid (
                 <div class="grid grid-cols-2 gap-3.5">
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Monthly Recovered GMV</div>
-                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">₹5,28,000</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">Calibrated 42.24% Net Rate</div>
+                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">&#8212;</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-rate-note">No benchmark run yet</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Annualized Run-Rate</div>
-                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">₹63,36,000</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">+5.28% Net Top-Line Growth</div>
+                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">&#8212;</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-growth-note">Same measured rate, x12</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Retained Customers</div>
-                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">385 / mo</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">Prevented Drop-Offs</div>
+                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">&#8212;</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Recovered transactions / mo</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Cloud AI Token Cost</div>

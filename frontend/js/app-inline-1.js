@@ -1818,40 +1818,8 @@ function initTopologyNow() {
 })();
 
 function updateLiveRoiCalculator() {
-  const gmvInput = document.getElementById("slider-gmv");
-  const failInput = document.getElementById("slider-fail");
-  if (!gmvInput || !failInput) return;
-
-  const gmv = parseFloat(gmvInput.value);
-  const failRate = parseFloat(failInput.value);
-
-  const gmvLabel = document.getElementById("slider-gmv-val");
-  const failLabel = document.getElementById("slider-fail-val");
-
-  if (gmvLabel) {
-    if (gmv >= 10000000) {
-      gmvLabel.textContent = `₹${(gmv / 10000000).toFixed(2)} Cr`;
-    } else {
-      gmvLabel.textContent = `₹${(gmv / 100000).toFixed(0)} Lakhs`;
-    }
-  }
-  if (failLabel) {
-    failLabel.textContent = `${failRate.toFixed(1)}%`;
-  }
-
-  // Projections calibrated to 100-case held-out benchmark
-  const failedGmv = gmv * (failRate / 100.0);
-  const recoveredGmv = failedGmv * 0.4224;
-  const annualRecovered = recoveredGmv * 12;
-  const retainedUsers = Math.round((failedGmv / 2500) * 0.77);
-
-  const outMonthly = document.getElementById("roi-out-monthly");
-  const outAnnual = document.getElementById("roi-out-annual");
-  const outUsers = document.getElementById("roi-out-users");
-
-  if (outMonthly) outMonthly.textContent = `₹${Math.round(recoveredGmv).toLocaleString('en-IN')}`;
-  if (outAnnual) outAnnual.textContent = `₹${Math.round(annualRecovered).toLocaleString('en-IN')}`;
-  if (outUsers) outUsers.textContent = `${retainedUsers.toLocaleString('en-IN')} / mo`;
+  // Renders from /api/v1/analytics/roi; see js/roi-live.js.
+  if (window.OmniRoi && window.OmniRoi.updateLiveCalculator) window.OmniRoi.updateLiveCalculator();
 }
 
 // Global Theme Switcher (Dark Mode / High-Contrast Light Mode)

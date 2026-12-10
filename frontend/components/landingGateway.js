@@ -891,43 +891,8 @@ if (invoiceValue > 50000) {
    * GMV Recovery ROI Calculator Logic
    */
   updateLandingRoiCalculator() {
-    const gmvSlider = document.getElementById("roi-gmv-slider");
-    const failSlider = document.getElementById("roi-failure-slider");
-    
-    if (!gmvSlider || !failSlider) return;
-
-    const gmvCr = parseFloat(gmvSlider.value);
-    const failPct = parseFloat(failSlider.value);
-
-    // Update displays
-    document.getElementById("roi-gmv-display").textContent = `₹${gmvCr} Cr`;
-    document.getElementById("roi-failure-display").textContent = `${failPct}%`;
-
-    // Calculations:
-    // Monthly GMV in INR = gmvCr * 10,000,000
-    // Monthly Failed Amount = Monthly GMV * (failPct / 100)
-    // Recovery rate = 42.24% (simulated 100-case benchmark)
-    // Annual Recovered = Monthly Recovered * 12
-    const monthlyGmv = gmvCr * 10000000;
-    const monthlyFailed = monthlyGmv * (failPct / 100);
-    const monthlyRecovered = monthlyFailed * 0.4224;
-    const annualRecovered = monthlyRecovered * 12;
-
-    // Formatting for Annual Recovered
-    let formattedRecovered = "";
-    if (annualRecovered >= 10000000) {
-      formattedRecovered = `₹${(annualRecovered / 10000000).toFixed(1)} Cr`;
-    } else {
-      formattedRecovered = `₹${(annualRecovered / 100000).toFixed(1)} L`;
-    }
-
-    // Accounts Saved = (Annual Recovered) / (Average Ticket Size ₹500)
-    const avgTicketSize = 500;
-    const accountsSaved = Math.round(annualRecovered / avgTicketSize);
-    const formattedAccounts = new Intl.NumberFormat('en-IN').format(accountsSaved);
-
-    document.getElementById("roi-recovered-display").textContent = formattedRecovered;
-    document.getElementById("roi-accounts-display").textContent = formattedAccounts;
+    // The estimator renders from /api/v1/analytics/roi; see js/roi-live.js.
+    if (window.OmniRoi && window.OmniRoi.updateEstimator) window.OmniRoi.updateEstimator();
   },
 
   /**
