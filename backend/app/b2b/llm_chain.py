@@ -63,7 +63,7 @@ PROVIDERS: List[Provider] = [
     # before the local engine, and only when its key is present.
     Provider("gemini", "GEMINI_API_KEY",
              "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-             "GEMINI_MODEL", "gemini-1.5-flash", "Google Gemini", "gemini"),
+             "GEMINI_MODEL", "gemini-flash-latest", "Google Gemini", "gemini"),
 ]
 
 LOCAL_ENGINE = "local"
