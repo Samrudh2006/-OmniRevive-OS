@@ -52,10 +52,17 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
     from abuse, script storms, and accidental denial-of-service.
     """
 
-    def __init__(self, app, default_rpm: int = 120, sensitive_rpm: int = 40):
+    def __init__(self, app, default_rpm: int = 600, sensitive_rpm: int = 120):
         super().__init__(app)
+        # The ceiling is sized for total site traffic, not one visitor. On a host
+        # whose proxy hides the visitor's address (Render hands every request to
+        # the app from 127.0.0.1 and passes client headers through unchecked)
+        # every visitor shares this one bucket, so a per-visitor number would 429
+        # real people. The proper fix is Cloudflare in front, where
+        # CF-Connecting-IP gives each visitor their own bucket and the numbers
+        # here stop being a site-wide budget.
         # If running in pytest test suite and using default params, raise ceiling to prevent cross-test 429 collisions
-        if (os.environ.get("PYTEST_CURRENT_TEST") or getattr(settings, "TESTING", False)) and default_rpm == 120 and sensitive_rpm == 40:
+        if (os.environ.get("PYTEST_CURRENT_TEST") or getattr(settings, "TESTING", False)) and default_rpm == 600 and sensitive_rpm == 120:
             self.default_rpm = 10000
             self.sensitive_rpm = 5000
         else:

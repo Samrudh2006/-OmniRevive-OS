@@ -27,7 +27,7 @@ def _request(peer: str, forwarded: str = None, cf_connecting_ip: str = None) -> 
 
 
 def _limiter() -> SlidingWindowRateLimiter:
-    return SlidingWindowRateLimiter(app=None, default_rpm=120, sensitive_rpm=40)
+    return SlidingWindowRateLimiter(app=None, default_rpm=600, sensitive_rpm=120)
 
 
 def test_cloudflare_ranges_are_configured():
