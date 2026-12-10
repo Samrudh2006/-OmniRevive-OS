@@ -132,48 +132,41 @@ export const evalDashboard = {
     const deepeval = data.deepeval_suite || {};
     const graph = data.langgraph_crewai_suite || {};
 
-    // 1. Ragas Elements
-    const faithEl = document.getElementById("metric-ragas-faithfulness");
-    if (faithEl) faithEl.textContent = `${(ragas.faithfulness * 100).toFixed(1)}%`;
+    // A metric with no measured value reads "not run"; the endpoint returns null
+    // until a suite has actually been evaluated.
+    const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+    const pct = (v) => { const n = num(v); return n === null ? "not run" : `${(n * 100).toFixed(1)}%`; };
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
 
-    const relEl = document.getElementById("metric-ragas-relevancy");
-    if (relEl) relEl.textContent = `${(ragas.answer_relevancy * 100).toFixed(1)}%`;
+    set("metric-ragas-faithfulness", pct(ragas.faithfulness));
+    set("metric-ragas-relevancy", pct(ragas.answer_relevancy));
+    set("metric-ragas-precision", pct(ragas.context_precision));
+    set("metric-ragas-recall", pct(ragas.context_recall));
 
-    const precEl = document.getElementById("metric-ragas-precision");
-    if (precEl) precEl.textContent = `${(ragas.context_precision * 100).toFixed(1)}%`;
+    set("metric-deepeval-geval", num(deepeval.g_eval_goal_score) === null ? "not run" : `${num(deepeval.g_eval_goal_score)}/100`);
+    set("metric-deepeval-zerohalluc", pct(deepeval.zero_hallucination_rate));
+    set("metric-deepeval-rbi", pct(deepeval.rbi_tone_compliance));
+    set("metric-deepeval-pii", pct(deepeval.pii_preservation));
 
-    const recEl = document.getElementById("metric-ragas-recall");
-    if (recEl) recEl.textContent = `${(ragas.context_recall * 100).toFixed(1)}%`;
+    set("metric-graph-tool-prec", pct(graph.tool_calling_precision));
+    set("metric-graph-transition", pct(graph.graph_transition_fidelity));
+    set("metric-graph-steps", num(graph.mean_convergence_steps) === null ? "not run" : `${num(graph.mean_convergence_steps)} hops`);
+    set("metric-graph-cost", num(graph.token_cost_efficiency_bps) === null ? "not run" : `${num(graph.token_cost_efficiency_bps)} tok/k`);
 
-    // 2. DeepEval Elements
-    const gevalEl = document.getElementById("metric-deepeval-geval");
-    if (gevalEl) gevalEl.textContent = `${deepeval.g_eval_goal_score}/100`;
-
-    const zeroHalEl = document.getElementById("metric-deepeval-zerohalluc");
-    if (zeroHalEl) zeroHalEl.textContent = `${(deepeval.zero_hallucination_rate * 100).toFixed(1)}%`;
-
-    const rbiEl = document.getElementById("metric-deepeval-rbi");
-    if (rbiEl) rbiEl.textContent = `${(deepeval.rbi_tone_compliance * 100).toFixed(1)}%`;
-
-    const piiEl = document.getElementById("metric-deepeval-pii");
-    if (piiEl) piiEl.textContent = `${((deepeval.pii_preservation || 1.0) * 100).toFixed(1)}%`;
-
-    // 3. LangGraph Elements
-    const toolEl = document.getElementById("metric-graph-tool-prec");
-    if (toolEl) toolEl.textContent = `${(graph.tool_calling_precision * 100).toFixed(1)}%`;
-
-    const transEl = document.getElementById("metric-graph-transition");
-    if (transEl) transEl.textContent = `${(graph.graph_transition_fidelity * 100).toFixed(1)}%`;
-
-    const stepsEl = document.getElementById("metric-graph-steps");
-    if (stepsEl) stepsEl.textContent = `${graph.mean_convergence_steps} hops`;
-
-    const costEl = document.getElementById("metric-graph-cost");
-    if (costEl) costEl.textContent = `${graph.token_cost_efficiency_bps} tok/k`;
+    const note = document.getElementById("eval-metrics-note");
+    if (note) {
+      note.textContent = (data.total_turns || data.run_count)
+        ? "Scores come from the evaluation run recorded in this deployment."
+        : "No evaluation run in this deployment, so every card reads —.";
+    }
 
     // Timestamp & Turns
     const turnsEl = document.getElementById("eval-total-turns-badge");
-    if (turnsEl) turnsEl.textContent = `${data.total_evaluated_turns || 25} turns`;
+    if (turnsEl) {
+      // No run means no evaluated turns; "25" is the size of the suite, not a result.
+      const turns = typeof data.total_evaluated_turns === "number" ? data.total_evaluated_turns : null;
+      turnsEl.textContent = turns === null ? "no run yet" : `${turns} turns evaluated`;
+    }
   },
 
   renderTraces(traces) {

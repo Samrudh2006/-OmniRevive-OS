@@ -128,7 +128,7 @@ const ARCHITECTURE_NODES = {
     description: "Continuous Poisson & Weibull temporal hazard probability modeling that identifies the exact inflection point when downstream bank switches recover. Completely replaces blind exponential backoff that causes switch choking and rate-limit drops.",
     handledCodes: ["GATEWAY_504", "NPCI_TIMEOUT_91", "HDFC_DOWN_500", "BANK_SWITCH_DEGRADE"],
     codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: null };\n}",
-    metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
+    metrics: "__BENCHMARK_METRICS__",
     workspaceTab: "analytics"
   },
   npci_switch: {
@@ -139,7 +139,7 @@ const ARCHITECTURE_NODES = {
     description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
     codeSnippet: "// NPCI Switch Health Resolver\nconst switchHealth = await npciRadar.evaluateSwitchCluster({\n  banks: ['HDFC', 'ICICI', 'SBI'],\n  degradationThreshold: 0.12,\n  routeFallback: 'DYNAMIC_UPI_LINK'\n});",
-    metrics: "7 Bank Switches · Simulated Rails",
+    metrics: "Bank switch endpoints · simulated rails",
     workspaceTab: "npci_switch"
   },
   cedar_policy: {
@@ -150,7 +150,7 @@ const ARCHITECTURE_NODES = {
     description: "Formally verified zero-trust rules enforce TRAI quiet hours (21:00-09:00 IST), maximum discount clamping (<=10%, <=500 INR), and non-coercive regulatory compliance. AI recommendations never bypass policy.",
     handledCodes: ["POLICY_QUIET_HOURS", "DISCOUNT_EXCEEDED", "MAX_ATTEMPTS_BREACH", "COERCIVE_OUTREACH"],
     codeSnippet: "// AWS Cedar Deterministic Policy Rule\npermit(\n  principal == Role::\"RecoveryAgent\",\n  action == Action::\"TriggerRecovery\",\n  resource == Payment::\"FailedTransaction\"\n) when {\n  context.time_ist.hour >= 9 && context.time_ist.hour < 21 &&\n  context.discount_pct <= 10 && context.attempts < 3\n};",
-    metrics: "100% Policy Pass · 0 Compliance Violations",
+    metrics: "Cedar policy engine · allow or deny per action",
     workspaceTab: "policy_engine"
   },
   voice_fsm: {
@@ -161,7 +161,7 @@ const ARCHITECTURE_NODES = {
     description: "Autonomous multi-turn voice negotiation engine that extracts customer dispute intents, dynamically updates GSTIN invoice errors, and secures binding Promise-to-Pay (PTP) commitments.",
     handledCodes: ["INVOICE_DISPUTE_GST", "BILLING_MISMATCH", "PAYMENT_DEFERRED", "PARTIAL_DISPUTE"],
     codeSnippet: "// Trilingual Dialogue State Machine\nconst fsmState = await voiceAgent.processTurn({\n  audioStream: rawPCM,\n  detectedLanguage: 'te-IN',\n  currentIntent: 'GST_NUMBER_CORRECTION',\n  ptpCommitment: '2026-09-19T11:00:00+05:30'\n});",
-    metrics: "3 Languages · 92.4% PTP Settlement Rate",
+    metrics: "3 languages · Telugu, Hindi, English",
     workspaceTab: "deep_loop"
   },
   redis_cas: {
@@ -172,7 +172,7 @@ const ARCHITECTURE_NODES = {
     description: "Compare-And-Swap (CAS) distributed lock is designed to stop duplicate charges when webhooks arrive in bursts.",
     handledCodes: ["CONCURRENT_WEBHOOK", "DUPLICATE_RETRY", "RACE_CONDITION", "IDEMPOTENCY_COLLISION"],
     codeSnippet: "// Redis CAS Atomic Mutex Acquisition\nconst lockAcquired = await redis.set(\n  `idempotency:lock:${paymentId}`,\n  traceId,\n  'NX', 'EX', 300\n);\nif (!lockAcquired) throw new DuplicateExecutionError();",
-    metrics: "Idempotency lock · 50-webhook test",
+    metrics: "Idempotency lock per payment",
     workspaceTab: "overview"
   },
   card_tokens: {
@@ -183,7 +183,7 @@ const ARCHITECTURE_NODES = {
     description: "Monitors RBI-mandated network token lifecycles (Visa, Mastercard, RuPay) and automatically triggers fresh cryptograms prior to recurring mandate execution to prevent recurring subscription drops.",
     handledCodes: ["COF_CRYPT_EXPIRED", "TOKEN_DEACTIVATED", "CARD_SUSPENDED", "MANDATE_FAIL_RB03"],
     codeSnippet: "// Network Token Cryptogram Validator\nconst tokenStatus = await cardTokenEngine.evaluateLifecycle({\n  tokenRef: 'tok_visa_98124912',\n  expiryCheck: true,\n  autoRefreshCryptogram: true\n});",
-    metrics: "99.4% Token Readiness · Visa/Mastercard/RuPay",
+    metrics: "Token states tracked · Visa, Mastercard, RuPay",
     workspaceTab: "card_tokens"
   },
   merkle_ledger: {
@@ -194,7 +194,7 @@ const ARCHITECTURE_NODES = {
     description: "Every webhook diagnosis, policy evaluation, discount mutation, and recovery execution is cryptographically hashed into a tamper-proof sequential Merkle chain for auditors and CFOs.",
     handledCodes: ["AUDIT_PROOF_GEN", "CHAIN_INTEGRITY_CHECK", "REGULATORY_EXPORT", "TAMPER_DETECT"],
     codeSnippet: "// Sequential Merkle Audit Block Sealing\nconst block = merkleLedger.sealBlock({\n  traceId: 'tr_9a12bc34',\n  policyVerdict: 'ALLOWED',\n  prevBlockHash: '0000a4b9812e...',\n  timestamp: Date.now()\n});",
-    metrics: "100% Tamper Proof · Zero Unaudited Decisions",
+    metrics: "Hash-chained, append-only ledger",
     workspaceTab: "audit_ledger"
   },
   cfo_approval: {
@@ -470,7 +470,14 @@ function openNodeDeepDive(nodeKey) {
   if (slaEl) slaEl.textContent = data.sla;
   if (badgeEl) badgeEl.textContent = data.badge;
   if (descEl) descEl.textContent = data.description;
-  if (metricsEl) metricsEl.textContent = data.metrics;
+  if (metricsEl) {
+    if (data.metrics === "__BENCHMARK_METRICS__") {
+      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+      if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
+    } else {
+      metricsEl.textContent = data.metrics;
+    }
+  }
   if (codeEl) codeEl.textContent = data.codeSnippet;
 
   if (codesContainer && data.handledCodes) {

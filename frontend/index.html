@@ -5535,7 +5535,7 @@ forbid (
                     </h2>
                     <span id="eval-total-turns-badge"
                       class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-purple-300 bg-purple-950/60 border border-purple-500/40 mono">
-                      25 turns
+                      no run yet
                     </span>
                   </div>
                   <p class="text-xs text-slate-400 mt-1 max-w-2xl">
@@ -5543,6 +5543,9 @@ forbid (
                     <strong>Ragas</strong> (Faithfulness, Relevancy, Vector Precision), <strong>DeepEval</strong>
                     (G-Eval, hallucination and tone checks), and <strong>LangGraph / CrewAI</strong> (Tool Precision &
                     FSM Graph Transitions).
+                  </p>
+                  <p class="text-[11px] text-slate-500 mt-1 max-w-2xl" id="eval-metrics-note">
+                    Scores appear here after an evaluation run. Until one runs, every card reads &mdash;.
                   </p>
                 </div>
 
@@ -5579,24 +5582,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Faithfulness</div>
-                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">98.6%
-                      </div>
+                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Invoice Fact Grounding</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Answer Relevancy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">96.2%
-                      </div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Objection Intent Alignment</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Precision</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">95.2%</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Qdrant Vector Retrieval</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Recall</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">94.1%</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Dispute Precedent Coverage</div>
                     </div>
                   </div>
@@ -5616,8 +5617,7 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">G-Eval Goal Rubric</div>
-                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">
-                        96.8/100</div>
+                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Task Resolution Score</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
@@ -5628,12 +5628,12 @@ forbid (
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">RBI Tone Compliance</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">100%</div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Non-Coercive Language</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">PII Zero-Leakage</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">100%</div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">PAN / Aadhaar Redaction</div>
                     </div>
                   </div>
@@ -5654,25 +5654,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Tool Call Accuracy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">99.4%
-                      </div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">API Invocation Precision</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Transition Fidelity</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">98.8%
-                      </div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">FSM Dialogue DAG Path</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Mean Hops / Steps</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">2.1 hops</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Convergence Speed</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Token Efficiency</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">34.2 tok/k
-                      </div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">&mdash;</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Cost per ₹1,000 GMV</div>
                     </div>
                   </div>
@@ -7612,8 +7609,7 @@ forbid (
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-400">Verified Impact:</span>
-          <strong id="modal-node-metrics" class="text-emerald-400 font-bold">77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L
-            Recovered (Simulated)</strong>
+          <strong id="modal-node-metrics" class="text-emerald-400 font-bold">—</strong>
         </div>
       </div>
 
