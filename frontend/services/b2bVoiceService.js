@@ -16,10 +16,14 @@ export async function triggerVoiceTurnAction() {
   const selectSpeech = document.querySelector("#voice-speech-select")?.value;
   const speech = customSpeech || selectSpeech || "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
   
-  let invId = "inv_enterprise_998";
+  let invId = "";
   document.querySelectorAll("#voice-inv-id").forEach(el => {
     if (el.value && el.value.trim()) invId = el.value.trim();
   });
+  if (!invId) {
+    showToast("Enter an invoice id first. For the sandbox invoice, run the GST dispute scenario in Tours & Tests.", "warning");
+    return;
+  }
 
   let amt = 85000;
   document.querySelectorAll("#voice-inv-amount").forEach(el => {

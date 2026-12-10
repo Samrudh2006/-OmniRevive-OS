@@ -880,10 +880,10 @@
     <!-- Transparent Safe Demo / Simulation Disclaimer Banner -->
     <div
       class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
-      <span class="font-bold">Demo build:</span>
-      no merchant or gateway credentials are configured here, so nothing on this page moves money or messages a
-      customer. Every figure is either measured when you run the panel that shows it, or labelled simulated; the
-      <a href="/benchmarks" class="underline font-bold hover:text-amber-500">benchmark panel</a> says which.
+      <span class="font-bold">Nothing here moves money.</span>
+      No merchant or gateway credentials are configured on this deployment, so no payment is captured, refunded or
+      messaged. Every figure is either measured when you run the panel that shows it, or labelled simulated, and the
+      <a href="/benchmarks" class="underline font-bold hover:text-amber-500">benchmark panel</a> says which is which.
     </div>
 
     <!-- ULTRA-SPACIOUS HIGH-PRECISION LANDING NAVBAR -->
@@ -5987,7 +5987,7 @@ forbid (
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Invoice ID</label>
-            <input type="text" id="voice-inv-id" value="inv_enterprise_998"
+            <input type="text" id="voice-inv-id" value="" placeholder="Invoice id (sandbox: inv_enterprise_998)"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-purple-500">
           </div>
           <div>

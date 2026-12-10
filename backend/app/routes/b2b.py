@@ -92,6 +92,14 @@ async def get_active_ptp_records(request: Request):
 @router.get("/api/v1/invoices/{invoice_id}", tags=["Enterprise Invoices"], summary="Get Live Invoice State")
 async def get_invoice_details(invoice_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id in DEMO_INVOICE_IDS:
+        # Sandbox id: materialised on demand so the sandbox page can show it working.
+        invoice_store.ensure_demo_invoice(invoice_id)
+    else:
+        # A real invoice id is never readable without a credential, not even in
+        # demo mode, so an anonymous caller cannot tell which ids exist.
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     inv = invoice_store.get_invoice(invoice_id)
     if not inv:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Invoice {invoice_id} not found")
@@ -142,6 +150,9 @@ async def mutate_invoice_endpoint(invoice_id: str, req: InvoiceMutationRequest, 
 @router.get("/api/v1/b2b/session/{invoice_id}/state", tags=["Deep-Loop B2B Voice & PTP"], summary="Fetch Durable B2B FSM State for Invoice")
 async def get_b2b_invoice_state(invoice_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id not in DEMO_INVOICE_IDS:
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     state = b2b_fsm.get_state(invoice_id)
     history = b2b_fsm.get_history(invoice_id)
     return {
@@ -158,6 +169,9 @@ async def get_b2b_invoice_state(invoice_id: str, request: Request):
 
 @router.get("/api/v1/b2b/session/{invoice_id}/history", tags=["Deep-Loop B2B Voice & PTP"], summary="Fetch Durable B2B FSM Transition History")
 async def get_b2b_invoice_history(invoice_id: str, request: Request):
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id not in DEMO_INVOICE_IDS:
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     history = b2b_fsm.get_history(invoice_id)
     return {

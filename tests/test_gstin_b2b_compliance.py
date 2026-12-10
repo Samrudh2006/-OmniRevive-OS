@@ -20,7 +20,9 @@ def test_invoice_store_persistence_and_mutation(tmp_path):
     db_file = str(tmp_path / f"test_inv_{uuid.uuid4().hex[:8]}.db")
     store = InvoiceStore(db_path=db_file)
 
-    inv = store.get_invoice("inv_enterprise_998")
+    # A fresh store holds nothing fictional until the sandbox asks for it.
+    assert store.get_invoice("inv_enterprise_998") is None
+    inv = store.ensure_demo_invoice("inv_enterprise_998")
     assert inv is not None
     assert inv.customer_name == "Acme Pvt Ltd"
 
