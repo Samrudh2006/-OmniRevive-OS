@@ -25,6 +25,17 @@ export async function triggerVoiceTurnAction() {
     return;
   }
 
+  const amountField = document.querySelector("#voice-inv-amount");
+  if (amountField && !amountField.value) {
+    showToast("Enter the invoice value in INR before starting the turn.", "warning");
+    amountField.focus();
+    return;
+  }
+
+  // The dispatch target is only ever what the operator selected.
+  const refText = document.getElementById("voice-invoice-ref-text");
+  if (refText) refText.textContent = `Target: ${invId} (₹${amountField ? amountField.value : "unknown value"})`;
+
   let amt = 85000;
   document.querySelectorAll("#voice-inv-amount").forEach(el => {
     if (el.value && !isNaN(parseFloat(el.value))) amt = parseFloat(el.value);
