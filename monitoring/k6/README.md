@@ -32,3 +32,13 @@ rather than the limiter merging every VU into one bucket. It only works because
 the limiter trusts forwarded addresses from a proxy peer (loopback, private
 ranges, and Cloudflare's published ranges); a direct client sending its own
 `X-Forwarded-For` is still keyed by its socket address.
+
+## Per-connection ceiling
+
+The limiter also keeps a coarse bucket per socket address (`PEER_RPM_MULTIPLIER`,
+default 4x the per-client limit) so rotating `X-Forwarded-For` cannot buy
+unlimited requests. On the real app, 130 requests from one address with a
+distinct `X-Forwarded-For` on each, run with `PEER_RPM_MULTIPLIER=1`: 120
+answered, the remaining 10 got `429`. Behind Cloudflare the ceiling stays off,
+because the edge supplies `CF-Connecting-IP` (a single value a client cannot
+rotate) and one edge address legitimately carries many visitors.

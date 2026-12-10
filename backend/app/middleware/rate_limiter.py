@@ -27,6 +27,27 @@ _CLOUDFLARE_NETWORKS = [ipaddress.ip_network(n) for n in (
 )]
 
 
+def _edge_client_ip(request: Request):
+    """The client address Cloudflare itself wrote, or None when the request did
+    not arrive from a Cloudflare edge."""
+    client = request.client
+    if not client:
+        return None
+    try:
+        peer = ipaddress.ip_address(client.host)
+    except ValueError:
+        return None
+    if not any(peer in net for net in _CLOUDFLARE_NETWORKS):
+        return None
+    cf_client = (request.headers.get("CF-Connecting-IP") or "").strip()
+    if not cf_client:
+        return None
+    try:
+        return ipaddress.ip_address(cf_client)
+    except ValueError:
+        return None
+
+
 def _trusted_edge_networks():
     """Proxy ranges whose X-Forwarded-For we trust: Cloudflare, plus anything
     named in TRUSTED_PROXY_CIDRS for a different edge."""
@@ -63,6 +84,10 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
             self.sensitive_rpm = sensitive_rpm
         # In-memory request timestamp store: {client_id: [(timestamp, is_sensitive)]}
         self._clients: Dict[str, List[Tuple[float, bool]]] = {}
+        # Coarse per-connection bucket: {peer_id: [(timestamp, is_sensitive)]}.
+        # A client key taken from a header can be rotated, so this second bucket
+        # caps everything arriving from one socket address.
+        self._peers: Dict[str, List[Tuple[float, bool]]] = {}
         self._lock = threading.Lock()
 
     def _get_client_id(self, request: Request) -> str:
@@ -87,6 +112,11 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
         peer_is_edge = bool(peer) and (
             any(peer in net for net in _PROXY_NETWORKS) or any(peer in net for net in _TRUSTED_EDGE)
         )
+        # Behind Cloudflare, CF-Connecting-IP is written by the edge itself and is
+        # a single value, so it cannot be rotated the way X-Forwarded-For can.
+        if _edge_client_ip(request):
+            return f"cf_{_edge_client_ip(request)}"
+
         if forwarded and peer_is_edge:
             # The LEFT side of X-Forwarded-For is client-controlled (an attacker can rotate it to dodge the limit).
             # Our proxy appends the address it actually saw on the RIGHT, so walk from the right and take the
@@ -101,6 +131,17 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
                 return f"fwd_{ip}"
 
         return f"ip_{client_ip}"
+
+    def _peer_ceiling_applies(self, request: Request) -> bool:
+        """The coarse per-connection ceiling covers shared addresses whose client
+        key can be rotated. Behind Cloudflare the edge supplies CF-Connecting-IP,
+        which cannot be rotated, and one edge address legitimately carries many
+        visitors, so the ceiling stays off there."""
+        return not _edge_client_ip(request)
+
+    def _peer_id(self, request: Request) -> str:
+        client = request.client
+        return f"peer_{client.host if client else 'unknown'}"
 
     def _is_sensitive_route(self, path: str) -> bool:
         sensitive_prefixes = [
@@ -125,21 +166,38 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
         now = time.time()
         window_start = now - 60.0  # 1-minute sliding window
 
+        # One socket address may carry several clients (a NAT, or a header
+        # rotation), so it also gets a coarse ceiling above the per-client one.
+        peer_id = self._peer_id(request)
+        peer_limit = limit * max(1, int(os.environ.get("PEER_RPM_MULTIPLIER", "4") or 4))
+        buckets = [(self._clients, client_id, limit)]
+        if self._peer_ceiling_applies(request):
+            buckets.append((self._peers, peer_id, peer_limit))
+
         with self._lock:
             # Memory leak mitigation: prune stale client records if cache exceeds threshold
-            if len(self._clients) > 1000:
-                stale_keys = [k for k, h in self._clients.items() if not h or h[-1][0] <= window_start]
-                for k in stale_keys:
-                    del self._clients[k]
+            for store in (self._clients, self._peers):
+                if len(store) > 1000:
+                    stale_keys = [k for k, h in store.items() if not h or h[-1][0] <= window_start]
+                    for k in stale_keys:
+                        del store[k]
 
-            history = self._clients.get(client_id, [])
-            # Prune records older than 60s
-            valid_history = [item for item in history if item[0] > window_start]
+            denied_limit = 0
+            relevant_count = 0
+            valid_history = []
+            for store, key, cap in buckets:
+                history = store.get(key, [])
+                # Prune records older than 60s
+                valid_history = [item for item in history if item[0] > window_start]
+                # Count relevant requests in window
+                relevant_count = sum(1 for item in valid_history if (not is_sensitive) or item[1])
+                if relevant_count >= cap:
+                    denied_limit = cap
+                    break
+                valid_history.append((now, is_sensitive))
+                store[key] = valid_history
 
-            # Count relevant requests in window
-            relevant_count = sum(1 for item in valid_history if (not is_sensitive) or item[1])
-
-            if relevant_count >= limit:
+            if denied_limit:
                 retry_after = int(60.0 - (now - valid_history[0][0])) + 1
                 return JSONResponse(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -148,15 +206,12 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
                         "success": False,
                         "error": {
                             "code": "RATE_LIMIT_EXCEEDED",
-                            "message": f"Rate limit of {limit} requests/minute exceeded for route. Retry in {retry_after}s.",
-                            "limit_rpm": limit
+                            "message": f"Rate limit of {denied_limit} requests/minute exceeded for route. Retry in {retry_after}s.",
+                            "limit_rpm": denied_limit
                         },
                         "timestamp": now
                     }
                 )
-
-            valid_history.append((now, is_sensitive))
-            self._clients[client_id] = valid_history
 
         response: Response = await call_next(request)
         response.headers["X-RateLimit-Limit"] = str(limit)
