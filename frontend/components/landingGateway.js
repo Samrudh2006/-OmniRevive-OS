@@ -813,10 +813,18 @@ if (invoiceValue > 50000) {
       statusPill.textContent = "MEASURED";
       statusPill.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mono";
     }
-    line('<span class="text-emerald-400">> RAGAS faithfulness: ' + (ragas.faithfulness * 100).toFixed(1) + '%</span>');
-    line('<span class="text-emerald-400">> RAGAS answer relevancy: ' + (ragas.answer_relevancy * 100).toFixed(1) + '%</span>');
-    line('<span class="text-emerald-400">> RAGAS context precision: ' + (ragas.context_precision * 100).toFixed(1) + '%</span>');
-    line('<span class="text-emerald-400">> RAGAS context recall: ' + (ragas.context_recall * 100).toFixed(1) + '%</span>');
+    // Each metric prints only if it was scored; a null must not multiply to 0.0%.
+    const pctLine = (label, v) => {
+      if (!scored(v)) {
+        line('<span class="text-slate-400">> RAGAS ' + label + ': not measured in this run</span>');
+        return;
+      }
+      line('<span class="text-emerald-400">> RAGAS ' + label + ': ' + (v * 100).toFixed(1) + '%</span>');
+    };
+    pctLine("faithfulness", ragas.faithfulness);
+    pctLine("answer relevancy", ragas.answer_relevancy);
+    pctLine("context precision", ragas.context_precision);
+    pctLine("context recall", ragas.context_recall);
     line('<span class="text-slate-400">> Source: the evaluation run recorded in this deployment.</span>');
     if (progressEl) progressEl.style.width = "100%";
   },

@@ -1257,7 +1257,7 @@
                 <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">&#8212;</strong><em class="g">from the newest benchmark run</em></div>
                 <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">&#8212;</strong><em class="mut">from the newest benchmark run</em></div>
                 <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8212;</strong><em class="mut">of the same cohort</em></div>
-                <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates (CAS)</em></div>
+                <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates, sample run</em></div>
                 <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00&ndash;09:00 IST</em></div>
                 <div class="cp-k"><small class="mut">Diag. Latency</small><strong data-m="mean_latency_ms">&#8212;</strong><em class="bl">from the newest benchmark run</em></div>
               </div>
@@ -1268,7 +1268,10 @@
                       <svg style="width:13px;height:13px" class="bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                       Fast-Loop: Ingestion &amp; Recovery Engine
                     </span>
-                    <span class="cp-tg bl" style="border-color:#1e5a8a">Tier 1 &amp; 2</span>
+                    <span style="display:inline-flex;gap:.3rem;align-items:center">
+                      <span class="cp-tg mut" style="border-color:#334155">sample scenario</span>
+                      <span class="cp-tg bl" style="border-color:#1e5a8a">Tier 1 &amp; 2</span>
+                    </span>
                   </h4>
                   <p>Real-time handling of failed payments &amp; subscription mandates</p>
                   <div class="cp-f"><div><label>Failure Scenario</label><div class="cp-in">GATEWAY_ERROR &bull; HDFC Bank Timeout 504 (Weibull Hazard Retry)</div></div>
@@ -1282,7 +1285,10 @@
                       <svg style="width:13px;height:13px" class="pu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
                       Deep-Loop: B2B Voice &amp; PTP Engine
                     </span>
-                    <span class="cp-tg pu" style="border-color:#6d28d9">Deep Loop</span>
+                    <span style="display:inline-flex;gap:.3rem;align-items:center">
+                      <span class="cp-tg mut" style="border-color:#334155">sample scenario</span>
+                      <span class="cp-tg pu" style="border-color:#6d28d9">Deep Loop</span>
+                    </span>
                   </h4>
                   <p>Autonomous conversational recovery for high-value invoices</p>
                   <div class="cp-f"><div><label>Customer objection (Telugu / Hindi / English)</label><div class="cp-in">"Mawa, invoice lo GST number thappu undi, kothadi 29AABCU9603R1Z2 pampistha upda...</div></div>
@@ -1293,7 +1299,7 @@
               </div>
               <div class="cp-two" style="margin-bottom:0">
                 <div class="cp-card">
-                  <h4>Decision Trace <span class="mut" style="font-weight:500">(simulated trace)</span></h4><p>Auditable end-to-end telemetry and confidence attribution</p>
+                  <h4>Decision Trace <span class="mut" style="font-weight:500">(sample trace)</span></h4><p>Auditable end-to-end telemetry; values are a sample scenario, not a run of this deployment</p>
                   <div class="cp-tr"><ul class="cp-tl" id="tl"></ul>
                     <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b class="mut">not measured</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>cedarpy Rust + quiet hours + 10% clamp</span></div></div></div>
                 </div>

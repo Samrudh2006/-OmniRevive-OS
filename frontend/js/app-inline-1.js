@@ -2730,7 +2730,7 @@ const TOUR_STEPS = [
     title: "1. Real-Time SRE Recovery Telemetry",
     badge: "Live Telemetry",
     badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-500/40",
-    description: "Monitors <strong>Simulated Benchmark Yield: 77.0% Transaction Count Recovery</strong> (77/100 events) and <strong>42.24% Net GMV Recovery</strong> (₹4.15L of ₹9.83L) with exactly <strong>0 double-debit collisions</strong>.",
+    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads an em dash. No double-debit figure is claimed here.",
     highlightPadding: 8
   },
   {

@@ -571,7 +571,7 @@ function getLocalCopilotFallback(queryText) {
            "OmniRevive-OS uses a **SciPy-fitted Weibull Hazard Survival Model**:\n" +
            "1. Calculates recovery half-life dynamics from live NPCI switch signals.\n" +
            "2. Shifts the retry window to the mathematical peak at **+45 minutes**.\n" +
-           "3. Lifts recovery yield to 77.0% transaction count recovery (42.24% net GMV yield) in held-out benchmark.";
+           "3. The recovery figures the retries produce are reported by the newest benchmark run; no percentage is quoted here.";
   } else if (text.includes("whatsapp") || text.includes("qr") || text.includes("upi") || text.includes("soft") || text.includes("balance")) {
     return " **1-Click WhatsApp Recovery & Dynamic Dense UPI QR**:\n\n" +
            "For consumer soft declines (e.g., card insufficient balance):\n" +
@@ -583,7 +583,7 @@ function getLocalCopilotFallback(queryText) {
            "During concurrent webhook storms:\n" +
            "1. Thread 1 acquires in-memory atomic CAS lock atomically.\n" +
            "2. Threads 2 through 50 are instantly rejected with **HTTP 409 Conflict**.\n" +
-           "3. 0 double-debit collisions in the 50-thread concurrency test.";
+           "3. This deployment publishes no concurrency test result, so none is quoted here.";
   } else {
     return ` **OmniRevive Copilot Architectural Intelligence**:\n\n` +
            "OmniRevive-OS is actively operating as a **3-Tier Deterministic Control Plane**:\n" +
