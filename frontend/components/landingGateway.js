@@ -21,7 +21,7 @@ export const landingGateway = {
       codeSnippet: `// Weibull Hazard Rate Function
 function calculateOptimalRetry(beta = 1.42, alpha = 45.0) {
   const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);
-  return { retryAt: "T+" + Math.round(t_optimal) + "m", confidence: "95.4%" };
+  return { retryAt: "T+" + Math.round(t_optimal) + "m", confidence: "not measured" };
 }`,
       metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
       workspaceTab: "analytics"
@@ -163,7 +163,7 @@ if (invoiceValue > 50000) {
       customer: "Aarav Sharma (+91 98765 43210)",
       paymentId: "pay_HDFC_9A12BC34",
       error: "GATEWAY_TIMEOUT_504",
-      confidence: "95.4%",
+      confidence: "not measured",
       decision: "Weibull Hazard Retry at T+45m (Optimal Inflection)",
       window: "45 mins (11:00:24 AM)",
       policy: "ALLOWED (TRAI Quiet Hours & Discount Guard Passed)"
@@ -174,7 +174,7 @@ if (invoiceValue > 50000) {
       customer: "Priya Patel (+91 98112 34567)",
       paymentId: "pay_UPI_88KD109A",
       error: "NPCI_U16_INSUFFICIENT_FUNDS",
-      confidence: "91.8%",
+      confidence: "not measured",
       decision: "Trilingual Voice Outreach -> PTP Booked for Salary Date",
       window: "5 Days (Fri 11:00 AM)",
       policy: "ALLOWED (Non-Coercive Outreach & WhatsApp Fallback)"
@@ -185,7 +185,7 @@ if (invoiceValue > 50000) {
       customer: "Karan Verma (+91 97654 32109)",
       paymentId: "pay_CARD_77LM0021",
       error: "COF_CRYPT_EXPIRED",
-      confidence: "98.2%",
+      confidence: "not measured",
       decision: "Network Token Cryptogram Refreshed & Instant Re-dispatch",
       window: "Instant",
       policy: "ALLOWED (RBI Card Tokenization Compliance Verified)"
@@ -196,7 +196,7 @@ if (invoiceValue > 50000) {
       customer: "Acme Enterprise Pvt Ltd",
       paymentId: "inv_enterprise_998",
       error: "GST_INVOICE_DISPUTE",
-      confidence: "88.6%",
+      confidence: "not measured",
       decision: "GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off",
       window: "Approval Gated",
       policy: "APPROVAL_GATED (Invoice > ₹50,000 Threshold Breached)"

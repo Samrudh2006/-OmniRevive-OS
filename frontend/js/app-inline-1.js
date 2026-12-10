@@ -79,7 +79,7 @@ const LANDING_SCENARIOS = {
     customer: "Aarav Sharma (+91 98765 43210)",
     paymentId: "pay_HDFC_9A12BC34",
     error: "GATEWAY_TIMEOUT_504",
-    confidence: "95.4%",
+    confidence: "not measured",
     decision: "Weibull Hazard Retry at T+45m (Optimal Inflection)",
     window: "45 mins (11:00:24 AM)",
     policy: "● Policy ALLOWED"
@@ -90,7 +90,7 @@ const LANDING_SCENARIOS = {
     customer: "Priya Patel (+91 91234 56789)",
     paymentId: "pay_UPI_U16_77812",
     error: "NPCI_U16_INSUFFICIENT_FUNDS",
-    confidence: "91.8%",
+    confidence: "not measured",
     decision: "Dynamic WhatsApp UPI Deep-Link Auto-Dispatched",
     window: "Instant (+0m)",
     policy: "● Policy ALLOWED"
@@ -101,7 +101,7 @@ const LANDING_SCENARIOS = {
     customer: "Vikram Malhotra (+91 99887 76655)",
     paymentId: "pay_COF_TOK_4419",
     error: "TOKEN_CRYPT_EXPIRED",
-    confidence: "98.2%",
+    confidence: "not measured",
     decision: "Silent Background COF Cryptogram Auto-Refresh",
     window: "Pre-Retry (-2m)",
     policy: "● Policy ALLOWED"
@@ -112,7 +112,7 @@ const LANDING_SCENARIOS = {
     customer: "Acme Enterprises (+91 98111 22334)",
     paymentId: "inv_CORP_GST_9918",
     error: "GSTIN_MISMATCH_DISPUTE",
-    confidence: "93.6%",
+    confidence: "not measured",
     decision: "GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off",
     window: "Approval Gated",
     policy: "APPROVAL_GATED (Invoice > ₹50,000 Threshold Breached)"
@@ -127,7 +127,7 @@ const ARCHITECTURE_NODES = {
     badge: "Mathematical Invariant",
     description: "Continuous Poisson & Weibull temporal hazard probability modeling that identifies the exact inflection point when downstream bank switches recover. Completely replaces blind exponential backoff that causes switch choking and rate-limit drops.",
     handledCodes: ["GATEWAY_504", "NPCI_TIMEOUT_91", "HDFC_DOWN_500", "BANK_SWITCH_DEGRADE"],
-    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: '95.4%' };\n}",
+    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: null };\n}",
     metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
     workspaceTab: "analytics"
   },
