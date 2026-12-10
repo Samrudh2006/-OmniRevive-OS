@@ -843,38 +843,129 @@ function generateAndLoadSampleCsv() {
   showToast(" Loaded sample batch CSV (10 transactions)!", "success");
 }
 
+// CSV ingestion: a row missing a field the engine needs is reported back to the
+// operator instead of being filled in with a made-up value.
+const BULK_CSV_COLUMNS = {
+  payment_id: ["payment_id", "paymentid", "transaction_id", "txn_id", "order_id"],
+  amount: ["amount", "amount_inr", "txn_amount", "value"],
+  customer_phone: ["customer_phone", "phone", "mobile", "customer_mobile"],
+  error_code: ["error_code", "errorcode", "failure_code", "error"],
+  bank: ["bank", "bank_code", "issuer"],
+  customer_name: ["customer_name", "name", "customer"]
+};
+
+function parseBulkCsvLine(line) {
+  const cells = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function mapBulkCsvHeaders(headerCells) {
+  const normalized = headerCells.map((h) => h.trim().toLowerCase());
+  const index = {};
+  Object.entries(BULK_CSV_COLUMNS).forEach(([field, aliases]) => {
+    index[field] = normalized.findIndex((h) => aliases.includes(h));
+  });
+  return index;
+}
+
 async function handleBulkCsvFileSelected(e) {
   const file = e.target.files?.[0];
   if (!file) return;
 
+  const countEl = document.getElementById("bulk-table-count");
   const reader = new FileReader();
   reader.onload = async function (evt) {
     const text = evt.target.result;
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) {
-      showToast("CSV must have at least 1 data row.", "error");
+      showToast("CSV needs a header row and at least one data row.", "error");
       return;
     }
 
-    const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
-    const items = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map(c => c.trim());
-      if (cols.length >= 4) {
-        items.push({
-          payment_id: cols[0] || `pay_batch_${i}`,
-          amount: parseFloat(cols[1]) || 1999.0,
-          customer_phone: cols[2] || "+919876543210",
-          error_code: cols[3] || "GATEWAY_ERROR",
-          bank: cols[4] || "HDFC",
-          customer_name: cols[5] || `Customer ${i}`
-        });
-      }
+    const columnIndex = mapBulkCsvHeaders(parseBulkCsvLine(lines[0]));
+    const requiredColumns = ["payment_id", "amount", "customer_phone", "error_code"];
+    const missingColumns = requiredColumns.filter((field) => columnIndex[field] < 0);
+    if (missingColumns.length) {
+      showToast(`CSV is missing required column(s): ${missingColumns.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Import stopped: missing ${missingColumns.join(", ")}`;
+      return;
     }
 
-    await processBatchJsonItems(items);
-    showToast(` Processed ${items.length} CSV transactions in batch!`, "success");
+    const items = [];
+    const skipped = [];
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const cells = parseBulkCsvLine(lines[i]);
+      const pick = (field) => {
+        const at = columnIndex[field];
+        return at >= 0 && at < cells.length ? cells[at] : "";
+      };
+
+      const paymentId = pick("payment_id");
+      const amountText = pick("amount").replace(/[\u20b9,\s]/g, "");
+      const amount = Number(amountText);
+      const phone = pick("customer_phone");
+      const errorCode = pick("error_code");
+
+      const problems = [];
+      if (!paymentId) problems.push("payment_id");
+      if (!amountText || !Number.isFinite(amount) || amount <= 0) problems.push("amount");
+      if (phone.replace(/\D/g, "").length < 10) problems.push("customer_phone");
+      if (!errorCode) problems.push("error_code");
+      if (problems.length) {
+        skipped.push({ line: i + 1, problems });
+        continue;
+      }
+
+      const item = {
+        payment_id: paymentId,
+        amount: amount,
+        customer_phone: phone,
+        error_code: errorCode
+      };
+      const bank = pick("bank");
+      if (bank) item.bank_code = bank;
+      items.push(item);
+    }
+
+    if (!items.length) {
+      const first = skipped[0];
+      showToast(`No usable rows. Line ${first.line} is missing ${first.problems.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Rejected ${skipped.length} row(s); nothing was sent to the engine`;
+      return;
+    }
+
+    const accepted = await processBatchJsonItems(items);
+    if (!accepted) {
+      if (countEl) countEl.innerText = `${items.length} row(s) ready; the engine did not confirm the batch`;
+      return;
+    }
+
+    if (skipped.length) {
+      const detail = skipped.slice(0, 3).map((s) => `line ${s.line} (${s.problems.join(", ")})`).join("; ");
+      showToast(`Processed ${items.length} rows. Skipped ${skipped.length}: ${detail}${skipped.length > 3 ? "; …" : ""}.`, "warning");
+      if (countEl) countEl.innerText = `${countEl.innerText} · ${skipped.length} row(s) skipped for missing fields`;
+    } else {
+      showToast(`Processed ${items.length} CSV transactions in batch.`, "success");
+    }
   };
   reader.readAsText(file);
 }
@@ -884,8 +975,11 @@ async function processBatchJsonItems(items) {
     const res = await safeApiCall("/api/v1/recovery/batch-json", "POST", { items: items });
     window.latestBatchData = res;
     renderBatchResults(res);
+    return true;
   } catch (err) {
     console.error("Batch processing error", err);
+    showToast(err?.message || "The batch was not confirmed.", "error");
+    return false;
   }
 }
 
@@ -915,7 +1009,7 @@ function renderBatchResults(data) {
           <tr class="hover:bg-[#081224] transition-colors">
             <td class="p-2.5 text-white font-medium">${esc(item.payment_id)}</td>
             <td class="p-2.5 text-emerald-400 font-bold">₹${Number(item.amount || 0).toLocaleString('en-IN')}</td>
-            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'HDFC')}</td>
+            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'n/a')}</td>
             <td class="p-2.5 text-sky-400">${esc(item.failure_class)}</td>
             <td class="p-2.5 text-slate-200">${esc(item.strategy)}</td>
             <td class="p-2.5 text-slate-300">${esc(item.action_status || item.action)}</td>
@@ -940,7 +1034,7 @@ function exportBatchResolutionCsv() {
     csvRows.push([
       it.payment_id,
       it.amount,
-      it.bank || "HDFC",
+      it.bank || it.bank_code || "",
       it.failure_class,
       it.strategy,
       `"${it.action}"`,
