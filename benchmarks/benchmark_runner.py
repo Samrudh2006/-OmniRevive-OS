@@ -43,7 +43,7 @@ def run_held_out_benchmark(dataset_path: str = "benchmarks/test_dataset_100.json
     trai_deferrals = 0
     correct_classifications = 0
 
-    random.seed(42)
+    outcome_rng = random.Random(42)
     start_time = time.perf_counter()
 
     for item in records:
@@ -90,7 +90,7 @@ def run_held_out_benchmark(dataset_path: str = "benchmarks/test_dataset_100.json
             automated_interventions += 1
             # Probability-based outcome modeling
             expected_prob = item.get("expected_recovery_prob", 0.75)
-            if random.random() <= expected_prob:
+            if outcome_rng.random() <= expected_prob:
                 recovered_count += 1
                 recovered_gmv += amount
                 category_stats[cat]["recovered"] += 1
@@ -141,7 +141,11 @@ def run_held_out_benchmark(dataset_path: str = "benchmarks/test_dataset_100.json
         "classification_accuracy_pct": classification_accuracy_pct,
         "category_stats": category_stats,
         "false_positive_overhead_inr": false_positive_overhead_inr,
-        "mean_latency_ms": mean_latency_ms
+        "mean_latency_ms": mean_latency_ms,
+        "automated_interventions": automated_interventions,
+        "human_escalations": human_escalations,
+        "safety_suppressions": suppressions,
+        "quiet_hour_deferrals": trai_deferrals
     }
 
 if __name__ == "__main__":

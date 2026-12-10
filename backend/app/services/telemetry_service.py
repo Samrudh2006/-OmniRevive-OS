@@ -200,29 +200,8 @@ log_system_event("INFO", "Bootstrap", "OmniRevive-OS Control Plane initialized i
 log_system_event("INFO", "Security", "HMAC SHA-256 Verifier & Distributed Idempotency Mutex active.")
 log_system_event("INFO", "Policy", "TRAI Quiet Hours (21:00-09:00 IST) & Discount Clamping (<=10%, <=500 INR) active.")
 
-# Synthetic cohort reference only (distinct from live runtime telemetry)
-LATEST_BENCHMARK_CACHE = {
-    "total_transactions": 100,
-    "at_risk_gmv": 983603.69,
-    "recovered_gmv": 415450.31,
-    "recovery_rate_pct": 77.0,
-    "gmv_recovery_rate_pct": 42.24,
-    "false_positive_cost_inr": 135.0,
-    "human_escalations": 10,
-    "safety_suppressions": 0,
-    "idempotency_violations": 0,
-    "policy_violations": 0,
-    "avg_decision_latency_sec": 0.25,
-    "is_simulated": True,
-    "benchmark_cohort": "100_case_held_out",
-    "breakdown": {
-        "bank_outage": {"label": "Bank Outage", "cases": 35, "percentage": 35, "color": "#2563eb"},
-        "soft_declines": {"label": "Soft Declines", "cases": 25, "percentage": 25, "color": "#8b5cf6"},
-        "expired_tokens": {"label": "Expired Tokens", "cases": 20, "percentage": 20, "color": "#f97316"},
-        "drop_offs": {"label": "Drop-offs", "cases": 10, "percentage": 10, "color": "#06b6d4"},
-        "fraud_spikes": {"label": "Fraud Spikes", "cases": 10, "percentage": 10, "color": "#ef4444"}
-    }
-}
+# The latest completed run, separate from measured merchant payment telemetry.
+LATEST_BENCHMARK_CACHE = {"is_simulated": True, "benchmark_cohort": "100_case_held_out", "run_count": 0}
 
 ACTIVE_SECURITY_ALERTS = [
     {

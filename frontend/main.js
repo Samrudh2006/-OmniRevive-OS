@@ -214,7 +214,7 @@ export function switchNavTab(tabName) {
   if (tabName === "bulk_recovery" && !window.latestBatchData) generateAndLoadSampleCsv();
   if (tabName === "card_tokens") inspectCardTokenAction();
   if (tabName === "financial_yield") updateLiveRoiCalculator();
-  if (tabName === "benchmark") runBenchmarkAction();
+  if (tabName === "benchmark" || tabName === "overview") loadLatestBenchmark();
 }
 
 export function toggleDesktopSidebar() {
@@ -229,8 +229,6 @@ window.toggleDesktopSidebar = toggleDesktopSidebar;
 
 export function openDetailedBenchmarkSuite() {
   switchNavTab("benchmark");
-  runBenchmarkAction();
-  showToast("100-Case Benchmark Suite Activated!", "info");
 }
 
 export function toggleMobileMenu() {
@@ -421,28 +419,13 @@ export async function runLiveAttack(vectorId) {
 // 100-Batch Benchmark Runner
 // =========================================================================
 export async function runBenchmarkAction() {
-  const btnText = document.getElementById("benchmark-btn-text");
-  if (btnText) btnText.innerText = "Evaluating 100 Cases...";
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).runBenchmarkAction();
+}
 
-  try {
-    const data = await safeApiCall("/api/v1/benchmark/run", "POST");
-    const s = data.summary;
-
-    document.querySelectorAll("#bm-total-tx").forEach((el) => (el.innerText = s.total_transactions));
-    document.querySelectorAll("#bm-at-risk-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.at_risk_gmv).toLocaleString()}`));
-    document.querySelectorAll("#bm-recovered-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.recovered_gmv).toLocaleString()}`));
-    document.querySelectorAll("#bm-recovery-rate").forEach((el) => (el.innerText = `↗ ${s.recovery_rate_pct.toFixed(2)}%`));
-    document.querySelectorAll("#bm-fp-cost").forEach((el) => (el.innerText = `₹${s.false_positive_cost_inr.toFixed(2)}`));
-    document.querySelectorAll("#bm-human-esc").forEach((el) => (el.innerText = s.human_escalations));
-    document.querySelectorAll("#bm-safety-supp").forEach((el) => (el.innerText = s.safety_suppressions));
-
-    triggerCelebrationConfetti();
-    showToast(` 100-Batch Benchmark Completed! Recovery Rate: ${s.recovery_rate_pct.toFixed(2)}% • 0 Violations`, "success");
-  } catch (err) {
-    showToast("Benchmark Notice: " + err.message, "warning");
-  } finally {
-    if (btnText) btnText.innerText = "Run 100-Batch Benchmark";
-  }
+async function loadLatestBenchmark() {
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).loadLatestBenchmark();
 }
 
 // =========================================================================

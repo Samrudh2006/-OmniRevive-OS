@@ -4163,8 +4163,7 @@ forbid (
                   </svg>
                   <span>100-Case Held-Out Quantitative Benchmark Suite</span>
                 </h2>
-                <p class="text-xs text-slate-400 mt-0.5">Real dynamic execution across seeded Indian payment failure
-                  distributions</p>
+                <p class="text-xs text-slate-400 mt-0.5">Classification and decision timing measured locally. Recovery amounts and yields are modeled, not actual payments.</p>
               </div>
               <button onclick="runBenchmarkAction()"
                 class="h-9 px-4 rounded-lg btn-primary text-xs font-semibold flex items-center gap-2">
@@ -4184,12 +4183,11 @@ forbid (
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span> Empirical 100-Case Failure Distribution Matrix</span>
+                    <span> Failure Cohort Results</span>
                     <span
-                      class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]">Calibrated</span>
+                      class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]">Latest run</span>
                   </h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Dissecting held-out recovery yields across the 5 primary
-                    Indian payment failure vectors</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Modeled recovery outcomes by evaluated failure category.</p>
                 </div>
                 <button onclick="runBenchmarkAction()"
                   class="px-3.5 py-1.5 rounded-lg bg-[#0c55ea] hover:bg-[#0940b5] text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-md cursor-pointer">
@@ -4205,68 +4203,13 @@ forbid (
                       <th class="p-3">Failure Cohort</th>
                       <th class="p-3">Cases</th>
                       <th class="p-3">Ingested GMV</th>
-                      <th class="p-3">Prescribed Strategy</th>
-                      <th class="p-3">Recovered GMV</th>
-                      <th class="p-3">Cohort Yield</th>
-                      <th class="p-3">Double Debits</th>
+                      <th class="p-3">Modeled Recoveries</th>
+                      <th class="p-3">Modeled Recovered GMV</th>
+                      <th class="p-3">Modeled Yield</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-[#142442]/60 text-[11px] mono">
-                    <tr class="hover:bg-[#081224]/50 transition">
-                      <td class="p-3 font-semibold text-sky-400">SBI/HDFC 504 Gateway Degradation</td>
-                      <td class="p-3 text-white font-bold">35</td>
-                      <td class="p-3 text-slate-300">₹3,45,000</td>
-                      <td class="p-3 text-slate-200">Weibull Hazard +45m Window Shift</td>
-                      <td class="p-3 text-emerald-400 font-bold">₹3,15,330</td>
-                      <td class="p-3"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">91.4%</span>
-                      </td>
-                      <td class="p-3 text-[#10b981] font-bold">0</td>
-                    </tr>
-                    <tr class="hover:bg-[#081224]/50 transition">
-                      <td class="p-3 font-semibold text-emerald-400">Insufficient Balance (Soft 402 Decline)</td>
-                      <td class="p-3 text-white font-bold">25</td>
-                      <td class="p-3 text-slate-300">₹62,475</td>
-                      <td class="p-3 text-slate-200">Dynamic 1-Click WhatsApp UPI Link</td>
-                      <td class="p-3 text-emerald-400 font-bold">₹54,978</td>
-                      <td class="p-3"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">88.0%</span>
-                      </td>
-                      <td class="p-3 text-[#10b981] font-bold">0</td>
-                    </tr>
-                    <tr class="hover:bg-[#081224]/50 transition">
-                      <td class="p-3 font-semibold text-amber-400">Expired Token Cryptogram (VTS/MDES)</td>
-                      <td class="p-3 text-white font-bold">20</td>
-                      <td class="p-3 text-slate-300">₹98,000</td>
-                      <td class="p-3 text-slate-200">Auto-Reprovision Dynamic CVV</td>
-                      <td class="p-3 text-emerald-400 font-bold">₹83,300</td>
-                      <td class="p-3"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">85.0%</span>
-                      </td>
-                      <td class="p-3 text-[#10b981] font-bold">0</td>
-                    </tr>
-                    <tr class="hover:bg-[#081224]/50 transition">
-                      <td class="p-3 font-semibold text-indigo-400">Abandoned 3D-Secure 2FA Drop-Off</td>
-                      <td class="p-3 text-white font-bold">10</td>
-                      <td class="p-3 text-slate-300">₹25,000</td>
-                      <td class="p-3 text-slate-200">Fast UPI Intent Shift (GPay/PhonePe)</td>
-                      <td class="p-3 text-emerald-400 font-bold">₹17,500</td>
-                      <td class="p-3"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">70.0%</span>
-                      </td>
-                      <td class="p-3 text-[#10b981] font-bold">0</td>
-                    </tr>
-                    <tr class="hover:bg-[#081224]/50 transition">
-                      <td class="p-3 font-semibold text-rose-400">High-Velocity Storm / Duplicate Replay</td>
-                      <td class="p-3 text-white font-bold">10</td>
-                      <td class="p-3 text-slate-300">₹4,53,128</td>
-                      <td class="p-3 text-slate-200">Atomic CAS Mutex Lock (HTTP 409 Shed)</td>
-                      <td class="p-3 text-sky-400 font-bold">₹0 (Suppressed)</td>
-                      <td class="p-3"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#3f0f13] text-[#ef4444]">100%
-                          Shielded</span></td>
-                      <td class="p-3 text-[#10b981] font-bold">0 (Protected)</td>
-                    </tr>
+                  <tbody data-benchmark-breakdown class="divide-y divide-[#142442]/60 text-[11px] mono">
+                    <tr><td colspan="6" class="p-3 text-slate-400">Run the benchmark to see cohort results.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -6300,94 +6243,52 @@ forbid (
           </svg>
           <span>100-Batch Benchmark Summary</span>
         </h3>
-        <p class="text-[11px] text-slate-400 mt-0.5">Held-out empirical evaluation across 100 diverse Indian payment
-          failure scenarios</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Diagnosis and timing are measured. Recovery outcomes and cost are modeled. Duplicate debit checks require gateway reconciliation.</p>
+        <p class="text-[11px] font-semibold text-slate-300 mt-1" role="status" data-benchmark="status">No completed benchmark yet.</p>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
         <div class="space-y-1.5 text-[11px] mono">
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Total Transactions Ingested</span>
-            <span class="text-white font-bold" id="bm-total-tx">100</span>
+            <span class="text-slate-400 font-medium">Cases evaluated</span><span class="text-white font-bold" data-benchmark="total">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Total At-Risk GMV</span>
-            <span class="text-white font-bold" id="bm-at-risk-gmv">₹9,83,603.69</span>
+            <span class="text-slate-400 font-medium">Classification accuracy</span><span class="text-white font-bold" data-benchmark="accuracy">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Successfully Recovered GMV</span>
-            <span class="text-emerald-400 font-bold" id="bm-recovered-gmv">₹4,15,450.31</span>
+            <span class="text-slate-400 font-medium">Mean processing time</span><span class="text-white font-bold" data-benchmark="latency">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Net GMV Recovery Rate</span>
-            <span class="text-[#10b981] font-bold" id="bm-recovery-rate">↗ 42.24% (77/100 Tx)</span>
+            <span class="text-slate-400 font-medium">GMV in cohort</span><span class="text-white font-bold" data-benchmark="atRisk">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Direct Intervention Cost</span>
-            <span class="text-slate-200" id="bm-fp-cost">₹135.00</span>
+            <span class="text-slate-400 font-medium">Modeled recovered GMV</span><span class="text-white font-bold" data-benchmark="recovered">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Human Support Escalations</span>
-            <span class="text-amber-400 font-bold" id="bm-human-esc">10</span>
+            <span class="text-slate-400 font-medium">Modeled GMV recovery rate</span><span class="text-white font-bold" data-benchmark="yield">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Safety Suppressions</span>
-            <span class="text-slate-200" id="bm-safety-supp">0</span>
+            <span class="text-slate-400 font-medium">Modeled intervention cost</span><span class="text-white font-bold" data-benchmark="cost">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Double-Deduction Violations</span>
-            <span class="text-[#10b981] font-bold">0 (100% Mutex Verified)</span>
+            <span class="text-slate-400 font-medium">Cases escalated to review</span><span class="text-white font-bold" data-benchmark="human">—</span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">TRAI Quiet-Hour Violations</span>
-            <span class="text-[#10b981] font-bold">0 (100% Compliant)</span>
+            <span class="text-slate-400 font-medium">Cases suppressed by policy</span><span class="text-white font-bold" data-benchmark="suppression">—</span>
           </div>
-          <div class="flex justify-between py-0.5">
-            <span class="text-slate-400 font-medium">Mean Processing Latency</span>
-            <span class="text-sky-400 font-bold">0.18ms</span>
+          <div class="flex justify-between py-0.5 border-b border-[#142442]">
+            <span class="text-slate-400 font-medium">Quiet-hour deferrals</span><span class="text-white font-bold" data-benchmark="deferrals">—</span>
           </div>
         </div>
-
         <div class="flex flex-col items-center justify-center space-y-2">
-          <div class="text-[11px] font-bold text-slate-300">Failure Type Distribution</div>
-          <div class="text-[10px] text-slate-400">(100 Calibrated Cases)</div>
-
+          <div class="text-[11px] font-bold text-slate-300">Failure type distribution</div>
           <div class="relative w-36 h-36">
-            <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90 filter drop-shadow-md">
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#2563eb" stroke-width="5" stroke-dasharray="35 65"
-                stroke-dashoffset="0" />
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-dasharray="25 75"
-                stroke-dashoffset="-35" />
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#f97316" stroke-width="5" stroke-dasharray="20 80"
-                stroke-dashoffset="-60" />
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#06b6d4" stroke-width="5" stroke-dasharray="10 90"
-                stroke-dashoffset="-80" />
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="10 90"
-                stroke-dashoffset="-90" />
-            </svg>
+            <svg data-benchmark-donut viewBox="0 0 36 36" aria-hidden="true" class="w-full h-full transform -rotate-90"></svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <div class="text-sm font-bold text-white mono leading-none">100</div>
-              <div class="text-[9px] text-slate-400 leading-none mt-0.5">Total Cases</div>
+              <div class="text-sm font-bold text-white mono" data-benchmark="total">—</div>
+              <div class="text-[9px] text-slate-400">Total cases</div>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-slate-300 w-full pt-1">
-            <div class="flex items-center gap-1.5 font-medium">
-              <span>Bank Outage (35%)</span>
-            </div>
-            <div class="flex items-center gap-1.5 font-medium">
-              <span>Soft Declines (25%)</span>
-            </div>
-            <div class="flex items-center gap-1.5 font-medium">
-              <span>Expired Tokens (20%)</span>
-            </div>
-            <div class="flex items-center gap-1.5 font-medium">
-              <span>Abandoned 2FA (10%)</span>
-            </div>
-            <div class="flex items-center gap-1.5 col-span-2 font-medium">
-              <span>Velocity Spikes (10%)</span>
-            </div>
-          </div>
+          <p class="text-[10px] text-slate-300 text-center" data-benchmark-legend>Awaiting benchmark results</p>
         </div>
       </div>
 
