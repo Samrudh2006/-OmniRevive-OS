@@ -56,6 +56,7 @@ const rejectEscalation = rejectCFOItem;
 
 import {
   refreshCfoQueueUI,
+  initCfoAccessForm,
   handleCfoApprove,
   handleCfoReject
 } from "./components/cfoApprovalModal.js?v=2.1.0";
@@ -205,7 +206,10 @@ export function switchNavTab(tabName) {
   }
 
   if (tabName === "evaluation") evalDashboard.refreshMetrics();
-  if (tabName === "cfo_approvals") refreshCfoQueueUI();
+  if (tabName === "cfo_approvals") {
+    initCfoAccessForm();
+    void refreshCfoQueueUI();
+  }
   if (tabName === "ptp_calendar") loadPTPRecords();
   if (tabName === "logs") loadLiveLogs();
   if (tabName === "audit_ledger" || tabName === "overview") refreshAuditLedger();
@@ -1539,7 +1543,7 @@ function bootDeferredControlPlane() {
     () => initFintech3DTopology(),
     () => updateLiveRoiCalculator(),
     () => animateAllKpis(),
-    () => refreshCfoQueueUI(),
+    () => initCfoAccessForm(),
     () => { try { initLiveTelemetryStream(); } catch (e) { console.warn("Live telemetry init error:", e); } },
   ];
   let idx = 0;
@@ -1550,7 +1554,6 @@ function bootDeferredControlPlane() {
     } else {
       setInterval(refreshAuditLedger, 5000);
       setInterval(refreshFullNPCISwitchView, 10000);
-      setInterval(refreshCfoQueueUI, 15000);
     }
   }
   runNext();

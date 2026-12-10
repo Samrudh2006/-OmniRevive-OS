@@ -36,7 +36,7 @@ def test_openapi_schema_has_no_broken_routes_and_swagger_accessible():
 
 
 def test_structured_error_envelopes_omit_secrets_and_include_trace_id():
-    r_404 = client.get("/api/v1/cfo/nonexistent_id_xyz")
+    r_404 = client.get("/api/v1/cfo/nonexistent_id_xyz", headers={"X-API-Key": settings.CFO_AUTH_KEY})
     assert r_404.status_code == 404
     body = r_404.json()
     assert body["success"] is False

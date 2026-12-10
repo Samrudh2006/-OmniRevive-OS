@@ -3083,6 +3083,10 @@ forbid (
                   <span
                     class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#ef4444] text-white">2</span>
                 </button>
+                <button onclick="switchNavTab('cfo_approvals'); toggleMobileMenu();"
+                  class="w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] text-xs font-medium">
+                  CFO Approvals
+                </button>
                 <button onclick="switchNavTab('docs'); toggleMobileMenu();"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-indigo-400 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Playbook & Video Docs</span>
@@ -3363,6 +3367,11 @@ forbid (
                   </div>
                   <span
                     class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#ef4444] text-white">2</span>
+                </button>
+
+                <button onclick="switchNavTab('cfo_approvals')" id="nav-cfo_approvals"
+                  class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
+                  <span>CFO Approvals</span>
                 </button>
 
                 <!-- Docs -->
@@ -5483,12 +5492,21 @@ forbid (
                     <span> CFO Executive Approval Queue (Zero-Trust Signoff)</span>
                   </h2>
                   <p class="text-xs text-slate-400 mt-0.5">High-value B2B invoice mutations (&gt;₹50,000) requiring
-                    dual-key CFO cryptographic signoff</p>
+                    an authenticated CFO decision</p>
                 </div>
                 <span
                   class="px-3 py-1 rounded-full text-xs font-medium text-amber-400 bg-amber-950/40 border border-amber-800 mono">Zero-Trust
                   CFO Gate</span>
               </div>
+              <form id="cfo-access-form" class="custom-card p-4 flex flex-wrap items-end gap-3" autocomplete="off">
+                <label for="cfo-access-key" class="text-xs text-slate-300">CFO access key
+                  <input id="cfo-access-key" type="password" required autocomplete="off"
+                    class="block mt-1 h-9 px-3 rounded-lg bg-[#081224] border border-slate-700 text-white">
+                </label>
+                <button type="submit" class="h-9 px-3 rounded-lg btn-primary text-xs font-semibold">Open approval queue</button>
+                <button id="cfo-lock-btn" type="button" class="h-9 px-3 rounded-lg btn-secondary text-xs font-semibold">Lock queue</button>
+                <p id="cfo-access-status" role="status" class="text-xs text-slate-400">Enter your CFO key to view the queue.</p>
+              </form>
               <div class="custom-card p-4">
                 <div class="overflow-x-auto">
                   <table class="w-full text-left text-xs">
@@ -5497,7 +5515,9 @@ forbid (
                         <th class="p-2">Proposal ID</th>
                         <th class="p-2">Invoice</th>
                         <th class="p-2">Amount</th>
-                        <th class="p-2">Proposed Mutation</th>
+                        <th class="p-2">Margin impact</th>
+                        <th class="p-2">Proposal reason</th>
+                        <th class="p-2">Risk</th>
                         <th class="p-2">Action</th>
                       </tr>
                     </thead>

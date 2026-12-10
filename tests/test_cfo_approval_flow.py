@@ -2,7 +2,8 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from backend.app.main import app
-from backend.app.services.cfo_service import CFOApprovalService
+from backend.app.config import settings
+from backend.app.services.cfo_service import CFOApprovalService, cfo_service
 from backend.app.audit_store import CryptographicAuditLedger
 
 client = TestClient(app)
@@ -82,7 +83,11 @@ def test_cfo_unauthorized_role_rejection(tmp_path):
 
 def test_cfo_api_endpoints():
     # 1. GET /api/v1/cfo/queue
-    resp = client.get("/api/v1/cfo/queue")
+    cfo_headers = {"X-API-Key": settings.CFO_AUTH_KEY}
+    assert client.get("/api/v1/cfo/queue").status_code == 401
+    assert client.get("/api/v1/cfo/queue", headers={"X-API-Key": settings.API_AUTH_KEY}).status_code == 403
+    item = cfo_service.create_request(entity_id="cfo_route_test", amount=60000, reason="Isolated approval flow test")
+    resp = client.get("/api/v1/cfo/queue", headers=cfo_headers)
     assert resp.status_code == 200
     data = resp.json()
     assert data["success"] is True
@@ -90,17 +95,19 @@ def test_cfo_api_endpoints():
     assert len(data["data"]["queue"]) >= 1
 
     # Grab first pending item
-    first_item = data["data"]["queue"][0]
+    first_item = next(i for i in data["data"]["queue"] if i["approval_id"] == item.approval_id)
     app_id = first_item["approval_id"]
 
     # 2. GET /api/v1/cfo/{approval_id}
-    detail_resp = client.get(f"/api/v1/cfo/{app_id}")
+    assert client.get(f"/api/v1/cfo/{app_id}").status_code == 401
+    detail_resp = client.get(f"/api/v1/cfo/{app_id}", headers=cfo_headers)
     assert detail_resp.status_code == 200
     assert detail_resp.json()["data"]["approval_id"] == app_id
 
     # 3. POST /api/v1/cfo/approve
     if first_item["status"] == "PENDING_APPROVAL":
-        approve_resp = client.post("/api/v1/cfo/approve", json={
+        assert client.post("/api/v1/cfo/approve", json={"approval_id": app_id}).status_code == 401
+        approve_resp = client.post("/api/v1/cfo/approve", headers=cfo_headers, json={
             "approval_id": app_id,
             "notes": "Automated test executive approval"
         })

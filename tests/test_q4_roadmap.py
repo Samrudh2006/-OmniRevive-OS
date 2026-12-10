@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from backend.app.config import settings
 from backend.app.services.cfo_ed25519_signer import CFOEd25519Signer, SignedCFOApproval
 from backend.app.services.multiregion_cas_lock import MultiRegionCASCoordinator
 from backend.app.services.whatsapp_flow_service import (
@@ -110,6 +111,7 @@ def test_q4_fastapi_routes():
 
     sign_res = client.post(
         "/api/v1/cfo/sign-approval",
+        headers={"X-API-Key": settings.CFO_AUTH_KEY},
         json={
             "approval_id": "cfo_route_01",
             "entity_id": "inv_route_01",

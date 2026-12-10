@@ -20,6 +20,7 @@ async def list_cfo_queue(request: Request, status: Optional[str] = None, limit: 
     Enforces Zero-Trust boundary rules and audit trail visibility.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     items = cfo_service.list_queue(status=status, limit=limit)
     return {
         "success": True,
@@ -34,6 +35,7 @@ async def list_cfo_queue(request: Request, status: Optional[str] = None, limit: 
 @router.get("/{approval_id}", summary="Get Specific CFO Approval Record Details")
 async def get_cfo_approval_item(approval_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     item = cfo_service.get_approval(approval_id)
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"CFO Approval {approval_id} not found.")
@@ -51,12 +53,8 @@ async def approve_cfo_escalation(payload: CFOActionPayload, request: Request):
     transitions state: PENDING_APPROVAL -> APPROVED -> EXECUTED, and commits to SHA-256 ledger.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
-    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO")
+    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     
-    # If in demo mode, treat operator as CFO
-    if actor == "Role::Demo_Operator":
-        actor = "Role::CFO"
-
     try:
         updated = cfo_service.process_decision(
             approval_id=payload.approval_id,
@@ -83,11 +81,8 @@ async def reject_cfo_escalation(payload: CFOActionPayload, request: Request):
     Rejects an escalated recovery proposal. Transitions state to REJECTED and commits audit log.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
-    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO")
+    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     
-    if actor == "Role::Demo_Operator":
-        actor = "Role::CFO"
-
     try:
         updated = cfo_service.process_decision(
             approval_id=payload.approval_id,
@@ -144,7 +139,7 @@ class MultiRegionLockRequest(BaseModel):
 
 @router.post("/sign-approval", summary="Sign CFO Approval with Ed25519")
 async def sign_cfo_approval(payload: CFOSignRequest, request: Request):
-    auth_service.verify_request_auth(request, required_role="Role::CFO")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     env = _cfo_ephemeral_signer.sign_approval(
         approval_id=payload.approval_id,
