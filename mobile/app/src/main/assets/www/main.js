@@ -335,7 +335,7 @@ export function selectScenario(type) {
     document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
     triggerFastLoopPipeline();
     simulateBankDegradation("SBI");
-    showToast("[Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to +45m (91.4% Window)", "warning");
+    showToast("[Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === "B") {
     switchNavTab("overview");
     document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "INSUFFICIENT_FUNDS"));
@@ -1640,7 +1640,7 @@ window.triggerOmniBotSpeech = function () {
   const quotes = [
     "\"Steady. Smart. Systematic. 0.1% recovered every day! \"",
     "\"All 18 payment switch rails verified & healthy.\"",
-    "\"Weibull Hazard optimal: Retry window shifted +45m for 91.4% yield. \"",
+    "\"Weibull Hazard optimal: Retry window shifted to the +45m hazard peak. \"",
     "\"AWS Cedar policy active: Every discount and token capped safely! \"",
     "\"Autonomous FSM: Listening, negotiating, and resolving payments 24/7! \""
   ];

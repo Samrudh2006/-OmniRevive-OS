@@ -1276,22 +1276,22 @@ function renderWeibullCurve() {
     pathEl.setAttribute("d", "M 0 110 Q 120 10 220 30 T 500 80");
     peakPt.setAttribute("cx", "180");
     peakPt.setAttribute("cy", "20");
-    optimalLabel.innerText = " Optimal: +45m (91.4% Recovery)";
+    optimalLabel.innerText = " Optimal window: +45m";
   } else if (bank === "SBI") {
     pathEl.setAttribute("d", "M 0 110 Q 180 20 280 40 T 500 90");
     peakPt.setAttribute("cx", "250");
     peakPt.setAttribute("cy", "28");
-    optimalLabel.innerText = " Optimal: +60m (84.2% Recovery)";
+    optimalLabel.innerText = " Optimal window: +60m";
   } else if (bank === "ICICI") {
     pathEl.setAttribute("d", "M 0 110 Q 80 8 160 22 T 500 75");
     peakPt.setAttribute("cx", "125");
     peakPt.setAttribute("cy", "14");
-    optimalLabel.innerText = " Optimal: +30m (93.1% Recovery)";
+    optimalLabel.innerText = " Optimal window: +30m";
   } else if (bank === "AXIS") {
     pathEl.setAttribute("d", "M 0 110 Q 130 15 230 35 T 500 85");
     peakPt.setAttribute("cx", "180");
     peakPt.setAttribute("cy", "24");
-    optimalLabel.innerText = " Optimal: +45m (87.5% Recovery)";
+    optimalLabel.innerText = " Optimal window: +45m";
   }
 }
 
@@ -1347,7 +1347,7 @@ function selectScenario(type) {
     document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_SBI_504_OUTAGE");
     triggerFastLoopPipeline();
     simulateBankDegradation('SBI');
-    showToast(" [Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to +45m (91.4% Window)", "warning");
+    showToast(" [Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === 'B') {
     switchNavTab('overview');
     document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "INSUFFICIENT_FUNDS");
@@ -1402,7 +1402,7 @@ async function triggerFastLoopPipeline() {
 
     document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
     document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = data.success_probability || "82.6%");
+    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = "not measured");
     document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = data.max_attempts || "1 / 3");
 
     document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);

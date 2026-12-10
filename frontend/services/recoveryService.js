@@ -27,10 +27,14 @@ export async function triggerFastLoopPipeline() {
       customer_phone: phone
     });
 
-    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
-    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = data.success_probability || "82.6%");
-    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = data.max_attempts || "1 / 3");
+    // No invented fallbacks: a field the response does not carry reads as unknown.
+    const orUnknown = (v) => (v === null || v === undefined || v === "" ? "\u2014" : v);
+    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = orUnknown(data.recommended_action_label));
+    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = orUnknown(data.recommended_retry_at));
+    // The optimizer ranks windows on a synthetic hazard profile; its probability is
+    // not a measured outcome, so the tile says so instead of quoting the number.
+    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = "not measured");
+    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = orUnknown(data.max_attempts));
 
     document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
     document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
