@@ -84,8 +84,36 @@ def test_contract_roi_calculator():
     assert data["success"] is True
     assert data["data"]["monthly_gmv_inr"] == 10000000.0
     assert data["data"]["failed_gmv_inr"] == 1500000.0
-    assert data["data"]["projected_monthly_recovered_gmv_inr"] > 600000.0
+    # No benchmark has run in this test deployment, so no recovery rate is projected.
+    assert data["data"]["projected_monthly_recovered_gmv_inr"] is None
+    assert data["data"]["benchmark_recovery_rate_pct"] is None
+    assert data["data"]["recovery_rate_source"].startswith("unavailable")
     assert "retained_customers_monthly" in data["data"]
+
+def test_roi_uses_measured_benchmark_rate(monkeypatch):
+    """A benchmark run's measured rate drives the projection; nothing is hardcoded."""
+    from backend.app.services import telemetry_service as ts
+
+    monkeypatch.setitem(ts.LATEST_BENCHMARK_CACHE, "run_count", 1)
+    monkeypatch.setitem(ts.LATEST_BENCHMARK_CACHE, "gmv_recovery_rate_pct", 33.0)
+    monkeypatch.setitem(ts.LATEST_BENCHMARK_CACHE, "measured_at", 1765000000.0)
+
+    data = client.get("/api/v1/analytics/roi?monthly_gmv=10000000&failure_rate_pct=15.0").json()["data"]
+    assert data["benchmark_recovery_rate_pct"] == 33.0
+    assert data["recovery_rate_source"].startswith("measured")
+    # 15% of 10,000,000 failed, 33% of that recovered
+    assert data["projected_monthly_recovered_gmv_inr"] == 495000.0
+    assert data["projected_annual_recovered_gmv_inr"] == 5940000.0
+
+
+def test_copilot_benchmark_answer_reflects_no_run():
+    from backend.app.services import telemetry_service as ts
+    assert int(ts.LATEST_BENCHMARK_CACHE.get("run_count") or 0) == 0
+    body = client.post("/api/v1/copilot/chat", json={"query": "what is your benchmark recovery rate?"}).json()
+    text = str(body)
+    assert "42.24" not in text and "77.0%" not in text
+    assert "No benchmark has been run" in text
+
 
 def test_contract_upi_qr_generation():
     payload = {
