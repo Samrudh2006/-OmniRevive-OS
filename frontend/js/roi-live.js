@@ -230,6 +230,34 @@
     if (document.getElementById("slider-gmv")) api.updateLiveCalculator();
   }
 
+  /* The header FX ticker publishes a rate only when a feed supplies one. */
+  function loadFxTicker() {
+    var el = document.getElementById("os-fx-usdinr");
+    if (!el) return;
+    fetch("/api/v1/gateways/fx-rates", { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var usd = j && j.data && j.data.USD ? j.data.USD : null;
+        if (usd && usd.quote_available && typeof usd.spot_rate_inr === "number") {
+          el.textContent = "₹" + usd.spot_rate_inr.toFixed(2);
+          el.title = "reference rate";
+        } else {
+          el.textContent = "—";
+          el.title = "no FX feed is connected";
+        }
+      })
+      .catch(function () { el.textContent = "—"; el.title = "no FX feed is connected"; });
+  }
+
+  /* Fill the page's [data-benchmark] fields (hero cards, summary panel) from the
+     same cache, through the service that owns that mapping. */
+  function loadBenchmarkFields() {
+    var path = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+    import(path)
+      .then(function (m) { if (m && m.loadLatestBenchmark) return m.loadLatestBenchmark(); })
+      .catch(function () {});
+  }
+
   window.OmniRoi = api;
   if (!window.updateLandingRoiCalculator) window.updateLandingRoiCalculator = function () { api.updateEstimator(); };
   if (!window.updateLiveRoiCalculator) window.updateLiveRoiCalculator = function () { api.updateLiveCalculator(); };
@@ -238,6 +266,12 @@
   } else {
     bind();
   }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadFxTicker);
+  } else {
+    loadFxTicker();
+  }
+  loadBenchmarkFields();
   api.refresh().then(function () {
     if (document.getElementById("roi-gmv-slider")) api.updateEstimator();
     if (document.getElementById("slider-gmv")) api.updateLiveCalculator();
