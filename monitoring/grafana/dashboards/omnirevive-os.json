@@ -62,7 +62,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (path) (rate(omnirevive_http_requests_total[5m]))",
+          "expr": "sum by (route) (rate(omnirevive_http_requests_total[5m]))",
           "legendFormat": "{{path}}",
           "datasource": {
             "type": "prometheus",

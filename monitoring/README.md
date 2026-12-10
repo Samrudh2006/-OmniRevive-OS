@@ -50,10 +50,29 @@ Add the monitors from `monitors.json` in the Uptime Kuma UI. One of them is
 inverted on purpose: the CFO approval queue must answer 401 to an anonymous
 caller, so 401 is the healthy status there and a 200 is the alert.
 
-## Still open
+## Alerts
 
-- Grafana and Uptime Kuma need a host to run on. Nothing in the repo deploys
-  them; until they are running somewhere, the dashboard and the uptime checks
-  are configured but not yet collecting.
-- Alert routing (who gets paged) is not configured. That is a decision, not a
-  default this repo should invent.
+`prometheus/rules.yml` holds four rules over metrics the app really exports: the
+scrape target is down, more than 2% of requests are 5xx for 10 minutes,
+diagnostic p95 above 500 ms, and a rate-limit storm. `alertmanager` renders its
+config at container start and sends them to one address, his Gmail by default:
+
+```bash
+export ALERT_EMAIL='samrudhdwivedula12@gmail.com'   # default if unset
+export SMTP_FROM='you@gmail.com'
+export SMTP_SMARTHOST='smtp.gmail.com:587'
+export SMTP_USERNAME='you@gmail.com'
+export SMTP_PASSWORD='app-password-from-google'
+```
+
+Until those SMTP values are set, Alertmanager starts but cannot deliver mail;
+the alerts still fire in its UI on http://localhost:9093. Gmail needs an app
+password, not the account password, and the repo never stores it.
+
+## Not running yet
+
+Grafana, Prometheus, Alertmanager and Uptime Kuma are configured here and not
+deployed anywhere. Nothing in this repo hosts them, so today they collect
+nothing: the dashboard, the rules and the monitors start working the moment the
+stack is up on a host and `APP_METRICS_TARGET` points at the live site. Say it
+that way rather than claiming monitoring is live.

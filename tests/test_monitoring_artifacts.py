@@ -21,6 +21,23 @@ def _dashboard_metrics():
     return dashboard, exprs, names
 
 
+def test_dashboard_labels_exist_on_the_exported_metrics():
+    _dashboard, _exprs, _names = _dashboard_metrics()
+    dashboard = json.loads(DASHBOARD.read_text())
+    labels_used = set()
+    for panel in dashboard["panels"]:
+        for target in panel["targets"]:
+            labels_used.update(re.findall(r"by \(([a-z_, ]+)\)", target["expr"]))
+            labels_used.update(re.findall(r"\{\{([a-z_]+)\}\}", target["expr"]))
+    used = {label.strip() for group in labels_used for label in group.split(",")}
+    client = TestClient(app)
+    client.get("/health")
+    exposed = client.get("/metrics").text
+    exported_labels = set(re.findall(r'([a-z_]+)="', exposed))
+    missing = sorted(used - exported_labels)
+    assert missing == [], f"dashboard groups by labels the app never sets: {missing}"
+
+
 def test_dashboard_only_queries_metrics_the_app_exports():
     _dashboard, exprs, names = _dashboard_metrics()
     assert exprs, "dashboard has no queries"

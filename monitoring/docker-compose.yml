@@ -10,9 +10,36 @@ services:
       - --storage.tsdb.retention.time=15d
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    environment:
+      ALERT_EMAIL: ${ALERT_EMAIL:-samrudhdwivedula12@gmail.com}
+      SMTP_FROM: ${SMTP_FROM:-omnirevive-alerts@localhost}
+      SMTP_SMARTHOST: ${SMTP_SMARTHOST:-smtp.gmail.com:587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        sed -e "s|__ALERT_EMAIL__|$$ALERT_EMAIL|g" \
+            -e "s|__SMTP_FROM__|$$SMTP_FROM|g" \
+            -e "s|__SMTP_SMARTHOST__|$$SMTP_SMARTHOST|g" \
+            -e "s|__SMTP_USERNAME__|$$SMTP_USERNAME|g" \
+            -e "s|__SMTP_PASSWORD__|$$SMTP_PASSWORD|g" \
+            /etc/alertmanager/alertmanager.template.yml > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.template.yml:/etc/alertmanager/alertmanager.template.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
     restart: unless-stopped
 
   grafana:
@@ -39,6 +66,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  alertmanager-data:
   prometheus-data:
   grafana-data:
   uptime-kuma-data:

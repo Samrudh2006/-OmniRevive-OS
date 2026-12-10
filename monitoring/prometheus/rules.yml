@@ -1,0 +1,42 @@
+groups:
+  - name: omnirevive-availability
+    rules:
+      - alert: OmniReviveDown
+        expr: up{job="omnirevive-os"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "OmniRevive OS is not answering scrapes"
+          description: "The app has failed Prometheus scrapes for 2 minutes. The site is down or /metrics is blocked."
+
+      - alert: OmniReviveHighErrorRate
+        expr: |
+          sum(rate(omnirevive_http_errors_total[5m]))
+            /
+          clamp_min(sum(rate(omnirevive_http_requests_total[5m])), 0.001)
+            > 0.02
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "More than 2% of requests are failing with 5xx"
+          description: "Server errors have stayed above 2% for 10 minutes."
+
+      - alert: OmniReviveSlowDiagnosis
+        expr: histogram_quantile(0.95, sum by (le) (rate(omnirevive_diagnostic_latency_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Diagnostic p95 above 500 ms"
+          description: "The diagnostic engine has been slower than half a second at p95 for 10 minutes."
+
+      - alert: OmniReviveRateLimitStorm
+        expr: sum(rate(omnirevive_http_rate_limited_total[5m])) > 5
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "More than 5 requests per second are being rate limited"
+          description: "Either traffic spiked or a client is looping; check the limiter before raising limits."
