@@ -62,3 +62,15 @@ def test_columnar_olap_sample_says_it_is_synthetic():
     assert data["is_simulated"] is True
     assert "synthetic" in data["source"]
     assert data["rows_scanned"] == 2500
+
+
+def test_server_reach_says_it_does_not_probe():
+    data = client.get("/api/v1/system/server-reach").json()["data"]
+    assert data["is_simulated"] is True
+    assert data["external_probes"] is False
+    assert data["cluster_status"] == "SIMULATED_NOT_PROBED"
+    assert "no node or switch is probed" in data["measurement_note"]
+    # A fabricated time.time() moved on every call; a real one does not.
+    first = data["load_balancer"]["last_rebalance_timestamp"]
+    second = client.get("/api/v1/system/server-reach").json()["data"]["load_balancer"]["last_rebalance_timestamp"]
+    assert first == second

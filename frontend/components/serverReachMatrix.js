@@ -48,7 +48,8 @@ class ServerReachMatrix {
     }
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
-    const { nodes, load_balancer, active_region, global_p99_latency_ms } = this.data;
+    const { nodes, load_balancer, active_region, global_p99_latency_ms, external_probes } = this.data;
+    const p99Label = external_probes === false ? 'not probed (illustration)' : `${global_p99_latency_ms}ms`;
     const dist = load_balancer.active_distribution || { HDFC: 40, ICICI: 35, Axis: 20, SBI: 5 };
 
     container.innerHTML = `
@@ -68,7 +69,7 @@ class ServerReachMatrix {
                 </span>
               </div>
               <div class="text-[11px] text-slate-400">
-                Primary Core: <span class="text-cyan-300 font-semibold">${esc(active_region)}</span> • Global p99 Ping: <span class="text-emerald-300 font-mono font-bold">${esc(global_p99_latency_ms)}ms</span>
+                Primary Core: <span class="text-cyan-300 font-semibold">${esc(active_region)}</span> • Global p99 Ping: <span class="text-emerald-300 font-mono font-bold">${esc(p99Label)}</span>
               </div>
             </div>
           </div>
@@ -191,11 +192,11 @@ class ServerReachMatrix {
   async pingAllNodes() {
     if (window.playFintechAudio) window.playFintechAudio('switch');
     if (window.showOmniToast) {
-      window.showOmniToast('Probing Gateway Latencies', 'Dispatching concurrent ICMP/TCP ping probes to all 7 regional nodes...', 'info', 2500);
+      window.showOmniToast('Reloading Sample Matrix', 'This deployment has no reachability agent, so no node is probed. Reloading the illustration.', 'info', 2500);
     }
     await this.fetchReachabilityData();
     if (window.showOmniToast) {
-      window.showOmniToast('Probes Completed', 'All 7 nodes responded within SLA thresholds (Global p99: ' + (this.data?.global_p99_latency_ms || 3.85) + 'ms).', 'success');
+      window.showOmniToast('Sample Matrix Reloaded', 'Illustrative figures only - nothing was probed.', 'info');
     }
   }
 

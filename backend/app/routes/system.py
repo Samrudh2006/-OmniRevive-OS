@@ -468,6 +468,8 @@ async def get_llms_full_txt():
     return Response(content="# OmniRevive-OS Full Documentation", media_type="text/markdown")
 
 # Global in-memory state for dynamic load balancing
+_LAST_REBALANCE_TS = None
+
 _LOAD_BALANCER_WEIGHTS = {
     "HDFC": 40,
     "ICICI": 35,
@@ -475,17 +477,28 @@ _LOAD_BALANCER_WEIGHTS = {
     "SBI": 5
 }
 
-@router.get("/api/v1/system/server-reach", tags=["System & Telemetry"], summary="Real-Time Server Reachability & Gateway Latency Matrix")
+@router.get("/api/v1/system/server-reach", tags=["System & Telemetry"], summary="Simulated Server Reachability & Gateway Latency Matrix")
 async def get_server_reach(request: Request):
     """
-    Returns real-time ping telemetry, uptime SLAs, and packet health across all 7 regional nodes
-    and banking switches according to DESIGN.md specification.
+    Returns the node matrix the UI draws.
+
+    Nothing here is probed: this deployment runs one process, has no regional
+    nodes and no reachability agent, so the node latencies, packet loss and SLA
+    figures are a fixed illustration. The response says so instead of presenting
+    them as live ping results, and the last-rebalance time is the real time a
+    rebalance was requested, or null when none ever was.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     return {
         "success": True,
         "data": {
-            "cluster_status": "ALL_NODES_REACHABLE",
+            "is_simulated": True,
+            "external_probes": False,
+            "measurement_note": (
+                "node latencies, packet loss and SLA figures are a fixed illustration from "
+                "backend/app/routes/system.py; no node or switch is probed from this deployment"
+            ),
+            "cluster_status": "SIMULATED_NOT_PROBED",
             "active_region": "ap-south-1 (Mumbai)",
             "global_p99_latency_ms": 3.85,
             "nodes": [
@@ -568,7 +581,7 @@ async def get_server_reach(request: Request):
                 "active_distribution": _LOAD_BALANCER_WEIGHTS,
                 "routing_mode": "LATENCY_WEIGHTED_HEURISTIC",
                 "failover_circuit_breaker": "ARMED",
-                "last_rebalance_timestamp": time.time()
+                "last_rebalance_timestamp": _LAST_REBALANCE_TS
             }
         },
         "trace_id": trace_id,
@@ -588,6 +601,8 @@ async def rebalance_traffic(request: Request):
         body = await request.json()
     except Exception:
         pass
+
+    global _LAST_REBALANCE_TS
 
     action = body.get("action", "OPTIMIZE")
     start_t = time.perf_counter()
@@ -612,6 +627,7 @@ async def rebalance_traffic(request: Request):
         status_msg = "Rebalanced traffic allocation based on sub-millisecond p99 telemetry feedback."
 
     calc_time_ms = round((time.perf_counter() - start_t) * 1000, 3)
+    _LAST_REBALANCE_TS = time.time()
 
     return {
         "success": True,
