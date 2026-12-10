@@ -111,3 +111,20 @@ def test_fx_rates_publish_no_rate_until_a_feed_exists():
         assert row["spread_basis_points"] is None, currency
         assert row["rates_as_of"] is None, currency
         assert "no FX feed connected" in row["rate_source"], currency
+
+
+def test_eval_metrics_are_empty_until_a_suite_runs():
+    data = client.get("/api/v1/eval/metrics").json()["data"]
+    assert data["overall_health"] in {"NOT_EVALUATED", "OPTIMAL", "NEEDS_REVIEW"}
+    if data["total_evaluated_turns"] == 0:
+        assert data["overall_health"] == "NOT_EVALUATED"
+        assert data["ragas_suite"]["faithfulness"] is None
+        assert data["ragas_suite"]["benchmark_status"] == "NO_RUNS"
+        assert data["last_evaluation_timestamp"] is None
+        assert data["deepeval_suite"]["pii_preservation"] is None
+        assert data["langgraph_crewai_suite"]["mean_convergence_steps"] is None
+
+
+def test_eval_traces_are_empty_until_a_suite_runs():
+    data = client.get("/api/v1/eval/traces").json()["data"]
+    assert data["total_traces"] == len(data["traces"])

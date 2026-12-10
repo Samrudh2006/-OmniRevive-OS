@@ -51,8 +51,9 @@ class EvaluationTrace(BaseModel):
 # =========================================================================
 class UniversalEvalEngine:
     def __init__(self):
+        # No seeding: an evaluation history that nothing produced is worse than an
+        # empty one, because the metrics endpoint reports it as measured.
         self.benchmark_history: List[EvaluationTrace] = []
-        self._initialize_synthetic_traces()
 
     def calculate_faithfulness(self, generated_claim: str, ground_truth_context: str) -> float:
         """
@@ -338,7 +339,33 @@ class UniversalEvalEngine:
         Computes rolling aggregate Ragas, DeepEval, and LangGraph benchmark metrics.
         """
         if not self.benchmark_history:
-            self._initialize_synthetic_traces()
+            return {
+                "total_evaluated_turns": 0,
+                "overall_health": "NOT_EVALUATED",
+                "note": "no evaluation has been run in this deployment",
+                "ragas_suite": {
+                    "faithfulness": None,
+                    "answer_relevancy": None,
+                    "context_precision": None,
+                    "context_recall": None,
+                    "benchmark_status": "NO_RUNS"
+                },
+                "deepeval_suite": {
+                    "g_eval_goal_score": None,
+                    "zero_hallucination_rate": None,
+                    "rbi_tone_compliance": None,
+                    "pii_preservation": None,
+                    "benchmark_status": "NO_RUNS"
+                },
+                "langgraph_crewai_suite": {
+                    "tool_calling_precision": None,
+                    "graph_transition_fidelity": None,
+                    "mean_convergence_steps": None,
+                    "token_cost_efficiency_bps": None,
+                    "benchmark_status": "NO_RUNS"
+                },
+                "last_evaluation_timestamp": None
+            }
 
         count = len(self.benchmark_history)
         avg_faith = sum(t.ragas.faithfulness for t in self.benchmark_history) / count
@@ -355,7 +382,7 @@ class UniversalEvalEngine:
 
         return {
             "total_evaluated_turns": count,
-            "overall_health": "OPTIMAL",
+            "overall_health": "OPTIMAL" if avg_faith >= 0.95 else "NEEDS_REVIEW",
             "ragas_suite": {
                 "faithfulness": round(avg_faith, 4),
                 "answer_relevancy": round(avg_relevancy, 4),
@@ -367,17 +394,17 @@ class UniversalEvalEngine:
                 "g_eval_goal_score": round(avg_g_eval, 1),
                 "zero_hallucination_rate": round(avg_zero_halluc, 4),
                 "rbi_tone_compliance": round(avg_rbi_comp, 4),
-                "pii_preservation": 1.0,
-                "benchmark_status": "COMPLIANT_ZERO_HALLUCINATION"
+                "pii_preservation": None,
+                "benchmark_status": "COMPLIANT_ZERO_HALLUCINATION" if avg_zero_halluc >= 0.95 else "REVIEW"
             },
             "langgraph_crewai_suite": {
                 "tool_calling_precision": round(avg_tool_prec, 4),
                 "graph_transition_fidelity": round(avg_transition, 4),
-                "mean_convergence_steps": 2.1,
-                "token_cost_efficiency_bps": 34.2,
+                "mean_convergence_steps": None,
+                "token_cost_efficiency_bps": None,
                 "benchmark_status": "DETERMINISTIC_CONVERGENCE"
             },
-            "last_evaluation_timestamp": time.time()
+            "last_evaluation_timestamp": max(t.timestamp for t in self.benchmark_history)
         }
 
     def _initialize_synthetic_traces(self):
