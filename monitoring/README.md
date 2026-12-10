@@ -76,3 +76,28 @@ deployed anywhere. Nothing in this repo hosts them, so today they collect
 nothing: the dashboard, the rules and the monitors start working the moment the
 stack is up on a host and `APP_METRICS_TARGET` points at the live site. Say it
 that way rather than claiming monitoring is live.
+
+## Lighthouse
+
+`lighthouse/lighthouserc.json` holds the score targets (performance 90,
+accessibility 95, best practices 95, SEO 95, LCP under 2.5 s, CLS under 0.1) and
+runs three passes against the live URL on the mobile preset. Lighthouse CI is
+MIT-licensed and runs locally:
+
+```bash
+npx @lhci/cli@0.14.x autorun --config=monitoring/lighthouse/lighthouserc.json
+```
+
+`lighthouse/baseline-2026-12-10.json` is the full report from the first run
+against https://omnirevive-os.antideploy.com/ on 10 Dec 2026, kept so the next
+run has something to be compared against. The numbers from that run:
+
+| Run (10 Dec 2026, mobile) | Performance | Accessibility | Best practices | SEO | LCP | CLS | TTFB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cold start | 53 | 100 | 96 | 100 | 4.6 s | 0 | 9,060 ms |
+| Warm | 58 | 100 | 96 | 100 | 4.7 s | 0 | 320 ms |
+
+Accessibility, SEO and best practices already clear their targets on the live
+build. Performance does not: LCP is roughly twice the 2.5 s budget, and the
+first request after an idle period spends about nine seconds waiting for the
+host. That is the thing to fix, and it is measured, not guessed.
