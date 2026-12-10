@@ -2,7 +2,7 @@ import time
 import uuid
 from typing import Optional, List
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 
 from backend.app.config import settings
 from backend.app.telemetry_npci import npci_telemetry
@@ -15,8 +15,9 @@ router = APIRouter()
 class UpdateSwitchTelemetryRequest(BaseModel):
     bank_code: str = Field(..., max_length=32)
     state: str = Field(default="DEGRADED", description="HEALTHY | DEGRADED | OUTAGE")
-    success_rate_pct: float = Field(default=68.5, ge=0.0, le=100.0)
-    latency_ms: float = Field(default=850.0, ge=0.0)
+    # No defaults: an unmeasured switch must not be stored as a made-up number.
+    success_rate_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    latency_ms: Optional[float] = Field(default=None, ge=0.0)
     incidents: Optional[List[str]] = Field(default_factory=list)
 
 @router.get("/api/v1/telemetry/npci-switch", tags=["System & Telemetry"], summary="Fetch Live NPCI Banking Switch Telemetry")
@@ -37,6 +38,15 @@ async def get_npci_switch_telemetry(request: Request):
 async def update_npci_switch_telemetry(req: UpdateSwitchTelemetryRequest, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
+    missing = [name for name in ("success_rate_pct", "latency_ms") if getattr(req, name) is None]
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Telemetry is stored as measured: send " + " and ".join(missing)
+                + " with the switch state instead of relying on a default."
+            ),
+        )
     updated = npci_telemetry.update_switch_telemetry(
         bank_code=req.bank_code,
         state=req.state,  # type: ignore

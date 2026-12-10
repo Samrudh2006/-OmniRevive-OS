@@ -163,3 +163,26 @@ def test_voice_turn_uses_the_chain_and_falls_back_to_local(keys, monkeypatch):
 
     assert voice_agent.query_external_llm_if_configured("hello", "inv_1", 1000.0) == "Groq answer."
     assert voice_agent.last_llm_answer()["answered_by"] == "groq"
+
+
+def test_switch_telemetry_is_not_stored_from_defaults():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    client = TestClient(app)
+    missing = client.post("/api/v1/telemetry/npci-switch/update", json={"bank_code": "HDFC", "state": "DEGRADED"})
+    assert missing.status_code == 400
+    assert "measured" in missing.text
+
+    partial = client.post("/api/v1/telemetry/npci-switch/update",
+                          json={"bank_code": "HDFC", "state": "DEGRADED", "success_rate_pct": 71.5})
+    assert partial.status_code == 400
+    assert "latency_ms" in partial.text
+
+    measured = client.post("/api/v1/telemetry/npci-switch/update",
+                           json={"bank_code": "HDFC", "state": "DEGRADED",
+                                 "success_rate_pct": 71.5, "latency_ms": 912.0})
+    assert measured.status_code == 200
+    body = measured.json()["data"]
+    assert body["success_rate_pct"] == 71.5
+    assert body["avg_latency_ms"] == 912.0

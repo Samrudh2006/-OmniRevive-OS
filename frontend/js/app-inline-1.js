@@ -757,9 +757,10 @@ async function injectSimulatedNPCIStatus() {
   try {
     const res = await safeApiCall("/api/v1/telemetry/npci-switch/update", "POST", {
       bank_code: bank,
-      status: status,
+      state: status,
       success_rate_pct: sr,
-      average_latency_ms: lat
+      latency_ms: lat,
+      incidents: status === "HEALTHY" ? [] : [`Injected ${status} condition from the SRE console`]
     });
 
     if (feedback) {
