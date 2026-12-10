@@ -87,3 +87,12 @@ def test_static_assets_carry_a_cache_policy():
     assert entry.status_code == 200
     assert "no-cache" in entry.headers.get("cache-control", "")
     # The HTML is left uncached on purpose so a deploy is picked up at once.
+
+
+def test_hero_image_is_preloaded_for_lcp():
+    html = (__import__("pathlib").Path("frontend/index.html")).read_text()
+    assert 'rel="preload" as="image" href="/assets/hero_fintech_india_day.webp' in html
+    assert 'fetchpriority="high"' in html
+    # The image the preload names must be the one the hero actually paints.
+    css = (__import__("pathlib").Path("frontend/styles/main.css")).read_text()
+    assert "hero_fintech_india_day.webp" in css
