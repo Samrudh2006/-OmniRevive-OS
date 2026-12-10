@@ -14,6 +14,37 @@ from backend.app.config import settings
 # documentation ranges such as 198.51.100.0/24).
 _PROXY_NETWORKS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "fc00::/7", "fe80::/10")]
 
+# Cloudflare's published ranges (cloudflare.com/ips-v4 and ips-v6, read 10 Dec
+# 2026). Without these the app sees Cloudflare's own address as the client, so
+# every visitor shares one bucket and the whole site hits the ceiling together.
+_CLOUDFLARE_NETWORKS = [ipaddress.ip_network(n) for n in (
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
+    "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+    "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32",
+    "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
+)]
+
+
+def _trusted_edge_networks():
+    """Proxy ranges whose X-Forwarded-For we trust: Cloudflare, plus anything
+    named in TRUSTED_PROXY_CIDRS for a different edge."""
+    networks = list(_CLOUDFLARE_NETWORKS)
+    extra = os.environ.get("TRUSTED_PROXY_CIDRS", "")
+    for chunk in extra.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(chunk, strict=False))
+        except ValueError:
+            continue
+    return networks
+
+
+_TRUSTED_EDGE = _trusted_edge_networks()
+
 class SlidingWindowRateLimiter(BaseHTTPMiddleware):
     """
     Sliding-Window In-Memory Rate Limiting Middleware.
@@ -48,9 +79,15 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
         client_ip = client.host if client else "127.0.0.1"
 
         # Only trust X-Forwarded-For if request originates from trusted local/proxy interfaces
-        trusted_proxies = {"127.0.0.1", "::1", "localhost"}
         forwarded = request.headers.get("X-Forwarded-For")
-        if forwarded and (client_ip in trusted_proxies or client_ip.startswith("10.") or client_ip.startswith("172.") or client_ip.startswith("192.168.")):
+        try:
+            peer = ipaddress.ip_address(client_ip)
+        except ValueError:
+            peer = None
+        peer_is_edge = bool(peer) and (
+            any(peer in net for net in _PROXY_NETWORKS) or any(peer in net for net in _TRUSTED_EDGE)
+        )
+        if forwarded and peer_is_edge:
             # The LEFT side of X-Forwarded-For is client-controlled (an attacker can rotate it to dodge the limit).
             # Our proxy appends the address it actually saw on the RIGHT, so walk from the right and take the
             # first hop that is not a private/loopback proxy address.
@@ -59,7 +96,7 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
                     ip = ipaddress.ip_address(hop)
                 except ValueError:
                     continue
-                if any(ip in net for net in _PROXY_NETWORKS):
+                if any(ip in net for net in _PROXY_NETWORKS) or any(ip in net for net in _TRUSTED_EDGE):
                     continue
                 return f"fwd_{ip}"
 
