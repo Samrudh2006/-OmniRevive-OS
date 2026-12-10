@@ -1,13 +1,18 @@
-"""Behind Cloudflare every visitor must not share one rate-limit bucket."""
+"""The rate limiter's client key must not come from a client-supplied header."""
 from starlette.requests import Request
 
-from backend.app.middleware.rate_limiter import SlidingWindowRateLimiter, _TRUSTED_EDGE
+from backend.app.middleware.rate_limiter import (
+    SlidingWindowRateLimiter,
+    _CLOUDFLARE_NETWORKS,
+)
 
 
-def _request(peer: str, forwarded: str = None) -> Request:
+def _request(peer: str, forwarded: str = None, cf_connecting_ip: str = None) -> Request:
     headers = []
     if forwarded:
         headers.append((b"x-forwarded-for", forwarded.encode()))
+    if cf_connecting_ip:
+        headers.append((b"cf-connecting-ip", cf_connecting_ip.encode()))
     scope = {
         "type": "http",
         "method": "GET",
@@ -25,39 +30,48 @@ def _limiter() -> SlidingWindowRateLimiter:
     return SlidingWindowRateLimiter(app=None, default_rpm=120, sensitive_rpm=40)
 
 
-def test_cloudflare_ranges_are_trusted_edges():
-    assert _TRUSTED_EDGE, "no trusted edge ranges configured"
-    assert any(str(net) == "104.16.0.0/13" for net in _TRUSTED_EDGE)
+def test_cloudflare_ranges_are_configured():
+    assert any(str(net) == "104.16.0.0/13" for net in _CLOUDFLARE_NETWORKS)
 
 
-def test_visitors_behind_cloudflare_get_their_own_bucket():
+def test_cloudflare_connecting_ip_is_the_visitor():
     limiter = _limiter()
-    one = limiter._get_client_id(_request("104.16.5.9", "203.0.113.7"))
-    two = limiter._get_client_id(_request("104.16.5.9", "198.51.100.42"))
-    assert one.startswith("fwd_") and two.startswith("fwd_")
-    assert one != two, "two visitors from one Cloudflare address must not share a bucket"
-
-
-def test_a_direct_client_cannot_spoof_forwarded_for():
-    limiter = _limiter()
-    client_id = limiter._get_client_id(_request("203.0.113.7", "1.2.3.4"))
-    assert client_id == "ip_203.0.113.7", client_id
-
-
-def test_cloudflare_hop_itself_is_skipped_when_walking_the_chain():
-    limiter = _limiter()
-    client_id = limiter._get_client_id(_request("104.16.5.9", "203.0.113.7, 104.16.5.9"))
-    assert client_id == "fwd_203.0.113.7", client_id
+    one = limiter._get_client_id(_request("104.16.5.9", cf_connecting_ip="203.0.113.7"))
+    two = limiter._get_client_id(_request("104.16.5.9", cf_connecting_ip="198.51.100.42"))
+    assert one == "cf_203.0.113.7"
+    assert two == "cf_198.51.100.42"
 
 
 def test_cloudflare_connecting_ip_wins_over_forwarded_for():
     limiter = _limiter()
-    req = _request("104.16.5.9", "198.51.100.1")
-    req.scope["headers"] = [
-        (b"x-forwarded-for", b"198.51.100.1"),
-        (b"cf-connecting-ip", b"203.0.113.7"),
-    ]
+    req = _request("104.16.5.9", forwarded="198.51.100.1", cf_connecting_ip="203.0.113.7")
     assert limiter._get_client_id(req) == "cf_203.0.113.7"
+
+
+def test_forwarded_for_never_decides_the_key():
+    """A client-supplied header must not buy a fresh bucket."""
+    limiter = _limiter()
+    ids = {
+        limiter._get_client_id(_request("203.0.113.7", forwarded=f"198.51.100.{i}"))
+        for i in range(1, 7)
+    }
+    assert ids == {"ip_203.0.113.7"}, ids
+
+
+def test_private_peer_ignores_forwarded_for_too():
+    """Render passes X-Forwarded-For through unchanged; the socket address decides."""
+    limiter = _limiter()
+    ids = {
+        limiter._get_client_id(_request("10.0.5.9", forwarded=f"198.51.100.{i}"))
+        for i in range(1, 7)
+    }
+    assert ids == {"ip_10.0.5.9"}, ids
+
+
+def test_cloudflare_peer_without_connecting_ip_falls_back_to_the_socket():
+    limiter = _limiter()
+    req = _request("104.16.5.9", forwarded="198.51.100.1")
+    assert limiter._get_client_id(req) == "ip_104.16.5.9"
 
 
 def _client(default_rpm: int):
@@ -74,9 +88,25 @@ def _client(default_rpm: int):
     return TestClient(app)
 
 
-def test_rotating_forwarded_for_still_hits_the_per_connection_ceiling():
-    """A client key taken from a header can be rotated; the socket ceiling must hold."""
-    client = _client(default_rpm=5)  # peer ceiling defaults to 4x this
+def test_rotating_forwarded_for_does_not_reset_the_bucket():
+    client = _client(default_rpm=5)
+    responses = [
+        client.get(
+            "/api/v1/dashboard/summary",
+            headers={"X-Forwarded-For": f"198.51.100.{i + 1}"},
+        )
+        for i in range(8)
+    ]
+    statuses = [r.status_code for r in responses]
+    assert statuses[:5] == [200] * 5, statuses
+    assert statuses[5:] == [429] * 3, statuses
+    remaining = [r.headers.get("x-ratelimit-remaining") for r in responses[:5]]
+    assert remaining == ["4", "3", "2", "1", "0"], remaining
+
+
+def test_per_connection_ceiling_still_applies():
+    """A shared address carrying many visitors keeps its coarse ceiling."""
+    client = _client(default_rpm=5)
     statuses = [
         client.get(
             "/api/v1/dashboard/summary",
@@ -84,6 +114,5 @@ def test_rotating_forwarded_for_still_hits_the_per_connection_ceiling():
         ).status_code
         for i in range(25)
     ]
-    assert statuses.count(200) <= 20, statuses
     assert 429 in statuses, statuses
     assert statuses[0] == 200

@@ -91,7 +91,7 @@ def test_http_security_headers_enforced():
     assert "camera=()" in headers.get("Permissions-Policy", "")
 
 def test_rate_limiter_spoofed_forwarded_for_handled():
-    """Verify rate limiter does not trust untrusted spoofed forward headers from external hosts."""
+    """Verify the rate limiter never derives the client key from a forward header."""
     from backend.app.middleware.rate_limiter import SlidingWindowRateLimiter
 
     limiter = SlidingWindowRateLimiter(app)
@@ -111,10 +111,12 @@ def test_rate_limiter_spoofed_forwarded_for_handled():
     # Must bind to client IP, not the spoofed 8.8.8.8!
     assert client_id == "ip_203.0.113.42"
 
-    # Local trusted proxy forwarding legitimate client IP
+    # A local proxy forwarding a header is still not trusted for the key: Render
+    # passes a client-supplied X-Forwarded-For straight through, so a header
+    # value here would hand every caller its own bucket.
     req_local_proxy = MockRequest(host="127.0.0.1", forwarded="198.51.100.25")
     proxy_client_id = limiter._get_client_id(req_local_proxy)
-    assert proxy_client_id == "fwd_198.51.100.25"
+    assert proxy_client_id == "ip_127.0.0.1"
 
 def test_copilot_mutation_requires_auth_in_strict_mode(monkeypatch):
     """Verify that in non-demo mode, mutating financial actions via Copilot require authorization."""

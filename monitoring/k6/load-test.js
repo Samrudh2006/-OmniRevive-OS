@@ -10,14 +10,10 @@ import { Rate, Trend } from 'k6/metrics';
 
 const BASE = __ENV.BASE_URL || 'http://127.0.0.1:8773';
 
-// One load generator is one IP, and the app rate-limits per client. Send a
-// distinct forwarded-for per VU so the run measures the app, not the limiter
-// merging ten simulated visitors into one bucket. Set SPOOF=false to measure
-// the limiter's single-client ceiling instead.
-const SPOOF = (__ENV.SPOOF || 'true') !== 'false';
-const CLIENT_HEADERS = SPOOF
-  ? { 'X-Forwarded-For': `198.51.100.${(__VU % 250) + 1}` }
-  : {};
+// The app keys the limiter on the socket address (never on a header), so every
+// VU here is one client. Raise PEER_RPM_MULTIPLIER on the server under test
+// when the point of the run is app throughput rather than the limiter.
+const CLIENT_HEADERS = {};
 
 const readFailures = new Rate('omnirevive_read_failures');
 const turnLatency = new Trend('omnirevive_voice_turn_ms', true);

@@ -10,10 +10,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response, JSONResponse
 from backend.app.config import settings
 
-# Only addresses a platform proxy would use internally are skipped (NOT ip.is_private, which also covers
-# documentation ranges such as 198.51.100.0/24).
-_PROXY_NETWORKS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "fc00::/7", "fe80::/10")]
-
 # Cloudflare's published ranges (cloudflare.com/ips-v4 and ips-v6, read 10 Dec
 # 2026). Without these the app sees Cloudflare's own address as the client, so
 # every visitor shares one bucket and the whole site hits the ceiling together.
@@ -48,23 +44,6 @@ def _edge_client_ip(request: Request):
         return None
 
 
-def _trusted_edge_networks():
-    """Proxy ranges whose X-Forwarded-For we trust: Cloudflare, plus anything
-    named in TRUSTED_PROXY_CIDRS for a different edge."""
-    networks = list(_CLOUDFLARE_NETWORKS)
-    extra = os.environ.get("TRUSTED_PROXY_CIDRS", "")
-    for chunk in extra.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        try:
-            networks.append(ipaddress.ip_network(chunk, strict=False))
-        except ValueError:
-            continue
-    return networks
-
-
-_TRUSTED_EDGE = _trusted_edge_networks()
 
 class SlidingWindowRateLimiter(BaseHTTPMiddleware):
     """
@@ -100,43 +79,25 @@ class SlidingWindowRateLimiter(BaseHTTPMiddleware):
             if hmac.compare_digest(api_key_clean.encode("utf-8"), sre_key.encode("utf-8")) or hmac.compare_digest(api_key_clean.encode("utf-8"), cfo_key.encode("utf-8")):
                 return f"key_{hashlib.sha256(api_key_clean.encode('utf-8')).hexdigest()[:12]}"
 
+        # The client key never comes from a client-supplied header. Behind
+        # Cloudflare the edge writes CF-Connecting-IP itself, one value per
+        # request that the client cannot set, so that is the visitor. Everywhere
+        # else - including a host whose proxy passes X-Forwarded-For straight
+        # through, as Render does - the key is the socket address, which a client
+        # cannot rotate. X-Forwarded-For is never used for the key: measured on
+        # the deployed build, six requests with six distinct values got six fresh
+        # buckets (remaining 119 every time).
+        edge_client = _edge_client_ip(request)
+        if edge_client:
+            return f"cf_{edge_client}"
         client = request.client
-        client_ip = client.host if client else "127.0.0.1"
-
-        # Only trust X-Forwarded-For if request originates from trusted local/proxy interfaces
-        forwarded = request.headers.get("X-Forwarded-For")
-        try:
-            peer = ipaddress.ip_address(client_ip)
-        except ValueError:
-            peer = None
-        peer_is_edge = bool(peer) and (
-            any(peer in net for net in _PROXY_NETWORKS) or any(peer in net for net in _TRUSTED_EDGE)
-        )
-        # Behind Cloudflare, CF-Connecting-IP is written by the edge itself and is
-        # a single value, so it cannot be rotated the way X-Forwarded-For can.
-        if _edge_client_ip(request):
-            return f"cf_{_edge_client_ip(request)}"
-
-        if forwarded and peer_is_edge:
-            # The LEFT side of X-Forwarded-For is client-controlled (an attacker can rotate it to dodge the limit).
-            # Our proxy appends the address it actually saw on the RIGHT, so walk from the right and take the
-            # first hop that is not a private/loopback proxy address.
-            for hop in reversed([h.strip() for h in forwarded.split(",") if h.strip()]):
-                try:
-                    ip = ipaddress.ip_address(hop)
-                except ValueError:
-                    continue
-                if any(ip in net for net in _PROXY_NETWORKS) or any(ip in net for net in _TRUSTED_EDGE):
-                    continue
-                return f"fwd_{ip}"
-
-        return f"ip_{client_ip}"
+        return f"ip_{client.host if client else 'unknown'}"
 
     def _peer_ceiling_applies(self, request: Request) -> bool:
-        """The coarse per-connection ceiling covers shared addresses whose client
-        key can be rotated. Behind Cloudflare the edge supplies CF-Connecting-IP,
-        which cannot be rotated, and one edge address legitimately carries many
-        visitors, so the ceiling stays off there."""
+        """The coarse per-connection ceiling covers a shared address that carries
+        several visitors (a proxy, a NAT). Behind Cloudflare the edge supplies
+        CF-Connecting-IP, which cannot be rotated, and one edge address
+        legitimately carries many visitors, so the ceiling stays off there."""
         return not _edge_client_ip(request)
 
     def _peer_id(self, request: Request) -> str:
