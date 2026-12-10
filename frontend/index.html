@@ -1026,6 +1026,7 @@
           </p>
         </div>
 
+        <p id="workspace-launch-status" role="status" class="text-sm font-medium text-rose-500 empty:hidden"></p>
         <!-- Hero CTAs -->
         <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <button onclick="launchControlPlane()"
@@ -8051,26 +8052,46 @@ forbid (
       </script>
 
       <script>
-        window.__loadMainModule = function (cb) {
-          if (window.__mainModuleLoaded) { if (cb) cb(); return; }
-          window.__mainModuleLoaded = true;
-          var s = document.createElement("script");
-          s.type = "module";
-          s.src = "/static/main.js";
-          if (cb) s.onload = cb;
-          document.body.appendChild(s);
-        };
-        if (!window.launchControlPlane) {
-          window.launchControlPlane = function (tab) {
-            if (window.__loadInlineAppBundles) window.__loadInlineAppBundles();
-            window.__loadMainModule(function () {
-              if (window.landingGateway) window.landingGateway.launchControlPlane(tab);
+        (function () {
+          let mainModuleReady;
+          let mainModuleAttempts = 0;
+          function loadMainModule() {
+            if (mainModuleReady) return mainModuleReady;
+            mainModuleReady = new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.type = "module";
+              const modulePath = location.protocol === "file:" ? "./main.js" : "/static/main.js";
+              const attempt = mainModuleAttempts++;
+              script.src = attempt === 0 ? modulePath : `${modulePath}?attempt=${attempt}`;
+              script.onload = resolve;
+              script.onerror = () => {
+                mainModuleReady = undefined;
+                reject(new Error("Control plane module did not load"));
+              };
+              document.body.appendChild(script);
             });
-          };
-        }
-        window.addEventListener("pointerdown", function () { window.__loadMainModule(); }, { once: true, passive: true });
-        window.addEventListener("keydown", function () { window.__loadMainModule(); }, { once: true, passive: true });
-        setTimeout(function () { window.__loadMainModule(); }, 12000);
+            return mainModuleReady;
+          }
+
+          const preload = () => loadMainModule().catch(() => {});
+          if (!window.launchControlPlane) {
+            const queueLaunch = (tab) => {
+              const status = document.getElementById("workspace-launch-status");
+              status.textContent = "";
+              if (window.__loadInlineAppBundles) window.__loadInlineAppBundles();
+              loadMainModule().then(() => {
+                if (window.launchControlPlane === queueLaunch) throw new Error("Workspace launcher unavailable");
+                window.launchControlPlane(tab);
+              }).catch(() => {
+                status.textContent = "Could not load the workspace. Try opening it again.";
+              });
+            };
+            window.launchControlPlane = queueLaunch;
+          }
+          window.addEventListener("pointerdown", preload, { once: true, passive: true });
+          window.addEventListener("keydown", preload, { once: true, passive: true });
+          setTimeout(preload, 12000);
+        })();
       </script>
 <style>
   html.sr-ready .sr-item{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}

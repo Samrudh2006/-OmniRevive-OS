@@ -30,7 +30,7 @@ const mountComponents = (...args) => {
 };
 
 // Launch Live Control Plane from Landing Showcase (Instant switch to Overview Dashboard)
-function launchControlPlane(targetTab = 'overview') {
+function launchControlPlaneFallback(targetTab = 'overview') {
   const cedarModal = document.getElementById("aws-cedar-modal");
   if (cedarModal) {
     cedarModal.classList.add("hidden");
@@ -66,7 +66,7 @@ function returnToShowcase() {
   if (landing) landing.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-window.launchControlPlane = launchControlPlane;
+if (typeof window.launchControlPlane !== "function") window.launchControlPlane = launchControlPlaneFallback;
 window.returnToShowcase = returnToShowcase;
 
 // ==========================================

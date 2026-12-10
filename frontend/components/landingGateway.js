@@ -257,7 +257,10 @@ if (invoiceValue > 50000) {
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     if (typeof window.switchNavTab === "function") {
-      window.switchNavTab('overview');
+      const target = typeof targetTab === "string" && document.getElementById(`view-${targetTab}`)
+        ? targetTab
+        : "overview";
+      window.switchNavTab(target);
     }
   },
 
