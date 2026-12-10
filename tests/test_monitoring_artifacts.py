@@ -72,3 +72,18 @@ def test_compose_stack_is_self_hosted_only():
     lowered = text.lower()
     for paid in ("datadog", "newrelic", "sentry.io", "grafana-cloud", "api_key"):
         assert paid not in lowered, paid
+
+
+def test_static_assets_carry_a_cache_policy():
+    client = TestClient(app)
+    # The app entry (main.js) is deliberately served no-cache so a deploy is
+    # picked up immediately; the versioned stylesheets are safe to cache.
+    for path in ("/static/styles/main.css?v=3.3", "/static/styles/tailwind.css?v=1"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        cache = response.headers.get("cache-control", "")
+        assert "max-age=" in cache, (path, cache)
+    entry = client.get("/static/main.js")
+    assert entry.status_code == 200
+    assert "no-cache" in entry.headers.get("cache-control", "")
+    # The HTML is left uncached on purpose so a deploy is picked up at once.

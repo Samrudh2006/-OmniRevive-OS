@@ -414,6 +414,16 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(self), payment=(self)"
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
 
+        # Static assets were served without a cache policy, which Lighthouse
+        # flagged: every visit re-downloaded the CSS and JS. Versioned query
+        # strings (?v=) make a day of caching safe; the HTML stays short-lived.
+        if request.url.path.startswith(("/static/", "/assets/", "/docs-assets/")):
+            if "cache-control" not in {key.lower() for key in response.headers.keys()}:
+                if request.url.path.endswith((".css", ".js", ".woff", ".woff2", ".svg")):
+                    response.headers["Cache-Control"] = "public, max-age=86400"
+                else:
+                    response.headers["Cache-Control"] = "public, max-age=604800"
+
         csp_directives = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com",
