@@ -178,10 +178,40 @@ def _filter_router_excluding_prefixes(
     return filtered
 
 
-def _serve_seo_page(filename: str):
+def _public_base_url(request: Request) -> str:
+    """The scheme and host the page is actually being served from.
+
+    Canonical links, og:url, robots.txt and the sitemap ship with
+    CANONICAL_DOMAIN baked in, but the same build answers on the Render host
+    too, and the antideploy domain currently serves an older build. A canonical
+    that names a different host tells crawlers to index somewhere else, so the
+    host is taken from the request. Local and test hosts keep the configured
+    domain so local runs and the metadata tests stay stable.
+    """
+    host = (request.headers.get("host") or "").split(",")[0].strip()
+    if not host or host.startswith(("localhost", "127.0.0.1", "0.0.0.0", "testserver")):
+        return settings.CANONICAL_DOMAIN.rstrip("/")
+    scheme = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+    if scheme not in ("http", "https"):
+        scheme = "https"
+    return f"{scheme}://{host}"
+
+
+def _rewrite_public_host(text: str, request: Request) -> str:
+    """Point the baked-in absolute URLs at the host serving this request."""
+    canonical = settings.CANONICAL_DOMAIN.rstrip("/")
+    base = _public_base_url(request)
+    if base == canonical:
+        return text
+    return text.replace(canonical, base)
+
+
+def _serve_seo_page(filename: str, request: Request):
     page_path = os.path.join(frontend_dir, "pages", filename)
     if os.path.exists(page_path):
-        return FileResponse(page_path, media_type="text/html; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
+        with open(page_path, "r", encoding="utf-8") as handle:
+            body = _rewrite_public_host(handle.read(), request)
+        return HTMLResponse(body, headers={"Cache-Control": "public, max-age=3600"})
     raise HTTPException(status_code=404, detail=f"Page {filename} not found")
 
 
@@ -257,25 +287,32 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         raise HTTPException(status_code=404, detail="AWS logo image not found")
 
     @fastapi_app.get("/robots.txt")
-    async def serve_robots():
+    async def serve_robots(request: Request):
         robots_path = os.path.join(frontend_dir, "robots.txt")
         if os.path.exists(robots_path):
-            return FileResponse(robots_path, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
-        return Response(content="User-agent: *\nAllow: /\nSitemap: https://omnirevive-os.antideploy.com/sitemap.xml\n", media_type="text/plain")
+            with open(robots_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            return Response(content=body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
+        base = _public_base_url(request)
+        return Response(content=f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", media_type="text/plain")
 
     @fastapi_app.get("/sitemap.xml")
-    async def serve_sitemap():
+    async def serve_sitemap(request: Request):
         sitemap_path = os.path.join(frontend_dir, "sitemap.xml")
         if os.path.exists(sitemap_path):
-            return FileResponse(sitemap_path, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
+            with open(sitemap_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            return Response(content=body, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
         raise HTTPException(status_code=404, detail="Sitemap not found")
 
     @fastapi_app.get("/llms.txt")
     @fastapi_app.get("/.well-known/llms.txt")
-    async def serve_llms_txt():
+    async def serve_llms_txt(request: Request):
         llms_path = os.path.join(frontend_dir, "llms.txt")
         if os.path.exists(llms_path):
-            return FileResponse(llms_path, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
+            with open(llms_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            return Response(content=body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
         raise HTTPException(status_code=404, detail="llms.txt not found")
 
     @fastapi_app.get("/llms-full.txt")
@@ -286,8 +323,8 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         raise HTTPException(status_code=404, detail="llms-full.txt not found")
 
     for route_path, filename in SEO_PAGE_ROUTES.items():
-        async def _seo_endpoint(page_file: str = filename):
-            return _serve_seo_page(page_file)
+        async def _seo_endpoint(request: Request, page_file: str = filename):
+            return _serve_seo_page(page_file, request)
 
         slug = route_path.lstrip("/").replace("-", "_")
         _seo_endpoint.__name__ = f"serve_{slug}"
@@ -304,12 +341,12 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
     @fastapi_app.get("/", response_class=HTMLResponse)
-    async def serve_dashboard():
+    async def serve_dashboard(request: Request):
         """Serves the OmniRevive-OS Universal Control Plane Dashboard."""
         frontend_path = os.path.join(frontend_dir, "index.html")
         if os.path.exists(frontend_path):
             with open(frontend_path, "r", encoding="utf-8") as f:
-                return f.read()
+                return _rewrite_public_host(f.read(), request)
         return "<h1>OmniRevive-OS Universal Control Plane Running</h1>"
 
 
