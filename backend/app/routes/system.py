@@ -1053,9 +1053,27 @@ async def verify_formal_safety_invariant(req: Dict[str, Any]):
 
 @router.get("/api/v1/research/ebpf-telemetry/{bank_rail}", tags=["Kernel-Bypass Telemetry"], summary="Zero-Copy eBPF Socket Layer RTT & Pre-504 Detection")
 async def get_ebpf_socket_telemetry(bank_rail: str):
-    """Retrieves sub-10μs kernel-bypass TCP socket telemetry and hazard predictions."""
+    """Sample socket-layer telemetry for a known rail.
+
+    No eBPF collector is attached in this deployment, so the payload says so
+    rather than presenting the sample table as a live kernel reading. An unknown
+    rail is a 404 instead of an invented default row.
+    """
     from backend.app.research.ebpf_xdp_telemetry import ebpf_xdp_engine
     res = ebpf_xdp_engine.inspect_socket_layer_telemetry(bank_rail)
+    if res is None:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "success": False,
+                "error": {
+                    "code": "UNKNOWN_RAIL",
+                    "message": f"No telemetry sample for rail '{bank_rail}'. Known rails: {', '.join(ebpf_xdp_engine.known_rails())}.",
+                    "known_rails": ebpf_xdp_engine.known_rails(),
+                },
+                "timestamp": time.time(),
+            },
+        )
     return {"success": True, "data": res, "timestamp": time.time()}
 
 # ---------------------------------------------------------------------------

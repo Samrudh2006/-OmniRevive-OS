@@ -83,9 +83,14 @@ def test_formal_mathematical_invariant_verifier():
     assert res_merkle["proof_status"] == "QED_PROVED_FORMALLY"
 
 def test_ebpf_xdp_kernel_telemetry():
-    """Verify sub-10us eBPF socket layer telemetry and pre-504 outage detection."""
+    """Verify the socket-layer sample table and its pre-504 outage detection.
+
+    The payload says it is a sample: no eBPF collector is attached, so it must
+    not present these rows as live kernel readings.
+    """
     res_hdfc = ebpf_xdp_engine.inspect_socket_layer_telemetry("HDFC")
-    assert res_hdfc["status"] == "TELEMETRY_SAMPLE_VALID"
+    assert res_hdfc["status"] == "SAMPLE_ONLY_NOT_LIVE"
+    assert res_hdfc["ebpf_collector_attached"] is False
     assert res_hdfc["syn_ack_rtt_microseconds"] < 15.0
     assert res_hdfc["pre_504_outage_predicted"] is False
 

@@ -9,6 +9,8 @@ from backend.app.telemetry_npci import npci_telemetry
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 from backend.app.streaming.wasm_pos_kernel import wasm_pos_kernel
+from backend.app.audit_store import audit_store
+from backend.app.b2b.invoice_store import invoice_store
 
 router = APIRouter()
 
@@ -81,12 +83,20 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
     
     bank_state = target_bank.switch_state if target_bank else "HEALTHY"
     latency = target_bank.avg_latency_ms if target_bank else 145.0
+
+    # Everything below comes from a store that exists. The endpoint used to
+    # invent an invoice id ("INV-ENT-2026-998"), an invoice value of 85000 and a
+    # ledger height of 1084, none of which matched the records it serves.
+    invoice = invoice_store.get_invoice(invoice_id) if invoice_id else None
+    try:
+        ledger_height = audit_store.verify_chain_integrity().get("total_events")
+    except Exception:
+        ledger_height = None
     
     # Compute 7-D Context Vector
     context7_data = {
         "version": "context7_v2.4",
-        "composite_recovery_score": 88.4 if bank_state == "HEALTHY" else 74.2,
-        "active_invoice_id": invoice_id or "INV-ENT-2026-998",
+        "active_invoice_id": invoice.invoice_id if invoice else None,
         "dimensions": {
             "D1_switch_telemetry": {
                 "dimension": "Switch & Gateway Health",
@@ -108,9 +118,9 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
             },
             "D3_enterprise_sla": {
                 "dimension": "Merchant & Enterprise SLA",
-                "customer_tier": "Enterprise Tier 1 (A+)",
+                "customer_tier": "Enterprise Tier 1 (A+)" if invoice else None,
                 "churn_sensitivity_index": 0.78,
-                "invoice_value_inr": 85000.0,
+                "invoice_value_inr": invoice.amount if invoice else None,
                 "sla_breach_deadline_mins": 180.0,
                 "score": 92.0
             },
@@ -139,7 +149,7 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
                 "block_continuity": "VERIFIED_CONTINUOUS",
                 "tamper_detected": False,
                 "root_hash_algorithm": "SHA-256",
-                "ledger_chain_height": 1084,
+                "ledger_chain_height": ledger_height,
                 "score": 100.0
             },
             "D7_multilingual_sentiment": {
@@ -162,6 +172,9 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
             {"dimension": "Multilingual Dialect", "score": 97.0}
         ]
     }
+    scores = [d["score"] for d in context7_data["dimensions"].values() if d.get("score") is not None]
+    context7_data["composite_recovery_score"] = round(sum(scores) / len(scores), 1) if scores else None
+
     return {
         "success": True,
         "data": context7_data,
