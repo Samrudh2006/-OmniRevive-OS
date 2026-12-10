@@ -428,11 +428,6 @@ export async function runBenchmarkAction() {
     const data = await safeApiCall("/api/v1/benchmark/run", "POST");
     const s = data.summary;
 
-    const netRecSub = document.getElementById("kpi-net-recovery-sub");
-    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
-    const humanEscKpi = document.getElementById("kpi-human-escalations");
-    if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
-
     document.querySelectorAll("#bm-total-tx").forEach((el) => (el.innerText = s.total_transactions));
     document.querySelectorAll("#bm-at-risk-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.at_risk_gmv).toLocaleString()}`));
     document.querySelectorAll("#bm-recovered-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.recovered_gmv).toLocaleString()}`));

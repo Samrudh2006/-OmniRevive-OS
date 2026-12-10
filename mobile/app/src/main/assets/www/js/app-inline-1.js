@@ -1470,11 +1470,6 @@ async function runBenchmarkAction() {
     const s = data.summary;
 
     // Update benchmark cohort cards only (separate from confirmed payment KPIs)
-    const netRecSub = document.getElementById("kpi-net-recovery-sub");
-    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
-    const humanEscKpi = document.getElementById("kpi-human-escalations");
-    if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
-
     document.querySelectorAll("#bm-total-tx").forEach(el => el.innerText = s.total_transactions);
     document.querySelectorAll("#bm-at-risk-gmv").forEach(el => el.innerText = `₹${Math.round(s.at_risk_gmv).toLocaleString()}`);
     document.querySelectorAll("#bm-recovered-gmv").forEach(el => el.innerText = `₹${Math.round(s.recovered_gmv).toLocaleString()}`);
@@ -2966,16 +2961,20 @@ async function refreshDashboardSummary() {
     const verLabel = document.getElementById("sidebar-version-label");
 
     if (netEl) netEl.textContent = k.net_confirmed_recovery_rate_pct !== null && k.net_confirmed_recovery_rate_pct !== undefined ? `${Number(k.net_confirmed_recovery_rate_pct).toFixed(2)}%` : "n/a";
-    if (netSub && data.simulated_benchmark_reference) {
-      netSub.textContent = `Confirmed runtime • Sim ref: ${data.simulated_benchmark_reference.recovery_rate_pct}% Tx`;
+    if (netSub) {
+      const initiated = k.recovery_initiated_count;
+      const confirmed = k.payment_confirmed_count;
+      netSub.textContent = Number.isInteger(initiated) && Number.isInteger(confirmed)
+        ? `${confirmed} confirmed / ${initiated} initiated`
+        : "Runtime counters unavailable";
     }
     if (recEl) recEl.textContent = `₹${Number(k.payment_confirmed_recovered_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     if (initSub) initSub.textContent = `Initiated: ₹${Number(k.recovery_initiated_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • Captured only`;
     if (riskEl) riskEl.textContent = k.at_risk_gmv || "₹0.00";
     if (setSub) setSub.textContent = `Settled GMV: ₹${Number(k.settlement_confirmed_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-    if (idemEl) idemEl.textContent = k.idempotency_violations === null || k.idempotency_violations === undefined ? "n/a" : String(k.idempotency_violations);
-    if (idemSub) idemSub.textContent = `${k.idempotency_collisions_blocked || 0} duplicates blocked (CAS)`;
+    if (idemEl) idemEl.textContent = Number.isInteger(k.idempotency_collisions_blocked) ? String(k.idempotency_collisions_blocked) : "n/a";
+    if (idemSub) idemSub.textContent = "Recorded by the CAS lock";
 
     if (traiEl) traiEl.textContent = k.trai_compliance_pct !== null && k.trai_compliance_pct !== undefined ? `${Number(k.trai_compliance_pct).toFixed(1)}%` : "n/a";
     if (traiSub) traiSub.textContent = k.trai_compliance_pct !== null ? `${k.trai_quiet_hours_blocked || 0} deferred in quiet hours` : "Unavailable (0 outbound attempts)";
@@ -2986,6 +2985,14 @@ async function refreshDashboardSummary() {
     if (statusText) statusText.textContent = data.system_status || "Status unavailable";
     if (verLabel) verLabel.textContent = `v${data.version || "1.2.0"} • ${data.cedar_runtime?.evaluator_backend || "cedar"}`;
   } catch (err) {
+    for (const id of ["kpi-net-recovery", "kpi-recovered-gmv", "kpi-at-risk-gmv", "kpi-idempotency", "kpi-trai", "kpi-mean-latency"]) {
+      const metric = document.getElementById(id);
+      if (metric) metric.textContent = "n/a";
+    }
+    for (const id of ["kpi-net-recovery-sub", "kpi-initiated-sub", "kpi-settled-sub", "kpi-idempotency-sub", "kpi-trai-sub", "kpi-latency-sub"]) {
+      const detail = document.getElementById(id);
+      if (detail) detail.textContent = "Runtime counters unavailable";
+    }
     const statusText = document.getElementById("sidebar-system-status");
     if (statusText) statusText.textContent = "Telemetry probe unavailable";
   }

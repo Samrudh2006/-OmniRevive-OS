@@ -177,6 +177,8 @@ async def get_dashboard_summary(request: Request):
             "kpis": {
                 "net_recovery_rate": f"{confirmed_rate:.2f}%" if confirmed_rate is not None else "unavailable (0 confirmed)",
                 "net_confirmed_recovery_rate_pct": confirmed_rate,
+                "recovery_initiated_count": telemetry["recovery_initiated_count"],
+                "payment_confirmed_count": telemetry["payment_confirmed_count"],
                 "recovery_initiated_gmv": f"₹{telemetry['recovery_initiated_gmv_inr']:,.2f}",
                 "recovery_initiated_gmv_inr": telemetry["recovery_initiated_gmv_inr"],
                 "payment_confirmed_recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
