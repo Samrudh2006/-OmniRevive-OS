@@ -4283,17 +4283,17 @@ forbid (
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <div class="p-3.5 rounded-lg bg-[#050c1b] border border-[#142442]">
                   <div class="text-xs text-slate-400 font-medium">Active PTP Locks</div>
-                  <div class="text-xl font-bold text-emerald-400 mono mt-1" id="ptp-active-count">1 Active</div>
+                  <div class="text-xl font-bold text-emerald-400 mono mt-1" id="ptp-active-count">n/a</div>
                   <div class="text-[10px] text-slate-400 mt-0.5">Reminders Suppressed</div>
                 </div>
                 <div class="p-3.5 rounded-lg bg-[#050c1b] border border-[#142442]">
                   <div class="text-xs text-slate-400 font-medium">Committed Recovery GMV</div>
-                  <div class="text-xl font-bold text-indigo-400 mono mt-1" id="ptp-gmv-count">₹85,000</div>
+                  <div class="text-xl font-bold text-indigo-400 mono mt-1" id="ptp-gmv-count">n/a</div>
                   <div class="text-[10px] text-slate-400 mt-0.5">Enterprise Invoices Locked</div>
                 </div>
                 <div class="p-3.5 rounded-lg bg-[#050c1b] border border-[#142442]">
                   <div class="text-xs text-slate-400 font-medium">Auto-Debit Target Window</div>
-                  <div class="text-xl font-bold text-white mono mt-1">Friday 11:00 AM IST</div>
+                  <div class="text-xl font-bold text-white mono mt-1" id="ptp-window">n/a</div>
                   <div class="text-[10px] text-slate-400 mt-0.5">Direct Clearing Mandate</div>
                 </div>
               </div>
@@ -4630,7 +4630,7 @@ forbid (
               <div class="flex items-center gap-2">
                 <button onclick="generateAndLoadSampleCsv()"
                   class="h-8 px-3 rounded-lg bg-[#08284d] hover:bg-[#0c3a6e] text-sky-300 text-xs font-semibold mono transition flex items-center gap-1.5">
-                  <span> Load Sample 25-Case CSV</span>
+                  <span> Load Sample Batch CSV</span>
                 </button>
                 <button onclick="exportBatchResolutionCsv()"
                   class="h-8 px-3 rounded-lg bg-[#0b2518] hover:bg-[#0e3522] text-[#10b981] border border-[#166534] text-xs font-bold mono transition flex items-center gap-1.5">
@@ -4664,32 +4664,32 @@ forbid (
             <div id="bulk-summary-metrics" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">Batch Size</div>
-                <div class="text-2xl font-bold text-white mono mt-1" id="bulk-kpi-total">25</div>
+                <div class="text-2xl font-bold text-white mono mt-1" id="bulk-kpi-total">n/a</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Transactions Ingested</div>
               </div>
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">At-Risk GMV</div>
-                <div class="text-2xl font-bold text-amber-400 mono mt-1" id="bulk-kpi-at-risk">₹1,84,500</div>
+                <div class="text-2xl font-bold text-amber-400 mono mt-1" id="bulk-kpi-at-risk">n/a</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Total Batch Value</div>
               </div>
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">Recoverable GMV</div>
-                <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="bulk-kpi-recovered">₹1,42,800</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">77.4% Expected Yield</div>
+                <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="bulk-kpi-recovered">n/a</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Modeled yield</div>
               </div>
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">Delayed Retries</div>
-                <div class="text-2xl font-bold text-sky-400 mono mt-1" id="bulk-kpi-delayed">16</div>
+                <div class="text-2xl font-bold text-sky-400 mono mt-1" id="bulk-kpi-delayed">n/a</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Poisson/Weibull Window</div>
               </div>
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">Direct Links / 2FA</div>
-                <div class="text-2xl font-bold text-purple-400 mono mt-1" id="bulk-kpi-links">7</div>
+                <div class="text-2xl font-bold text-purple-400 mono mt-1" id="bulk-kpi-links">n/a</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">WhatsApp / UPI Intent</div>
               </div>
               <div class="custom-card p-3.5">
                 <div class="text-xs text-slate-400 font-medium">Processing Time</div>
-                <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="bulk-kpi-latency">4.2ms</div>
+                <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="bulk-kpi-latency">n/a</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Sub-ms Vector Engine</div>
               </div>
             </div>
@@ -4700,7 +4700,7 @@ forbid (
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                   <span> Batch Payment Diagnostics & Action Plan</span>
                 </h3>
-                <span class="text-xs mono text-slate-400" id="bulk-table-count">Showing 4 diagnosed transactions</span>
+                <span class="text-xs mono text-slate-400" id="bulk-table-count">No batch uploaded yet</span>
               </div>
 
               <div class="overflow-x-auto">
@@ -4719,58 +4719,7 @@ forbid (
                     </tr>
                   </thead>
                   <tbody id="bulk-table-body" class="divide-y divide-[#142442]">
-                    <tr class="hover:bg-[#081224] transition-colors">
-                      <td class="p-2.5 text-white font-medium">pay_9A12BC34DE</td>
-                      <td class="p-2.5 text-emerald-400 font-bold">₹2,499</td>
-                      <td class="p-2.5 text-slate-300">HDFC</td>
-                      <td class="p-2.5 text-sky-400">GATEWAY_TIMEOUT</td>
-                      <td class="p-2.5 text-slate-200">SciPy Weibull Hazard (k=1.42)</td>
-                      <td class="p-2.5 text-slate-300">Reschedule to Hazard Peak</td>
-                      <td class="p-2.5 text-purple-300">+45m (91.4% prob)</td>
-                      <td class="p-2.5 text-slate-300">0.94</td>
-                      <td class="p-2.5"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">ALLOWED</span>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-[#081224] transition-colors">
-                      <td class="p-2.5 text-white font-medium">pay_8B34CD56EF</td>
-                      <td class="p-2.5 text-emerald-400 font-bold">₹18,500</td>
-                      <td class="p-2.5 text-slate-300">ICICI</td>
-                      <td class="p-2.5 text-sky-400">SOFT_DECLINE</td>
-                      <td class="p-2.5 text-slate-200">1-Click WhatsApp Dynamic UPI</td>
-                      <td class="p-2.5 text-slate-300">Dispatch Instant UPI QR</td>
-                      <td class="p-2.5 text-purple-300">Immediate (+0m)</td>
-                      <td class="p-2.5 text-slate-300">0.96</td>
-                      <td class="p-2.5"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">ALLOWED</span>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-[#081224] transition-colors">
-                      <td class="p-2.5 text-white font-medium">pay_7C56DE78GH</td>
-                      <td class="p-2.5 text-emerald-400 font-bold">₹54,000</td>
-                      <td class="p-2.5 text-slate-300">SBI</td>
-                      <td class="p-2.5 text-sky-400">B2B_INVOICE_DISPUTE</td>
-                      <td class="p-2.5 text-slate-200">Deep-Loop Voice Agent (Telugu/Hindi)</td>
-                      <td class="p-2.5 text-slate-300">Autonomous Voice Turn &amp; PTP Lock</td>
-                      <td class="p-2.5 text-purple-300">PTP +48h</td>
-                      <td class="p-2.5 text-slate-300">0.89</td>
-                      <td class="p-2.5"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">ALLOWED</span>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-[#081224] transition-colors">
-                      <td class="p-2.5 text-white font-medium">pay_6D78EF90IJ</td>
-                      <td class="p-2.5 text-emerald-400 font-bold">₹3,200</td>
-                      <td class="p-2.5 text-slate-300">Axis</td>
-                      <td class="p-2.5 text-sky-400">CRYPTOGRAM_EXPIRED</td>
-                      <td class="p-2.5 text-slate-200">Token Reprovisioning (Visa VTS)</td>
-                      <td class="p-2.5 text-slate-300">Zero-Friction Re-Tokenize</td>
-                      <td class="p-2.5 text-purple-300">Immediate (+0m)</td>
-                      <td class="p-2.5 text-slate-300">0.97</td>
-                      <td class="p-2.5"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">ALLOWED</span>
-                      </td>
-                    </tr>
+                    <tr><td colspan="9" class="p-4 text-center text-slate-400">No batch uploaded yet. Upload a CSV or use the sample file to see diagnosed rows.</td></tr>
                   </tbody>
                 </table>
               </div>

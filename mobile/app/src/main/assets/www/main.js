@@ -215,7 +215,7 @@ export function switchNavTab(tabName) {
   if (tabName === "audit_ledger" || tabName === "overview") refreshAuditLedger();
   if (tabName === "overview" || tabName === "npci_switch") refreshFullNPCISwitchView();
   if (tabName === "analytics") renderWeibullCurve();
-  if (tabName === "bulk_recovery" && !window.latestBatchData) generateAndLoadSampleCsv();
+
   if (tabName === "card_tokens") inspectCardTokenAction();
   if (tabName === "financial_yield") updateLiveRoiCalculator();
   if (tabName === "benchmark" || tabName === "overview") loadLatestBenchmark();

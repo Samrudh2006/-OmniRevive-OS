@@ -195,8 +195,8 @@ export function renderBatchResults(data) {
   if (recEl) recEl.innerText = `₹${Number(expectedRecoveryGmv).toLocaleString('en-IN')}`;
   if (delEl) delEl.innerText = delayedCount;
   if (linksEl) linksEl.innerText = linksCount;
-  if (latEl) latEl.innerText = `${(data.processing_time_ms || 2.4).toFixed(1)}ms`;
-  if (countEl) countEl.innerText = `Showing ${items.length} diagnosed transactions (SAFE_DEMO_MODE simulation)`;
+  if (latEl) latEl.innerText = Number.isFinite(data.processing_time_ms) ? `${data.processing_time_ms.toFixed(1)}ms` : "n/a";
+  if (countEl) countEl.innerText = items.length ? `Showing ${items.length} diagnosed transactions` : "No batch uploaded yet";
 
   const tbody = document.getElementById("bulk-table-body");
   if (tbody && items.length > 0) {

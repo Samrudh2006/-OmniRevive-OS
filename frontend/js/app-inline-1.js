@@ -667,7 +667,7 @@ function switchNavTab(tabName) {
     setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 30);
   }
   if (tabName === 'analytics') renderWeibullCurve();
-  if (tabName === 'bulk_recovery' && !window.latestBatchData) generateAndLoadSampleCsv();
+
   if (tabName === 'card_tokens') inspectCardTokenAction();
   if (tabName === 'financial_yield') updateLiveRoiCalculator();
   if (tabName === 'benchmark' || tabName === 'overview') loadLatestBenchmark();
@@ -1391,7 +1391,7 @@ async function triggerVoiceTurnAction() {
         banner.innerHTML = `
               <div class="flex items-center justify-between text-xs font-semibold">
                 <div class="flex items-center gap-2 text-rose-400 font-bold">
-                  
+
                   <span>LEGAL DISPUTE FLAGGED: Escalated to Senior Accounts Director & Human CFO</span>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/60 text-rose-300 border border-rose-800 mono">CFO_ESCALATED</span>
@@ -1401,7 +1401,7 @@ async function triggerVoiceTurnAction() {
         banner.innerHTML = `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-semibold">
                 <div class="flex items-center gap-2 text-sky-400">
-                  
+
                   <span class="text-white font-bold">Commitment Registered:</span>
                   <span class="text-sky-300">PTP Lock active until Friday 11:00 AM IST (Reminders Suppressed)</span>
                 </div>
@@ -2753,7 +2753,7 @@ function renderTourOverlay(targetEl, step, index) {
     overlay.innerHTML = `
           <!-- Dark Dimming Backdrop with Cutout Spotlight -->
           <div id="tour-spotlight-box" class="absolute rounded-2xl pointer-events-none transition-all duration-300 border-2 border-sky-400 shadow-[0_0_0_9999px_rgba(3,7,18,0.85),0_0_35px_rgba(43,181,230,0.7)] animate-pulse"></div>
-          
+
           <!-- Glassmorphic Guided Popover Card -->
           <div id="tour-popover-card" class="absolute pointer-events-auto w-auto max-w-[92vw] sm:max-w-md rounded-2xl bg-white/95 dark:bg-[#0c182c]/95 backdrop-blur-xl border-2 border-sky-500/70 shadow-2xl p-4 sm:p-5 space-y-3.5 text-slate-900 dark:text-slate-100 transition-all duration-300 z-10">
             <!-- Header -->

@@ -190,18 +190,19 @@ export async function triggerVoiceTurnAction() {
 }
 
 export async function loadPTPRecords() {
+  const activeEl = document.getElementById("ptp-active-count");
+  const gmvEl = document.getElementById("ptp-gmv-count");
+  const windowEl = document.getElementById("ptp-window");
+  const container = document.getElementById("ptp-table-rows");
   try {
     const data = await safeApiCall("/api/v1/ptp/active");
     const records = data.ptp_records || [];
-    const container = document.getElementById("ptp-table-rows");
+    if (activeEl) activeEl.textContent = `${data.total_active_locks ?? records.length} Active`;
+    if (gmvEl) gmvEl.textContent = formatINR(records.reduce((sum, r) => sum + (r.amount || 0), 0));
+    if (windowEl) windowEl.textContent = records[0]?.promised_window_label || "No window scheduled";
     if (!container) return;
-
-    if (records.length === 0) {
-      container.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No active Promise-to-Pay locks.</td></tr>`;
-      return;
-    }
-
-    container.innerHTML = records.map(r => `
+    container.innerHTML = records.length
+      ? records.map(r => `
       <tr class="border-b border-slate-200 dark:border-[#1e293b] hover:bg-slate-50 dark:hover:bg-[#0c182c]/40 transition text-xs">
         <td class="p-3 font-mono text-sky-400 font-semibold">${escapeHtml(r.invoice_id)}</td>
         <td class="p-3 text-slate-300">${escapeHtml(r.customer_contact)}</td>
@@ -210,9 +211,10 @@ export async function loadPTPRecords() {
         <td class="p-3">
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-800 mono">${escapeHtml(r.status)}</span>
         </td>
-      </tr>
-    `).join("");
+      </tr>`).join("")
+      : `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No active Promise-to-Pay locks.</td></tr>`;
   } catch (err) {
-    console.error("Could not load PTP records", err);
+    for (const el of [activeEl, gmvEl, windowEl]) if (el) el.textContent = "n/a";
+    if (container) container.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-rose-400 text-xs">${escapeHtml(err.message)}</td></tr>`;
   }
 }
