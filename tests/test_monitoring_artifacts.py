@@ -60,7 +60,7 @@ def test_uptime_kuma_monitors_point_at_the_live_host_and_one_is_inverted():
     monitors = json.loads(MONITORS.read_text())["monitors"]
     assert monitors
     for monitor in monitors:
-        assert monitor["url"].startswith("https://omnirevive-os.antideploy.com"), monitor["url"]
+        assert monitor["url"].startswith("https://razorrevive-os.onrender.com"), monitor["url"]
     cfo = next(m for m in monitors if "cfo/queue" in m["url"])
     assert cfo["accepted_statuscodes"] == ["401"]
 

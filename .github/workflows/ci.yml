@@ -98,4 +98,4 @@ jobs:
       - name: Probe Cloudflare Edge Mirror
         continue-on-error: true
         run: |
-          python deployment/verify_deployment.py --base-url https://omnirevive-os.antideploy.com
+          python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com

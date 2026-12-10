@@ -53,5 +53,5 @@ Disallow: /api/v1/copilot/execute
 Disallow: /docs
 
 # Sitemap location & AI LLM Discovery
-Sitemap: https://omnirevive-os.antideploy.com/sitemap.xml
-# llms-txt: https://omnirevive-os.antideploy.com/llms.txt
+Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
+# llms-txt: https://razorrevive-os.onrender.com/llms.txt

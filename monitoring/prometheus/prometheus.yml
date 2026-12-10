@@ -14,10 +14,10 @@ alerting:
 scrape_configs:
   # The app exposes Prometheus text format at /metrics (backend/app/routes/system.py).
   # Point APP_METRICS_TARGET at the deployed host, for example
-  #   APP_METRICS_TARGET=omnirevive-os.antideploy.com
+  #   APP_METRICS_TARGET=razorrevive-os.onrender.com
   - job_name: omnirevive-os
     scheme: https
     metrics_path: /metrics
     static_configs:
       - targets:
-          - ${APP_METRICS_TARGET:-omnirevive-os.antideploy.com}
+          - ${APP_METRICS_TARGET:-razorrevive-os.onrender.com}

@@ -7,7 +7,7 @@ no hosted service.
     k6 run -e BASE_URL=http://127.0.0.1:8773 monitoring/k6/load-test.js
 
     # the live site
-    k6 run -e BASE_URL=https://omnirevive-os.antideploy.com monitoring/k6/load-test.js
+    k6 run -e BASE_URL=https://razorrevive-os.onrender.com monitoring/k6/load-test.js
 
 The scenario exercises the five requests a visitor and the console actually
 make: the landing page, `/health`, `/api/v1/dashboard/summary`, `/metrics`, and

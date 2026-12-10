@@ -403,7 +403,7 @@ python cli.py chat
 - **Project Name:** OmniRevive-OS
 - **Track:** Track 03 — AI Revenue Recovery
 - **Author:** Samrudh Dwivedula ([@Samrudh2006](https://github.com/Samrudh2006))
-- **Deployment (Antideploy):** [https://omnirevive-os-2.antideploy.app](https://omnirevive-os-2.antideploy.app) - the free tier allows one deploy, so this copy stays on the commit it was published from (f7c006a) until a paid plan is started; it pauses on 13 December 2026.
+- **Deployment (Render):** [https://razorrevive-os.onrender.com](https://razorrevive-os.onrender.com) - free plan, auto-deploys every push to `main`; this is the public URL. An older Antideploy copy stays frozen at commit f7c006a and is no longer linked from this repo's pages, docs or monitoring configs.
 - **Mirror (Render):** [https://razorrevive-os.onrender.com](https://razorrevive-os.onrender.com) - auto-deploys every push to main, so this copy always carries the newest commit.
 - **Official GitHub Repository:** [https://github.com/Samrudh2006/-OmniRevive-OS](https://github.com/Samrudh2006/-OmniRevive-OS)
 - **Live Video Walkthrough:** [YouTube Video Link](https://youtu.be/IBo7D1vHhd8)

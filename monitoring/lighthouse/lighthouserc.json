@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["https://omnirevive-os.antideploy.com/"],
+      "url": ["https://razorrevive-os.onrender.com/"],
       "numberOfRuns": 3,
       "settings": {
         "preset": "desktop",

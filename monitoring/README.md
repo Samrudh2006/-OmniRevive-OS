@@ -17,7 +17,7 @@ monitoring/
 ```bash
 cd monitoring
 export GRAFANA_ADMIN_PASSWORD='choose-one'
-export APP_METRICS_TARGET='omnirevive-os.antideploy.com'   # host only, no scheme
+export APP_METRICS_TARGET='razorrevive-os.onrender.com'   # host only, no scheme
 docker compose up -d
 ```
 
@@ -89,7 +89,7 @@ npx @lhci/cli@0.14.x autorun --config=monitoring/lighthouse/lighthouserc.json
 ```
 
 `lighthouse/baseline-2026-12-10.json` is the full report from the first run
-against https://omnirevive-os.antideploy.com/ on 10 Dec 2026, kept so the next
+against https://razorrevive-os.onrender.com/ on 10 Dec 2026, kept so the next
 run has something to be compared against. The numbers from that run:
 
 | Run (10 Dec 2026, mobile) | Performance | Accessibility | Best practices | SEO | LCP | CLS | TTFB |

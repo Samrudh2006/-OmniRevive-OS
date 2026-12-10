@@ -42,7 +42,7 @@ def test_sitemap_xml_and_route_parity():
     assert "<urlset" in res.text
     
     for route in INDEXABLE_ROUTES:
-        expected_loc = f"https://omnirevive-os.antideploy.com{route if route != '/' else '/'}"
+        expected_loc = f"https://razorrevive-os.onrender.com{route if route != '/' else '/'}"
         assert expected_loc in res.text, f"Missing route in sitemap.xml: {expected_loc}"
 
 
@@ -58,8 +58,8 @@ def test_robots_txt_ai_crawlers_and_policies():
     assert "User-agent: ClaudeBot" in text
     assert "User-agent: PerplexityBot" in text
     assert "User-agent: OAI-SearchBot" in text
-    assert "Sitemap: https://omnirevive-os.antideploy.com/sitemap.xml" in text
-    assert "llms-txt: https://omnirevive-os.antideploy.com/llms.txt" in text
+    assert "Sitemap: https://razorrevive-os.onrender.com/sitemap.xml" in text
+    assert "llms-txt: https://razorrevive-os.onrender.com/llms.txt" in text
 
 
 def test_llms_txt_and_full_specification_endpoints():

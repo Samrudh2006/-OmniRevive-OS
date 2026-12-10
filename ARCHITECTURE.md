@@ -74,7 +74,7 @@ OmniRevive-OS is structured as a **Dual-Speed Autonomous Revenue Recovery Contro
 | **Voice AI Studio** | Trilingual Web Audio Engine, WebSocket FSM | Real-time negotiation in Telugu (`te-IN`), Hindi (`hi-IN`), English (`en-IN`) |
 | **Audit Ledger** | SHA-256 Sequential Hash Chaining (Merkle Tree) | Tamper-evident, non-repudiation regulatory audit logging (15,000+ blocks) |
 | **Mobile Client** | Standalone Flutter 3.x Suite & Android WebView APK | Cross-platform offline-ready mobile operations |
-| **Deployment** | Docker, Procfile, Render, Antideploy Cloud | Multi-cloud containerized continuous delivery (`omnirevive-os.antideploy.com`) |
+| **Deployment** | Docker, Procfile, Render, Antideploy Cloud | Multi-cloud containerized continuous delivery (`razorrevive-os.onrender.com`) |
 
 ---
 

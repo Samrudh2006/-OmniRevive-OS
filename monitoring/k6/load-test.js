@@ -1,6 +1,6 @@
 // Load test for OmniRevive OS. Open source (k6 is AGPL-3.0), runs locally or in CI.
 //
-//   k6 run -e BASE_URL=https://omnirevive-os.antideploy.com monitoring/k6/load-test.js
+//   k6 run -e BASE_URL=https://razorrevive-os.onrender.com monitoring/k6/load-test.js
 //
 // The scenario reads the endpoints a visitor and the console actually call, and
 // the thresholds fail the run when the app misses them.

@@ -367,8 +367,8 @@ async def calculate_merchant_roi(
 @router.get("/robots.txt", response_class=Response, tags=["System & Telemetry"], summary="Robots.txt Crawler Directives")
 async def get_robots_txt(request: Request):
     """Returns robots.txt directives for search engine crawlers."""
-    host = request.headers.get("host", "omnirevive-os.antideploy.com")
-    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://omnirevive-os.antideploy.com"
+    host = request.headers.get("host", "razorrevive-os.onrender.com")
+    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://razorrevive-os.onrender.com"
     content = f"""User-agent: *
 Allow: /
 Disallow: /api/v1/internal/
@@ -382,8 +382,8 @@ Sitemap: {base_url}/sitemap.xml
 @router.get("/sitemap.xml", response_class=Response, tags=["System & Telemetry"], summary="Sitemap XML for SEO Indexing")
 async def get_sitemap_xml(request: Request):
     """Returns sitemap.xml declaring canonical HTTPS URLs for search engine indexing."""
-    host = request.headers.get("host", "omnirevive-os.antideploy.com")
-    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://omnirevive-os.antideploy.com"
+    host = request.headers.get("host", "razorrevive-os.onrender.com")
+    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://razorrevive-os.onrender.com"
     content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

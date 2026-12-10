@@ -166,7 +166,7 @@ def _post_chat(provider: Provider, key: str, model: str, system: str, prompt: st
         params = None
         headers["Authorization"] = f"Bearer {key}"
         if provider.name.startswith("openrouter"):
-            headers["HTTP-Referer"] = "https://omnirevive-os.antideploy.com"
+            headers["HTTP-Referer"] = "https://razorrevive-os.onrender.com"
             headers["X-Title"] = "OmniRevive OS"
         body = {
             "model": model,

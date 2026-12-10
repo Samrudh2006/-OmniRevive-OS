@@ -4,7 +4,7 @@
     {
       "name": "OmniRevive landing page",
       "type": "http",
-      "url": "https://omnirevive-os.antideploy.com/",
+      "url": "https://razorrevive-os.onrender.com/",
       "method": "GET",
       "accepted_statuscodes": [
         "200-299"
@@ -16,7 +16,7 @@
     {
       "name": "Health",
       "type": "http",
-      "url": "https://omnirevive-os.antideploy.com/health",
+      "url": "https://razorrevive-os.onrender.com/health",
       "method": "GET",
       "accepted_statuscodes": [
         "200-299"
@@ -28,7 +28,7 @@
     {
       "name": "Prometheus metrics",
       "type": "http",
-      "url": "https://omnirevive-os.antideploy.com/metrics",
+      "url": "https://razorrevive-os.onrender.com/metrics",
       "method": "GET",
       "accepted_statuscodes": [
         "200-299"
@@ -40,7 +40,7 @@
     {
       "name": "Dashboard summary",
       "type": "http",
-      "url": "https://omnirevive-os.antideploy.com/api/v1/dashboard/summary",
+      "url": "https://razorrevive-os.onrender.com/api/v1/dashboard/summary",
       "method": "GET",
       "accepted_statuscodes": [
         "200-299"
@@ -52,7 +52,7 @@
     {
       "name": "CFO queue refuses anonymous callers",
       "type": "http",
-      "url": "https://omnirevive-os.antideploy.com/api/v1/cfo/queue",
+      "url": "https://razorrevive-os.onrender.com/api/v1/cfo/queue",
       "method": "GET",
       "accepted_statuscodes": [
         "401"
