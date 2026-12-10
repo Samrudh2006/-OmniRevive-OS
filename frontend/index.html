@@ -862,6 +862,8 @@
   </style>
 
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#0c55ea] selection:text-white">
+  <a href="#main-content" id="skip-to-content"
+    class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-[#0c55ea] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white">Skip to main content</a>
 
   <!-- =========================================================================
        2026 CINEMATIC LANDING GATEWAY & PRODUCT SHOWCASE (RiskSentinel-X Inspired)
@@ -1005,7 +1007,7 @@
       })();
     </script>
 
-    <main class="flex-1 flex flex-col">
+    <main class="flex-1 flex flex-col" id="main-content">
       <!-- HERO SECTION WITH SCENIC BACKDROP (India Gate + Map Constellation + Vande Bharat) -->
       <section class="hero-scenic-bg relative px-4 sm:px-8 pt-12 pb-16 w-full text-center space-y-5 overflow-hidden">
 
@@ -3404,7 +3406,7 @@ forbid (
         </aside>
 
         <!-- MAIN SCROLLABLE DASHBOARD CONTENT -->
-        <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5" id="main-content-view">
+        <div class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5" id="main-content-view" role="region" aria-label="Control plane views">
 
           <!-- ========================================================================= -->
           <!-- VIEW: OVERVIEW (MASTER SUMMARY DASHBOARD) -->
@@ -5674,7 +5676,7 @@ forbid (
               </div>
 
             </div>
-        </main>
+        </div>
       </div>
   </template>
 
