@@ -47,3 +47,18 @@ def test_surge_stream_does_not_publish_a_throughput_claim():
     assert "actual_throughput_tps" not in data
     assert data["events_generated"] == 20
     assert "not app, payment-network or clearing throughput" in data["measurement_note"]
+
+
+def test_columnar_olap_defaults_to_the_real_invoice_table():
+    data = client.get("/api/v1/streaming/columnar-olap").json()["data"]
+    assert data["is_simulated"] is False
+    assert data["source"] == "invoice records in this deployment's database"
+    assert data["matched_records"] <= data["rows_scanned"]
+    assert data["mean_latency_ms"] is None
+
+
+def test_columnar_olap_sample_says_it_is_synthetic():
+    data = client.get("/api/v1/streaming/columnar-olap?sample=true").json()["data"]
+    assert data["is_simulated"] is True
+    assert "synthetic" in data["source"]
+    assert data["rows_scanned"] == 2500

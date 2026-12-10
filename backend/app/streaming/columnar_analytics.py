@@ -40,7 +40,11 @@ class ColumnarAnalyticsStore:
         self._seed_sample_analytics()
 
     def _seed_sample_analytics(self):
-        """Seeds 2,500 historical transaction drop logs for immediate analytical OLAP querying."""
+        """Builds 2,500 synthetic rows so the columnar demo has something to scan.
+
+        These are numpy random draws from a fixed seed, not transaction drop logs
+        from anywhere. Every response built from them says so.
+        """
         np.random.seed(42)
         count = 2500
         now = time.time()
@@ -75,9 +79,13 @@ class ColumnarAnalyticsStore:
         if matched_count == 0:
             query_time_ms = round((time.perf_counter() - start_t) * 1000, 3)
             return {
+                "is_simulated": True,
+                "source": "synthetic rows generated at startup from numpy seed 42, not recorded transactions",
+                "rows_scanned": self.size,
                 "matched_records": 0,
-                "total_gmv_inr": 0.0,
-                "recovery_rate_pct": 0.0,
+                "total_at_risk_gmv_inr": 0.0,
+                "total_recovered_gmv_inr": 0.0,
+                "net_recovery_rate_pct": 0.0,
                 "mean_latency_ms": 0.0,
                 "p95_latency_ms": 0.0,
                 "query_execution_time_ms": query_time_ms
@@ -96,6 +104,9 @@ class ColumnarAnalyticsStore:
         query_time_ms = round((time.perf_counter() - start_t) * 1000, 3)
 
         return {
+            "is_simulated": True,
+            "source": "synthetic rows generated at startup from numpy seed 42, not recorded transactions",
+            "rows_scanned": self.size,
             "matched_records": matched_count,
             "total_at_risk_gmv_inr": round(total_gmv, 2),
             "total_recovered_gmv_inr": round(recovered_gmv, 2),
@@ -104,6 +115,34 @@ class ColumnarAnalyticsStore:
             "p95_latency_ms": round(p95_lat, 2),
             "query_execution_time_ms": query_time_ms,
             "columnar_vector_engine": "ClickHouse-Style In-Memory SIMD"
+        }
+
+    def aggregate_invoices(self, invoices: List[Any], min_amount: Optional[float] = None) -> Dict[str, Any]:
+        """Aggregates the invoices this deployment actually holds.
+
+        Nothing here is generated: the rows are the invoice records in the
+        database, so an empty database answers with zero rows instead of a
+        populated table.
+        """
+        start_t = time.perf_counter()
+        rows = [inv for inv in invoices if min_amount is None or float(getattr(inv, "amount", 0.0) or 0.0) >= min_amount]
+        amounts = [float(getattr(inv, "amount", 0.0) or 0.0) for inv in rows]
+        paid = [float(getattr(inv, "amount", 0.0) or 0.0) for inv in rows if str(getattr(inv, "status", "")).upper() == "PAID"]
+        total = sum(amounts)
+        recovered = sum(paid)
+        query_time_ms = round((time.perf_counter() - start_t) * 1000, 3)
+        return {
+            "is_simulated": False,
+            "source": "invoice records in this deployment's database",
+            "rows_scanned": len(invoices),
+            "matched_records": len(rows),
+            "total_at_risk_gmv_inr": round(total, 2),
+            "total_recovered_gmv_inr": round(recovered, 2),
+            "net_recovery_rate_pct": round((recovered / total) * 100.0, 2) if total else None,
+            "mean_latency_ms": None,
+            "p95_latency_ms": None,
+            "latency_note": "invoice records carry no payment latency, so none is reported",
+            "query_execution_time_ms": query_time_ms,
         }
 
 columnar_analytics_store = ColumnarAnalyticsStore()
