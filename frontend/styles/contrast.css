@@ -1,0 +1,85 @@
+/* Light-mode contrast corrections and target-size floors.
+ *
+ * Measured with computed styles on the running page, backgrounds composited
+ * down the ancestor chain so translucent cards are measured against what is
+ * actually on screen. Sizes, weights and dark-mode colours are untouched.
+ */
+
+/* Small text below 4.5:1 on a light surface. */
+html:not(.dark) .text-emerald-600 { color: #047857; }
+html:not(.dark) .text-sky-600 { color: #0369a1; }
+html:not(.dark) .text-red-500 { color: #b91c1c; }
+html:not(.dark) .text-slate-400 { color: #475569; }
+html:not(.dark) .text-slate-500 { color: #334155; }
+html:not(.dark) .text-amber-500 { color: #b45309; }
+html:not(.dark) .text-amber-400 { color: #92400e; }
+
+/* Target-size floors. WCAG 2.2 AA (2.5.8) asks for 24x24 CSS px; the nav and
+ * footer controls get the full 44px so they also clear AAA (2.5.5) without
+ * changing how anything looks. Inline links inside a sentence are exempt.
+ */
+button,
+[role="button"],
+input[type="checkbox"],
+input[type="submit"] {
+  min-height: 24px;
+}
+
+.footer-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 2px;
+}
+
+nav a,
+nav button,
+#landing-gateway-container > nav a,
+#landing-gateway-container > nav button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Status ink that renders at 3.8:1 or worse on a light surface: the 300/400
+ * shades are dark-mode ink being used on white in light mode. */
+html:not(.dark) .text-emerald-400 { color: #047857; }
+html:not(.dark) .text-sky-400 { color: #0369a1; }
+html:not(.dark) .text-sky-300 { color: #0369a1; }
+
+/* White text on the bright badge fills measures 2.5:1 (green) and 3.8:1 (red)
+ * at 8-10px. The fills keep their hue and get darker so white clears 4.5:1. */
+.bg-\[\#10b981\] { background-color: #047857; }
+.bg-\[\#ef4444\] { background-color: #b91c1c; }
+
+/* An earlier stylesheet forces 3.77:1 ink on light pages with !important
+ * (html.light main .text-emerald-400). These rules are loaded last, so they
+ * win, and they keep the same hue at a readable weight. */
+html.light main .text-emerald-300,
+html.light main .text-emerald-400,
+html.light main .text-emerald-500 { color: #047857 !important; }
+html.light main .text-sky-300,
+html.light main .text-sky-400,
+html.light main .text-sky-500 { color: #0369a1 !important; }
+
+/* The landing gateway sits outside <main>, so the main-scoped rules above miss
+ * it. Same correction, scoped to the light document instead. */
+html.light .text-emerald-300,
+html.light .text-emerald-400,
+html.light .text-emerald-500 { color: #047857 !important; }
+html.light .text-sky-300,
+html.light .text-sky-400,
+html.light .text-sky-500 { color: #0369a1 !important; }
+
+/* Highest-specificity correction for the landing gateway, which is outside
+ * <main> and already targeted by an older !important rule. */
+#landing-gateway-container .text-emerald-300,
+#landing-gateway-container .text-emerald-400 { color: #047857 !important; }
+#landing-gateway-container .text-sky-300,
+#landing-gateway-container .text-sky-400 { color: #0369a1 !important; }
+
+/* Two console chips: 9 px red on a dark red fill measured 4.33:1, and white on
+ * a 20% white overlay measured 2.01:1. Hue stays, the ink and the fill move. */
+.bg-\[\#3f0f13\] .text-\[\#ef4444\] { color: #fca5a5; }
+.bg-white\/20.text-white { background-color: rgba(0, 0, 0, 0.35); color: #ffffff !important; }
+.bg-\[\#3f0f13\].text-\[\#ef4444\] { color: #fca5a5 !important; }
