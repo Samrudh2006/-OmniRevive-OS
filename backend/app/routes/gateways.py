@@ -364,10 +364,12 @@ def evaluate_fx_arbitrage(req: FXArbitrageRequest):
     }
 
 
-@router.get("/fx-rates", summary="Live Volatility-Adjusted FX Rates Matrix")
+@router.get("/fx-rates", summary="Reference FX Rates Matrix (configured, not a live quote)")
 def get_live_fx_rates():
     """
-    Returns spot rates, 7-day forward locked rates, and volatility metrics for all supported global currencies.
+    Returns the configured reference spot rates, 7-day forward points and
+    volatility. No FX feed is connected: each row carries is_live_quote: false
+    and the source of the number.
     """
     from backend.app.gateways.fx_arbitrage_engine import fx_arbitrage_engine
     currencies = ["USD", "EUR", "GBP", "AED", "SGD"]
@@ -375,6 +377,8 @@ def get_live_fx_rates():
     return {
         "success": True,
         "data": rates,
+        "is_live_quote": False,
+        "note": "configured reference rates, not a live FX quote",
         "timestamp": time.time()
     }
 

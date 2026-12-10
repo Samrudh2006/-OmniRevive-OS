@@ -68,9 +68,40 @@ def test_server_reach_says_it_does_not_probe():
     data = client.get("/api/v1/system/server-reach").json()["data"]
     assert data["is_simulated"] is True
     assert data["external_probes"] is False
-    assert data["cluster_status"] == "SIMULATED_NOT_PROBED"
+    assert data["cluster_status"] == "NOT_PROBED"
+    assert data["global_p99_latency_ms"] is None
+    for node in data["nodes"]:
+        assert node["latency_ms"] is None
+        assert node["packet_loss_pct"] is None
+        assert node["sla_uptime"] is None
+        assert node["status"] == "NOT_PROBED"
     assert "no node or switch is probed" in data["measurement_note"]
     # A fabricated time.time() moved on every call; a real one does not.
     first = data["load_balancer"]["last_rebalance_timestamp"]
     second = client.get("/api/v1/system/server-reach").json()["data"]["load_balancer"]["last_rebalance_timestamp"]
     assert first == second
+
+
+def test_bank_pulse_starts_unmeasured_and_says_so():
+    data = client.get("/api/v1/gateways/bank-pulse").json()["data"]
+    assert data, "expected the rail list"
+    for row in data:
+        if row["measurement_source"] is None:
+            assert row["latency_p95_ms"] is None, row
+            assert row["error_rate"] is None, row
+            assert row["health_status"] == "NOT_PROBED", row
+            assert row["last_probed_at"] is None, row
+
+
+def test_bank_pulse_synthetic_scan_is_labelled():
+    rows = client.post("/api/v1/gateways/bank-pulse/scan").json()["data"]
+    assert rows and all(r["measurement_source"] == "synthetic_probe" for r in rows)
+
+
+def test_fx_rates_are_not_presented_as_a_live_quote():
+    body = client.get("/api/v1/gateways/fx-rates").json()
+    assert body["is_live_quote"] is False
+    for currency, row in body["data"].items():
+        assert row["is_live_quote"] is False, currency
+        assert row["rates_as_of"] is None, currency
+        assert "no FX feed connected" in row["rate_source"], currency

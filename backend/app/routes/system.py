@@ -483,13 +483,13 @@ async def get_server_reach(request: Request):
     Returns the node matrix the UI draws.
 
     Nothing here is probed: this deployment runs one process, has no regional
-    nodes and no reachability agent, so the node latencies, packet loss and SLA
-    figures are a fixed illustration. The response says so instead of presenting
-    them as live ping results, and the last-rebalance time is the real time a
-    rebalance was requested, or null when none ever was.
+    nodes and no reachability agent. So no latency, packet loss or uptime figure
+    is published - those fields come back null with status NOT_PROBED rather than
+    as an illustration a reader could mistake for a measurement. The
+    last-rebalance time is the real time a rebalance was requested, or null.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
-    return {
+    response = {
         "success": True,
         "data": {
             "is_simulated": True,
@@ -498,9 +498,9 @@ async def get_server_reach(request: Request):
                 "node latencies, packet loss and SLA figures are a fixed illustration from "
                 "backend/app/routes/system.py; no node or switch is probed from this deployment"
             ),
-            "cluster_status": "SIMULATED_NOT_PROBED",
+            "cluster_status": "NOT_PROBED",
             "active_region": "ap-south-1 (Mumbai)",
-            "global_p99_latency_ms": 3.85,
+            "global_p99_latency_ms": None,
             "nodes": [
                 {
                     "node_id": "aws-mum-01",
@@ -579,14 +579,23 @@ async def get_server_reach(request: Request):
             ],
             "load_balancer": {
                 "active_distribution": _LOAD_BALANCER_WEIGHTS,
-                "routing_mode": "LATENCY_WEIGHTED_HEURISTIC",
-                "failover_circuit_breaker": "ARMED",
+                "routing_mode": "STATIC_CONFIGURED_WEIGHTS",
+                "failover_circuit_breaker": None,
                 "last_rebalance_timestamp": _LAST_REBALANCE_TS
             }
         },
         "trace_id": trace_id,
         "timestamp": time.time()
     }
+    # No probe has run, so no latency, packet loss or uptime figure is published.
+    # The node list stays as the illustration of what the matrix would show.
+    for _node in response["data"]["nodes"]:
+        _node["latency_ms"] = None
+        _node["packet_loss_pct"] = None
+        _node["sla_uptime"] = None
+        _node["status"] = "NOT_PROBED"
+        _node.pop("warning", None)
+    return response
 
 @router.post("/api/v1/system/rebalance-traffic", tags=["System & Telemetry"], summary="Dynamically Rebalance Switch Traffic Weights")
 async def rebalance_traffic(request: Request):

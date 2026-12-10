@@ -49,7 +49,8 @@ class ServerReachMatrix {
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     const { nodes, load_balancer, active_region, global_p99_latency_ms, external_probes } = this.data;
-    const p99Label = external_probes === false ? 'not probed (illustration)' : `${global_p99_latency_ms}ms`;
+    const p99Label = global_p99_latency_ms == null ? 'not probed' : `${global_p99_latency_ms}ms`;
+    const val = (v, suffix = '') => (v == null ? 'not probed' : `${v}${suffix}`);
     const dist = load_balancer.active_distribution || { HDFC: 40, ICICI: 35, Axis: 20, SBI: 5 };
 
     container.innerHTML = `
@@ -64,8 +65,8 @@ class ServerReachMatrix {
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Global Load Balancer &amp; Server Reachability Matrix</h3>
-                <span class="px-2 py-0.5 rounded text-[9.5px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mono">
-                  SIMULATED 7-NODE TELEMETRY
+                <span class="px-2 py-0.5 rounded text-[9.5px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 mono">
+                  NOT PROBED
                 </span>
               </div>
               <div class="text-[11px] text-slate-400">
@@ -159,10 +160,10 @@ class ServerReachMatrix {
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
                     <span class="text-slate-400 text-[10px]">Ping:</span>
-                    <span class="font-bold text-cyan-300 text-[11px]">${esc(node.latency_ms)}ms</span>
+                    <span class="font-bold text-cyan-300 text-[11px]">${esc(val(node.latency_ms, 'ms'))}</span>
                   </div>
                   <div class="text-[10px] text-slate-400">
-                    SLA: <span class="text-slate-200 font-semibold">${esc(node.sla_uptime)}</span>
+                    SLA: <span class="text-slate-200 font-semibold">${esc(val(node.sla_uptime))}</span>
                   </div>
                 </div>
               </div>
