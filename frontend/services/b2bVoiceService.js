@@ -78,9 +78,23 @@ export async function triggerVoiceTurnAction() {
       ? `Ledger block ${data.audit_hash.slice(0, 12)}…`
       : "Turn not committed to ledger";
     const engineChip = document.getElementById("voice-engine-chip");
-    if (engineChip) engineChip.textContent = data.bedrock_inference
-      ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
-      : "Rule engine";
+    if (engineChip) {
+      try {
+        const chain = await safeApiCall("/api/v1/b2b/llm/chain");
+        const last = chain.last_answer;
+        if (last && last.answered_by_model) {
+          engineChip.textContent = `Answered by ${last.answered_by}`;
+          engineChip.title = `${last.model} · ${last.latency_ms}ms · ${(last.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ")}`;
+        } else {
+          engineChip.textContent = "Local responder (no model key)";
+          engineChip.title = (last?.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ") || "chain not run";
+        }
+      } catch (err) {
+        engineChip.textContent = data.bedrock_inference
+          ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
+          : "Rule engine";
+      }
+    }
 
     if (data.acoustic_telemetry) {
       const telemEl = document.getElementById("acoustic-pipeline-label");

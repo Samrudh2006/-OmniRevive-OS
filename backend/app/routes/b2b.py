@@ -259,6 +259,16 @@ async def synthesize_neural_voice_get(
     return await _synthesize_neural_voice_impl(request=request, text=text, voice=voice)
 
 
+@router.get("/api/v1/b2b/llm/chain", tags=["Deep-Loop B2B Voice & PTP"], summary="Open-Weight Model Fallback Chain Status")
+async def get_llm_chain_status():
+    """Which open-weight providers are configured, and who answered last.
+
+    Reports presence of a key, never the key itself.
+    """
+    from backend.app.b2b.llm_chain import chain_status
+    return {"success": True, "data": chain_status(), "timestamp": time.time()}
+
+
 @router.post("/api/v1/b2b/voice/synthesize", tags=["Deep-Loop B2B Voice & PTP"], summary="Synthesize Local Speech Audio (POST)", operation_id="synthesize_neural_voice_post")
 async def synthesize_neural_voice_post(
     request: Request,

@@ -384,117 +384,51 @@ def extract_partial_split(speech: str, total_amt: float) -> tuple[float, float]:
             
     return round(total_amt / 2, 2), round(total_amt / 2, 2)
 
-def query_external_llm_if_configured(speech: str, inv_id: str, amt: float) -> Optional[str]:
-    # 1. Local Ollama (if OLLAMA_ENABLED=1 or OLLAMA_HOST set)
-    if os.environ.get("OLLAMA_ENABLED") == "1" or os.environ.get("OLLAMA_HOST"):
-        ollama_url = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-        try:
-            import httpx
-            with httpx.Client(timeout=1.5) as client:
-                resp = client.post(
-                    f"{ollama_url}/api/generate",
-                    json={
-                        "model": os.environ.get("OLLAMA_MODEL", "llama3.2"),
-                        "prompt": (
-                            "You are Neerja, Razorpay's warm, witty, highly intelligent conversational voice AI assistant. "
-                            f"Customer said: '{speech}'. "
-                            "Respond naturally in 1 to 2 spoken sentences in the same language (English, Hinglish, or Telugu). "
-                            "Do not use markdown, bullet points, asterisks, or emojis."
-                        ),
-                        "stream": False
-                    }
-                )
-                if resp.status_code == 200:
-                    txt = resp.json().get("response", "").strip()
-                    if txt and len(txt) > 5:
-                        return txt
-        except Exception:
-            pass
+NEERJA_SYSTEM_PROMPT = (
+    "You are Neerja, Razorpay's warm, witty, highly intelligent conversational voice AI assistant. "
+    "Reply in 1 or 2 spoken sentences in the customer's language (Telugu, Hindi/Hinglish, or English). "
+    "Do not use markdown, bullet points, asterisks, or emojis."
+)
 
 
-    # 2. Google Gemini Free Tier API (if GEMINI_API_KEY configured)
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    if gemini_key:
-        try:
-            import httpx
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_key}"
-            payload = {
-                "contents": [{
-                    "parts": [{
-                        "text": (
-                            "You are Neerja, Razorpay's friendly and intelligent conversational voice AI assistant. "
-                            f"Customer speech: '{speech}'. "
-                            "Reply in 1 or 2 concise, spoken conversational sentences in the user's language (Telugu, Hindi/Hinglish, or English). "
-                            "No asterisks, no bullet points, no markdown."
-                        )
-                    }]
-                }],
-                "generationConfig": {"maxOutputTokens": 90, "temperature": 0.7}
-            }
-            with httpx.Client(timeout=2.0) as client:
-                resp = client.post(url, json=payload)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                        if content:
-                            return content.strip()
-        except Exception:
-            pass
-
-    # 3. Free-tier Groq API (if GROQ_API_KEY configured)
-    groq_key = os.environ.get("GROQ_API_KEY")
-    if groq_key:
-        try:
-            import httpx
-            with httpx.Client(timeout=2.0) as client:
-                resp = client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
-                    json={
-                        "model": "llama-3.3-70b-versatile",
-                        "messages": [
-                            {"role": "system", "content": "You are Neerja, Razorpay's AI voice assistant. Speak naturally in 1-2 spoken sentences. No markdown."},
-                            {"role": "user", "content": speech}
-                        ]
-                    }
-                )
-                if resp.status_code == 200:
-                    return resp.json()["choices"][0]["message"]["content"].strip()
-        except Exception:
-            pass
-
-    # 4. OpenRouter is only a configured fallback.
-    openrouter_key = os.environ.get("OPENROUTER_API_KEY")
-    if not openrouter_key:
+def _local_ollama_reply(speech: str) -> Optional[str]:
+    """Local open-weight model, used after the hosted free tiers."""
+    if not (os.environ.get("OLLAMA_ENABLED") == "1" or os.environ.get("OLLAMA_HOST")):
         return None
+    ollama_url = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
     try:
         import httpx
-        headers = {"Content-Type": "application/json", "HTTP-Referer": "https://omnirevive.razorpay.com"}
-        if openrouter_key:
-            headers["Authorization"] = f"Bearer {openrouter_key}"
-        with httpx.Client(timeout=2.0) as client:
+        with httpx.Client(timeout=1.5) as client:
             resp = client.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers=headers,
+                f"{ollama_url}/api/generate",
                 json={
-                    "model": "meta-llama/llama-3.2-3b-instruct:free",
-                    "messages": [
-                        {"role": "system", "content": "You are Neerja, Razorpay's friendly AI voice assistant. Reply in 1-2 spoken sentences in the user's language (Telugu/Hindi/English). No markdown."},
-                        {"role": "user", "content": speech}
-                    ],
-                    "max_tokens": 100
-                }
+                    "model": os.environ.get("OLLAMA_MODEL", "llama3.2"),
+                    "prompt": f"{NEERJA_SYSTEM_PROMPT} Customer said: '{speech}'.",
+                    "stream": False,
+                },
             )
             if resp.status_code == 200:
-                txt = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                txt = resp.json().get("response", "").strip()
                 if txt and len(txt) > 5:
                     return txt
     except Exception:
         pass
-
     return None
+
+
+def query_external_llm_if_configured(speech: str, inv_id: str, amt: float) -> Optional[str]:
+    """Ask the open-weight fallback chain; None means the local responder answers."""
+    from backend.app.b2b.llm_chain import answer as chain_answer
+
+    result = chain_answer(NEERJA_SYSTEM_PROMPT, speech, max_tokens=90, temperature=0.7)
+    if result.text:
+        return result.text
+    return _local_ollama_reply(speech)
+
+
+def last_llm_answer() -> Optional[dict]:
+    from backend.app.b2b.llm_chain import LAST_ANSWER
+    return LAST_ANSWER.to_dict() if LAST_ANSWER else None
 
 
 def synthesize_rich_conversational_turn(speech: str, inv_id: str = "inv_enterprise_998", amt: float = 85000.0, lang: str = "english") -> tuple[str, str]:
