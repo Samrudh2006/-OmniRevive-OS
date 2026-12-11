@@ -246,7 +246,7 @@
     <h2>1. The Anatomy of Modern Payment Drops</h2>
     <p>Payment failures typically fall into three distinct algorithmic categories:</p>
     <ul>
-      <li><strong>Transient Infrastructure Glitches (502/504 Switch Timeouts):</strong> Temporary degradation in issuing bank CBS (Core Banking Systems) or NPCI UPI switches. Retrying immediately results in cascading drops, while waiting for the empirical switch recovery peak yields over 74% success.</li>
+      <li><strong>Transient Infrastructure Glitches (502/504 Switch Timeouts):</strong> Temporary degradation in issuing bank CBS (Core Banking Systems) or NPCI UPI switches. Retrying immediately results in cascading drops, while waiting for the modelled switch recovery peak is what the seed-42 simulation credits with 78.00% transaction recovery.</li>
       <li><strong>Soft Mandate & Card Declines (Insufficient Funds / Limit Drops):</strong> In auto-debit subscriptions (e-NACH, UPI Autopay, Card Mandates), retrying during salary disbursement windows (1st to 5th of the month) dramatically increases authorization rates.</li>
       <li><strong>B2B Invoice GSTIN & Terms Disputes:</strong> Complex enterprise billing failures caused by PO mismatches, TDS discrepancies, or milestone delays requiring human or voice negotiation.</li>
     </ul>
@@ -264,7 +264,7 @@ h(t) = (β / λ) * (t / λ)^(β - 1)
       <li><code>β = 1.85</code>: The Weibull shape parameter, representing an increasing hazard rate as bank maintenance windows conclude.</li>
       <li><code>λ = 42 minutes</code>: The characteristic scale parameter representing the median bank CBS switch recovery period.</li>
     </ul>
-    <p>By computing the mathematical maximum of the hazard curve <code>argmax h(t)</code>, the system schedules execution at the empirical recovery peak (typically +45 minutes), boosting authorization rates by over 42% compared to standard exponential backoff.</p>
+    <p>By computing the mathematical maximum of the hazard curve <code>argmax h(t)</code>, the system schedules execution at the modelled recovery peak (typically +45 minutes). In the seed-42 simulation on the <a href="/benchmarks">benchmarks page</a> that strategy recovered 78.00% of transactions against 16.00% for standard exponential backoff.</p>
 
     <h2>3. Dual-Loop Orchestration Architecture</h2>
     <div class="grid-2">
