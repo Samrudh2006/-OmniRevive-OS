@@ -9,10 +9,21 @@
  */
 (function () {
   var inflight = null;
+  // The mirror is served from a different origin, where the server refuses to
+  // mint a session (it only issues to same-origin browsers). Ask only when the
+  // endpoint is same-origin, so the mirror makes no request it knows will fail.
+  var sameOrigin = (function () {
+    try {
+      return new URL("/api/v1/session/demo", window.location.href).origin === window.location.origin;
+    } catch (e) {
+      return true;
+    }
+  })();
   var lastIssuedAt = 0;
   var TTL_MS = 7200 * 1000;
 
   function requestSession() {
+    if (!sameOrigin) return Promise.resolve(null);
     if (inflight) return inflight;
     inflight = fetch("/api/v1/session/demo", {
       method: "GET",

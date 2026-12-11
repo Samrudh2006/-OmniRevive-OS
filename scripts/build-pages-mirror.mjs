@@ -69,6 +69,9 @@ function rewritePath(path) {
   if (path.startsWith("//")) return path; // protocol-relative, leave alone
   const q = queryOf(path);
   const bare = stripQuery(path);
+  // Idempotent: a path that already carries the mirror base is left alone, so a
+  // second transform pass over the same text cannot double the prefix.
+  if (bare === BASE || bare.startsWith(BASE + "/")) return path;
 
   if (bare === "/api" || bare.startsWith("/api/")) return API_ORIGIN + bare + q;
   if (bare === "/aws" || bare.startsWith("/aws/")) return API_ORIGIN + bare + q;
