@@ -115,15 +115,8 @@
   <!-- High-Priority Instant Asset Preloading for Scenic Hero Backgrounds & AI Copilot Avatar -->
 
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet" media="print" data-defer-media="1">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/hanken-grotesk-latin.woff2" crossorigin>
   <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet">
   </noscript>
   <!-- The hero background is the largest paint on the landing page; it is a CSS
        background image, so without this hint the browser only finds it after
@@ -851,6 +844,32 @@
        the same size (measured: 1375 px vs 1473 px for the hero sentence at
        56px/900). Without this the headline rewraps when Hanken Grotesk arrives
        and pushes the page down. size-adjust only affects the local fallback. */
+    /* Self-hosted so the face is same-origin and preloaded: it arrives before
+       first paint instead of swapping in afterwards, which is what moved the
+       hero on load. One variable file covers 400-800. */
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("/assets/fonts/hanken-grotesk-latin.woff2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    /* Mono face self-hosted for the same reason as the sans: a third-party
+       stylesheet that blocks render for two small files. */
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("/assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("/assets/fonts/ibm-plex-mono-600.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
     @font-face {
       font-family: "Hanken Grotesk Fallback";
       src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
