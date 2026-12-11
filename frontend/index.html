@@ -1011,6 +1011,33 @@
     </script>
 
     <main class="flex-1 flex flex-col" id="main-content">
+      <!-- Shown only when the scripts that run this app never execute. A page whose
+           buttons are all dead must say so rather than sit there silently. -->
+      <div id="boot-failure" class="hidden px-4 sm:px-8 pt-6">
+        <div
+          class="max-w-3xl mx-auto rounded-2xl border border-amber-500/40 bg-amber-50 dark:bg-[#1a1206] p-5 text-left space-y-3 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span
+              class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-sm font-black"
+              aria-hidden="true">!</span>
+            <div class="space-y-1">
+              <h2 class="text-sm font-extrabold text-[#0c2340] dark:text-white">This page did not finish loading</h2>
+              <p id="boot-failure-detail" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                The scripts that run this app did not arrive.</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            What you can see is the static page only. The dashboard, the copilot and the buttons on this page are inert
+            until those scripts load. Nothing was sent anywhere and no data was changed.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <button id="boot-failure-retry" type="button" onclick="window.__retryBundles()"
+              class="btn-primary h-9 px-3 rounded-lg text-xs font-semibold">Try loading again</button>
+            <span id="boot-failure-state" role="status" aria-live="polite"
+              class="text-[11px] text-slate-600 dark:text-slate-400"></span>
+          </div>
+        </div>
+      </div>
       <!-- HERO SECTION WITH SCENIC BACKDROP (India Gate + Map Constellation + Vande Bharat) -->
       <section class="hero-scenic-bg relative px-4 sm:px-8 pt-12 pb-16 w-full text-center space-y-5 overflow-hidden">
 
@@ -6467,52 +6494,139 @@ forbid (
 
   <!-- SCRIPT LOGIC -->
   <script>
+    // The three bundles carry every control on this page. If they never execute
+    // the page is not blank, it is worse than blank: every button is dead and
+    // nothing says why. These three rules decide when that is the truth:
+    //   - a bundle request errors            -> say so, name the files
+    //   - 12s pass with nothing in flight    -> say so (the old fallback's clock)
+    //   - a request makes no progress for 20s -> say so (stalled, not slow)
+    // A slow but working load trips none of them, because progress keeps resetting.
+    window.__bundleState = {
+      total: 3, settled: 0, failed: [], pending: 0, ready: false, shown: false,
+      attempt: 0, startedAt: Date.now(), lastProgressAt: Date.now()
+    };
+
+    window.__bundleFailure = function (why) {
+      var st = window.__bundleState;
+      if (st.ready) return;
+      var host = document.getElementById("boot-failure");
+      var detail = document.getElementById("boot-failure-detail");
+      if (detail && why) detail.textContent = why;
+      if (host) host.classList.remove("hidden");
+      st.shown = true;
+      var btn = document.getElementById("boot-failure-retry");
+      if (btn) { btn.disabled = false; btn.textContent = "Try loading again"; }
+    };
+
+    window.__bundleRecovered = function () {
+      var host = document.getElementById("boot-failure");
+      if (host) host.classList.add("hidden");
+      var state = document.getElementById("boot-failure-state");
+      if (state) state.textContent = "";
+      var btn = document.getElementById("boot-failure-retry");
+      if (btn) { btn.disabled = false; btn.textContent = "Try loading again"; }
+      window.__bundleState.shown = false;
+    };
+
+    window.__retryBundles = function () {
+      var st = window.__bundleState;
+      st.attempt += 1;
+      st.settled = 0;
+      st.failed = [];
+      st.pending = 0;
+      st.ready = false;
+      st.shown = false;
+      st.lastProgressAt = Date.now();
+      window.__inlineAppBundlesLoaded = false;
+      var host = document.getElementById("boot-failure");
+      if (host) host.classList.add("hidden");
+      var btn = document.getElementById("boot-failure-retry");
+      if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
+      var state = document.getElementById("boot-failure-state");
+      if (state) state.textContent = "Attempt " + (st.attempt + 1) + " started.";
+      window.__loadInlineAppBundles();
+    };
+
     window.__loadInlineAppBundles = function () {
       if (window.__inlineAppBundlesLoaded) return;
       window.__inlineAppBundlesLoaded = true;
+      var st = window.__bundleState;
+      var attempt = st.attempt;
       var urls = [
         "/static/js/app-inline-1.js?v=1",
         "/static/js/app-inline-2.js?v=1",
         "/static/js/app-inline-3.js?v=1"
       ];
-      function loadNext(i) {
-        if (i >= urls.length) {
-          if (window.__copilotOpenIntent && typeof window.toggleAiCopilotDrawer === "function") {
-            window.__copilotOpenIntent = false;
-            window.toggleAiCopilotDrawer();
-          }
-          // A control on the landing page can be used before the bundles finish
-          // loading. The intent is replayed here so the first change is applied
-          // rather than dropped.
-          if (window.__shellMountIntent && typeof window.bootControlPlaneTelemetry === "function") {
-            window.__shellMountIntent = false;
-            window.bootControlPlaneTelemetry();
-          }
-          // Controls used before the bundles arrived were queued by __ready.
-          // Replay them in the order they were clicked.
-          if (window.__readyQueue && window.__readyQueue.length) {
-            var queued = window.__readyQueue.slice();
-            window.__readyQueue.length = 0;
-            queued.forEach(function (item) {
-              try { item.fn.call(item.el || null); } catch (e) { /* the bundle does not define it either */ }
-            });
-          }
-          return;
+
+      function finish() {
+        st.ready = typeof window.bootControlPlaneTelemetry === "function";
+        if (st.ready) {
+          window.__bundleRecovered();
+        } else if (st.failed.length) {
+          window.__bundleFailure("The app's scripts did not arrive: " + st.failed.join(", ") +
+            " failed to load. Nothing on this page is running.");
+        } else {
+          window.__bundleFailure("The app's scripts finished loading but did not run. A browser setting or an " +
+            "extension may be blocking them.");
         }
+        if (window.__copilotOpenIntent && typeof window.toggleAiCopilotDrawer === "function") {
+          window.__copilotOpenIntent = false;
+          window.toggleAiCopilotDrawer();
+        }
+        if (window.__shellMountIntent && typeof window.bootControlPlaneTelemetry === "function") {
+          window.__shellMountIntent = false;
+          window.bootControlPlaneTelemetry();
+        }
+        if (window.__readyQueue && window.__readyQueue.length) {
+          var queued = window.__readyQueue.slice();
+          window.__readyQueue.length = 0;
+          queued.forEach(function (item) {
+            try { item.fn.call(item.el || null); } catch (e) { /* the bundle does not define it either */ }
+          });
+        }
+      }
+
+      function loadNext(i) {
+        if (i >= urls.length) { finish(); return; }
         var s = document.createElement("script");
-        s.src = urls[i];
-        s.onload = function () { loadNext(i + 1); };
-        s.onerror = function () { loadNext(i + 1); };
+        s.src = urls[i] + (st.attempt ? "&retry=" + st.attempt : "");
+        st.pending += 1;
+        s.onload = function () {
+          st.pending -= 1; st.settled += 1; st.lastProgressAt = Date.now(); loadNext(i + 1);
+        };
+        s.onerror = function () {
+          st.pending -= 1; st.settled += 1; st.lastProgressAt = Date.now();
+          st.failed.push(urls[i].split("/").pop().split("?")[0]);
+          loadNext(i + 1);
+        };
         document.body.appendChild(s);
       }
+
+      setTimeout(function () {
+        if (st.attempt !== attempt || st.ready || st.shown) return;
+        if (st.pending === 0) {
+          window.__bundleFailure("The app's scripts stopped arriving, so nothing on this page is running.");
+        }
+      }, 12000);
+
+      var stallCheck = setInterval(function () {
+        if (st.attempt !== attempt || st.ready || st.shown) { clearInterval(stallCheck); return; }
+        if (st.pending > 0 && Date.now() - st.lastProgressAt > 20000) {
+          clearInterval(stallCheck);
+          window.__bundleFailure("The app's scripts have not finished loading and have made no progress for 20 " +
+            "seconds, so nothing on this page is running yet.");
+        }
+      }, 5000);
+
       loadNext(0);
     };
+
     // Every control on this page calls a function that lives in one of the three
     // bundles, and the bundles load asynchronously. An inline handler that runs
     // before its function exists throws a ReferenceError and the click is lost,
     // which is exactly how the Cedar dropdown and the workspace shell broke. Each
     // handler is wrapped in this: run it now if the function is there, otherwise
-    // remember the call and run it once the bundles are in. 179 handlers use it.
+    // remember the call and run it once the bundles are in. 185 handlers use it.
     window.__readyQueue = [];
     window.__ready = function (fn, el) {
       try {
@@ -6526,20 +6640,19 @@ forbid (
         throw err;
       }
     };
-    // The copilot controller lives in app-inline-2.js, which loads on the first
-    // pointerdown. A click on the pill is that same pointerdown, so the handler ran
-    // before the controller existed and the drawer never opened. Remember the
-    // intent and replay it once the bundle is in.
+
+    // The copilot controller lives in app-inline-2.js. A click on the pill is the
+    // same interaction that starts the load, so remember the intent and replay it.
     window.__copilotClick = function () {
       if (typeof window.toggleAiCopilotDrawer === "function") { window.toggleAiCopilotDrawer(); return; }
       window.__copilotOpenIntent = true;
       window.__loadInlineAppBundles();
     };
+
     // The dashboard shell (every workspace view, including the CFO queue and its
     // access form) is cloned from a template on the first pointer interaction.
     // That listener used to live in app-inline-1.js, so a click that arrived
     // before the bundle did was lost and the shell waited for the 12s fallback.
-    // Register it here, where it exists as soon as the document is parsed.
     var mountWorkspaceShell = function () {
       if (typeof window.bootControlPlaneTelemetry === "function") { window.bootControlPlaneTelemetry(); return; }
       window.__shellMountIntent = true;
