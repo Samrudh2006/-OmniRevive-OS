@@ -957,7 +957,17 @@
             <span id="os-status-clock" class="mono font-bold text-slate-700 dark:text-slate-200">--:--:-- IST</span>
           </div>
 
-          <!-- Mobile Navigation Drawer Toggle Button -->
+          <!-- Mobile Navigation Drawer Toggle Button: the landing nav pill is
+               xl and up only, so below xl this is the only route to the six
+               showcase sections. It was a comment with no control under it. -->
+          <button type="button" id="landing-nav-toggle" onclick="toggleLandingMobileMenu()"
+            class="xl:hidden w-9 h-9 rounded-full border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition-all duration-200 cursor-pointer shadow-xs hover:scale-105 active:scale-95"
+            aria-label="Open Navigation Menu" aria-controls="landing-mobile-menu" aria-expanded="false">
+            <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
           <!-- Theme Mode Toggle -->
           <button onclick="window.__ready(function(){toggleThemeMode()}, this)"
@@ -985,12 +995,29 @@
     </nav>
 
     <!-- Slide-Down Landing Mobile Navigation Menu in exact page order -->
+    <div id="landing-mobile-menu"
+      class="hidden xl:hidden mx-3 mt-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/98 dark:bg-[#0c182c]/98 shadow-xl p-2 backdrop-blur-md">
+      <a href="#showcase-constellation" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Architecture</a>
+      <a href="#showcase-cedar-security" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cedar Security</a>
+      <a href="#showcase-sandbox" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Simulator</a>
+      <a href="#showcase-voice-studio" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Voice AI</a>
+      <a href="#showcase-workspace" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Decisions</a>
+      <a href="#showcase-decision-trail" onclick="toggleLandingMobileMenu()"
+        class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Audit Trail</a>
+    </div>
+
     <script>
       function toggleLandingMobileMenu() {
         var menu = document.getElementById('landing-mobile-menu');
-        if (menu) {
-          menu.classList.toggle('hidden');
-        }
+        var toggle = document.getElementById('landing-nav-toggle');
+        if (!menu) { return; }
+        var nowHidden = menu.classList.toggle('hidden');
+        if (toggle) { toggle.setAttribute('aria-expanded', nowHidden ? 'false' : 'true'); }
       }
     </script>
     <script>
@@ -6698,7 +6725,8 @@ forbid (
         ["whatsapp-modal", function () { closeWhatsAppPreviewModal(); }],
         ["dispatched-email-modal", function () { closeDispatchedEmailModal(); }],
         ["apk-download-modal", function () { closeApkDownloadModal(); }],
-        ["mobile-drawer", function () { toggleMobileMenu(); }]
+        ["mobile-drawer", function () { toggleMobileMenu(); }],
+        ["landing-mobile-menu", function () { toggleLandingMobileMenu(); }]
       ];
       for (var i = 0; i < layers.length; i += 1) {
         if (isOpen(layers[i][0])) {
@@ -8325,6 +8353,14 @@ forbid (
   html.dark textarea:focus-visible,
   html.dark summary:focus-visible {
     outline-color: #38bdf8;
+  }
+
+  /* The landing nav pill only exists from xl up; the compact menu toggle is its
+     mobile counterpart and the two must never appear together. The prebuilt
+     Tailwind sheet has no xl:hidden, so the breakpoint lives here. */
+  @media (min-width: 1280px) {
+    #landing-nav-toggle { display: none !important; }
+    #landing-mobile-menu { display: none !important; }
   }
 </style>
 <script>
