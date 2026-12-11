@@ -520,16 +520,16 @@ export default {
     icon: "📊",
     metrics: [
       { label: "Recovery Rate", value: "49.2%", sub: "vs 35% Standard Gateway" },
-      { label: "AI Models", value: "3 Engines", sub: "Weibull · Qdrant · Bedrock" },
+      { label: "AI Models", value: "3 Engines", sub: "Weibull · Vector Memory · Bedrock" },
       { label: "Latency", value: "<50ms", sub: "End-to-End AI Decision" },
       { label: "ARR Uplift", value: "+14.2%", sub: "Annual Recurring Revenue" }
     ],
-    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, Qdrant vector semantic memory recalls similar historical failure patterns to personalize recovery. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices. All running sub-50ms in a single autonomous control loop.",
+    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices. All running sub-50ms in a single autonomous control loop.",
     mathFormula: "P(recovery | t) = 1 - e^{-(t / λ)^k},   λ = 45m, k = 2.1",
     architecture: [
       "1. Webhook receives payment failure signal with HMAC SHA-256 signature verification",
       "2. Weibull hazard model computes bank-specific optimal retry window (avg +45 minutes)",
-      "3. Qdrant semantic memory retrieves top-3 similar historical recovery precedents",
+      "3. Semantic vector memory retrieves the top-3 similar historical recovery precedents (Qdrant when its client is installed, NumPy otherwise)",
       "4. Amazon Bedrock Brain generates personalized WhatsApp/Email recovery message",
       "5. Multi-Rail Router switches to secondary gateway if primary remains degraded",
       "6. SHA-256 Merkle Ledger seals every AI decision for immutable audit trail"
@@ -541,7 +541,7 @@ result = omnirevive.recover(
     failure_code="U69_NPCI_TIMEOUT"
 )
 # → Weibull optimal retry: +45min
-# → Qdrant precedent: simulated recovery curve for SBI 504s
+# → Vector precedent: simulated recovery curve for SBI 504s
 # → Bedrock message: "Hi! Your ₹1,499 payment failed briefly..."
 # → Status: RECOVERED in 47 minutes`,
     tabId: "fast_loop"
@@ -620,20 +620,20 @@ res = b2b_voice_engine.process_customer_turn(req)
   architecture_page: {
     category: "DISCOVER · SYSTEM DESIGN",
     title: "Control Plane System Architecture",
-    badge: "3-Tier Microservices · Redis · Qdrant · FastAPI",
+    badge: "3-Tier Microservices · Redis · Vector Memory · FastAPI",
     icon: "🏛️",
     metrics: [
       { label: "API Endpoints", value: "161 APIs", sub: "OpenAPI 3.1.0 Contract" },
       { label: "Test Coverage", value: "see CI", sub: "this build publishes no count" },
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
-      { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Qdrant · R2" }
+      { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Vector Memory · R2" }
     ],
-    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, Qdrant for semantic memory, and Cloudflare R2 for immutable audit lake storage.",
-    mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Qdrant + R2]",
+    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, a semantic vector store for memory (Qdrant when installed, NumPy otherwise), and Cloudflare R2 for immutable audit lake storage.",
+    mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Vector Memory + R2]",
     architecture: [
       "Edge Tier: Cloudflare Workers (330+ PoPs) + Turnstile bot protection + WAF OWASP",
       "App Tier: FastAPI (Python 3.11) + Pydantic v2 strict schema validation",
-      "AI Tier: Weibull Engine + Qdrant Vector DB + Amazon Bedrock LLM Brain",
+      "AI Tier: Weibull Engine + vector memory (Qdrant when installed, NumPy otherwise) + Amazon Bedrock LLM Brain",
       "Data Tier: SQLite SHA-256 Merkle Ledger + Redis CAS Mutex + Cloudflare R2 Lake",
       "Mobile Tier: Android (Kotlin WebView) + Flutter (Dart) cross-platform SDKs",
       "CI/CD: GitHub Actions → Cloudflare Workers + Antideploy backend auto-deploy"
@@ -732,7 +732,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
       "Builder: Samrudh Dwivedula (GitHub: @Samrudh2006)",
       "Buildathon: Razorpay AI Hackathon 2026: Target: 0.1% Selection",
       "Core Stack: Python 3.11 FastAPI · Vanilla JS · Flutter/Dart · Kotlin",
-      "AI Stack: Weibull Hazard Model · Qdrant VectorDB · Amazon Bedrock · ai4bharat ASR",
+      "AI Stack: Weibull Hazard Model · Vector Memory · Amazon Bedrock · ai4bharat ASR",
       "Infra Stack: Cloudflare Workers · R2 · KV · D1 · Antideploy · GitHub Actions",
       "Compliance: RBI CoFT · TRAI Quiet Hours · AWS Cedar Zero-Trust · DPDP Act 2023"
     ],
@@ -740,7 +740,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
 # github.com/Samrudh2006/-OmniRevive-OS
 
 omnirevive = ControlPlane(
-    ai_engines=["Weibull", "Qdrant", "Bedrock", "Indic-ASR"],
+    ai_engines=["Weibull", "Vector-Memory", "Bedrock", "Indic-ASR"],
     rails=18,          # Indian banking rails
     tests=None,  # count comes from the CI run
     infra_cost="$0",   # Cloudflare + Antideploy free tier
@@ -821,7 +821,7 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
       { label: "Merkle Ledger", value: "Verified", sub: "Verified by /audit/verify" },
       { label: "CF Edge", value: "Cloudflare", sub: "Edge network" }
     ],
-    overview: "OmniRevive-OS continuously monitors its own health through a dedicated SRE observability stack. The /health endpoint returns real-time status of all subsystems: FastAPI application server, Redis CAS mutex, Qdrant vector store, Merkle audit ledger integrity, and Cloudflare edge connectivity. Automated circuit breakers trip within 0.23ms of detecting any degradation.",
+    overview: "OmniRevive-OS continuously monitors its own health through a dedicated SRE observability stack. The /health endpoint returns real-time status of all subsystems: FastAPI application server, Redis CAS mutex, the semantic vector store, Merkle audit ledger integrity, and Cloudflare edge connectivity. Automated circuit breakers trip within 0.23ms of detecting any degradation.",
     mathFormula: "SRE Health = ⋂_{s ∈ Systems} Healthy(s)  ⇒  Status = GREEN",
     architecture: [
       "GET /health: Full system health check with subsystem status breakdown",
@@ -862,7 +862,7 @@ curl https://razorrevive-os.onrender.com/health
     overview: "OmniRevive-OS is fully indexed for Google Search and AI discovery. The sitemap includes 10 dedicated knowledge pages covering AI recovery mechanics, payment failure analysis, B2B dispute resolution, system architecture, benchmarks, FAQ, documentation, and legal information. All pages include Schema.org JSON-LD structured data for rich search results.",
     mathFormula: null,
     architecture: [
-      "/ai-revenue-recovery: How AI Revenue Recovery Works (Weibull + Bedrock + Qdrant)",
+      "/ai-revenue-recovery: How AI Revenue Recovery Works (Weibull + Bedrock + Vector Memory)",
       "/payment-failure-recovery. 6-Stage Failure Classification & Recovery Actions",
       "/b2b-dispute-resolution: Trilingual Voice AI B2B Dispute Negotiation System",
       "/architecture. 3-Tier Control Plane: Edge + App + Data Architecture",
