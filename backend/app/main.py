@@ -191,7 +191,8 @@ def _last_commit_date(target: str) -> Optional[str]:
     """Date of the last commit that touched ``target``, when git history is present."""
     import subprocess
 
-    repo_root = os.path.dirname(os.path.dirname(frontend_dir))
+    # The repo root is the frontend directory's parent: <repo>/frontend.
+    repo_root = os.path.dirname(frontend_dir)
     try:
         completed = subprocess.run(
             ["git", "log", "-1", "--format=%cs", "--", os.path.relpath(target, repo_root)],
