@@ -179,6 +179,80 @@ def _filter_router_excluding_prefixes(
     return filtered
 
 
+_SITEMAP_URL_BLOCK = re.compile(r"<url>.*?</url>", re.S)
+_SITEMAP_LASTMOD = re.compile(r"<lastmod>[^<]*</lastmod>")
+
+
+_SITEMAP_DATE_CACHE: Dict[str, tuple] = {}
+
+
+def _last_commit_date(target: str) -> Optional[str]:
+    """Date of the last commit that touched ``target``, when git history is present."""
+    import subprocess
+
+    repo_root = os.path.dirname(os.path.dirname(frontend_dir))
+    try:
+        completed = subprocess.run(
+            ["git", "log", "-1", "--format=%cs", "--", os.path.relpath(target, repo_root)],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        return None
+    if completed.returncode != 0:
+        return None
+    value = completed.stdout.strip()
+    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or "") else None
+
+
+def _sitemap_lastmod_for(url: str, frontend_dir: str) -> Optional[str]:
+    """Last-modified date of the file that actually serves ``url``.
+
+    The sitemap used to carry one hand-typed date for every entry, which drifts
+    from the pages it describes. Each entry now reports the last commit that
+    touched its page file, falling back to the file's mtime where git history is
+    not available. An entry with no matching file gets no <lastmod> at all
+    rather than a guess.
+    """
+    path = url.split("://", 1)[-1]
+    path = path.split("/", 1)[1] if "/" in path else ""
+    slug = path.strip("/")
+    if not slug:
+        target = os.path.join(frontend_dir, "index.html")
+    else:
+        target = os.path.join(frontend_dir, "pages", f"{slug.split('/')[0]}.html")
+    if not os.path.isfile(target):
+        return None
+    try:
+        mtime = os.path.getmtime(target)
+    except OSError:
+        return None
+    cached = _SITEMAP_DATE_CACHE.get(target)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    stamp = _last_commit_date(target) or time.strftime("%Y-%m-%d", time.gmtime(mtime))
+    _SITEMAP_DATE_CACHE[target] = (mtime, stamp)
+    return stamp
+
+
+def _sitemap_with_real_lastmod(body: str, frontend_dir: str) -> str:
+    def _rewrite_block(match: "re.Match[str]") -> str:
+        block = match.group(0)
+        loc = re.search(r"<loc>([^<]+)</loc>", block)
+        if not loc:
+            return block
+        stamp = _sitemap_lastmod_for(loc.group(1).strip(), frontend_dir)
+        if stamp is None:
+            return _SITEMAP_LASTMOD.sub("", block)
+        if _SITEMAP_LASTMOD.search(block):
+            return _SITEMAP_LASTMOD.sub(f"<lastmod>{stamp}</lastmod>", block, count=1)
+        return block.replace("</loc>", f"</loc>\n    <lastmod>{stamp}</lastmod>", 1)
+
+    return _SITEMAP_URL_BLOCK.sub(_rewrite_block, body)
+
+
 def _public_base_url(request: Request) -> str:
     """The scheme and host the page is actually being served from.
 
@@ -304,6 +378,7 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         if os.path.exists(sitemap_path):
             with open(sitemap_path, "r", encoding="utf-8") as handle:
                 body = _rewrite_public_host(handle.read(), request)
+            body = _sitemap_with_real_lastmod(body, frontend_dir)
             return Response(content=body, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
         raise HTTPException(status_code=404, detail="Sitemap not found")
 
