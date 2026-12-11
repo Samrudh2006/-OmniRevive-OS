@@ -55,6 +55,18 @@
       inner + "</div>";
   }
 
+  // An answer is a sentence first, then the facts behind it, then the source.
+  // The sentence is only written from fields that are actually present.
+  function answer(sentence, facts, evidence) {
+    var rows = (facts || []).map(function (r) {
+      return '<div class="cpm-row"><span class="cpm-k">' + esc(r[0]) + '</span><span class="cpm-v">' + r[1] + "</span></div>";
+    }).join("");
+    return '<div class="cpm-block cpm-block-answer">' +
+      '<div class="cpm-answer-text">' + sentence + "</div>" +
+      (rows ? '<div class="cpm-facts">' + rows + "</div>" : "") +
+      (evidence ? '<div class="cpm-evidence">Source: ' + evidence + "</div>" : "") + "</div>";
+  }
+
   function notice(title, text, action) {
     return '<div class="cpm-block cpm-block-empty"><div class="cpm-block-title">' + esc(title) + "</div>" +
       '<div class="cpm-note">' + esc(text) + "</div>" +
@@ -87,12 +99,34 @@
     return null;
   }
 
+  function diagnosisSentence(e) {
+    var d = e.decision || {};
+    var when = e.timestamp ? new Date(Number(e.timestamp) * 1000).toLocaleString() : "an unrecorded time";
+    var code = d.raw_error_code ? " (" + esc(d.raw_error_code) + ")" : "";
+    var parts = [];
+    parts.push("<strong>" + esc(e.payment_id || e.trace_id || "this payment") + "</strong> failed at " + esc(when) +
+      " with " + esc(e.failure_class || "an unrecorded failure class") + code + ".");
+    if (e.policy_verdict || e.action_taken) {
+      parts.push("The policy gate returned " + esc(e.policy_verdict || "no verdict") + " and OmniRevive recorded the action <strong>" +
+        esc(e.action_taken || "none") + "</strong>.");
+    }
+    if (d.attempt !== undefined || d.retry_count !== undefined) {
+      parts.push("The block records " + esc(String(d.attempt !== undefined ? d.attempt : d.retry_count)) + " attempt(s) against a budget of " +
+        esc(d.max_attempts !== undefined ? String(d.max_attempts) : "unrecorded") + ".");
+    } else {
+      parts.push("The block does not record an attempt count, so how much retry budget is left cannot be read from it.");
+    }
+    return parts.join(" ");
+  }
+
   function renderEvent(e, subject) {
     var d = e.decision || {};
     var gw = e.gateway_result || {};
     var blockRef = "block #" + esc(e.sequence_id) + " (" + esc(e.event_id || "no event id") + ")";
     var hash = shortHash(e.current_hash);
     var out = [];
+    out.push('<div class="cpm-block cpm-block-answer"><div class="cpm-answer-text">' + diagnosisSentence(e) + "</div>" +
+      '<div class="cpm-evidence">Diagnosis assembled from ' + blockRef + " only.</div></div>");
 
     out.push(block("Subject", [
       ["Payment", esc(e.payment_id || "not recorded in this block")],
@@ -221,25 +255,64 @@
     for (var i = 0; i < toks.length && !hit; i++) hit = pick(events, toks[i]);
 
     if (hit) {
-      var ref = "block #" + esc(hit.sequence_id) + " (" + esc(hit.event_id) + ")";
-      return block("Answer", [["Record", eventLine(hit)]], ref + ", fields payment_id, failure_class, decision.raw_error_code, action_taken, timestamp");
+      var d = hit.decision || {};
+      var when = hit.timestamp ? new Date(Number(hit.timestamp) * 1000).toLocaleString() : "an unrecorded time";
+      var cause = hit.failure_class || "an unrecorded failure class";
+      var code = d.raw_error_code ? " (" + esc(d.raw_error_code) + ")" : "";
+      var action = hit.action_taken || "no action";
+      var sentence = "<strong>" + esc(hit.payment_id || hit.trace_id || hit.event_id) + "</strong> failed with " +
+        esc(cause) + code + " at " + esc(when) + ". The policy gate returned " + esc(hit.policy_verdict || "no verdict") +
+        " and OmniRevive recorded the action <strong>" + esc(action) + "</strong>, so the payment was handled rather than left failed.";
+      return answer(sentence, [
+        ["Failure class", esc(cause)],
+        ["Error code", esc(d.raw_error_code || "not recorded")],
+        ["Action taken", esc(action)],
+        ["Block", "block #" + esc(hit.sequence_id) + (shortHash(hit.current_hash) ? ' · <span class="cpm-mono">' + esc(shortHash(hit.current_hash)) + "</span>" : "")]
+      ], "block #" + esc(hit.sequence_id) + " (" + esc(hit.event_id) + "), fields payment_id, failure_class, decision.raw_error_code, policy_verdict, action_taken, timestamp");
     }
     if (/chain|ledger|audit|integrity|tamper/.test(s)) {
-      return block("Answer", [
+      var n = Number(verify.total_events) || 0;
+      var head = shortHash(verify.latest_head_hash);
+      var sentence;
+      if (!verify.valid) {
+        sentence = "<strong>No.</strong> The chain is broken" +
+          (Number.isInteger(verify.broken_at_sequence) ? " at block " + esc(verify.broken_at_sequence) : "") +
+          ", which means a record was changed after it was written. Nothing recorded after that point can be trusted until it is rebuilt.";
+      } else if (n === 0) {
+        sentence = "<strong>Yes, and it is empty.</strong> The verifier found a valid chain with no blocks in it, so there is nothing to verify yet and nothing at risk.";
+      } else if (n === 1) {
+        sentence = "<strong>Yes, the chain is intact, but it only holds one block.</strong> Every link matches; with a single block there is nothing yet that a rewrite could be checked against, so the guarantee starts with the second block.";
+      } else {
+        sentence = "<strong>Yes, the chain is intact.</strong> The verifier walked " + n +
+          " blocks and every link still matches its predecessor, so nothing recorded has been altered since it was written.";
+      }
+      return answer(sentence, [
         ["Chain valid", verify.valid ? "yes" : "no"],
-        ["Blocks", esc(String(verify.total_events))],
-        ["Head hash", shortHash(verify.latest_head_hash) ? '<span class="cpm-mono">' + esc(shortHash(verify.latest_head_hash)) + "</span>" : "none"]
+        ["Blocks", esc(String(n))],
+        ["Head hash", head ? '<span class="cpm-mono">' + esc(head) + "</span>" : "none"]
       ], "/api/v1/audit/verify, fields valid, total_events, latest_head_hash");
     }
     if (/how many|count|number of|total/.test(s)) {
-      return block("Answer", [
-        ["Failures recorded", esc(String(events.length)) + (events.length === 50 ? " (the newest 50; the ledger may hold more)" : "")],
+      var capped = events.length === 50;
+      var sent = "<strong>" + events.length + " failure" + (events.length === 1 ? "" : "s") +
+        "</strong> " + (events.length === 1 ? "is" : "are") + " recorded" + (capped ? " in the newest page of the ledger; there may be older blocks beyond it." : " in the ledger.");
+      return answer(sent, [
+        ["Failures recorded", esc(String(events.length))],
         ["Chain blocks", esc(String(verify.total_events))]
       ], "newest page of /api/v1/audit/events and /api/v1/audit/verify");
     }
     if (/last|latest|recent|newest/.test(s) && events.length) {
-      return block("Answer", [["Last failure", eventLine(events[0])]],
-        "block #" + esc(events[0].sequence_id) + " (" + esc(events[0].event_id) + ")");
+      var e0 = events[0];
+      var d0 = e0.decision || {};
+      var when0 = e0.timestamp ? new Date(Number(e0.timestamp) * 1000).toLocaleString() : "an unrecorded time";
+      var sent0 = "The most recent failure is <strong>" + esc(e0.payment_id || e0.trace_id) + "</strong> at " + esc(when0) +
+        ", recorded as " + esc(e0.failure_class || "an unrecorded failure class") +
+        (d0.raw_error_code ? " (" + esc(d0.raw_error_code) + ")" : "") + ", with <strong>" + esc(e0.action_taken || "no action") + "</strong> as the action.";
+      return answer(sent0, [
+        ["Failure class", esc(e0.failure_class || "not recorded")],
+        ["Action taken", esc(e0.action_taken || "not recorded")],
+        ["Block", "block #" + esc(e0.sequence_id)]
+      ], "block #" + esc(e0.sequence_id) + " (" + esc(e0.event_id) + ")");
     }
     return block("Not answerable from this deployment's data", [
       ["Question", esc(String(q || "").trim())],
@@ -273,16 +346,34 @@
   var TOPICS = {
     rail: { name: "Payment rail", what: "A payment rail is the path a card or account payment takes between the merchant, the gateway and the issuing bank. Each hop can fail on its own, and the failure class tells you which hop gave way.",
       use: "OmniRevive reads the gateway result on every record to name the provider and mode that carried the attempt, so a diagnosis points at a rail rather than at the merchant.",
-      pick: function (e, v) { var gw = (e && e.gateway_result) || {}; return gw.provider ? (gw.provider + (gw.mode ? " · " + gw.mode : "")) : null; } },
+      pick: function (e, v) { var gw = (e && e.gateway_result) || {}; return gw.provider ? (gw.provider + (gw.mode ? " · " + gw.mode : "")) : null; },
+      lead: function (e) { var gw = (e && e.gateway_result) || {}; return gw.provider ?
+        ("Here, the rail for the newest block was <strong>" + esc(gw.provider) + "</strong>" + (gw.mode ? " running in " + esc(gw.mode) : "") +
+         ", which is the path that carried the attempt and the thing the failure class points back at.") :
+        ("No recorded block names a provider yet, so there is no rail to show from this deployment's own data."); } },
     "chaos switch": { name: "Chaos switch", what: "A chaos switch injects a controlled failure on purpose so the recovery path can be exercised before a real incident does it for you.",
       use: "The Fast Loop view has a failure simulator that writes a real block to the audit ledger. Everything Investigate diagnoses comes from records a run like that produced.",
-      pick: function () { return null; } },
+      pick: function () { return null; },
+      lead: function (e, v) { return e ?
+        ("The newest block is the result of exactly this: a failure was injected on purpose, and everything Investigate shows comes from the record it wrote.") :
+        ("No block has been written yet, so the switch has nothing to show for itself here. Running the simulator on Fast Loop produces the first one."); } },
     merkle: { name: "Merkle audit certificate", what: "A Merkle chain links each record to the one before it by hash. Changing any earlier record changes every hash after it, so verification is a single pass instead of a full re-audit.",
       use: "Each ledger block stores its own SHA-256 and the hash of its predecessor. The verify endpoint walks the chain and reports whether it still holds.",
-      pick: function (e, v) { return v && v.latest_head_hash ? "chain head " + shortHash(v.latest_head_hash) + " over " + v.total_events + " block(s)" : null; } },
+      pick: function (e, v) { return v && v.latest_head_hash ? "chain head " + shortHash(v.latest_head_hash) + " over " + v.total_events + " block(s)" : null; },
+      lead: function (e, v) { var n = v ? Number(v.total_events) || 0 : 0;
+        if (!v) return "The verification endpoint did not answer, so the chain cannot be described for this deployment right now.";
+        return v.valid ?
+          ("Right now this deployment's chain verifies: <strong>" + n + " block" + (n === 1 ? "" : "s") + "</strong> linked by SHA-256" +
+           (n < 2 ? ", which is one link short of a chain that could catch a rewrite." : ", and any change to an earlier block would break every hash after it.")) :
+          ("Right now this deployment's chain does <strong>not</strong> verify, so a record was changed after it was written."); } },
     "retry backoff": { name: "Retry backoff", what: "Retry backoff spaces out repeated attempts so a struggling bank or switch is not hit again immediately. The spacing widens with each attempt and is capped by a budget.",
       use: "OmniRevive records the strategy it chose on the block itself, so the backoff in force for a payment is readable after the fact rather than assumed.",
-      pick: function (e) { var d = (e && e.decision) || {}; return d.recommended_strategy ? "strategy " + d.recommended_strategy : null; } }
+      pick: function (e) { var d = (e && e.decision) || {}; return d.recommended_strategy ? "strategy " + d.recommended_strategy : null; },
+      lead: function (e) { var d = (e && e.decision) || {};
+        return d.recommended_strategy ?
+          ("Here, backoff is a recorded decision rather than a guess: the newest block carries <strong>" + esc(d.recommended_strategy) +
+           "</strong> as the strategy OmniRevive chose, so the spacing between attempts for that payment is written down, not assumed.") :
+          ("No recorded block carries a retry strategy yet, so there is no backoff to show from this deployment's own data."); } }
   };
 
   function topicFor(q) {
@@ -307,10 +398,11 @@
     var t = TOPICS[key];
     var newest = events && events[0];
     var example = t.pick(newest, verify);
-    var rows = [["What it is", esc(t.what)], ["How this app uses it", esc(t.use)]];
+    var lead = t.lead(newest, verify, example);
+    var rows = [["In one line", esc(t.what)], ["How this app uses it", esc(t.use)]];
     rows.push(["Worked example", example ? esc(example) + (newest ? " — from block #" + esc(newest.sequence_id) : "") :
       "no recorded block carries this yet, so there is no worked example to show"]);
-    return block(t.name, rows, newest ? "block #" + esc(newest.sequence_id) + " (" + esc(newest.event_id) + ") and /api/v1/audit/verify" : "/api/v1/audit/verify");
+    return answer(lead, rows, newest ? "block #" + esc(newest.sequence_id) + " (" + esc(newest.event_id) + ") and /api/v1/audit/verify" : "/api/v1/audit/verify");
   }
 
   async function runExplain(ev) {
