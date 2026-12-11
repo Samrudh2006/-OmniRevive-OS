@@ -1341,7 +1341,7 @@
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="mut">not measured</b></div>
                     <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">&#8212;</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">&#8212;</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">&#8212;</b></div></div>
                     <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">&#8212;</b>Total cases</div></span></div>
-                    <div class="cp-lg"><span>Bank Outage 35%</span><span>Soft Declines 25%</span><span>Expired Tokens 20%</span><span>Abandoned 2FA 10%</span><span>Velocity Spikes 10%</span></div></div></div>
+                    <div class="cp-lg" id="cp-legend"></div><div class="mut" id="cp-legend-note" style="font-size:.48rem;margin-top:.2rem"></div></div></div>
                 </div>
               </div>
             </div>
@@ -1375,8 +1375,25 @@
             var TR=[['Webhook Received','payment.failed \u2022 pay_HDFC_9A12BC34'],['HMAC Signature Verified','Valid signature'],['Idempotency Lock Acquired','Lock held for this payment'],['AI Diagnosis Completed','GATEWAY_ERROR'],['Recovery Strategy Selected','Weibull Hazard Retry'],['Policy Engine Check','ALLOWED \u2022 within quiet-hours rule'],['Action Scheduled','Next retry at T+45m']];
             var tl=$('tl');TR.forEach(function(t){var li=document.createElement('li');li.innerHTML='<u></u><div><span class="mut tt"></span><b>'+t[0]+'</b><span class="mut">'+t[1]+'</span></div>';tl.appendChild(li)});
             var tlI=tl.children;
-            var SEG=[['#2563eb',35],['#f97316',25],['#a855f7',20],['#06b6d4',10],['#eab308',10]];
-            function donut(p){var acc=0,st=[];SEG.forEach(function(s){var a=acc*p/100,b=(acc+s[1])*p/100;st.push(s[0]+' '+a+'% '+b+'%');acc+=s[1]});if(p<100)st.push('#1a2740 '+p+'% 100%');$('donut').style.background='conic-gradient('+st.join(',')+')'}
+            var CLASS_MIX=[['TRANSIENT_GATEWAY','Bank Outage'],['INSUFFICIENT_FUNDS','Soft Declines'],['EXPIRED_MANDATE','Expired Tokens'],['ABANDONED_AUTH','Abandoned 2FA'],['SUSPICIOUS_VELOCITY','Velocity Spikes']];
+            var CLASS_COLORS=['#2563eb','#f97316','#a855f7','#06b6d4','#eab308'];
+            var SEG=[];
+            /* The class mix is the newest benchmark run's own breakdown. With no run the
+               legend names the classes and prints no share, and the ring stays empty. */
+            function applyLegend(){
+              var bd=(BM.ok&&window.OmniRoi&&window.OmniRoi.state)?window.OmniRoi.state.breakdown:null;
+              var total=0;if(bd)CLASS_MIX.forEach(function(c){var e=bd[c[0]];if(e&&typeof e.total==='number')total+=e.total});
+              var legend=$('cp-legend'),note=$('cp-legend-note');
+              SEG=[];if(legend)legend.innerHTML='';
+              CLASS_MIX.forEach(function(c,i){
+                var e=bd?bd[c[0]]:null;
+                var share=(bd&&total>0&&e&&typeof e.total==='number')?Math.round(e.total/total*100):null;
+                if(legend){var s=document.createElement('span');s.textContent=share==null?c[1]:c[1]+' '+share+'%';legend.appendChild(s)}
+                SEG.push([CLASS_COLORS[i],share==null?0:share]);
+              });
+              if(note)note.textContent=(bd&&total>0)?'Class mix from the newest benchmark run':'Class mix appears after a benchmark run; nothing measured yet';
+            }
+            function donut(p){var d=$('donut');if(!d)return;var tot=0;SEG.forEach(function(s){tot+=s[1]});if(!(p>0)||!SEG.length||!(tot>0)){d.style.background='';return}var acc=0,st=[];SEG.forEach(function(s){var a=acc*p/100,b=(acc+s[1])*p/100;st.push(s[0]+' '+a+'% '+b+'%');acc+=s[1]});if(p<100)st.push('#1a2740 '+p+'% 100%');d.style.background='conic-gradient('+st.join(',')+')'}
             function fmt(n){return n.toLocaleString('en-IN',{maximumFractionDigits:0})}
             function setActive(k){sec.querySelectorAll('.cp-it[data-s]').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-s')===k)})}
             function setFlow(k){for(var i=0;i<flow.length;i++)flow[i].classList.toggle('on',flow[i].getAttribute('data-k')===k)}
@@ -1385,7 +1402,7 @@
               [].forEach.call(tlI,function(l){l.classList.remove('on')});$('rec-fast').classList.remove('on');$('gate').classList.remove('on');
               setActive('ov');setFlow('');}
             function final(){reset();[].forEach.call(fN,function(n){n.classList.add('on')});[].forEach.call(dN,function(n){n.classList.add('on')});[].forEach.call(tlI,function(l){l.classList.add('on')});$('rec-fast').classList.add('on');$('gate').classList.add('on');
-              bmApply(1);donut(100);setActive('ov');setFlow('ok');}
+              bmApply(1);donut(BM.ok?100:0);setActive('ov');setFlow('ok');}
             var gen=0,running=false;
             var paused=false;
             function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
@@ -1402,7 +1419,9 @@
               var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
               if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'\u2014';
               if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'\u2014';
-              if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'\u2014'}
+              if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'\u2014';
+              applyLegend();
+              if(BM.ok)donut(f>=1?100:Math.round(f*100));}
             function bmLoad(){if(!window.OmniRoi){setTimeout(bmLoad,200);return}
               window.OmniRoi.onReady(function(st){
                 BM.ok=!!(st.runCount>0&&st.rate!=null);BM.run=st.runCount;BM.rate=st.rate;BM.txRate=st.txRate;BM.total=st.total;
