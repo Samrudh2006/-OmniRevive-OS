@@ -266,5 +266,5 @@ html .bg-slate-800 { background-color: #1b2740 !important; }
 /* Hero paragraph in light theme: the day photograph has a dark band under a couple of
    words, which put the copy at 4.15:1 (254 solid glyph pixels under 4.5). The site's own
    primary text colour takes the worst pixel to 5.02:1 with no scrim and no layout change. */
-html.light .hero-scenic-bg p.text-sm,
-html:not(.dark) .hero-scenic-bg p.text-sm { color: #0c2340 !important; }
+html.light .hero-scenic-bg p,
+html:not(.dark) .hero-scenic-bg p { color: #0c2340 !important; }
