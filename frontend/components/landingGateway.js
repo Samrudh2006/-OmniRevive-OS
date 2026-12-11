@@ -714,7 +714,7 @@ if (invoiceValue > 50000) {
   typewriterIsDeleting: false,
   typewriterTimer: null,
   typewriterPhrases: [
-    "Recover the Lost 0.1% GMV Across India's Payment Rails",
+    "Recover Failed Payments Across India's Payment Rails",
     "Weibull Temporal Hazard Windows for Intelligent Retries",
     "Sub-Millisecond Zero-Trust AWS Cedar Policy Gatekeeper",
     "Trilingual Autonomous B2B Voice Dispute Resolution FSM",
