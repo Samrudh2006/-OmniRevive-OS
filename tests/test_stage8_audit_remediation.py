@@ -192,9 +192,12 @@ def test_webhook_rejects_unsigned_x_merchant_id_and_binds_via_signing_key(monkey
 def test_readiness_persistence_and_measured_dashboard_summary(monkeypatch):
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
     monkeypatch.setattr(settings, "DATABASE_PATH", "recovery_audit.db")
+    monkeypatch.setenv("METRICS_TOKEN", "ops-token")
     r_eph = client.get("/health/ready")
     assert r_eph.status_code == 200
-    assert r_eph.json()["data"]["checks"]["persistence"]["ephemeral_disk_risk"] is True
+    assert "ephemeral_disk_risk" not in r_eph.json()["data"]["checks"]["persistence"]
+    r_eph_detail = client.get("/health/ready", headers={"X-Metrics-Token": "ops-token"})
+    assert r_eph_detail.json()["data"]["checks"]["persistence"]["ephemeral_disk_risk"] is True
 
     # Reset telemetry snapshot fields temporarily to verify unavailable labeling at 0 events
     monkeypatch.setitem(LIVE_TELEMETRY_STATS, "trai_outreach_evaluations", 0)

@@ -34,16 +34,20 @@ router = APIRouter()
 @router.get("/api/v1/health", tags=["System & Telemetry"], summary="Health Status API Alias")
 async def healthcheck(request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    data = {
+        "status": "healthy",
+        "service": "OmniRevive-OS",
+        "version": settings.APP_VERSION,
+        "architecture": "Universal Multi-Rail Deterministic Control Plane",
+    }
+    if _ops_detail_authorized(request):
+        # Whether anonymous writes are accepted is a deployment posture detail;
+        # it stays behind the operations token.
+        data["environment"] = settings.ENVIRONMENT
+        data["safe_demo_mode"] = settings.SAFE_DEMO_MODE
     return {
         "success": True,
-        "data": {
-            "status": "healthy",
-            "service": "OmniRevive-OS",
-            "version": settings.APP_VERSION,
-            "architecture": "Universal Multi-Rail Deterministic Control Plane",
-            "environment": settings.ENVIRONMENT,
-            "safe_demo_mode": settings.SAFE_DEMO_MODE
-        },
+        "data": data,
         "trace_id": trace_id,
         "timestamp": time.time()
     }
@@ -110,11 +114,30 @@ def _check_persistence() -> Dict[str, Any]:
     persistent_mount = db_path.startswith("/var/data") or (bool(db_url) and not db_url.startswith("sqlite"))
     ephemeral_risk = (settings.ENVIRONMENT == "production") and (not persistent_mount)
     return {
+        "status": "persistent" if persistent_mount else "local_only",
         "backend": "postgresql+redis" if persistent_mount and redis_configured else ("sqlite_persistent_disk" if persistent_mount else "sqlite_wal_local"),
         "persistent_storage_configured": persistent_mount,
         "redis_configured": redis_configured,
         "ephemeral_disk_risk": ephemeral_risk,
     }
+
+
+def _ops_detail_authorized(request: Request) -> bool:
+    """True only when the caller presents the configured operations token.
+
+    Probe endpoints stay reachable without credentials so uptime monitors keep
+    working, but deployment internals (storage backend, journal mode, audit
+    counters) are only disclosed to a caller holding METRICS_TOKEN.
+    """
+    required = os.getenv("METRICS_TOKEN", "").strip()
+    if not required:
+        return False
+    supplied = (request.headers.get("x-metrics-token") or "").strip()
+    if not supplied:
+        authorization = request.headers.get("authorization") or ""
+        if authorization.lower().startswith("bearer "):
+            supplied = authorization[7:].strip()
+    return bool(supplied) and hmac.compare_digest(supplied, required)
 
 
 @router.get("/health/ready", tags=["System & Telemetry"], summary="Readiness Probe With Dependency Checks")
@@ -134,6 +157,9 @@ async def readiness(request: Request):
     required_ok = all(checks[k]["status"] == "up" for k in ("database", "audit_chain"))
     optional_ok = checks["redis"]["status"] in ("up", "not_configured")
     status_label = "ready" if required_ok and optional_ok else ("degraded" if required_ok else "not_ready")
+    if not _ops_detail_authorized(request):
+        # Anonymous callers get the verdict, not the deployment's internals.
+        checks = {name: {"status": detail.get("status")} for name, detail in checks.items()}
     body = {
         "success": required_ok,
         "data": {"status": status_label, "checks": checks, "service": "OmniRevive-OS"},

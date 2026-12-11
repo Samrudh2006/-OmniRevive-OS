@@ -128,4 +128,12 @@ def test_openapi_documents_the_session_endpoint_without_requiring_auth():
     schema = _client().get("/openapi.json").json()
     operation = schema["paths"]["/api/v1/session/demo"]["get"]
     assert operation["summary"] == "Issue A Browser Demo Session"
-    assert not schema.get("components", {}).get("securitySchemes")
+    assert operation.get("security") == []
+    schemes = schema.get("components", {}).get("securitySchemes", {})
+    assert set(schemes) >= {"ApiKeyAuth", "MetricsToken"}
+    assert "/api/v1/session/demo" not in {
+        path
+        for path, methods in schema["paths"].items()
+        for method, op in methods.items()
+        if op.get("security")
+    }

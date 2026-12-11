@@ -472,6 +472,99 @@ def _register_experimental_showcase_routers(fastapi_app: FastAPI) -> None:
     fastapi_app.include_router(agency_router)
 
 
+# --- Published spec must match the running API -------------------------------
+# Auth is enforced inside the endpoints (auth_service.verify_request_auth), which
+# OpenAPI cannot see, so the generated document used to declare 158 paths and no
+# security at all while the API answered 401. The spec is derived from the code
+# that actually enforces auth: any operation whose handler calls the auth service
+# or the demo-session gate is published with the ApiKeyAuth requirement.
+def _install_security_schema(fastapi_app: FastAPI) -> None:
+    import inspect as _inspect
+
+    from fastapi.openapi.utils import get_openapi as _get_openapi
+
+    def _openapi():
+        if fastapi_app.openapi_schema:
+            return fastapi_app.openapi_schema
+        schema = _get_openapi(
+            title=fastapi_app.title,
+            version=fastapi_app.version,
+            description=fastapi_app.description,
+            routes=fastapi_app.routes,
+        )
+        schemes = schema.setdefault("components", {}).setdefault("securitySchemes", {})
+        schemes["ApiKeyAuth"] = {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-API-Key",
+            "description": (
+                "SRE or CFO API key. Sent as X-API-Key or Authorization: Bearer <key>. "
+                "Without it the endpoint answers 401 in production; a deployment in "
+                "safe demo mode answers anonymous requests, which is why the UI works "
+                "without one."
+            ),
+        }
+        schemes["MetricsToken"] = {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Metrics-Token",
+            "description": "Prometheus scrape token, required when METRICS_TOKEN is set on the deployment.",
+        }
+
+        from fastapi.routing import iter_route_contexts as _iter_route_contexts
+
+        paths = schema.get("paths", {})
+        marked = 0
+        public_paths = 0
+        seen: set = set()
+        for context in _iter_route_contexts(fastapi_app.routes):
+            path = getattr(context, "path_format", "") or ""
+            methods = getattr(context, "methods", None) or set()
+            endpoint = getattr(context, "endpoint", None)
+            if not path or not methods:
+                continue
+            try:
+                source = _inspect.getsource(endpoint) if endpoint is not None else ""
+            except (OSError, TypeError):
+                source = ""
+            # Two independent gates: the router-level dependency chain and an
+            # explicit auth call inside the handler body.
+            guarded = ("verify_request_auth" in source) or ("require_demo_session" in source)
+            if not guarded:
+                dependant = getattr(getattr(context, "original_route", None), "dependant", None)
+                pending = [dependant] if dependant is not None else []
+                while pending:
+                    node = pending.pop()
+                    for sub in getattr(node, "dependencies", None) or []:
+                        name = getattr(getattr(sub, "call", None), "__name__", "")
+                        if name in ("verify_request_auth", "require_demo_session"):
+                            guarded = True
+                        pending.append(sub)
+            for method in methods:
+                if (path, method.upper()) in seen:
+                    continue
+                operation = paths.get(path, {}).get(method.lower())
+                if not operation:
+                    continue
+                seen.add((path, method.upper()))
+                if path == "/metrics":
+                    operation["security"] = [{"MetricsToken": []}]
+                    marked += 1
+                elif guarded:
+                    operation["security"] = [{"ApiKeyAuth": []}]
+                    marked += 1
+                else:
+                    operation["security"] = []
+                    public_paths += 1
+        schema.setdefault("info", {})["x-security-operations"] = marked
+        schema.setdefault("info", {})["x-public-operations"] = public_paths
+        fastapi_app.openapi_schema = schema
+        return schema
+
+    fastapi_app.openapi = _openapi
+
+
+
 def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
     """Build a FastAPI application configured for the given Settings profile."""
     resolved_settings = app_settings or settings
@@ -666,6 +759,7 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
     else:
         logger.info("[STRICT_PROFILE] Experimental research & streaming showcase routers disabled.")
 
+    _install_security_schema(fastapi_app)
     return fastapi_app
 
 
