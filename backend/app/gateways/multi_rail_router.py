@@ -340,7 +340,7 @@ class MultiRailRouter(PaymentGateway):
                     },
                     "core_feature": "Salary-Cycle Heuristic Scheduling (retries targeted at 1st-5th of month salary surplus)",
                     "deep_dive": {
-                        "problem": "Recurring SIP investments and savings debits fail on the 25th–30th due to month-end liquidity exhaustion, slamming users with ₹590 ECS bounce penalties.",
+                        "problem": "Recurring SIP investments and savings debits fail on the 25th to 30th due to month-end liquidity exhaustion, slamming users with ₹590 ECS bounce penalties.",
                         "architecture": "Intelligent Mandate Scheduler that syncs retry triggers with predicted bank salary credit inflows.",
                         "algorithm": "Salary-Cycle Surplus Window Heuristic: Computes the 1st of upcoming month at 10:30 AM IST for maximum balance surplus.",
                         "pipeline_flow": "Month-End Decline ➔ Detect Deficit ➔ Defer to 1st of Month 10:30 AM ➔ Zero Bounce Penalties",

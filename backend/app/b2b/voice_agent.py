@@ -349,7 +349,7 @@ def synthesize_rich_conversational_turn(speech: str, inv_id: str = "inv_enterpri
             )
         elif lang == "hindi":
             return (
-                "Aap bilkul theek keh rahe hain sir! Pehle ke hardcoded scripts repetitive lag rahe the, isliye maine unhe completely hata diya hai. Ab main aapse fully dynamic AI voice conversation kar rahi hoon—chahe casual talk ho, tech architecture ho, ya general questions. Aap batayein, kaisa chal raha hai aapka din?",
+                "Aap bilkul theek keh rahe hain sir! Pehle ke hardcoded scripts repetitive lag rahe the, isliye maine unhe completely hata diya hai. Ab main aapse fully dynamic AI voice conversation kar rahi hoon, chahe casual talk ho, tech architecture ho, ya general questions. Aap batayein, kaisa chal raha hai aapka din?",
                 "META_SCRIPT_CORRECTION"
             )
         else:
@@ -762,7 +762,7 @@ def synthesize_rich_conversational_turn(speech: str, inv_id: str = "inv_enterpri
         topic_resp = {
             "telugu": "Meeru emi cheppali anukunnaaru mawa? Nenu payments, invoices, GST, TDS, leda OmniRevive platform gurinchi aythe chala bagaa help cheyagalanu!",
             "hindi": "Aap kya jaanna chahte hain sir? Main payments, invoices, GST, TDS, ya OmniRevive platform ke baare mein expert hoon!",
-            "english": "Could you share a bit more sir? I specialize in payments, invoices, GST compliance, TDS, and OmniRevive platform topics — happy to help with any of those!"
+            "english": "Could you share a bit more sir? I specialize in payments, invoices, GST compliance, TDS, and OmniRevive platform topics, happy to help with any of those!"
         }
 
     return (topic_resp.get(lang, topic_resp["english"]), "CONVERSATIONAL_RESPONSE")
@@ -950,7 +950,7 @@ class B2BVoiceDialogueEngine:
             if lang == "telugu":
                 resp_text = f"Thappakunda andi! Mee convenience kosam e invoice ni two tranches ga divide chesthunnamu: INR {p1:,.2f} ippude clear cheyandi, migatha INR {p2:,.2f} next week. WhatsApp lo link active undi andi."
             elif lang == "hindi":
-                resp_text = f"Bilkul sir, cash flow assist karne ke liye hum is invoice ko do tranches mein divide kar dete hain—INR {p1:,.2f} aap aaj clear kar lijiye aur baaki INR {p2:,.2f} next week. Humne schedule lock kar diya hai aur link aapke WhatsApp par active hai."
+                resp_text = f"Bilkul sir, cash flow assist karne ke liye hum is invoice ko do tranches mein divide kar dete hain, INR {p1:,.2f} aap aaj clear kar lijiye aur baaki INR {p2:,.2f} next week. Humne schedule lock kar diya hai aur link aapke WhatsApp par active hai."
             else:
                 resp_text = f"Certainly sir! To assist your cash flow, we can split this invoice into two tranches: INR {p1:,.2f} today, and the remaining INR {p2:,.2f} next week. The split link has been sent to your WhatsApp."
 

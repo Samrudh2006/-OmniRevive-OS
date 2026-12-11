@@ -240,7 +240,7 @@ RESPONSES: Dict[str, Dict[str, List[str]]] = {
         ],
         "english": [
             "Absolutely, we'll schedule a callback at your convenience. Would evening 5 PM work?",
-            "No problem at all. I'll book a callback — what time works best for you?",
+            "No problem at all. I'll book a callback, what time works best for you?",
             "Understood. Callback scheduled. Our team will reach you at your preferred time.",
         ],
     },
@@ -284,7 +284,7 @@ RESPONSES: Dict[str, Dict[str, List[str]]] = {
     INTENT_QUESTION_DETAILS: {
         "telugu": [
             "Invoice ID: INV-ENT-998, Amount: 85,000 rupees. GSTIN mismatch valla hold lo undi andi, memu fix chesamu.",
-            "Adi Acme Enterprises invoice andi — GST correction tarvata release avutundi.",
+            "Adi Acme Enterprises invoice andi, GST correction tarvata release avutundi.",
             "Invoice details: INV-ENT-998, 85,000 rupees, vendor: Acme Enterprises. Updated invoice WhatsApp lo pampistamu.",
         ],
         "hindi": [
@@ -295,7 +295,7 @@ RESPONSES: Dict[str, Dict[str, List[str]]] = {
         "english": [
             "Invoice INV-ENT-998 for Rs 85,000 from Acme Enterprises. The GSTIN has been corrected and the revised invoice is ready.",
             "This is invoice INV-ENT-998, Rs 85,000, GSTIN now corrected. Shall I send the revised invoice to your WhatsApp?",
-            "Invoice INV-ENT-998, Rs 85,000 — fully corrected and ready for payment. I can dispatch to WhatsApp or email.",
+            "Invoice INV-ENT-998, Rs 85,000, fully corrected and ready for payment. I can dispatch to WhatsApp or email.",
         ],
     },
 
@@ -337,17 +337,17 @@ RESPONSES: Dict[str, Dict[str, List[str]]] = {
 
     INTENT_DEFAULT: {
         "telugu": [
-            "Arthamaindi andi. Mee issue resolve cheyadam ki ready ga unnamu. GST, payment link, ledu PTP — emi kavali cheppandi.",
-            "Sari andi, help cheyadam ki ikkade unnaanu. Invoice payment, WhatsApp link, ledu callback — choose cheyandi.",
-            "Samajhinnamu andi. Best option choose cheddamu — UPI link, partial payment, ledu extended deadline.",
+            "Arthamaindi andi. Mee issue resolve cheyadam ki ready ga unnamu. GST, payment link, ledu PTP, emi kavali cheppandi.",
+            "Sari andi, help cheyadam ki ikkade unnaanu. Invoice payment, WhatsApp link, ledu callback, choose cheyandi.",
+            "Samajhinnamu andi. Best option choose cheddamu, UPI link, partial payment, ledu extended deadline.",
         ],
         "hindi": [
-            "Samajh gaye sir. Aapki samasya solve karne ke liye hum yahan hain. GST correction, payment link, ya PTP — batayein.",
+            "Samajh gaye sir. Aapki samasya solve karne ke liye hum yahan hain. GST correction, payment link, ya PTP, batayein.",
             "Bilkul, madad ke liye tayyar hain. Kuch bhi ho, batayein.",
-            "Theek hai sir. Partial payment, extension, ya abhi UPI se settle — aap decide karein.",
+            "Theek hai sir. Partial payment, extension, ya abhi UPI se settle, aap decide karein.",
         ],
         "english": [
-            "Understood. We're here to find the best resolution — GST correction, payment link, installment plan, or callback.",
+            "Understood. We're here to find the best resolution, GST correction, payment link, installment plan, or callback.",
             "No problem. I can assist with invoice corrections, payment links, Promise-to-Pay, or a callback at your convenience.",
             "Of course. Let's work this out. Would payment today or a scheduled follow-up be more convenient?",
         ],

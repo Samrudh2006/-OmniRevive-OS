@@ -330,7 +330,7 @@ def send_daily_email_report(
     try:
         msg = MIMEMultipart("alternative")
         concept = get_daily_fintech_concept()
-        msg["Subject"] = f"⚡ OmniRevive-OS Daily Digest: {concept['title'][:50]}... — {time.strftime('%b %d, %Y')}"
+        msg["Subject"] = f"⚡ OmniRevive-OS Daily Digest: {concept['title'][:50]}...: {time.strftime('%b %d, %Y')}"
         msg["From"] = sender_header
         msg["To"] = target
 

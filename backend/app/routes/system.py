@@ -248,15 +248,15 @@ async def get_dashboard_summary(request: Request):
 
     # Honest derived system status from live checks (never hardcoded)
     if db_probe["status"] != "up":
-        derived_status = "Degraded — Database Probe Failed"
+        derived_status = "Degraded: Database Probe Failed"
     elif not audit_health.get("valid", False):
-        derived_status = "CRITICAL — Audit Chain Integrity Anomaly"
+        derived_status = "CRITICAL: Audit Chain Integrity Anomaly"
     elif redis_probe["status"] == "degraded":
-        derived_status = "Degraded — External Redis Unreachable (SQLite WAL Fallback)"
+        derived_status = "Degraded: External Redis Unreachable (SQLite WAL Fallback)"
     elif persistence.get("ephemeral_disk_risk"):
         derived_status = "Operational (Warning: Ephemeral Container Disk)"
     elif settings.SAFE_DEMO_MODE:
-        derived_status = "Operational — simulated rail signals (no live bank feed)"
+        derived_status = "Operational: simulated rail signals (no live bank feed)"
     else:
         derived_status = "Operational (Live Enforcement Active)"
 
