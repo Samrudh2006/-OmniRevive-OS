@@ -1,3 +1,4 @@
+import hmac
 import json
 import os
 import time
@@ -109,7 +110,6 @@ def _check_persistence() -> Dict[str, Any]:
     ephemeral_risk = (settings.ENVIRONMENT == "production") and (not persistent_mount)
     return {
         "backend": "postgresql+redis" if persistent_mount and redis_configured else ("sqlite_persistent_disk" if persistent_mount else "sqlite_wal_local"),
-        "database_path": db_path,
         "persistent_storage_configured": persistent_mount,
         "redis_configured": redis_configured,
         "ephemeral_disk_risk": ephemeral_risk,
@@ -143,11 +143,29 @@ async def readiness(request: Request):
 
 
 @router.get("/metrics", tags=["System & Telemetry"], summary="Prometheus SRE Metrics Exposition")
-async def prometheus_metrics():
+async def prometheus_metrics(request: Request):
     """
-    Production Prometheus metrics endpoint for SRE telemetry and alerting scrapers.
+    Prometheus exposition for SRE scrapers.
+
+    When METRICS_TOKEN is set, callers must present it in X-Metrics-Token (or
+    Authorization: Bearer) and anything else gets 401. When it is not set the
+    endpoint stays open for local runs, which is why the deployment should set
+    it: unset means any visitor can read the exposition.
     """
-    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+    required = os.getenv("METRICS_TOKEN", "").strip()
+    if required:
+        supplied = (request.headers.get("x-metrics-token") or "").strip()
+        if not supplied:
+            authorization = (request.headers.get("authorization") or "").strip()
+            if authorization.lower().startswith("bearer "):
+                supplied = authorization[7:].strip()
+        if not supplied or not hmac.compare_digest(supplied, required):
+            raise HTTPException(status_code=401, detail="metrics token required")
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.get("/api/v1/session/demo", tags=["System & Telemetry"], summary="Issue A Browser Demo Session")
