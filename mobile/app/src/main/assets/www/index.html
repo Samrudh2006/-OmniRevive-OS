@@ -287,7 +287,7 @@
        ========================================================================= */
     html.light body,
     html.light #app-workspace-shell,
-    html.light main,
+    html.light :is(main, #app-workspace-shell),
     html.light #main-content-view,
     html.light #view-overview,
     html.light #view-fast_loop,
@@ -302,19 +302,19 @@
 
     /* Cards and Bento Panels in Light Mode */
     html.light .custom-card,
-    html.light main .custom-card,
+    html.light :is(main, #app-workspace-shell) .custom-card,
     html.light #fast-loop-panel,
     html.light #deep-loop-panel,
     html.light .spotlight-card,
-    html.light main .bg-\[\#0c182c\],
-    html.light main .bg-\[\#0c2340\],
-    html.light main .bg-\[\#081224\],
-    html.light main .bg-\[\#050c1b\],
-    html.light main .bg-\[\#071328\],
-    html.light main .bg-\[\#0a1628\],
-    html.light main .bg-\[\#090e17\],
-    html.light main .bg-\[\#111b2d\],
-    html.light main .bg-\[\#060a12\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#0c182c\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#0c2340\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#081224\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#050c1b\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#071328\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#0a1628\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#090e17\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#111b2d\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\] {
       background: #ffffff !important;
       background-color: #ffffff !important;
       background-image: none !important;
@@ -324,10 +324,10 @@
     }
 
     /* Inner containers, nested panels, & table wrappers */
-    html.light main .bg-\[\#0d1b30\],
-    html.light main .bg-\[\#060e1d\],
-    html.light main .bg-\[\#091322\],
-    html.light main .bg-\[\#08101e\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#0d1b30\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#060e1d\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#091322\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#08101e\] {
       background: #f0f7ff !important;
       background-color: #f0f7ff !important;
       background-image: none !important;
@@ -336,115 +336,115 @@
     }
 
     /* General Border Color normalization */
-    html.light main .border-\[\#142442\],
-    html.light main .border-\[\#142442\]\/60,
-    html.light main .border-\[\#132f54\],
-    html.light main .border-\[\#1f2c40\],
-    html.light main .border-\[\#1e3a6a\],
-    html.light main .border-\[\#1b345f\],
-    html.light main .border-\[\#2a4365\] {
+    html.light :is(main, #app-workspace-shell) .border-\[\#142442\],
+    html.light :is(main, #app-workspace-shell) .border-\[\#142442\]\/60,
+    html.light :is(main, #app-workspace-shell) .border-\[\#132f54\],
+    html.light :is(main, #app-workspace-shell) .border-\[\#1f2c40\],
+    html.light :is(main, #app-workspace-shell) .border-\[\#1e3a6a\],
+    html.light :is(main, #app-workspace-shell) .border-\[\#1b345f\],
+    html.light :is(main, #app-workspace-shell) .border-\[\#2a4365\] {
       border-color: #cfdbe6 !important;
     }
 
     /* Text Color Legibility Upgrades in Light Mode */
-    html.light main .text-white,
-    html.light main .text-slate-100 {
+    html.light :is(main, #app-workspace-shell) .text-white,
+    html.light :is(main, #app-workspace-shell) .text-slate-100 {
       color: #111b2d !important;
       font-weight: 600;
     }
 
-    html.light main .text-slate-200 {
+    html.light :is(main, #app-workspace-shell) .text-slate-200 {
       color: #1f2c40 !important;
     }
 
-    html.light main .text-slate-300 {
+    html.light :is(main, #app-workspace-shell) .text-slate-300 {
       color: #35445a !important;
     }
 
-    html.light main .text-slate-400 {
+    html.light :is(main, #app-workspace-shell) .text-slate-400 {
       color: #55657a !important;
     }
 
-    html.light main .text-slate-500 {
+    html.light :is(main, #app-workspace-shell) .text-slate-500 {
       color: #4b5d72 !important;
     }
 
     /* Accent & Brand Colors in Light Mode */
-    html.light main .text-sky-300,
-    html.light main .text-sky-400 {
+    html.light :is(main, #app-workspace-shell) .text-sky-300,
+    html.light :is(main, #app-workspace-shell) .text-sky-400 {
       color: #0284c7 !important;
     }
 
-    html.light main .text-emerald-300,
-    html.light main .text-emerald-400 {
+    html.light :is(main, #app-workspace-shell) .text-emerald-300,
+    html.light :is(main, #app-workspace-shell) .text-emerald-400 {
       color: #059669 !important;
     }
 
-    html.light main .text-amber-300,
-    html.light main .text-amber-400 {
+    html.light :is(main, #app-workspace-shell) .text-amber-300,
+    html.light :is(main, #app-workspace-shell) .text-amber-400 {
       color: #d97706 !important;
     }
 
-    html.light main .text-purple-300,
-    html.light main .text-purple-400 {
+    html.light :is(main, #app-workspace-shell) .text-purple-300,
+    html.light :is(main, #app-workspace-shell) .text-purple-400 {
       color: #7c3aed !important;
     }
 
-    html.light main .text-indigo-300,
-    html.light main .text-indigo-400 {
+    html.light :is(main, #app-workspace-shell) .text-indigo-300,
+    html.light :is(main, #app-workspace-shell) .text-indigo-400 {
       color: #4f46e5 !important;
     }
 
-    html.light main .text-rose-300,
-    html.light main .text-rose-400 {
+    html.light :is(main, #app-workspace-shell) .text-rose-300,
+    html.light :is(main, #app-workspace-shell) .text-rose-400 {
       color: #e11d48 !important;
     }
 
     /* Badges & Status Pills in Light Mode */
-    html.light main .bg-\[\#063b22\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#063b22\] {
       background-color: #ecfdf5 !important;
       color: #065f46 !important;
       border: 1px solid #a7f3d0 !important;
     }
 
-    html.light main .bg-\[\#25131d\],
-    html.light main .bg-\[\#1e1208\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#25131d\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#1e1208\] {
       background-color: #fffbeb !important;
       color: #92400e !important;
       border: 1px solid #fde68a !important;
     }
 
-    html.light main .bg-\[\#380b10\],
-    html.light main .bg-\[\#3f0f13\],
-    html.light main .bg-\[\#1c080b\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#380b10\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#3f0f13\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#1c080b\] {
       background-color: #fef2f2 !important;
       color: #991b1b !important;
       border: 1px solid #fecaca !important;
     }
 
-    html.light main .bg-\[\#08284d\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#08284d\] {
       background-color: #eff6ff !important;
       color: #1e40af !important;
       border: 1px solid #bfdbfe !important;
     }
 
-    html.light main .bg-\[\#2e1065\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#2e1065\] {
       background-color: #faf5ff !important;
       color: #6b21a8 !important;
       border: 1px solid #e9d5ff !important;
     }
 
     /* Interactive Buttons & Quick-Action Pills in Light Mode */
-    html.light main .bg-\[\#142442\],
-    html.light main .bg-\[\#122038\],
-    html.light main .bg-\[\#182a4d\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#142442\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#122038\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#182a4d\] {
       background-color: #e4edf5 !important;
       color: #1f2c40 !important;
       border: 1px solid #b3c4d4 !important;
     }
 
-    html.light main .bg-\[\#142442\]:hover,
-    html.light main .bg-\[\#122038\]:hover {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#142442\]:hover,
+    html.light :is(main, #app-workspace-shell) .bg-\[\#122038\]:hover {
       background-color: #cfdbe6 !important;
       color: #111b2d !important;
     }
@@ -692,27 +692,27 @@
     }
 
     /* Light Mode Badges & Pills */
-    html.light main .bg-\[\#063b22\],
-    html.light main .bg-\[\#0b2518\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#063b22\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#0b2518\] {
       background-color: #ecfdf5 !important;
       color: #047857 !important;
       border-color: #a7f3d0 !important;
     }
 
-    html.light main .bg-\[\#2e1065\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#2e1065\] {
       background-color: #f5f3ff !important;
       color: #6d28d9 !important;
       border-color: #ddd6fe !important;
     }
 
-    html.light main .bg-\[\#3f0f13\],
-    html.light main .bg-\[\#25131d\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#3f0f13\],
+    html.light :is(main, #app-workspace-shell) .bg-\[\#25131d\] {
       background-color: #fef2f2 !important;
       color: #b91c1c !important;
       border-color: #fecaca !important;
     }
 
-    html.light main .bg-\[\#08284d\] {
+    html.light :is(main, #app-workspace-shell) .bg-\[\#08284d\] {
       background-color: #eff6ff !important;
       color: #1d4ed8 !important;
       border-color: #bfdbfe !important;

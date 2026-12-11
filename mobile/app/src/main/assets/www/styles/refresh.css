@@ -176,3 +176,48 @@ html.light [id^="view-"] .text-slate-500 { color: #475569 !important; }
 [id^="view-"] .bg-\[\#059669\] { background-color: #047857 !important; }
 [id^="view-"] .bg-emerald-600:hover,
 [id^="view-"] .bg-\[\#059669\]:hover { background-color: #065f46 !important; }
+
+/* Light theme, part two: the app shell now inherits the same surface and text
+   mapping as the landing main column, so the remaining faults are colour, not
+   structure.
+   1. Instrument surfaces that stayed near-black (#02050c, #030712, #0d1117 and
+      friends) flip to white like every other card, so no dark panel is left
+      holding dark text.
+   2. Accent text was chosen against dark surfaces. On white it fails: #10b981 is
+      2.5:1, #059669 3.7:1, #d97706 3.1:1, #0284c7 3.9:1. Each accent steps to its
+      700 shade, which clears 4.5:1 on white. */
+html.light :is(main, #app-workspace-shell) :is(
+  [class*="bg-[#02050c]"], [class*="bg-[#030712]"], [class*="bg-[#0d1117]"],
+  [class*="bg-[#0b1220]"], [class*="bg-[#060d1d]"], [class*="bg-[#0a0f1a]"]
+) {
+  background-color: #ffffff !important;
+  border-color: #cbe2fa !important;
+}
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-emerald-300, .text-emerald-400, .text-emerald-500, [class*="text-[#10b981]"],
+  [class*="text-[#059669]"], [class*="text-[#34d399]"]
+) { color: #047857 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-sky-300, .text-sky-400, .text-sky-500, [class*="text-[#38bdf8]"],
+  [class*="text-[#2bb5e6]"], [class*="text-[#0ea5e9]"]
+) { color: #0369a1 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-amber-300, .text-amber-400, .text-amber-500, [class*="text-[#d97706]"],
+  [class*="text-[#f59e0b]"], [class*="text-[#fbbf24]"]
+) { color: #b45309 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-indigo-300, .text-indigo-400, [class*="text-[#4f46e5]"], [class*="text-[#818cf8]"]
+) { color: #4338ca !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-rose-300, .text-rose-400, .text-rose-500, [class*="text-[#ef4444]"],
+  [class*="text-[#f43f5e]"], [class*="text-[#fb7185]"]
+) { color: #be123c !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-purple-300, .text-purple-400, [class*="text-[#8b5cf6]"], [class*="text-[#a78bfa]"]
+) { color: #6d28d9 !important; }
