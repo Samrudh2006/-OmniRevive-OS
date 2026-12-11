@@ -93,6 +93,34 @@ function rewritePath(path) {
 }
 
 // --- transforms -----------------------------------------------------------
+// GitHub Pages cannot send headers, so the mirror gets its policy through a
+// meta tag. It is the app's own directive list with three additions the mirror
+// needs: the app origin for the API, the hero poster and the demo video, and
+// the analytics beacon. frame-ancestors is omitted because meta CSP ignores it.
+const MIRROR_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' " + API_ORIGIN + " https://cloudflareinsights.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "media-src 'self' blob: data: " + API_ORIGIN,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+function injectCsp(text) {
+  if (/http-equiv=["']Content-Security-Policy["']/i.test(text)) return text;
+  const tag = `<meta http-equiv="Content-Security-Policy" content="${MIRROR_CSP}">`;
+  const head = text.match(/<head[^>]*>/i);
+  if (!head) return text;
+  const at = head.index + head[0].length;
+  return text.slice(0, at) + "\n  " + tag + text.slice(at);
+}
+
 function transformHtml(text) {
   // href/src/action attributes, double or single quoted
   text = text.replace(/(\b(?:href|src|action)\s*=\s*)(["'])(\/[^"']*)\2/g, (_m, pre, q, p) => {
@@ -113,7 +141,7 @@ function transformHtml(text) {
   // inline scripts and inline styles
   text = transformJsStrings(text);
   text = text.replace(/url\((\s*['"]?)(\/[^)'"\s]+)\1\s*\)/g, (_m, q, p) => `url(${q}${rewritePath(p)}${q})`);
-  return text;
+  return injectCsp(text);
 }
 
 function transformCss(text) {
