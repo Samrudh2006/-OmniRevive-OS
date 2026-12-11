@@ -1077,9 +1077,10 @@
             <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
               <span>POLICY GUARD</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 pt-1">7 Cedar Rules</div>
-            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">5 permit, 2 forbid (cedarpy Rust)
-            </div>
+            <div class="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 pt-1"
+              id="landing-cedar-rules">Cedar rules</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium" id="landing-cedar-split">Read from the
+              running policy engine</div>
           </div>
 
           <!-- Card 4: Verified Invariants -->
@@ -1122,6 +1123,33 @@
             .catch(function () {
               unavailable("Suite size is collected from the repository; this page could not read it.");
             });
+        })();
+
+        // Policy rules and the bank count are read from the running service, not typed in.
+        (function () {
+          function text(id, value) { var el = document.getElementById(id); if (el && value) el.textContent = value; }
+          fetch("/api/v1/dashboard/summary", { cache: "no-store" })
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+            .then(function (body) {
+              var cedar = body && body.data && body.data.cedar_runtime ? body.data.cedar_runtime : null;
+              if (!cedar) return;
+              if (typeof cedar.rule_count === "number") text("landing-cedar-rules", cedar.rule_count + " Cedar Rules");
+              if (typeof cedar.permit_count === "number" && typeof cedar.forbid_count === "number") {
+                text("landing-cedar-split", cedar.permit_count + " permit, " + cedar.forbid_count + " forbid (cedarpy Rust)");
+              }
+            })
+            .catch(function () {
+              text("landing-cedar-rules", "Cedar rules");
+              text("landing-cedar-split", "Policy engine did not answer; rule counts unavailable");
+            });
+          fetch("/api/v1/telemetry/npci-switch", { cache: "no-store" })
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+            .then(function (body) {
+              var d = body && body.data ? body.data : null;
+              var n = d ? d.total_monitored_switches : null;
+              if (typeof n === "number" && n > 0) text("landing-bank-count", n + " Banks");
+            })
+            .catch(function () { text("landing-bank-count", "Banks"); });
         })();
       </script>
 
@@ -1332,7 +1360,7 @@
                     <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b class="mut">not measured</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>cedarpy Rust + quiet hours + 10% clamp</span></div></div></div>
                 </div>
                 <div class="cp-card">
-                  <h4>100-Batch Benchmark Summary</h4><p>Held-out evaluation across 100 simulated Indian payment failure scenarios</p>
+                  <h4 id="cp-bm-title">Benchmark Summary</h4><p id="cp-bm-sub">Held-out evaluation across simulated Indian payment failure scenarios; the batch size comes from the newest run</p>
                   <div class="cp-bm"><div>
                     <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">&#8212;</b></div>
                     <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">&#8212;</b></div>
@@ -1425,6 +1453,9 @@
               if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'\u2014';
               if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'\u2014';
               applyLegend();
+              var bmT=$('cp-bm-title'),bmS=$('cp-bm-sub');
+              if(bmT)bmT.textContent=(BM.ok&&BM.total!=null)?Math.round(BM.total)+'-Batch Benchmark Summary':'Benchmark Summary';
+              if(bmS)bmS.textContent=(BM.ok&&BM.total!=null)?'Held-out evaluation across '+Math.round(BM.total)+' simulated Indian payment failure scenarios':'Held-out evaluation across simulated Indian payment failure scenarios; the batch size comes from the newest run';
               if(BM.ok)donut(f>=1?100:Math.round(f*100));}
             function bmLoad(){if(!window.OmniRoi){setTimeout(bmLoad,200);return}
               window.OmniRoi.onReady(function(st){
@@ -1760,7 +1791,7 @@
                       stroke-linecap="round" class="dark:stroke-sky-200" />
                   </svg>
                 </div>
-                <span class="tag-neutral">7 Banks</span>
+                <span class="tag-neutral" id="landing-bank-count">Banks</span>
               </div>
               <div>
                 <div

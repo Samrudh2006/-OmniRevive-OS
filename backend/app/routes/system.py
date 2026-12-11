@@ -203,6 +203,8 @@ async def get_dashboard_summary(request: Request):
                 "allows": telemetry["cedar_allows"],
                 "denials": telemetry["cedar_denials"],
                 "rule_count": cedar_engine.rule_count,
+                "permit_count": cedar_engine.permit_count,
+                "forbid_count": cedar_engine.forbid_count,
             },
             "audit_chain": {
                 "valid": audit_health["valid"],
