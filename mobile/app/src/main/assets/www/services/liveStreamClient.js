@@ -188,11 +188,11 @@ function handleLiveTransactionEvent(tx) {
  * 3. macOS Spotlight / Raycast Command Palette (⌘K / Ctrl+K)
  */
 function initCommandPalette() {
+  // Ctrl/Cmd+K belongs to the search palette in js/app-inline-1.js. This file
+  // bound the same chord to the older OS palette, so once this module finished
+  // loading, one keypress opened both palettes stacked on top of each other.
+  // This listener keeps only the Escape close, which is idempotent.
   window.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      toggleCommandPalette();
-    }
     if (e.key === "Escape") {
       closeCommandPalette();
     }
