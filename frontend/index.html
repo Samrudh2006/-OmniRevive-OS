@@ -6484,6 +6484,10 @@ forbid (
           // A control on the landing page can be used before the bundles finish
           // loading. The intent is replayed here so the first change is applied
           // rather than dropped.
+          if (window.__shellMountIntent && typeof window.bootControlPlaneTelemetry === "function") {
+            window.__shellMountIntent = false;
+            window.bootControlPlaneTelemetry();
+          }
           if (window.__cedarPending && typeof window.applyLandingCedarCase === "function") {
             window.__cedarPending = false;
             var sel = document.getElementById("landing-cedar-test-select");
@@ -6519,6 +6523,18 @@ forbid (
       window.__copilotOpenIntent = true;
       window.__loadInlineAppBundles();
     };
+    // The dashboard shell (every workspace view, including the CFO queue and its
+    // access form) is cloned from a template on the first pointer interaction.
+    // That listener used to live in app-inline-1.js, so a click that arrived
+    // before the bundle did was lost and the shell waited for the 12s fallback.
+    // Register it here, where it exists as soon as the document is parsed.
+    var mountWorkspaceShell = function () {
+      if (typeof window.bootControlPlaneTelemetry === "function") { window.bootControlPlaneTelemetry(); return; }
+      window.__shellMountIntent = true;
+      window.__loadInlineAppBundles();
+    };
+    window.addEventListener("pointerdown", mountWorkspaceShell, { once: true, passive: true });
+    window.addEventListener("keydown", mountWorkspaceShell, { once: true, passive: true });
     window.addEventListener("pointerdown", window.__loadInlineAppBundles, { once: true, passive: true });
     window.addEventListener("keydown", window.__loadInlineAppBundles, { once: true, passive: true });
     window.__loadInlineAppBundles();
@@ -7496,8 +7512,6 @@ forbid (
             <div
               class="copilot-title-text font-extrabold text-sm sm:text-base flex items-center gap-1.5 flex-wrap leading-tight">
               <span>OmniRevive Copilot</span>
-              <span
-                class="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40">AI</span>
             </div>
             <div class="copilot-subtitle-text text-[10px] font-medium">Autonomous Payment Recovery Intelligence</div>
           </div>
