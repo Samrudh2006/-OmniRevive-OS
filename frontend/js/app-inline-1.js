@@ -146,7 +146,7 @@ const ARCHITECTURE_NODES = {
     subsystem: "Real-Time Switch Health Ingestion",
     sla: "Sub-50ms Polling & Telemetry",
     badge: "Multi-Rail Invariant",
-    description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
+    description: "Live synthetic health probes and webhook telemetry monitoring the bank switches this deployment probes (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
     codeSnippet: "// NPCI Switch Health Resolver\nconst switchHealth = await npciRadar.evaluateSwitchCluster({\n  banks: ['HDFC', 'ICICI', 'SBI'],\n  degradationThreshold: 0.12,\n  routeFallback: 'DYNAMIC_UPI_LINK'\n});",
     metrics: "Bank switch endpoints · simulated rails",

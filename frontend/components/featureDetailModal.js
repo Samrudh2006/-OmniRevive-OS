@@ -123,15 +123,15 @@ res = b2b_voice_engine.process_customer_turn(req)
   npci_switch: {
     category: "PAYMENT RAILS",
     title: "Live NPCI Switch Radar & Banking Telemetry",
-    badge: "18 Core Banks · Sub-Second Circuit Breaker",
+    badge: "8 Monitored Banks · Sub-Second Circuit Breaker",
     icon: "📡",
     metrics: [
-      { label: "Monitored Switches", value: "18/18", sub: "HDFC, SBI, ICICI, Axis" },
+      { label: "Monitored Switches", value: "8/8", sub: "HDFC, SBI, ICICI, Axis" },
       { label: "Circuit Breaker", value: "Active", sub: "Auto-Trip on >15% 504s" },
       { label: "Telemetry Latency", value: "In-memory", sub: "Signal scan" },
       { label: "Routing Accuracy", value: "Sim.", sub: "Rail shift (simulated)" }
     ],
-    overview: "NPCI Switch Radar monitors live banking network latencies and failure spikes across 18 major Indian banks. When a bank's core switch experiences a 504 Gateway Timeout or NPCI error code (`U69`, `Z8`), NPCI Switch Radar trips an automated circuit breaker to prevent retry storms and shifts traffic to secondary rails.",
+    overview: "NPCI Switch Radar monitors live banking network latencies and failure spikes across every bank this deployment tracks. When a bank's core switch experiences a 504 Gateway Timeout or NPCI error code (`U69`, `Z8`), NPCI Switch Radar trips an automated circuit breaker to prevent retry storms and shifts traffic to secondary rails.",
     mathFormula: "TripCondition = ( ∑_{i=1}^W 𝕀(status_i = 504) ) / W > 0.15",
     architecture: [
       "1. Continuous sliding-window monitoring of bank switch response latencies",
@@ -556,7 +556,7 @@ result = omnirevive.recover(
       { label: "Failure Codes", value: "18 Types", sub: "UPI, ENACH, CARD, NACH" },
       { label: "Stage Recovery", value: "Sim.", sub: "at Weibull peak window (simulated)" },
       { label: "Zero Retry Storm", value: "Sim.", sub: "Blind retry reduction (simulated)" },
-      { label: "Bank Coverage", value: "18/18", sub: "HDFC, SBI, ICICI, Axis..." }
+      { label: "Bank Coverage", value: "8/8", sub: "HDFC, SBI, ICICI, Axis..." }
     ],
     overview: "OmniRevive-OS classifies every payment failure into one of 6 stages. Each with a distinct AI recovery action. Stage 1 (Soft Timeout) triggers an immediate Weibull-optimized retry. Stage 2 (Insufficient Funds) schedules a salary-cycle aligned follow-up. Stage 3 (Card Declined) triggers RBI CoFT token refresh. Stage 4 (UPI Timeout) activates NPCI switch radar. Stage 5 (GSTIN Mismatch) triggers Deep-Loop voice negotiation. Stage 6 (Hard Decline) escalates to CFO dual-key approval queue.",
     mathFormula: "Stage(e): 1: 504/U69 | 2: NSF | 3: TOKEN_INVALID | 4: NPCI_ERRORS | 5: GSTIN_MISMATCH | 6: HARD_DECLINE",
@@ -890,6 +890,24 @@ Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
  * Transforms raw LaTeX tokens into clean, legible mathematical notation
  * for browser rendering without heavy external MathJax/KaTeX bundles.
  */
+function fillBankCounts(container) {
+  fetch("/api/v1/gateways/bank-pulse", { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      const list = Array.isArray(j && j.data) ? j.data : null;
+      if (!list || !list.length) return;
+      const n = list.length;
+      const badge = container.querySelector("[data-badge-slot]");
+      if (badge) badge.textContent = n + " Monitored Banks · Sub-Second Circuit Breaker";
+      const card = container.querySelector('[data-metric-label="Monitored Switches"]');
+      if (card) {
+        const value = card.querySelector("[data-metric-value]");
+        if (value) value.textContent = n + "/" + n;
+      }
+    })
+    .catch(() => {});
+}
+
 function fillRailCounts(container) {
   fetch("/api/v1/gateways/rails", { headers: { Accept: "application/json" } })
     .then((r) => (r.ok ? r.json() : null))
@@ -1124,6 +1142,9 @@ export function openFeatureDetailModal(featureKey) {
   // list, so the page cannot drift from it again.
   if (featureKey === "multi_rail" || /Multi-Rail Router/i.test(data.title || "")) {
     fillRailCounts(container);
+  }
+  if (/NPCI Switch Radar/i.test(data.title || "")) {
+    fillBankCounts(container);
   }
 
   // Bind escape key listener
