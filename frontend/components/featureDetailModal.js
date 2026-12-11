@@ -371,15 +371,15 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
   sandbox: {
     category: "BANKING & SIMULATION",
     title: "Interactive Multi-Bank SRE Simulator Lab",
-    badge: "18 Failure Topologies · Real-Time Chaos Injection",
+    badge: "5 Failure Classes · Real-Time Chaos Injection",
     icon: "💥",
     metrics: [
-      { label: "Chaos Scenarios", value: "18 Modes", sub: "HDFC, SBI, ICICI, UPI" },
+      { label: "Chaos Scenarios", value: "5 Classes", sub: "HDFC, SBI, ICICI, UPI" },
       { label: "Simulation Speed", value: "Realtime", sub: "Full Circuit Emulation" },
       { label: "Deterministic Seed", value: "RFC-8941", sub: "100% Reproducible" },
       { label: "Outage Recovery", value: "Autonomous", sub: "Zero Human Intervention" }
     ],
-    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
+    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate the five failure classes the recovery engine recognises, in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
     mathFormula: "λ_chaos(t) = λ_0 · 𝟙_outage(t) + λ_recovery · 𝟙_recovered(t)",
     architecture: [
       "1. Select simulation scenario (e.g. HDFC 504 Gateway Timeout)",
@@ -760,10 +760,10 @@ omnirevive = ControlPlane(
       { label: "Ragas Faithfulness", value: "n/a", sub: "Not evaluated" },
       { label: "Benchmark Suite", value: "300+", sub: "Enterprise Merchant Cohort" }
     ],
-    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in the repo; the landing page publishes the suite's collected test count, read from the repository, and no coverage figure is published.",
+    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across the five failure classes the engine recognises, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in the repo; the landing page publishes the suite's collected test count, read from the repository, and no coverage figure is published.",
     mathFormula: "Benchmark Score = (Passed Tests) / (Total Tests) = 100% (all collected tests pass)",
     architecture: [
-      "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across 18 bank failure modes",
+      "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across the five failure classes",
       "B2B Voice AI: Ragas and DeepEval harness in the repo (scores not published)",
       "Security: 12/12 adversarial attack vectors blocked (HMAC, Replay, Injection attacks)",
       "CFO Quorum: Ed25519 dual-key authorization verified in <12.4 seconds",
@@ -905,7 +905,8 @@ function fillCounts(container, title) {
   const wanted =
     /Red-Team/i.test(title) ? ["exploit_vectors"] :
     /Payment Failure Recovery/i.test(title) ? ["bank_error_codes"] :
-    /Complete Site Map/i.test(title) ? ["knowledge_pages"] : null;
+    /Complete Site Map/i.test(title) ? ["knowledge_pages"] :
+    /SRE Simulator/i.test(title) ? ["failure_classes"] : null;
   if (!wanted) return;
   loadCounts().then((c) => {
     if (!c) return;
@@ -927,6 +928,13 @@ function fillCounts(container, title) {
       const card = container.querySelector('[data-metric-label="Failure Codes"]');
       const v = card && card.querySelector("[data-metric-value]");
       if (v) v.textContent = n + " Types";
+    }
+    if (wanted[0] === "failure_classes" && typeof c.failure_classes === "number") {
+      const n = c.failure_classes;
+      if (badge) badge.textContent = n + " Failure Classes · Real-Time Chaos Injection";
+      const card = container.querySelector('[data-metric-label="Chaos Scenarios"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = n + " Classes";
     }
     if (wanted[0] === "knowledge_pages" && typeof c.knowledge_pages === "number") {
       const n = c.knowledge_pages;

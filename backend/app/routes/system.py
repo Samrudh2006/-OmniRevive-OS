@@ -498,6 +498,7 @@ async def derived_counts(request: Request):
         "data": {
             "exploit_vectors": payload.get("exploit_vectors"),
             "bank_error_codes": payload.get("bank_error_codes"),
+            "failure_classes": payload.get("failure_classes"),
             "knowledge_pages": payload.get("knowledge_pages"),
         },
         "trace_id": trace_id,

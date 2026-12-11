@@ -40,6 +40,25 @@ def bank_error_codes() -> int:
     raise SystemExit("ERROR_CODE_MAP not found")
 
 
+def failure_classes() -> int:
+    """Keys of DiagnosticEngine.CLASS_PROTOTYPES: the failure taxonomy the engine uses."""
+    src = (ROOT / "backend" / "app" / "diagnostic_engine.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for item in node.body:
+            target = None
+            if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+                target = item.target.id
+            elif isinstance(item, ast.Assign):
+                names = [t.id for t in item.targets if isinstance(t, ast.Name)]
+                target = names[0] if names else None
+            if target == "CLASS_PROTOTYPES" and isinstance(item.value, ast.Dict):
+                return sum(1 for k in item.value.keys if isinstance(k, ast.Constant))
+    raise SystemExit("CLASS_PROTOTYPES not found")
+
+
 def knowledge_pages() -> int:
     """Standalone knowledge pages the site publishes."""
     return len(list((ROOT / "frontend" / "pages").glob("*.html")))
@@ -49,6 +68,7 @@ def main() -> None:
     counts = {
         "exploit_vectors": exploit_vectors(),
         "bank_error_codes": bank_error_codes(),
+        "failure_classes": failure_classes(),
         "knowledge_pages": knowledge_pages(),
     }
     out = ROOT / "frontend" / "data" / "counts.json"

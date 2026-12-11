@@ -1,5 +1,6 @@
 {
   "exploit_vectors": 12,
   "bank_error_codes": 26,
+  "failure_classes": 5,
   "knowledge_pages": 12
 }
