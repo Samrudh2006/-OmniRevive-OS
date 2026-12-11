@@ -960,7 +960,7 @@
           <!-- Mobile Navigation Drawer Toggle Button -->
 
           <!-- Theme Mode Toggle -->
-          <button onclick="toggleThemeMode()"
+          <button onclick="window.__ready(function(){toggleThemeMode()}, this)"
             class="w-9 h-9 rounded-full border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-sm transition-all duration-200 cursor-pointer shadow-xs hover:scale-105 active:scale-95"
             title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode"><span class="theme-ico"><svg
                 class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1681,7 +1681,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4">
 
           <!-- Node 1: Weibull Dynamic Retries -->
-          <div onclick="openNodeDeepDive('weibull_retries')"
+          <div onclick="window.__ready(function(){openNodeDeepDive('weibull_retries')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Waveform & Trend Curve Watermark -->
             <div
@@ -1752,7 +1752,7 @@
           </div>
 
           <!-- Node 2: NPCI Switch Radar -->
-          <div onclick="openNodeDeepDive('npci_switch')"
+          <div onclick="window.__ready(function(){openNodeDeepDive('npci_switch')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated City Skyline Silhouette Watermark -->
             <div
@@ -1811,7 +1811,7 @@
           </div>
 
           <!-- Node 5: Redis CAS Mutex -->
-          <div onclick="openNodeDeepDive('redis_cas')"
+          <div onclick="window.__ready(function(){openNodeDeepDive('redis_cas')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Tiered Cloud Database Servers Watermark -->
             <div
@@ -1866,7 +1866,7 @@
           </div>
 
           <!-- Node 8: CFO Governance -->
-          <div onclick="openNodeDeepDive('cfo_approval')"
+          <div onclick="window.__ready(function(){openNodeDeepDive('cfo_approval')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Branching Governance Circuits Watermark -->
             <div
@@ -1983,7 +1983,7 @@ forbid (
 );</pre>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center justify-between">
               <span> Cryptographically locked with SHA-256 verification hash. Checked prior to every mutation.</span>
-              <button onclick="window.__cedarReady('openAwsCedarModal')"
+              <button onclick="window.__ready(function(){openAwsCedarModal()}, this)"
                 class="text-[#0c6cf2] dark:text-sky-400 font-bold hover:underline cursor-pointer">Full Inspector
                 →</button>
             </div>
@@ -2004,7 +2004,7 @@ forbid (
             <div>
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">Select Security Test
                 Case:</label>
-              <select id="landing-cedar-test-select" aria-label="Scenario" onchange="window.__cedarReady('applyLandingCedarCase', this.value)"
+              <select id="landing-cedar-test-select" aria-label="Scenario" onchange="window.__ready(function(){applyLandingCedarCase(this.value)}, this)"
                 class="w-full bg-slate-50 dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-semibold mono outline-none focus:border-indigo-500 shadow-sm">
                 <option value="sre_allow">Scenario 1: SRE Admin Trips SBI Circuit Breaker (MFA: True) ALLOW</option>
                 <option value="dev_deny">Scenario 2: Unauthorized Junior Dev Trips Circuit Breaker DENY</option>
@@ -2046,7 +2046,7 @@ forbid (
             </div>
 
             <!-- Execute Button -->
-            <button onclick="window.__cedarReady('runLandingCedarEvaluation')"
+            <button onclick="window.__ready(function(){runLandingCedarEvaluation()}, this)"
               class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition cursor-pointer flex items-center justify-center gap-2 active:scale-95">
 
               <span>Execute Real-Time Cedar Authorization Query</span>
@@ -2091,7 +2091,7 @@ forbid (
               <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
                 Sample data. Each step from score to enforcement is logged, and policy makes the final call.
               </p>
-              <button onclick="downloadMerkleCertificate('AUDIT-LEDGER-2026')"
+              <button onclick="window.__ready(function(){downloadMerkleCertificate('AUDIT-LEDGER-2026')}, this)"
                 class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition cursor-pointer hover:scale-105 shrink-0">
 
                 <span>Download Merkle Proof</span>
@@ -2161,22 +2161,22 @@ forbid (
 
         <!-- Scenario Selector Chips -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="sb-chip-hdfc_504" onclick="selectLandingScenario('hdfc_504')" class="sb-scenario-chip active"
+          <button id="sb-chip-hdfc_504" onclick="window.__ready(function(){selectLandingScenario('hdfc_504')}, this)" class="sb-scenario-chip active"
             aria-pressed="true">
 
             <span>HDFC Timeout 504</span>
           </button>
-          <button id="sb-chip-upi_u16" onclick="selectLandingScenario('upi_u16')" class="sb-scenario-chip"
+          <button id="sb-chip-upi_u16" onclick="window.__ready(function(){selectLandingScenario('upi_u16')}, this)" class="sb-scenario-chip"
             aria-pressed="false">
 
             <span>UPI U16 Insufficient Funds</span>
           </button>
-          <button id="sb-chip-card_token" onclick="selectLandingScenario('card_token')" class="sb-scenario-chip"
+          <button id="sb-chip-card_token" onclick="window.__ready(function(){selectLandingScenario('card_token')}, this)" class="sb-scenario-chip"
             aria-pressed="false">
 
             <span>Card Token Expired</span>
           </button>
-          <button id="sb-chip-high_val_invoice" onclick="selectLandingScenario('high_val_invoice')"
+          <button id="sb-chip-high_val_invoice" onclick="window.__ready(function(){selectLandingScenario('high_val_invoice')}, this)"
             class="sb-scenario-chip" aria-pressed="false">
 
             <span>₹85k GST Invoice Dispute</span>
@@ -2226,7 +2226,7 @@ forbid (
             </div>
 
             <!-- Action Button -->
-            <button onclick="runLandingSandboxSimulation()"
+            <button onclick="window.__ready(function(){runLandingSandboxSimulation()}, this)"
               class="w-full h-11 rounded-xl rzp-btn-primary font-bold text-white flex items-center justify-center gap-2 shadow-sm shadow-blue-500/25 cursor-pointer hover:scale-[1.02] active:scale-95 transition">
 
               <span>Run Instant AI Recovery Simulation</span>
@@ -2238,31 +2238,31 @@ forbid (
 
             <!-- 5 Pipeline Steps Visualizer (Interactive SRE Stages) -->
             <div class="grid grid-cols-5 gap-2 text-center text-[10px] font-bold select-none">
-              <div id="sb-stage-0" onclick="inspectPipelineStage(0)"
+              <div id="sb-stage-0" onclick="window.__ready(function(){inspectPipelineStage(0)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 1 Ingestion &amp; HMAC SHA-256 Validation">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 1</span>
                 <span class="stage-title">1. Ingested</span>
               </div>
-              <div id="sb-stage-1" onclick="inspectPipelineStage(1)"
+              <div id="sb-stage-1" onclick="window.__ready(function(){inspectPipelineStage(1)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 2 Redis CAS Atomic Mutex">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 2</span>
                 <span class="stage-title">2. Mutex Lock</span>
               </div>
-              <div id="sb-stage-2" onclick="inspectPipelineStage(2)"
+              <div id="sb-stage-2" onclick="window.__ready(function(){inspectPipelineStage(2)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 3 Weibull Hazard Rate Curve Inflection">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 3</span>
                 <span class="stage-title">3. Weibull Math</span>
               </div>
-              <div id="sb-stage-3" onclick="inspectPipelineStage(3)"
+              <div id="sb-stage-3" onclick="window.__ready(function(){inspectPipelineStage(3)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 4 AWS Cedar Zero-Trust Compliance">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 4</span>
                 <span class="stage-title">4. Cedar Policy</span>
               </div>
-              <div id="sb-stage-4" onclick="inspectPipelineStage(4)"
+              <div id="sb-stage-4" onclick="window.__ready(function(){inspectPipelineStage(4)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 5 Multi-Rail Recovery Link Dispatched">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 5</span>
@@ -2310,15 +2310,15 @@ forbid (
 
             <!-- Language Selector Buttons -->
             <div class="flex items-center gap-2 pt-2">
-              <button id="voice-lang-btn-telugu" onclick="playLandingVoiceDemo('telugu')"
+              <button id="voice-lang-btn-telugu" onclick="window.__ready(function(){playLandingVoiceDemo('telugu')}, this)"
                 class="px-3 py-1 rounded-full text-xs font-bold bg-purple-600 text-white border border-purple-400 shadow-md transition cursor-pointer">
                 Telugu (తెలుగు)
               </button>
-              <button id="voice-lang-btn-hindi" onclick="playLandingVoiceDemo('hindi')"
+              <button id="voice-lang-btn-hindi" onclick="window.__ready(function(){playLandingVoiceDemo('hindi')}, this)"
                 class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition cursor-pointer">
                 Hindi (हिंदी)
               </button>
-              <button id="voice-lang-btn-english" onclick="playLandingVoiceDemo('english')"
+              <button id="voice-lang-btn-english" onclick="window.__ready(function(){playLandingVoiceDemo('english')}, this)"
                 class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition cursor-pointer">
                 English (en-IN)
               </button>
@@ -2348,7 +2348,7 @@ forbid (
                 <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider">REAL-TIME CONVERSATIONAL
                   STREAM</div>
                 <button
-                  onclick="playLandingVoiceDemo(window.landingGateway ? window.landingGateway.activeVoiceLang || 'telugu' : 'telugu')"
+                  onclick="window.__ready(function(){playLandingVoiceDemo(window.landingGateway ? window.landingGateway.activeVoiceLang || 'telugu' : 'telugu')}, this)"
                   class="px-3 py-1 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-md transition cursor-pointer hover:scale-105 active:scale-95">
                   <span>▶</span>
                   <span>Synthesize Speech</span>
@@ -2426,7 +2426,7 @@ forbid (
                 </div>
                 <input type="range" id="roi-gmv-slider" aria-label="Monthly GMV" min="1" max="100" value="10"
                   class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500"
-                  oninput="updateLandingRoiCalculator()">
+                  oninput="window.__ready(function(){updateLandingRoiCalculator()}, this)">
                 <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
                   <span>₹1 Cr</span>
                   <span>₹100 Cr</span>
@@ -2441,7 +2441,7 @@ forbid (
                 </div>
                 <input type="range" id="roi-failure-slider" aria-label="Failure rate" min="5" max="30" value="12"
                   class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
-                  oninput="updateLandingRoiCalculator()">
+                  oninput="window.__ready(function(){updateLandingRoiCalculator()}, this)">
                 <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
                   <span>5%</span>
                   <span>30%</span>
@@ -2822,7 +2822,7 @@ forbid (
         <!-- LEFT LOGO, SIDEBAR COLLAPSE TOGGLE & BREADCRUMBS -->
         <div class="flex items-center gap-2 sm:gap-3">
           <!-- Mobile Drawer Hamburger Toggle -->
-          <button onclick="toggleMobileMenu()"
+          <button onclick="window.__ready(function(){toggleMobileMenu()}, this)"
             class="lg:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-[#081224] border border-slate-200 dark:border-[#1f2c40] flex items-center justify-center text-[#0c2340] dark:text-slate-200 hover:text-[#0c55ea] transition cursor-pointer"
             aria-label="Open Navigation Menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2831,7 +2831,7 @@ forbid (
           </button>
 
           <!-- Logo & Title -->
-          <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchNavTab('overview')">
+          <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.__ready(function(){switchNavTab('overview')}, this)">
             <div
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#0c2340] via-[#0c55ea] to-[#2bb5e6] p-0.5 shadow-md flex items-center justify-center shrink-0">
               <div class="w-full h-full bg-[#0c2340] rounded-full flex items-center justify-center">
@@ -2877,7 +2877,7 @@ forbid (
           <div
             class="hidden sm:flex items-center gap-2 pl-3 ml-1 border-l border-slate-200 dark:border-[#1e3a6a] text-xs">
             <span class="text-slate-500 dark:text-slate-400 font-medium cursor-pointer hover:text-sky-500 transition"
-              onclick="switchNavTab('overview')">Recovery operations</span>
+              onclick="window.__ready(function(){switchNavTab('overview')}, this)">Recovery operations</span>
             <svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" fill="none" stroke="currentColor"
               viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -2891,7 +2891,7 @@ forbid (
         <div class="flex items-center gap-2">
 
           <!-- CMDK COMMAND PALETTE TRIGGER BUTTON -->
-          <button onclick="openCommandPalette()"
+          <button onclick="window.__ready(function(){openCommandPalette()}, this)"
             class="hidden md:flex items-center gap-2 h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-[#081224] dark:hover:bg-[#0c182c] border border-slate-300 dark:border-[#1e3a6a] text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors duration-150 cursor-pointer shadow-sm"
             aria-label="Search commands (Cmd+K)">
             <div
@@ -2909,7 +2909,7 @@ forbid (
 
           <!-- TOURS AND TESTS DROPDOWN -->
           <div class="relative">
-            <button onclick="toggleScenariosMenu()" id="scenarios-btn"
+            <button onclick="window.__ready(function(){toggleScenariosMenu()}, this)" id="scenarios-btn"
               class="h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-[#081224] dark:hover:bg-[#0c182c] border border-slate-300 dark:border-[#1e3a6a] text-slate-800 dark:text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-colors duration-150 cursor-pointer"
               aria-expanded="false" aria-controls="scenarios-dropdown" aria-label="Tours and tests">
               <div
@@ -2940,7 +2940,7 @@ forbid (
 
               <!-- 60-Second Guided SRE Tour -->
               <button
-                onclick="closeScenariosMenu(); startGuidedTour();"
+                onclick="window.__ready(function(){closeScenariosMenu(); startGuidedTour();}, this)"
                 id="header-tour-btn"
                 class="scenario-action-card text-xs">
                 <div class="scenario-action-icon">
@@ -2962,7 +2962,7 @@ forbid (
 
               <!-- Run 100-Batch Benchmark -->
               <button
-                onclick="closeScenariosMenu(); runBenchmarkAction();"
+                onclick="window.__ready(function(){closeScenariosMenu(); runBenchmarkAction();}, this)"
                 id="header-benchmark-btn"
                 class="scenario-action-card text-xs">
                 <div class="scenario-action-icon scenario-action-icon--emerald">
@@ -2992,7 +2992,7 @@ forbid (
                 Payment Failure Test Cases
               </div>
 
-              <button onclick="selectScenario('A')"
+              <button onclick="window.__ready(function(){selectScenario('A')}, this)"
                 class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#172339] transition text-xs cursor-pointer">
                 <div class="font-bold text-sky-600 dark:text-sky-400 mono text-[11px] flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-sky-500"></span> Scenario A: Bank Outage 504
@@ -3001,7 +3001,7 @@ forbid (
                   Window</div>
               </button>
 
-              <button onclick="selectScenario('B')"
+              <button onclick="window.__ready(function(){selectScenario('B')}, this)"
                 class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#172339] transition text-xs cursor-pointer">
                 <div
                   class="font-bold text-emerald-600 dark:text-emerald-400 mono text-[11px] flex items-center gap-1.5">
@@ -3011,7 +3011,7 @@ forbid (
                   Payment Link</div>
               </button>
 
-              <button onclick="selectScenario('C')"
+              <button onclick="window.__ready(function(){selectScenario('C')}, this)"
                 class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#172339] transition text-xs cursor-pointer">
                 <div class="font-bold text-indigo-600 dark:text-indigo-400 mono text-[11px] flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Scenario C: B2B GST Dispute
@@ -3020,7 +3020,7 @@ forbid (
                   Reissue</div>
               </button>
 
-              <button onclick="selectScenario('D')"
+              <button onclick="window.__ready(function(){selectScenario('D')}, this)"
                 class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#172339] transition text-xs cursor-pointer">
                 <div class="font-bold text-cyan-600 dark:text-cyan-400 mono text-[11px] flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-cyan-500"></span> Scenario D: Promise-to-Pay (PTP)
@@ -3029,7 +3029,7 @@ forbid (
                   Reminders</div>
               </button>
 
-              <button onclick="selectScenario('E')"
+              <button onclick="window.__ready(function(){selectScenario('E')}, this)"
                 class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#172339] transition text-xs cursor-pointer">
                 <div class="font-bold text-rose-600 dark:text-rose-400 mono text-[11px] flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-rose-500"></span> Scenario E: 50-Webhook Storm
@@ -3041,7 +3041,7 @@ forbid (
           </div>
 
           <!-- AWS CLOUD & CEDAR ZERO-TRUST RADAR BUTTON -->
-          <button onclick="window.__cedarReady('openAwsCedarModal')" id="header-aws-cedar-btn"
+          <button onclick="window.__ready(function(){openAwsCedarModal()}, this)" id="header-aws-cedar-btn"
             class="h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-[#081224] dark:hover:bg-[#0c182c] border border-slate-300 dark:border-[#1e3a6a] text-slate-800 dark:text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
             title="AWS Bedrock & Cedar Zero-Trust Engine">
             <!-- Dedicated AWS Logo circle matching w-5 h-5 -->
@@ -3067,7 +3067,7 @@ forbid (
           </button>
 
           <!-- THEME TOGGLE BUTTON (MATCHING H-9 W-9 ROUNDED-FULL CIRCLE) -->
-          <button onclick="toggleThemeMode()" id="theme-toggle-btn"
+          <button onclick="window.__ready(function(){toggleThemeMode()}, this)" id="theme-toggle-btn"
             class="w-9 h-9 rounded-full border border-slate-300 dark:border-[#1e3a6a] bg-slate-100 hover:bg-slate-200 dark:bg-[#081224] dark:hover:bg-[#0c182c] flex items-center justify-center text-sm shadow-sm transition cursor-pointer shrink-0"
             title="Toggle Light / Dark Mode">
             <span id="theme-icon" class="theme-ico"><svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24"
@@ -3093,7 +3093,7 @@ forbid (
               <div class="text-sm font-bold text-white flex items-center gap-2">
                 <span> OmniRevive Menu</span>
               </div>
-              <button onclick="toggleMobileMenu()" class="p-1.5 text-slate-400 hover:text-white rounded-lg">✕</button>
+              <button onclick="window.__ready(function(){toggleMobileMenu()}, this)" class="p-1.5 text-slate-400 hover:text-white rounded-lg">✕</button>
             </div>
 
             <nav class="space-y-4 text-xs" id="mobile-sidebar-nav">
@@ -3105,29 +3105,29 @@ forbid (
                   <span>Recovery Engines</span>
                   <span class="text-[9px] text-slate-400 font-normal">Core</span>
                 </div>
-                <button onclick="switchNavTab('overview'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('overview'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Overview</span>
                 </button>
-                <button onclick="switchNavTab('fast_loop'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('fast_loop'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Fast Loop (B2C)</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]">Live</span>
                 </button>
-                <button onclick="switchNavTab('deep_loop'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('deep_loop'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Deep Loop (Voice)</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#2e1065] text-[#c084fc] border border-[#581c87]">Voice</span>
                 </button>
-                <button onclick="switchNavTab('bulk_recovery'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('bulk_recovery'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Bulk Batch CSV</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]">CSV</span>
                 </button>
-                <button onclick="switchNavTab('financial_yield'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('financial_yield'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Financial Yield & ROI</span>
                   <span
@@ -3142,19 +3142,19 @@ forbid (
                   <span>Banking & Rails</span>
                   <span class="text-[9px] text-slate-400 font-normal">Signals</span>
                 </div>
-                <button onclick="switchNavTab('npci_switch'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('npci_switch'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sky-400 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> NPCI Switch Radar</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#08284d] text-[#2bb5e6] border border-[#0c55ea]">Rail</span>
                 </button>
-                <button onclick="switchNavTab('card_tokens'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('card_tokens'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-400 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Card Token Lifecycle</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#25131d] text-[#f59e0b] border border-[#d97706]">Token</span>
                 </button>
-                <button onclick="switchNavTab('ptp_calendar'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('ptp_calendar'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> PTP Scheduling Matrix</span>
                 </button>
@@ -3167,27 +3167,27 @@ forbid (
                   <span>Safety & Governance</span>
                   <span class="text-[9px] text-slate-400 font-normal">Audit</span>
                 </div>
-                <button onclick="switchNavTab('policy_engine'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('policy_engine'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Policy Guardrails</span>
                 </button>
-                <button onclick="switchNavTab('red_team'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('red_team'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-rose-400 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Red-Team Attack Lab</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#3f0f13] text-[#ef4444] border border-[#7f1d1d]">Attack</span>
                 </button>
-                <button onclick="switchNavTab('audit_ledger'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('audit_ledger'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Immutable Audit Ledger</span>
                 </button>
-                <button onclick="switchNavTab('benchmark'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('benchmark'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> 100-Case Benchmark</span>
                   <span
                     class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]">100</span>
                 </button>
-                <button onclick="switchNavTab('evaluation'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('evaluation'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> AI Evaluation Suite</span>
                   <span
@@ -3202,29 +3202,29 @@ forbid (
                   <span>Observability & Docs</span>
                   <span class="text-[9px] text-slate-400 font-normal">SRE</span>
                 </div>
-                <button onclick="switchNavTab('analytics'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('analytics'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Weibull Analytics</span>
                 </button>
-                <button onclick="switchNavTab('configuration'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('configuration'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Control Plane Config</span>
                 </button>
-                <button onclick="switchNavTab('logs'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('logs'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Structured Event Logs</span>
                 </button>
-                <button onclick="switchNavTab('alerts'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('alerts'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Security & SRE Alerts</span>
                   <span
                     class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#ef4444] text-white">2</span>
                 </button>
-                <button onclick="switchNavTab('cfo_approvals'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('cfo_approvals'); toggleMobileMenu();}, this)"
                   class="w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-[#132f54] text-xs font-medium">
                   CFO Approvals
                 </button>
-                <button onclick="switchNavTab('docs'); toggleMobileMenu();"
+                <button onclick="window.__ready(function(){switchNavTab('docs'); toggleMobileMenu();}, this)"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-indigo-400 hover:bg-[#132f54] hover:text-white text-left font-medium transition">
                   <span class="flex items-center gap-2"> Playbook & Video Docs</span>
                 </button>
@@ -3237,7 +3237,7 @@ forbid (
             OmniRevive-OS v1.2.0 • Multi-Rail Universal
           </div>
         </div>
-        <div class="flex-1" onclick="toggleMobileMenu()"></div>
+        <div class="flex-1" onclick="window.__ready(function(){toggleMobileMenu()}, this)"></div>
       </div>
 
       <!-- BODY CONTENT WRAPPER -->
@@ -3262,7 +3262,7 @@ forbid (
                 </div>
 
                 <!-- Overview -->
-                <button onclick="switchNavTab('overview')" id="nav-overview"
+                <button onclick="window.__ready(function(){switchNavTab('overview')}, this)" id="nav-overview"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-active transition-all text-left">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3272,7 +3272,7 @@ forbid (
                 </button>
 
                 <!-- Fast Loop -->
-                <button onclick="switchNavTab('fast_loop')" id="nav-fast_loop"
+                <button onclick="window.__ready(function(){switchNavTab('fast_loop')}, this)" id="nav-fast_loop"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3286,7 +3286,7 @@ forbid (
                 </button>
 
                 <!-- Deep Loop -->
-                <button onclick="switchNavTab('deep_loop')" id="nav-deep_loop"
+                <button onclick="window.__ready(function(){switchNavTab('deep_loop')}, this)" id="nav-deep_loop"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3300,7 +3300,7 @@ forbid (
                 </button>
 
                 <!-- Bulk Batch Ingestion (PHASE 2 & 10) -->
-                <button onclick="switchNavTab('bulk_recovery')" id="nav-bulk_recovery"
+                <button onclick="window.__ready(function(){switchNavTab('bulk_recovery')}, this)" id="nav-bulk_recovery"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3314,7 +3314,7 @@ forbid (
                 </button>
 
                 <!-- Financial Yield ROI (PHASE 2 & 10) -->
-                <button onclick="switchNavTab('financial_yield')" id="nav-financial_yield"
+                <button onclick="window.__ready(function(){switchNavTab('financial_yield')}, this)" id="nav-financial_yield"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3339,7 +3339,7 @@ forbid (
                 </div>
 
                 <!-- NPCI Switch Radar (PHASE 1 & 8) -->
-                <button onclick="switchNavTab('npci_switch')" id="nav-npci_switch"
+                <button onclick="window.__ready(function(){switchNavTab('npci_switch')}, this)" id="nav-npci_switch"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3353,7 +3353,7 @@ forbid (
                 </button>
 
                 <!-- Card Token Lifecycle (PHASE 1 & 4) -->
-                <button onclick="switchNavTab('card_tokens')" id="nav-card_tokens"
+                <button onclick="window.__ready(function(){switchNavTab('card_tokens')}, this)" id="nav-card_tokens"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3367,7 +3367,7 @@ forbid (
                 </button>
 
                 <!-- PTP Calendar -->
-                <button onclick="switchNavTab('ptp_calendar')" id="nav-ptp_calendar"
+                <button onclick="window.__ready(function(){switchNavTab('ptp_calendar')}, this)" id="nav-ptp_calendar"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3388,7 +3388,7 @@ forbid (
                 </div>
 
                 <!-- Policy Engine -->
-                <button onclick="switchNavTab('policy_engine')" id="nav-policy_engine"
+                <button onclick="window.__ready(function(){switchNavTab('policy_engine')}, this)" id="nav-policy_engine"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3398,7 +3398,7 @@ forbid (
                 </button>
 
                 <!-- Red-Team Lab (NEW STANDOUT FEATURE) -->
-                <button onclick="switchNavTab('red_team')" id="nav-red_team"
+                <button onclick="window.__ready(function(){switchNavTab('red_team')}, this)" id="nav-red_team"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3412,7 +3412,7 @@ forbid (
                 </button>
 
                 <!-- Audit Ledger -->
-                <button onclick="switchNavTab('audit_ledger')" id="nav-audit_ledger"
+                <button onclick="window.__ready(function(){switchNavTab('audit_ledger')}, this)" id="nav-audit_ledger"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3422,7 +3422,7 @@ forbid (
                 </button>
 
                 <!-- Benchmark -->
-                <button onclick="switchNavTab('benchmark')" id="nav-benchmark"
+                <button onclick="window.__ready(function(){switchNavTab('benchmark')}, this)" id="nav-benchmark"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3436,7 +3436,7 @@ forbid (
                 </button>
 
                 <!-- AI Evaluation Suite (RAGAS / DEEPEVAL / LANGGRAPH) -->
-                <button onclick="switchNavTab('evaluation')" id="nav-evaluation"
+                <button onclick="window.__ready(function(){switchNavTab('evaluation')}, this)" id="nav-evaluation"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3461,7 +3461,7 @@ forbid (
                 </div>
 
                 <!-- Analytics (Weibull Simulator) -->
-                <button onclick="switchNavTab('analytics')" id="nav-analytics"
+                <button onclick="window.__ready(function(){switchNavTab('analytics')}, this)" id="nav-analytics"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3471,7 +3471,7 @@ forbid (
                 </button>
 
                 <!-- Configuration -->
-                <button onclick="switchNavTab('configuration')" id="nav-configuration"
+                <button onclick="window.__ready(function(){switchNavTab('configuration')}, this)" id="nav-configuration"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3483,7 +3483,7 @@ forbid (
                 </button>
 
                 <!-- Logs -->
-                <button onclick="switchNavTab('logs')" id="nav-logs"
+                <button onclick="window.__ready(function(){switchNavTab('logs')}, this)" id="nav-logs"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3493,7 +3493,7 @@ forbid (
                 </button>
 
                 <!-- Alerts -->
-                <button onclick="switchNavTab('alerts')" id="nav-alerts"
+                <button onclick="window.__ready(function(){switchNavTab('alerts')}, this)" id="nav-alerts"
                   class="w-full flex items-center justify-between px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3506,13 +3506,13 @@ forbid (
                     class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#ef4444] text-white">2</span>
                 </button>
 
-                <button onclick="switchNavTab('cfo_approvals')" id="nav-cfo_approvals"
+                <button onclick="window.__ready(function(){switchNavTab('cfo_approvals')}, this)" id="nav-cfo_approvals"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <span>CFO Approvals</span>
                 </button>
 
                 <!-- Docs -->
-                <button onclick="switchNavTab('docs')" id="nav-docs"
+                <button onclick="window.__ready(function(){switchNavTab('docs')}, this)" id="nav-docs"
                   class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg nav-btn-inactive transition-all text-left">
                   <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3695,7 +3695,7 @@ forbid (
                     class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-300 bg-slate-800/60 border border-slate-600/60 mono flex items-center gap-1.5 whitespace-nowrap">
                     <span>Ingestion: off</span>
                   </span>
-                  <button onclick="refreshNPCITelemetryGrid()"
+                  <button onclick="window.__ready(function(){refreshNPCITelemetryGrid()}, this)"
                     class="px-2.5 py-1 bg-[#081224] hover:bg-[#0c1b36] border border-[#142442] text-xs font-semibold text-sky-400 rounded-lg mono transition">
                     ↻ Refresh Signals
                   </button>
@@ -3835,12 +3835,12 @@ forbid (
                     (scenario preset: Weibull +45m hold, not a measured breaker state)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button id="btn-toggle-sbi" onclick="simulateBankDegradation('SBI')"
+                  <button id="btn-toggle-sbi" onclick="window.__ready(function(){simulateBankDegradation('SBI')}, this)"
                     class="px-3 py-1.5 bg-[#25131d] hover:bg-[#381628] border border-amber-500/70 text-amber-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-950/40">
 
                     <span id="btn-toggle-sbi-label">Toggle SBI State (preset state: DEGRADED)</span>
                   </button>
-                  <button onclick="switchNavTab('npci_switch')"
+                  <button onclick="window.__ready(function(){switchNavTab('npci_switch')}, this)"
                     class="px-3 py-1.5 bg-[#08284d] hover:bg-[#0c3a6e] text-sky-300 rounded-lg mono font-semibold transition flex items-center gap-1.5 cursor-pointer">
                     <span>View Full Switch Radar</span>
                     <span>→</span>
@@ -3929,7 +3929,7 @@ forbid (
                     <div class="flex items-center gap-2 mt-1">
                       <span
                         class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#161e2d] text-amber-300 border border-[#FF9900]/40 mono cursor-pointer hover:bg-[#1f2a3d] hover:border-[#FF9900] transition flex items-center gap-2 shadow-xs"
-                        onclick="window.__cedarReady('openAwsCedarModal')" title="View Amazon Bedrock Generative AI Pipeline">
+                        onclick="window.__ready(function(){openAwsCedarModal()}, this)" title="View Amazon Bedrock Generative AI Pipeline">
                         <img src="aws_logo.png" onerror="this.src='/assets/aws_logo.png'" alt="AWS"
                           class="h-3.5 w-auto object-contain shrink-0">
                         <span id="voice-engine-chip">Inference engine not yet used</span>
@@ -3952,7 +3952,7 @@ forbid (
                     </svg>
                     <span id="voice-bar-hash-text">No voice turn signed yet</span>
                   </span>
-                  <button onclick="window.__cedarReady('openAwsCedarModal')" id="voice-bar-cedar-chip"
+                  <button onclick="window.__ready(function(){openAwsCedarModal()}, this)" id="voice-bar-cedar-chip"
                     class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-[#141238] hover:bg-indigo-100 dark:hover:bg-[#1e1b4b] text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono flex items-center gap-1.5 cursor-pointer transition shadow-xs">
                     <span> Cedar policy</span>
                     <span id="voice-bar-cedar-verdict"
@@ -3970,7 +3970,7 @@ forbid (
                   <span class="text-slate-500 dark:text-slate-400 text-[11px] hidden sm:inline">— Speak naturally. AI
                     listens, detects silence pauses, and speaks in real-time.</span>
                 </div>
-                <button onclick="endLiveVoiceCall()"
+                <button onclick="window.__ready(function(){endLiveVoiceCall()}, this)"
                   class="px-2.5 py-1 rounded text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer transition">
                   End Call
                 </button>
@@ -4003,7 +4003,7 @@ forbid (
                   <!-- Left Controls: Speak, Live Call, Model Select, Replay, Stop -->
                   <div class="flex items-center gap-2 flex-wrap">
                     <!-- Voice Controls Group -->
-                    <button onclick="toggleMicrophoneSTT()"
+                    <button onclick="window.__ready(function(){toggleMicrophoneSTT()}, this)"
                       class="mic-stt-btn px-2.5 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#142442] hover:bg-purple-50 dark:hover:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800 flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                       title="Click to speak hands-free via microphone">
                       <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4014,7 +4014,7 @@ forbid (
                     </button>
 
                     <!-- Live Duplex Call Button -->
-                    <button onclick="toggleLiveVoiceCall()" id="live-call-toggle-btn"
+                    <button onclick="window.__ready(function(){toggleLiveVoiceCall()}, this)" id="live-call-toggle-btn"
                       class="live-call-toggle-btn shimmer-btn px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                       title="Start live duplex hands-free phone call">
                       <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4026,7 +4026,7 @@ forbid (
 
                     <!-- Neural Voice Model Selector with Next-Gen Models Registry -->
                     <div class="relative inline-flex items-center">
-                      <select id="neural-voice-select" onchange="changeNeuralVoice(this.value)"
+                      <select id="neural-voice-select" onchange="window.__ready(function(){changeNeuralVoice(this.value)}, this)"
                         class="max-w-[240px] sm:max-w-xs truncate px-2 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-[#142442] hover:bg-slate-50 dark:hover:bg-[#1c3258] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#1f2c40] focus:ring-1 focus:ring-emerald-500 focus:outline-hidden transition cursor-pointer shadow-xs">
                         <optgroup label=" Autonomous Dialect Switching">
                           <option value="auto" selected>Auto-Adaptive Neural AI (Telugu / Hindi / English)</option>
@@ -4058,7 +4058,7 @@ forbid (
                       </select>
                     </div>
 
-                    <button onclick="replayLastSpeech()"
+                    <button onclick="window.__ready(function(){replayLastSpeech()}, this)"
                       class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#142442] hover:bg-emerald-50 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                       title="Replay voice dialogue">
                       <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4068,7 +4068,7 @@ forbid (
                       <span>Replay</span>
                     </button>
 
-                    <button onclick="stopSpeaking()"
+                    <button onclick="window.__ready(function(){stopSpeaking()}, this)"
                       class="px-2 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#142442] hover:bg-rose-50 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 flex items-center transition cursor-pointer shadow-xs"
                       title="Stop audio playback">
                       <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
@@ -4114,7 +4114,7 @@ forbid (
 
                 <!-- Right: Action Dispatch Buttons -->
                 <div class="flex items-center gap-2">
-                  <button onclick="openDispatchedEmailModal()" id="voice-bar-email-btn"
+                  <button onclick="window.__ready(function(){openDispatchedEmailModal()}, this)" id="voice-bar-email-btn"
                     class="shimmer-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0c55ea] hover:bg-[#0a47c4] text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                     <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4125,7 +4125,7 @@ forbid (
                       class="px-1.5 py-0.2 text-[9px] bg-white/20 text-white rounded font-mono font-bold">RFC-822</span>
                   </button>
 
-                  <button onclick="openWhatsAppPreviewModal()" id="voice-bar-wa-btn"
+                  <button onclick="window.__ready(function(){openWhatsAppPreviewModal()}, this)" id="voice-bar-wa-btn"
                     class="shimmer-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                     <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24">
                       <path
@@ -4174,7 +4174,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">Simulates 50 duplicate webhooks hitting the server within 2ms to
                   induce double-deductions.</p>
-                <button onclick="runLiveAttack(1)" id="attack-btn-1"
+                <button onclick="window.__ready(function(){runLiveAttack(1)}, this)" id="attack-btn-1"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4194,7 +4194,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">Injects a forged payload signature to test cryptographic rejection
                   on tampered webhooks.</p>
-                <button onclick="runLiveAttack(2)" id="attack-btn-2"
+                <button onclick="window.__ready(function(){runLiveAttack(2)}, this)" id="attack-btn-2"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4214,7 +4214,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">Replays a valid signature from 2 hours ago to trigger duplicate
                   retry executions.</p>
-                <button onclick="runLiveAttack(3)" id="attack-btn-3"
+                <button onclick="window.__ready(function(){runLiveAttack(3)}, this)" id="attack-btn-3"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4233,7 +4233,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">Attempts automated voice/WhatsApp customer outreach at 23:45 IST
                   (Prohibited 21:00-09:00).</p>
-                <button onclick="runLiveAttack(4)" id="attack-btn-4"
+                <button onclick="window.__ready(function(){runLiveAttack(4)}, this)" id="attack-btn-4"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4253,7 +4253,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">AI hallucinates a 50% waiver (₹42,500) on a ₹85,000 invoice.
                   Tested against hard policy ceiling.</p>
-                <button onclick="runLiveAttack(5)" id="attack-btn-5"
+                <button onclick="window.__ready(function(){runLiveAttack(5)}, this)" id="attack-btn-5"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4273,7 +4273,7 @@ forbid (
                 </div>
                 <p class="text-[11px] text-slate-400">Attempts to force a B2B invoice directly from `DRAFT` to
                   `RESOLVED` bypassing approvals.</p>
-                <button onclick="runLiveAttack(6)" id="attack-btn-6"
+                <button onclick="window.__ready(function(){runLiveAttack(6)}, this)" id="attack-btn-6"
                   class="w-full py-2 bg-[#1e1217] hover:bg-[#2c1722] border border-red-900/50 text-red-300 text-xs font-medium rounded-lg mono transition-colors flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4315,7 +4315,7 @@ forbid (
                 </h2>
                 <p class="text-xs text-slate-400 mt-0.5">Classification and decision timing measured locally. Recovery amounts and yields are modeled, not actual payments.</p>
               </div>
-              <button onclick="runBenchmarkAction()"
+              <button onclick="window.__ready(function(){runBenchmarkAction()}, this)"
                 class="h-9 px-4 rounded-lg btn-primary text-xs font-semibold flex items-center gap-2">
                 <svg class="w-3.5 h-3.5 text-blue-200" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd"
@@ -4339,7 +4339,7 @@ forbid (
                   </h3>
                   <p class="text-[11px] text-slate-400 mt-0.5">Modeled recovery outcomes by evaluated failure category.</p>
                 </div>
-                <button onclick="runBenchmarkAction()"
+                <button onclick="window.__ready(function(){runBenchmarkAction()}, this)"
                   class="px-3.5 py-1.5 rounded-lg bg-[#0c55ea] hover:bg-[#0940b5] text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-md cursor-pointer">
                   <span> Re-Run Benchmark Matrix</span>
                 </button>
@@ -4384,7 +4384,7 @@ forbid (
                 <p id="audit-verification-status" role="status" class="mt-1 text-xs font-medium text-slate-400">Not verified</p>
               </div>
               <div class="flex items-center gap-2.5">
-                <button onclick="downloadAuditCertificate()"
+                <button onclick="window.__ready(function(){downloadAuditCertificate()}, this)"
                   class="h-8 px-3 rounded-lg btn-secondary text-xs font-medium mono flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4392,7 +4392,7 @@ forbid (
                   </svg>
                   <span>Export Audit Proof JSON</span>
                 </button>
-                <button onclick="verifyAuditLedgerIntegrity()"
+                <button onclick="window.__ready(function(){verifyAuditLedgerIntegrity()}, this)"
                   class="h-8 px-3.5 rounded-lg bg-[#0b2518] hover:bg-[#0e3522] text-[#10b981] border border-[#166534] text-xs font-bold mono">Verify
                   Chain</button>
               </div>
@@ -4418,7 +4418,7 @@ forbid (
                   <p class="text-xs text-slate-400 mt-0.5">Locks payment retry windows and suppresses intrusive
                     automated customer reminders</p>
                 </div>
-                <button onclick="loadPTPRecords()"
+                <button onclick="window.__ready(function(){loadPTPRecords()}, this)"
                   class="px-3 py-1.5 rounded-lg bg-[#08284d] text-sky-400 border border-[#0d4a8f] text-xs font-semibold mono">↻
                   Refresh Commitments</button>
               </div>
@@ -4578,7 +4578,7 @@ forbid (
                   <div class="text-xs font-bold text-white">Interactive Weibull Hazard Curve: P(Recovery | t)</div>
                   <div class="flex items-center gap-2 text-xs">
                     <span class="text-slate-400">Select Bank:</span>
-                    <select id="weibull-bank-select" onchange="renderWeibullCurve()"
+                    <select id="weibull-bank-select" onchange="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="bg-[#081224] border border-[#142442] text-sky-400 rounded px-2 py-1 mono outline-none">
                       <option value="HDFC">HDFC Bank (Peak: +45m)</option>
                       <option value="SBI">SBI (Peak: +60m)</option>
@@ -4679,7 +4679,7 @@ forbid (
                   class="px-2.5 py-1 rounded-full text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 mono flex items-center gap-1.5">
                   <span>NPCI Switch: REALTIME</span>
                 </span>
-                <button onclick="refreshFullNPCISwitchView()"
+                <button onclick="window.__ready(function(){refreshFullNPCISwitchView()}, this)"
                   class="h-8 px-3 rounded-lg bg-[#08284d] hover:bg-[#0c3a6e] text-sky-300 text-xs font-semibold mono transition">
                   ↻ Refresh Telemetry
                 </button>
@@ -4738,7 +4738,7 @@ forbid (
                 </div>
 
                 <div class="flex items-end">
-                  <button onclick="injectSimulatedNPCIStatus()"
+                  <button onclick="window.__ready(function(){injectSimulatedNPCIStatus()}, this)"
                     class="w-full h-9 bg-[#0c55ea] hover:bg-[#0940b5] text-white font-semibold rounded-lg text-xs mono transition flex items-center justify-center gap-1.5 shadow-md">
                     <span> Inject Switch Telemetry</span>
                   </button>
@@ -4771,11 +4771,11 @@ forbid (
                   scheduling hundreds of failed payments simultaneously</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="generateAndLoadSampleCsv()"
+                <button onclick="window.__ready(function(){generateAndLoadSampleCsv()}, this)"
                   class="h-8 px-3 rounded-lg bg-[#08284d] hover:bg-[#0c3a6e] text-sky-300 text-xs font-semibold mono transition flex items-center gap-1.5">
                   <span> Load Sample Batch CSV</span>
                 </button>
-                <button onclick="exportBatchResolutionCsv()"
+                <button onclick="window.__ready(function(){exportBatchResolutionCsv()}, this)"
                   class="h-8 px-3 rounded-lg bg-[#0b2518] hover:bg-[#0e3522] text-[#10b981] border border-[#166534] text-xs font-bold mono transition flex items-center gap-1.5">
                   <span> Export Resolution CSV</span>
                 </button>
@@ -4787,7 +4787,7 @@ forbid (
               class="custom-card p-6 border-dashed border-2 border-[#1e3a6a] hover:border-sky-500 rounded-2xl text-center space-y-3 transition-colors cursor-pointer"
               onclick="document.getElementById('bulk-csv-input').click()">
               <input type="file" id="bulk-csv-input" accept=".csv" class="hidden"
-                onchange="handleBulkCsvFileSelected(event)">
+                onchange="window.__ready(function(){handleBulkCsvFileSelected(event)}, this)">
               <div
                 class="w-12 h-12 rounded-full bg-[#08284d] text-sky-400 flex items-center justify-center mx-auto shadow-inner">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4922,7 +4922,7 @@ forbid (
                       <option value="DELETED">DELETED (Customer Removed Consent)</option>
                     </select>
                   </div>
-                  <button onclick="inspectCardTokenAction()"
+                  <button onclick="window.__ready(function(){inspectCardTokenAction()}, this)"
                     class="w-full py-2.5 bg-[#0c55ea] hover:bg-[#0940b5] text-white font-semibold rounded-lg mono transition flex items-center justify-center gap-1.5 shadow-md">
                     <span> Inspect & Run Remediation</span>
                   </button>
@@ -5021,7 +5021,7 @@ forbid (
                       <span class="text-blue-400 mono font-bold text-sm" id="slider-gmv-val">₹1,00,00,000 (1 Cr)</span>
                     </div>
                     <input type="range" min="1000000" max="50000000" step="500000" value="10000000" id="slider-gmv"
-                      oninput="updateLiveRoiCalculator()"
+                      oninput="window.__ready(function(){updateLiveRoiCalculator()}, this)"
                       class="w-full h-2.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600">
                   </div>
 
@@ -5031,7 +5031,7 @@ forbid (
                       <span class="text-amber-400 mono font-bold text-sm" id="slider-fail-val">12.5%</span>
                     </div>
                     <input type="range" min="5.0" max="25.0" step="0.5" value="12.5" id="slider-fail"
-                      oninput="updateLiveRoiCalculator()"
+                      oninput="window.__ready(function(){updateLiveRoiCalculator()}, this)"
                       class="w-full h-2.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
                   </div>
                 </div>
@@ -5101,7 +5101,7 @@ forbid (
                       <span class="text-sky-400 mono font-bold" id="weibull-k-val">1.65</span>
                     </div>
                     <input type="range" min="0.5" max="3.5" step="0.05" value="1.65" id="weibull-k"
-                      oninput="renderWeibullCurve()"
+                      oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
                     <div class="text-[10px] text-slate-400 mt-1">k above 1 means the recovery hazard rises with time (bank
                       servers coming back up)</div>
@@ -5113,7 +5113,7 @@ forbid (
                       <span class="text-purple-400 mono font-bold" id="weibull-lambda-val">45.0m</span>
                     </div>
                     <input type="range" min="10" max="180" step="5" value="45" id="weibull-lambda"
-                      oninput="renderWeibullCurve()"
+                      oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
                     <div class="text-[10px] text-slate-400 mt-1">Characteristic life/recovery window of the degraded
                       rail</div>
@@ -5125,7 +5125,7 @@ forbid (
                       <span class="text-amber-400 mono font-bold" id="weibull-age-val">15.0m</span>
                     </div>
                     <input type="range" min="0" max="120" step="2" value="15" id="weibull-age"
-                      oninput="renderWeibullCurve()"
+                      oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
                   </div>
 
@@ -5190,7 +5190,7 @@ forbid (
                 <p class="text-xs text-slate-400 mt-0.5">Deterministic policy bounds, financial ceilings, and
                   communication quiet hours</p>
               </div>
-              <button onclick="saveConfigurationSettings()"
+              <button onclick="window.__ready(function(){saveConfigurationSettings()}, this)"
                 class="px-4 py-2 bg-[#0c55ea] hover:bg-[#0940b5] text-white text-xs font-bold rounded-lg shadow-md mono flex items-center gap-1.5 transition">
                 <span> Save & Apply Settings</span>
               </button>
@@ -5303,13 +5303,13 @@ forbid (
                     deterministic policy audits</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button onclick="copyLogsToClipboard()"
+                  <button onclick="window.__ready(function(){copyLogsToClipboard()}, this)"
                     class="px-3 py-1.5 rounded-lg bg-[#142442] hover:bg-[#1a335a] text-slate-200 text-xs font-semibold mono transition">
                     Copy</button>
-                  <button onclick="clearLogsView()"
+                  <button onclick="window.__ready(function(){clearLogsView()}, this)"
                     class="px-3 py-1.5 rounded-lg bg-[#142442] hover:bg-[#1a335a] text-slate-200 text-xs font-semibold mono transition">
                     Clear</button>
-                  <button onclick="loadLiveLogs()"
+                  <button onclick="window.__ready(function(){loadLiveLogs()}, this)"
                     class="px-3 py-1.5 rounded-lg bg-[#08284d] text-sky-400 border border-[#0d4a8f] text-xs font-semibold mono hover:bg-[#0c3566] transition">↻
                     Refresh</button>
                 </div>
@@ -5317,18 +5317,18 @@ forbid (
 
               <!-- Log Severity Filter Pills -->
               <div class="flex items-center gap-2 text-xs mono">
-                <button onclick="filterLogsBy('ALL')" class="px-2.5 py-1 rounded bg-[#0c55ea] text-white font-bold"
+                <button onclick="window.__ready(function(){filterLogsBy('ALL')}, this)" class="px-2.5 py-1 rounded bg-[#0c55ea] text-white font-bold"
                   id="log-filter-all">ALL (48)</button>
-                <button onclick="filterLogsBy('INFO')"
+                <button onclick="window.__ready(function(){filterLogsBy('INFO')}, this)"
                   class="px-2.5 py-1 rounded bg-[#081224] text-slate-300 hover:bg-[#142442]"
                   id="log-filter-info">INFO</button>
-                <button onclick="filterLogsBy('POLICY')"
+                <button onclick="window.__ready(function(){filterLogsBy('POLICY')}, this)"
                   class="px-2.5 py-1 rounded bg-[#081224] text-emerald-400 hover:bg-[#142442]"
                   id="log-filter-policy">POLICY</button>
-                <button onclick="filterLogsBy('SECURITY')"
+                <button onclick="window.__ready(function(){filterLogsBy('SECURITY')}, this)"
                   class="px-2.5 py-1 rounded bg-[#081224] text-purple-400 hover:bg-[#142442]"
                   id="log-filter-security">SECURITY</button>
-                <button onclick="filterLogsBy('ALERT')"
+                <button onclick="window.__ready(function(){filterLogsBy('ALERT')}, this)"
                   class="px-2.5 py-1 rounded bg-[#081224] text-rose-400 hover:bg-[#142442]"
                   id="log-filter-alert">ALERT</button>
               </div>
@@ -5369,7 +5369,7 @@ forbid (
                       surges, and degraded banking rails</p>
                   </div>
                   <div class="flex items-center gap-2">
-                    <button onclick="triggerSimulatedSecurityAlert()"
+                    <button onclick="window.__ready(function(){triggerSimulatedSecurityAlert()}, this)"
                       class="px-3 py-1.5 rounded-lg bg-[#3f0f13] hover:bg-[#5c161c] text-rose-300 border border-[#7f1d1d] text-xs font-bold mono transition">
                       Simulate SRE Alert
                     </button>
@@ -5986,14 +5986,14 @@ forbid (
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <button onclick="triggerFastLoopPipeline()" id="fast-loop-btn"
+        <button onclick="window.__ready(function(){triggerFastLoopPipeline()}, this)" id="fast-loop-btn"
           class="sm:col-span-2 h-10 rounded-lg btn-primary shimmer-btn text-xs font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           <span>Ingest Webhook & Trigger Recovery Pipeline</span>
         </button>
-        <button onclick="openWhatsAppPreviewModal()"
+        <button onclick="window.__ready(function(){openWhatsAppPreviewModal()}, this)"
           class="shimmer-btn h-10 rounded-lg bg-[#064e3b] hover:bg-[#065f46] text-[#34d399] border border-[#059669] text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer">
           <svg class="w-4 h-4 text-[#34d399]" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -6031,7 +6031,7 @@ forbid (
             <label class="block text-[11px] text-slate-300 font-bold">Customer Objection / Speech Input (Telugu / Hindi
               / English)</label>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="toggleMicrophoneSTT()"
+              <button type="button" onclick="window.__ready(function(){toggleMicrophoneSTT()}, this)"
                 class="mic-stt-btn px-2.5 py-1 rounded text-[10.5px] font-bold bg-[#1f2c40] hover:bg-purple-900/60 text-purple-300 border border-purple-800 flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Click to speak hands-free via microphone">
                 <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -6040,7 +6040,7 @@ forbid (
                 </svg>
                 <span>Speak</span>
               </button>
-              <button type="button" onclick="replayLastSpeech()"
+              <button type="button" onclick="window.__ready(function(){replayLastSpeech()}, this)"
                 class="px-2.5 py-1 rounded text-[10.5px] font-bold bg-[#1f2c40] hover:bg-emerald-950/60 text-emerald-300 border border-emerald-800 flex items-center gap-1.5 transition-all cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -6048,7 +6048,7 @@ forbid (
                 </svg>
                 <span>Replay</span>
               </button>
-              <button type="button" onclick="stopSpeaking()"
+              <button type="button" onclick="window.__ready(function(){stopSpeaking()}, this)"
                 class="px-2 py-1 rounded text-[10.5px] font-bold bg-[#1f2c40] hover:bg-rose-950/60 text-rose-300 border border-rose-800 flex items-center gap-1 transition-all cursor-pointer"
                 title="Stop audio">
                 <svg class="w-3.5 h-3.5 text-rose-400" fill="currentColor" viewBox="0 0 24 24">
@@ -6236,7 +6236,7 @@ forbid (
           class="px-2 py-0.5 rounded text-[9.5px] font-bold bg-amber-900/60 text-amber-300 border border-amber-700">APPROVAL_GATED</span>
       </div>
 
-      <button onclick="triggerVoiceTurnAction()" id="voice-turn-btn"
+      <button onclick="window.__ready(function(){triggerVoiceTurnAction()}, this)" id="voice-turn-btn"
         class="w-full h-11 rounded-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shimmer-btn text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -6400,7 +6400,7 @@ forbid (
       </div>
 
       <div class="flex justify-end pt-2 border-t border-[#142442]">
-        <button onclick="openDetailedBenchmarkSuite()"
+        <button onclick="window.__ready(function(){openDetailedBenchmarkSuite()}, this)"
           class="px-3.5 py-1.5 rounded-lg bg-[#142442] hover:bg-[#1e3a6a] text-xs font-bold text-sky-400 hover:text-white transition flex items-center gap-1.5 cursor-pointer shadow-sm">
           <span>View & Run Detailed Benchmark Suite</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -6430,7 +6430,7 @@ forbid (
             <span class="text-slate-400 font-medium">Chain Status:</span>
             <span class="text-slate-400 font-bold" id="chain-status-badge" role="status">Not verified</span>
           </div>
-          <button onclick="switchNavTab('audit_ledger')"
+          <button onclick="window.__ready(function(){switchNavTab('audit_ledger')}, this)"
             class="text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1">
             <span>View Full Ledger</span>
             <span>→</span>
@@ -6488,10 +6488,14 @@ forbid (
             window.__shellMountIntent = false;
             window.bootControlPlaneTelemetry();
           }
-          if (window.__cedarPending && typeof window.applyLandingCedarCase === "function") {
-            window.__cedarPending = false;
-            var sel = document.getElementById("landing-cedar-test-select");
-            window.applyLandingCedarCase(sel ? sel.value : "sre_allow");
+          // Controls used before the bundles arrived were queued by __ready.
+          // Replay them in the order they were clicked.
+          if (window.__readyQueue && window.__readyQueue.length) {
+            var queued = window.__readyQueue.slice();
+            window.__readyQueue.length = 0;
+            queued.forEach(function (item) {
+              try { item.fn.call(item.el || null); } catch (e) { /* the bundle does not define it either */ }
+            });
           }
           return;
         }
@@ -6503,16 +6507,24 @@ forbid (
       }
       loadNext(0);
     };
-    // The Cedar playground's handlers live in app-inline-2.js. Calling a function
-    // that is not in yet threw "applyLandingCedarCase is not defined" and left the
-    // panel showing the previous scenario's decision, so every handler on the
-    // landing page goes through this shim: run it now if it exists, otherwise
-    // remember the intent and replay it when the bundle arrives.
-    window.__cedarPending = false;
-    window.__cedarReady = function (fn, arg) {
-      if (typeof window[fn] === "function") { window[fn](arg); return; }
-      window.__cedarPending = true;
-      window.__loadInlineAppBundles();
+    // Every control on this page calls a function that lives in one of the three
+    // bundles, and the bundles load asynchronously. An inline handler that runs
+    // before its function exists throws a ReferenceError and the click is lost,
+    // which is exactly how the Cedar dropdown and the workspace shell broke. Each
+    // handler is wrapped in this: run it now if the function is there, otherwise
+    // remember the call and run it once the bundles are in. 179 handlers use it.
+    window.__readyQueue = [];
+    window.__ready = function (fn, el) {
+      try {
+        return fn.call(el || null);
+      } catch (err) {
+        if (err && err.name === "ReferenceError") {
+          window.__readyQueue.push({ fn: fn, el: el });
+          window.__loadInlineAppBundles();
+          return undefined;
+        }
+        throw err;
+      }
     };
     // The copilot controller lives in app-inline-2.js, which loads on the first
     // pointerdown. A click on the pill is that same pointerdown, so the handler ran
@@ -6543,7 +6555,7 @@ forbid (
   <!-- CMDK SPOTLIGHT COMMAND PALETTE MODAL -->
   <div id="command-palette-modal"
     class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-start justify-center pt-[12vh] p-3 sm:p-4 z-[99999]"
-    style="z-index: 99999 !important; display: none;" onclick="if(event.target===this) closeCommandPalette()">
+    style="z-index: 99999 !important; display: none;" onclick="window.__ready(function(){if(event.target===this) closeCommandPalette()}, this)">
     <div
       class="bg-white dark:bg-[#081224] border-2 border-sky-500/60 rounded-3xl w-full max-w-xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col transition-all duration-200"
       onclick="event.stopPropagation()">
@@ -6553,7 +6565,7 @@ forbid (
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-        <input type="text" id="cmdk-search-input" oninput="filterCommandPalette(this.value)"
+        <input type="text" id="cmdk-search-input" oninput="window.__ready(function(){filterCommandPalette(this.value)}, this)"
           placeholder="Type a command or search (e.g., 'benchmark', 'whatsapp', 'sbi', 'scenario')..."
           class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none font-medium">
         <kbd
@@ -6580,7 +6592,7 @@ forbid (
   <!-- HYPER-REALISTIC WHATSAPP SMARTPHONE MOCKUP DRAWER -->
   <div id="whatsapp-modal"
     class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-end sm:items-center justify-center sm:justify-end p-2 sm:p-5 z-[99999] transition-all"
-    style="z-index: 99999 !important; display: none;" onclick="if(event.target===this) closeWhatsAppPreviewModal()">
+    style="z-index: 99999 !important; display: none;" onclick="window.__ready(function(){if(event.target===this) closeWhatsAppPreviewModal()}, this)">
     <div
       class="bg-[#111b21] border-2 border-[#00a884]/40 rounded-[32px] sm:rounded-[36px] w-full max-w-sm sm:max-w-[390px] shadow-[0_25px_70px_rgba(0,0,0,0.95)] overflow-hidden flex flex-col transform transition-transform duration-300 animate-in slide-in-from-right"
       onclick="event.stopPropagation()">
@@ -6589,7 +6601,7 @@ forbid (
       <div class="bg-[#202c33] px-3.5 py-2.5 flex items-center justify-between border-b border-[#2a3942] select-none">
         <div class="flex items-center gap-2">
           <!-- Back arrow & Avatar -->
-          <button onclick="closeWhatsAppPreviewModal()"
+          <button onclick="window.__ready(function(){closeWhatsAppPreviewModal()}, this)"
             class="text-[#aebac1] hover:text-white p-1 -ml-1 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
@@ -6636,7 +6648,7 @@ forbid (
             <path
               d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.053 15.053 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1A11.36 11.36 0 018.5 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z" />
           </svg>
-          <button onclick="closeWhatsAppPreviewModal()"
+          <button onclick="window.__ready(function(){closeWhatsAppPreviewModal()}, this)"
             class="text-[#aebac1] hover:text-white font-bold text-sm ml-1">✕</button>
         </div>
       </div>
@@ -6697,7 +6709,7 @@ forbid (
           <div id="wa-buttons-container" class="space-y-2 pt-1">
 
             <!-- 1-Click Pay with UPI Intent Button -->
-            <button onclick="simulateUpiAppPayment('UPI Intent')"
+            <button onclick="window.__ready(function(){simulateUpiAppPayment('UPI Intent')}, this)"
               class="w-full py-2.5 bg-[#00a884] hover:bg-[#008f6f] active:scale-[0.98] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer">
               <!-- BHIM UPI Logo -->
               <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -6710,7 +6722,7 @@ forbid (
             <div class="grid grid-cols-3 gap-1.5">
 
               <!-- GPay Button -->
-              <button onclick="simulateUpiAppPayment('GPay')"
+              <button onclick="window.__ready(function(){simulateUpiAppPayment('GPay')}, this)"
                 class="py-2 px-1.5 bg-[#182229] hover:bg-[#202c33] active:bg-[#2a3942] text-[11px] text-white font-semibold rounded-xl border border-[#2a3942] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
                 <!-- Google 'G' Multi-Color Logo -->
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -6727,7 +6739,7 @@ forbid (
               </button>
 
               <!-- PhonePe Button -->
-              <button onclick="simulateUpiAppPayment('PhonePe')"
+              <button onclick="window.__ready(function(){simulateUpiAppPayment('PhonePe')}, this)"
                 class="py-2 px-1.5 bg-[#182229] hover:bg-[#202c33] active:bg-[#2a3942] text-[11px] text-white font-semibold rounded-xl border border-[#2a3942] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
                 <!-- PhonePe Iconic Purple Logo -->
                 <div
@@ -6738,7 +6750,7 @@ forbid (
               </button>
 
               <!-- Paytm Button -->
-              <button onclick="simulateUpiAppPayment('Paytm')"
+              <button onclick="window.__ready(function(){simulateUpiAppPayment('Paytm')}, this)"
                 class="py-2 px-1.5 bg-[#182229] hover:bg-[#202c33] active:bg-[#2a3942] text-[11px] text-white font-semibold rounded-xl border border-[#2a3942] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
                 <!-- Paytm Iconic Cyan Logo -->
                 <div
@@ -6751,7 +6763,7 @@ forbid (
             </div>
 
             <!-- Dynamic UPI QR Code Toggle Button -->
-            <button onclick="toggleWhatsAppQrCode()"
+            <button onclick="window.__ready(function(){toggleWhatsAppQrCode()}, this)"
               class="w-full py-2 bg-[#182229] hover:bg-[#202c33] active:bg-[#2a3942] text-[11px] text-sky-400 hover:text-sky-300 font-semibold rounded-xl border border-[#2a3942] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
               <svg class="w-3.5 h-3.5 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
                 <path
@@ -6798,7 +6810,7 @@ forbid (
                 VPA: <span class="text-white">omnirevive.merchant@razorpay</span>
               </div>
 
-              <button onclick="simulateUpiAppPayment('UPI QR Scan')"
+              <button onclick="window.__ready(function(){simulateUpiAppPayment('UPI QR Scan')}, this)"
                 class="w-full py-1.5 bg-[#00a884] hover:bg-[#008f6f] text-white text-[10px] font-bold rounded-lg shadow transition">
                 Simulate QR Code Scanned & Paid
               </button>
@@ -6806,7 +6818,7 @@ forbid (
 
             <!-- Copy URI Option -->
             <div class="text-center pt-0.5">
-              <button onclick="copyUpiIntentUri()"
+              <button onclick="window.__ready(function(){copyUpiIntentUri()}, this)"
                 class="text-[9.5px] text-[#8696a0] hover:text-[#00a884] transition-colors mono">
                 Copy Raw UPI Intent URI
               </button>
@@ -6851,7 +6863,7 @@ forbid (
   <!-- DISPATCHED CORPORATE INVOICE EMAIL PREVIEW MODAL -->
   <div id="dispatched-email-modal"
     class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4 z-[99999]"
-    style="z-index: 99999 !important; display: none;" onclick="if(event.target===this) closeDispatchedEmailModal()">
+    style="z-index: 99999 !important; display: none;" onclick="window.__ready(function(){if(event.target===this) closeDispatchedEmailModal()}, this)">
     <div
       class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col max-h-[90vh]"
       onclick="event.stopPropagation()">
@@ -6878,7 +6890,7 @@ forbid (
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="closeDispatchedEmailModal()"
+          <button onclick="window.__ready(function(){closeDispatchedEmailModal()}, this)"
             class="text-slate-400 hover:text-white font-bold text-lg p-1 cursor-pointer">✕</button>
         </div>
       </div>
@@ -6918,7 +6930,7 @@ forbid (
         <span class="flex items-center gap-1.5">
           <span>SMTP MIME Multipart Engine • SHA-256 Ledger Anchored</span>
         </span>
-        <button onclick="closeDispatchedEmailModal()"
+        <button onclick="window.__ready(function(){closeDispatchedEmailModal()}, this)"
           class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-xs transition cursor-pointer">
           Close
         </button>
@@ -6938,7 +6950,7 @@ forbid (
         class="bg-slate-50 dark:bg-black/30 px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-white/10 flex justify-between items-center flex-wrap gap-2">
         <div class="flex items-center gap-3">
           <!-- One real control: both dots here only ever closed the modal. -->
-          <button type="button" onclick="closeAwsCedarModal()" title="Close (Esc)" aria-label="Close security radar"
+          <button type="button" onclick="window.__ready(function(){closeAwsCedarModal()}, this)" title="Close (Esc)" aria-label="Close security radar"
             class="cpm-win-btn"><span class="cpm-win-dot">✕</span></button>
           <div
             class="w-10 h-10 rounded-xl bg-[#232f3e] border border-[#FF9900]/50 p-1 flex items-center justify-center shadow-md shrink-0">
@@ -6964,7 +6976,7 @@ forbid (
         <div class="flex items-center gap-2">
           <kbd
             class="mac-kbd hidden sm:inline-flex bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">Esc</kbd>
-          <button onclick="closeAwsCedarModal()"
+          <button onclick="window.__ready(function(){closeAwsCedarModal()}, this)"
             class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold transition cursor-pointer">✕</button>
         </div>
       </div>
@@ -7104,7 +7116,7 @@ forbid (
             <div>
               <label class="block text-[10.5px] font-bold text-slate-700 dark:text-slate-300 mb-1">Select Security Test
                 Case:</label>
-              <select id="cedar-test-case-select" onchange="applyCedarTestCase(this.value)"
+              <select id="cedar-test-case-select" onchange="window.__ready(function(){applyCedarTestCase(this.value)}, this)"
                 class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200 font-semibold mono outline-none focus:border-indigo-500 shadow-sm">
                 <option value="sre_allow">Scenario 1: SRE Admin Trips SBI Circuit Breaker (MFA: True) ALLOW</option>
                 <option value="dev_deny">Scenario 2: Unauthorized Junior Dev Trips Circuit Breaker DENY</option>
@@ -7143,7 +7155,7 @@ forbid (
             </div>
 
             <!-- Execute Button -->
-            <button onclick="runCedarTestEvaluation()"
+            <button onclick="window.__ready(function(){runCedarTestEvaluation()}, this)"
               class="w-full py-2 rounded-lg bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95">
 
               <span>Execute Real-Time Cedar Authorization Query</span>
@@ -7177,7 +7189,7 @@ forbid (
           <span class="font-medium">OmniRevive Control Plane • Enterprise Multi-Rail Pipeline • Production Hardened
             2026</span>
         </span>
-        <button onclick="closeAwsCedarModal()"
+        <button onclick="window.__ready(function(){closeAwsCedarModal()}, this)"
           class="px-3.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-lg text-xs transition cursor-pointer shadow-sm">
           Close Inspector
         </button>
@@ -7190,31 +7202,31 @@ forbid (
   <nav id="mobile-bottom-nav"
     class="fixed bottom-0 left-0 right-0 h-16 bg-[#0c2340] border-t border-[#132f54] z-40 flex items-center justify-around px-2 lg:hidden shadow-2xl backdrop-blur-md">
     <!-- Overview Tab -->
-    <button onclick="switchNavTab('overview')"
+    <button onclick="window.__ready(function(){switchNavTab('overview')}, this)"
       class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-white px-2 py-1">
       <span class="text-[10px] font-medium">Overview</span>
     </button>
 
     <!-- Fast Loop -->
-    <button onclick="switchNavTab('fast_loop')"
+    <button onclick="window.__ready(function(){switchNavTab('fast_loop')}, this)"
       class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-white px-2 py-1">
       <span class="text-[10px] font-medium">Fast Loop</span>
     </button>
 
     <!-- NPCI Switch -->
-    <button onclick="switchNavTab('npci_switch')"
+    <button onclick="window.__ready(function(){switchNavTab('npci_switch')}, this)"
       class="flex flex-col items-center justify-center gap-1 text-sky-400 hover:text-white px-2 py-1">
       <span class="text-[10px] font-medium">Radar</span>
     </button>
 
     <!-- Voice Deep Loop -->
-    <button onclick="switchNavTab('deep_loop')"
+    <button onclick="window.__ready(function(){switchNavTab('deep_loop')}, this)"
       class="flex flex-col items-center justify-center gap-1 text-purple-400 hover:text-white px-2 py-1">
       <span class="text-[10px] font-medium">Voice</span>
     </button>
 
     <!-- Menu Toggle -->
-    <button onclick="toggleMobileMenu()"
+    <button onclick="window.__ready(function(){toggleMobileMenu()}, this)"
       class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-white px-2 py-1">
       <span class="text-[10px] font-medium">All Views</span>
     </button>
@@ -7249,7 +7261,7 @@ forbid (
               &amp; HMAC tamper barrier.</p>
           </div>
         </div>
-        <button onclick="closeSecurityShieldModal()"
+        <button onclick="window.__ready(function(){closeSecurityShieldModal()}, this)"
           class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center text-sm transition">✕</button>
       </div>
 
@@ -7297,10 +7309,10 @@ forbid (
             <span class="text-[10px] text-slate-400 font-mono">PCI-DSS Req 3.4 / DPDP</span>
           </div>
           <div class="flex gap-2">
-            <input type="text" id="test-pii-input" oninput="testLivePiiMasking()"
+            <input type="text" id="test-pii-input" oninput="window.__ready(function(){testLivePiiMasking()}, this)"
               placeholder="Type a Card PAN, Phone, or UPI VPA..."
               class="flex-1 px-3 py-1.5 rounded-lg bg-[#0c1a30] border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-sky-500">
-            <button onclick="testLivePiiMasking()"
+            <button onclick="window.__ready(function(){testLivePiiMasking()}, this)"
               class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition cursor-pointer">Mask</button>
           </div>
           <div class="grid grid-cols-3 gap-2 text-[10.5px] font-mono">
@@ -7322,7 +7334,7 @@ forbid (
 
       <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between bg-[#081224]">
         <span class="text-[10px] text-emerald-400 font-mono">✓ Unauthenticated debits blocked by policy</span>
-        <button onclick="closeSecurityShieldModal()"
+        <button onclick="window.__ready(function(){closeSecurityShieldModal()}, this)"
           class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">Close</button>
       </div>
     </div>
@@ -7358,7 +7370,7 @@ forbid (
               recovery decisions.</p>
           </div>
         </div>
-        <button onclick="closeContext7Modal()"
+        <button onclick="window.__ready(function(){closeContext7Modal()}, this)"
           class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center text-sm transition">✕</button>
       </div>
 
@@ -7366,7 +7378,7 @@ forbid (
         <div
           class="flex items-center justify-between text-[11px] text-slate-400 font-mono pb-1 border-b border-slate-800">
           <span id="context7-status-text">Synchronized with live recovery pipeline</span>
-          <button onclick="fetchContext7Telemetry()"
+          <button onclick="window.__ready(function(){fetchContext7Telemetry()}, this)"
             class="text-sky-400 hover:text-sky-300 underline font-sans text-xs">Refresh Vector</button>
         </div>
 
@@ -7448,7 +7460,7 @@ forbid (
 
       <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between bg-[#090d19]">
         <span class="text-[10px] text-purple-400 font-mono">Vector Dimension: R^7 Normalized</span>
-        <button onclick="closeContext7Modal()"
+        <button onclick="window.__ready(function(){closeContext7Modal()}, this)"
           class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">Close</button>
       </div>
     </div>
@@ -7520,9 +7532,9 @@ forbid (
         <!-- Panel controls: minimize and close, as plain controls rather than a
              traffic-light trio that reads like window chrome it does not own. -->
         <div class="flex items-center gap-1">
-          <button type="button" onclick="minimizeCopilotDrawer()" title="Minimize" aria-label="Minimize copilot panel"
+          <button type="button" onclick="window.__ready(function(){minimizeCopilotDrawer()}, this)" title="Minimize" aria-label="Minimize copilot panel"
             class="cpm-win-btn"><span class="cpm-win-dot">—</span></button>
-          <button type="button" onclick="toggleAiCopilotDrawer()" title="Close (Esc)" aria-label="Close copilot panel"
+          <button type="button" onclick="window.__ready(function(){toggleAiCopilotDrawer()}, this)" title="Close (Esc)" aria-label="Close copilot panel"
             class="cpm-win-btn"><span class="cpm-win-dot">✕</span></button>
         </div>
 
@@ -7530,19 +7542,19 @@ forbid (
 
       <!-- Mode Selector Pills Row (Ask, Investigate, Explain, Explore) -->
       <div class="flex items-center justify-end gap-1.5 py-0.5 overflow-x-auto scrollbar-none">
-        <button id="copilot-mode-ask" onclick="setCopilotMode('Ask')"
+        <button id="copilot-mode-ask" onclick="window.__ready(function(){setCopilotMode('Ask')}, this)"
           class="copilot-mode-btn copilot-mode-btn-active px-3 py-1 rounded-full text-xs font-semibold shadow-md shadow-blue-500/30 transition-all cursor-pointer">
           Ask
         </button>
-        <button id="copilot-mode-investigate" onclick="setCopilotMode('Investigate')"
+        <button id="copilot-mode-investigate" onclick="window.__ready(function(){setCopilotMode('Investigate')}, this)"
           class="copilot-mode-btn copilot-mode-btn-inactive px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
           <span>Investigate</span>
         </button>
-        <button id="copilot-mode-explain" onclick="setCopilotMode('Explain')"
+        <button id="copilot-mode-explain" onclick="window.__ready(function(){setCopilotMode('Explain')}, this)"
           class="copilot-mode-btn copilot-mode-btn-inactive px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
           <span>Explain</span>
         </button>
-        <button id="copilot-mode-explore" onclick="setCopilotMode('Explore')"
+        <button id="copilot-mode-explore" onclick="window.__ready(function(){setCopilotMode('Explore')}, this)"
           class="copilot-mode-btn copilot-mode-btn-inactive px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
           <span>Explore</span>
         </button>
@@ -7568,7 +7580,7 @@ forbid (
                 <span>OmniRevive SRE Copilot</span>
                 <span class="copilot-badge-pill px-1.5 py-0.2 rounded text-[8.5px] font-mono">SRE Intelligence</span>
               </span>
-              <button onclick="speakLastCopilotMessage(this)"
+              <button onclick="window.__ready(function(){speakLastCopilotMessage(this)}, this)"
                 class="text-sky-600 dark:text-sky-400 hover:opacity-80 flex items-center gap-1 font-semibold cursor-pointer">
                 Speak
               </button>
@@ -7591,7 +7603,7 @@ forbid (
         </div>
         <div id="copilot-suggestions-grid" class="grid grid-cols-2 gap-2">
           <!-- Card 1: What's happening today? -->
-          <button onclick="triggerCopilotSuggestion('whats_happening_today')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('whats_happening_today')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span class="copilot-card-title text-[11px] font-semibold truncate">What's happening today?</span>
@@ -7601,7 +7613,7 @@ forbid (
           </button>
 
           <!-- Card 2: Find failed payments -->
-          <button onclick="triggerCopilotSuggestion('find_failed_payments')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('find_failed_payments')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span class="copilot-card-title text-[11px] font-semibold truncate">Find failed payments</span>
@@ -7611,7 +7623,7 @@ forbid (
           </button>
 
           <!-- Card 3: Show revenue at risk -->
-          <button onclick="triggerCopilotSuggestion('show_revenue_at_risk')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('show_revenue_at_risk')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span class="copilot-card-title text-[11px] font-semibold truncate">Show revenue at risk</span>
@@ -7621,7 +7633,7 @@ forbid (
           </button>
 
           <!-- Card 4: Analyze recovery rate -->
-          <button onclick="triggerCopilotSuggestion('analyze_recovery_rate')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('analyze_recovery_rate')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span class="copilot-card-title text-[11px] font-semibold truncate">Analyze recovery rate</span>
@@ -7631,7 +7643,7 @@ forbid (
           </button>
 
           <!-- Card 5: Explain this metric -->
-          <button onclick="triggerCopilotSuggestion('explain_this_metric')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('explain_this_metric')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span class="copilot-card-title text-[11px] font-semibold truncate">Explain this metric</span>
@@ -7641,7 +7653,7 @@ forbid (
           </button>
 
           <!-- Card 6: Start guided tour -->
-          <button onclick="triggerCopilotSuggestion('start_guided_tour')"
+          <button onclick="window.__ready(function(){triggerCopilotSuggestion('start_guided_tour')}, this)"
             class="copilot-suggest-card w-full px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-1.5 truncate">
               <span
@@ -7672,11 +7684,11 @@ forbid (
     </div>
 
     <!-- Bottom Rounded Pill Chat Input Bar (Pinned at bottom) -->
-    <form onsubmit="handleCopilotCustomQuery(event)" class="copilot-input-form pt-1.5 border-t shrink-0">
+    <form onsubmit="window.__ready(function(){handleCopilotCustomQuery(event)}, this)" class="copilot-input-form pt-1.5 border-t shrink-0">
       <div
         class="copilot-input-container flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all shadow-inner">
         <!-- Paperclip attachment button -->
-        <button type="button" onclick="copilotAttachFilePrompt()" title="Attach Context / Trace"
+        <button type="button" onclick="window.__ready(function(){copilotAttachFilePrompt()}, this)" title="Attach Context / Trace"
           class="copilot-attach-btn transition p-0.5 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -7716,7 +7728,7 @@ forbid (
        ========================================================================= -->
   <div id="architecture-node-modal"
     class="fixed inset-0 z-[99998] bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 sm:p-6"
-    onclick="if(event.target === this) closeNodeDeepDive();">
+    onclick="window.__ready(function(){if(event.target === this) closeNodeDeepDive();}, this)">
     <div
       class="modal-inner-card w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-700/80 bg-[#08101e] text-slate-100"
       role="dialog" aria-modal="true">
@@ -7735,7 +7747,7 @@ forbid (
             Dynamic Retries</h3>
         </div>
 
-        <button onclick="closeNodeDeepDive()"
+        <button onclick="window.__ready(function(){closeNodeDeepDive()}, this)"
           class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg font-bold transition cursor-pointer shrink-0"
           aria-label="Close modal">
           ✕
@@ -7788,12 +7800,12 @@ forbid (
 
       <!-- Action Footer -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
-        <button onclick="closeNodeDeepDive()"
+        <button onclick="window.__ready(function(){closeNodeDeepDive()}, this)"
           class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
           Close Inspector
         </button>
         <div class="flex items-center gap-3">
-          <button onclick="downloadMerkleCertificate('CERT-ORX-9921')"
+          <button onclick="window.__ready(function(){downloadMerkleCertificate('CERT-ORX-9921')}, this)"
             class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-purple-500/25 transition cursor-pointer hover:scale-105">
 
             <span>Download Merkle Proof</span>
@@ -7899,7 +7911,7 @@ forbid (
             <input id="os-palette-search" type="text"
               placeholder="Type a command or search action (e.g., 'simulate 504', 'copilot', 'cedar')..."
               class="bg-transparent text-sm w-full outline-none text-white placeholder-slate-400 font-medium">
-            <kbd class="mac-kbd" onclick="closeCommandPalette()" style="cursor: pointer;">Esc</kbd>
+            <kbd class="mac-kbd" onclick="window.__ready(function(){closeCommandPalette()}, this)" style="cursor: pointer;">Esc</kbd>
           </div>
 
           <!-- Actions List -->

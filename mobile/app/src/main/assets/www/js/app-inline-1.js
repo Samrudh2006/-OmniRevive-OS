@@ -1877,10 +1877,11 @@ function toggleThemeMode() {
   }
 }
 
-// Auto-detect saved theme preference on page boot
-document.addEventListener("DOMContentLoaded", () => {
+// Auto-detect saved theme preference on page boot. This bundle loads
+// asynchronously, so DOMContentLoaded may already have fired by the time it runs;
+// a bare listener would then never fire and the saved theme would be ignored.
+function applySavedTheme() {
   const savedTheme = localStorage.getItem('theme');
-  const icon = document.getElementById('theme-icon');
   if (savedTheme === 'light') {
     document.documentElement.classList.remove('dark');
     document.documentElement.classList.add('light');
@@ -1890,7 +1891,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.classList.add('dark');
     void 0;
   }
-});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', applySavedTheme, { once: true });
+} else {
+  applySavedTheme();
+}
 
 // Interactive Weibull Hazard Function Canvas Renderer
 function renderWeibullCurve() {
