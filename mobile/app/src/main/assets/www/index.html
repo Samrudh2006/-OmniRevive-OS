@@ -1089,13 +1089,41 @@
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
               <span>VERIFIED INVARIANTS</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-sky-700 dark:text-sky-400 pt-1">pytest suite</div>
-            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">Run in the repo; this page
-              publishes no test count or coverage figure</div>
+            <div class="text-3xl sm:text-4xl font-black text-sky-700 dark:text-sky-400 pt-1"
+              id="landing-suite-size">not collected</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 font-medium" id="landing-suite-note">Suite size
+              is collected from the repository, not typed into this page</div>
           </div>
 
         </div>
       </section>
+
+      <script>
+        (function () {
+          var sizeEl = document.getElementById("landing-suite-size");
+          var noteEl = document.getElementById("landing-suite-note");
+          if (!sizeEl || !noteEl) return;
+          function unavailable(reason) {
+            sizeEl.textContent = "not collected";
+            noteEl.textContent = reason;
+          }
+          fetch("/api/v1/suite/size", { cache: "no-store" })
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+            .then(function (body) {
+              var data = body && body.data ? body.data : null;
+              var count = data ? data.tests : null;
+              if (typeof count === "number" && count > 0) {
+                sizeEl.textContent = count.toLocaleString("en-IN") + " tests";
+                noteEl.textContent = "Collected from tests/ in this repo; the suite runs in the repo, and no coverage figure is published.";
+              } else {
+                unavailable("Suite size is collected from the repository; this deployment has no collected count.");
+              }
+            })
+            .catch(function () {
+              unavailable("Suite size is collected from the repository; this page could not read it.");
+            });
+        })();
+      </script>
 
       <section id="recovery-demo" class="rd-section scroll-mt-24 px-4 sm:px-8 pt-12 sm:pt-16 mt-8 sm:mt-12 pb-12 max-w-6xl mx-auto w-full">
         <style>

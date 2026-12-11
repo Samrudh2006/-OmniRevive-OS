@@ -1,6 +1,8 @@
+import json
 import os
 import time
 import uuid
+from pathlib import Path
 from typing import Dict, Any, Optional
 from fastapi import Query, APIRouter, Request, Response
 from fastapi.responses import JSONResponse
@@ -493,6 +495,36 @@ _LOAD_BALANCER_WEIGHTS = {
     "Axis": 20,
     "SBI": 5
 }
+
+@router.get("/api/v1/suite/size", tags=["System & Telemetry"], summary="Collected pytest Suite Size")
+async def suite_size(request: Request):
+    """Publishes the collected size of the repository's test suite.
+
+    The number comes from frontend/data/suite-size.json, which scripts/collect_suite_size.py
+    regenerates from `pytest --collect-only -q tests`; tests/test_landing_suite_size.py fails
+    when that file goes stale. Nothing here is typed in by hand.
+    """
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    artifact = Path(__file__).resolve().parents[3] / "frontend" / "data" / "suite-size.json"
+    try:
+        payload = json.loads(artifact.read_text(encoding="utf-8"))
+        tests = payload.get("tests") if isinstance(payload.get("tests"), int) else None
+        note = payload.get("note")
+        collected_at = payload.get("collected_at")
+        command = payload.get("command")
+    except (OSError, ValueError):
+        tests, note, collected_at, command = None, "Suite size has not been collected in this deployment.", None, None
+    return {
+        "success": True,
+        "data": {
+            "tests": tests,
+            "command": command,
+            "collected_at": collected_at,
+            "note": note,
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
 
 @router.get("/api/v1/system/server-reach", tags=["System & Telemetry"], summary="Simulated Server Reachability & Gateway Latency Matrix")
 async def get_server_reach(request: Request):
