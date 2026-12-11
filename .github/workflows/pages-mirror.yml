@@ -32,7 +32,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build-pages-mirror.mjs
-      - run: grep -q '/-OmniRevive-OS/static/' dist-mirror/index.html
+      - run: grep -q '/-OmniRevive-OS/styles/main.css' dist-mirror/index.html
+      - run: grep -q 'https://razorrevive-os.onrender.com/api/' dist-mirror/main.js
       - run: test -f dist-mirror/.nojekyll
       - name: Publish dist-mirror to the gh-pages branch
         env:
