@@ -386,3 +386,16 @@ html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\]:not(#_light) {
   #app-header > div:last-child > div.relative > button { padding-left: .7rem; padding-right: .7rem; gap: .2rem; }
   #app-header > div:last-child > :nth-last-child(2) { display: none; }
 }
+
+/* At 360 the overview's KPI captions carry a measured value in a 123px cell and
+   truncated it: "Unavailable (0 outbound..." hid the number that makes the caption
+   worth reading. Below 480px those captions wrap instead of clipping, and so does
+   the voice transcript placeholder. */
+@media (max-width: 479px) {
+  #view-overview [id^="kpi-"][class*="truncate"],
+  #voice-agent-speech-transcript {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
