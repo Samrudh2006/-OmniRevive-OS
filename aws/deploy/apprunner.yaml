@@ -6,7 +6,7 @@ build:
       - pip install --upgrade pip
       - pip install -r requirements.txt
 run:
-  command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+  command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
   network:
     port: 8000
     env: APP_PORT

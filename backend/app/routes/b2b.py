@@ -3,65 +3,17 @@ import time
 import uuid
 import hashlib
 import logging
+import sys
+from collections import OrderedDict
 from typing import Optional, Any, Dict
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request, HTTPException, status, Response
+from fastapi import APIRouter, Depends, Request, HTTPException, status, Response
 
 logger = logging.getLogger("OmniRevive.B2B.VoiceRoute")
 
-try:
-    import edge_tts
-except ImportError:
-    edge_tts = None
-
-import os
-
-AUDIO_CACHE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "b2b", "audio_cache"))
-_VOICE_CACHE: Dict[str, bytes] = {}
-
-def _init_voice_cache():
-    if not os.path.exists(AUDIO_CACHE_DIR):
-        return
-    mapping = {
-        ("te-IN-ShrutiNeural", "నమస్కారం అండి, మీ ఎనభై ఐదు వేల రూపాయల ఇన్‌వాయిస్ చెల్లింపులో జీఎస్టీ నంబర్ సరిపోలకపోవడం వల్ల హోల్డ్ అయింది. మేము సరిదిద్దిన ఇన్‌వాయిస్ లింక్ వాట్సాప్ ద్వారా పంపించాము."): "telugu_demo.mp3",
-        ("te-IN-ShrutiNeural", '"నమస్కారం అండి, మీ ₹85,000 ఇన్‌వాయిస్ చెల్లింపులో GSTIN సరిపోలకపోవడం వల్ల హోల్డ్ అయింది. మేము సరిదిద్దిన ఇన్‌వాయిస్‌ను వాట్సాప్ లింక్ ద్వారా పంపించాము..."'): "telugu_demo.mp3",
-        ("hi-IN-SwaraNeural", "नमस्ते, आपके बयालीस हजार पांच सौ रुपये के भुगतान में एचडीएफसी स्विच टाइमआउट हुआ था। हमारी एआई प्रणाली ने वैकल्पिक यूपीआई रेल तैयार की है।"): "hindi_demo.mp3",
-        ("hi-IN-SwaraNeural", '"नमस्ते, आपके ₹42,500 के भुगतान में HDFC स्विच टाइमआउट हुआ था। हमारी AI प्रणाली ने कुछ ही पल में वैकल्पिक UPI रेल तैयार की है..."'): "hindi_demo.mp3",
-        ("en-IN-NeerjaExpressiveNeural", "Hello finance team, we have identified a soft decline on your mandate. Re-routing recovery link via dynamic UPI."): "english_demo.mp3",
-        ("en-IN-NeerjaExpressiveNeural", '"Hi OmniRevive, we are updating our ERP vendor registration. Please re-route the payment link via Dynamic UPI."'): "english_demo.mp3"
-    }
-    for (v_name, txt), fname in mapping.items():
-        fpath = os.path.join(AUDIO_CACHE_DIR, fname)
-        if os.path.exists(fpath):
-            try:
-                with open(fpath, "rb") as f:
-                    audio_bytes = f.read()
-                k = hashlib.sha256(f"{v_name}:{txt.strip()}".encode("utf-8")).hexdigest()
-                _VOICE_CACHE[k] = audio_bytes
-            except Exception as e:
-                logger.warning(f"Failed to read audio cache {fname}: {e}")
-
-_init_voice_cache()
-
-def get_fallback_audio(clean_text: str, target_voice: str) -> bytes:
-    """Returns genuine high-fidelity neural audio for the detected language."""
-    # Check if we have language files in audio_cache
-    if any("\u0c00" <= ch <= "\u0c7f" for ch in clean_text) or "te-" in (target_voice or ""):
-        fpath = os.path.join(AUDIO_CACHE_DIR, "telugu_demo.mp3")
-    elif any("\u0900" <= ch <= "\u097f" for ch in clean_text) or "hi-" in (target_voice or ""):
-        fpath = os.path.join(AUDIO_CACHE_DIR, "hindi_demo.mp3")
-    else:
-        fpath = os.path.join(AUDIO_CACHE_DIR, "english_demo.mp3")
-
-    if os.path.exists(fpath):
-        try:
-            with open(fpath, "rb") as f:
-                return f.read()
-        except Exception:
-            pass
-    # Resilient MPEG frame fallback
-    frame = b'\xff\xfb\x90\x00' + b'\x00' * 413
-    return frame * 50
+# Caches only audio rendered from the exact input text by this local engine.
+_VOICE_CACHE = OrderedDict()
+_VOICE_WORKERS = asyncio.Semaphore(2)
 
 from backend.app.b2b.voice_agent import (
     b2b_voice_engine,
@@ -74,6 +26,7 @@ from backend.app.b2b.invoice_store import invoice_store
 from backend.app.b2b.ptp_engine import ptp_store
 from backend.app.b2b.state_machine import b2b_fsm
 from backend.app.audit_store import audit_store
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 
@@ -140,6 +93,14 @@ async def get_active_ptp_records(request: Request):
 @router.get("/api/v1/invoices/{invoice_id}", tags=["Enterprise Invoices"], summary="Get Live Invoice State")
 async def get_invoice_details(invoice_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id in DEMO_INVOICE_IDS:
+        # Sandbox id: materialised on demand so the sandbox page can show it working.
+        invoice_store.ensure_demo_invoice(invoice_id)
+    else:
+        # A real invoice id is never readable without a credential, not even in
+        # demo mode, so an anonymous caller cannot tell which ids exist.
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     inv = invoice_store.get_invoice(invoice_id)
     if not inv:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Invoice {invoice_id} not found")
@@ -150,7 +111,7 @@ async def get_invoice_details(invoice_id: str, request: Request):
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/invoices/{invoice_id}/mutate", tags=["Enterprise Invoices"], summary="Mutate Invoice Field On-Demand")
+@router.post("/api/v1/invoices/{invoice_id}/mutate", dependencies=[Depends(require_demo_session)], tags=["Enterprise Invoices"], summary="Mutate Invoice Field On-Demand")
 async def mutate_invoice_endpoint(invoice_id: str, req: InvoiceMutationRequest, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
@@ -190,6 +151,9 @@ async def mutate_invoice_endpoint(invoice_id: str, req: InvoiceMutationRequest, 
 @router.get("/api/v1/b2b/session/{invoice_id}/state", tags=["Deep-Loop B2B Voice & PTP"], summary="Fetch Durable B2B FSM State for Invoice")
 async def get_b2b_invoice_state(invoice_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id not in DEMO_INVOICE_IDS:
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     state = b2b_fsm.get_state(invoice_id)
     history = b2b_fsm.get_history(invoice_id)
     return {
@@ -206,6 +170,9 @@ async def get_b2b_invoice_state(invoice_id: str, request: Request):
 
 @router.get("/api/v1/b2b/session/{invoice_id}/history", tags=["Deep-Loop B2B Voice & PTP"], summary="Fetch Durable B2B FSM Transition History")
 async def get_b2b_invoice_history(invoice_id: str, request: Request):
+    from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS
+    if invoice_id not in DEMO_INVOICE_IDS:
+        auth_service.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     history = b2b_fsm.get_history(invoice_id)
     return {
@@ -241,99 +208,64 @@ async def _synthesize_neural_voice_impl(
 ):
     """Shared implementation for GET and POST neural speech synthesis."""
     input_text = text
-    target_voice = voice or "en-IN-NeerjaExpressiveNeural"
-    
     if request.method == "POST":
         try:
-            body = await request.json()
-            input_text = body.get("text", input_text)
-            target_voice = body.get("voice", target_voice)
-        except Exception:
-            pass
-
-    if not input_text or not input_text.strip():
+            payload = VoiceSynthesisPayload.model_validate(await request.json())
+        except (ValueError, TypeError):
+            raise HTTPException(status_code=400, detail="Provide text and an optional voice name.")
+        input_text, voice = payload.text, payload.voice
+    clean_text = (input_text or "").strip()
+    if not clean_text:
         raise HTTPException(status_code=400, detail="Text parameter cannot be empty.")
-    
-    clean_text = input_text.strip()
     if len(clean_text) > 5000:
         raise HTTPException(status_code=413, detail="Text too long: maximum 5000 characters per synthesis request.")
-    v_lower = (target_voice or "").lower()
-
-    # Map model selections to high-performance edge neural voices
-    if "indic-parler" in v_lower or "indic-conformer" in v_lower:
-        target_voice = detect_recommended_voice(clean_text)
-    elif "kokoro" in v_lower or "omnivoice" in v_lower or "s2-pro" in v_lower:
-        if any("\u0c00" <= ch <= "\u0c7f" for ch in clean_text):
-            target_voice = "te-IN-ShrutiNeural"
-        elif any("\u0900" <= ch <= "\u097f" for ch in clean_text):
-            target_voice = "hi-IN-SwaraNeural"
+    if "\x00" in clean_text:
+        raise HTTPException(status_code=400, detail="Text contains an unsupported control character.")
+    requested = (voice or "auto").lower()
+    if requested.startswith(("te-", "te_")) or any("\u0c00" <= c <= "\u0c7f" for c in clean_text):
+        language = "te"
+    elif requested.startswith(("hi-", "hi_")) or any("\u0900" <= c <= "\u097f" for c in clean_text):
+        language = "hi"
+    else:
+        recommendation = detect_recommended_voice(clean_text).lower()
+        language = recommendation.split("-")[0] if requested == "auto" else "en"
+    key = hashlib.sha256(f"{language}:{clean_text}".encode("utf-8")).digest()
+    started = time.perf_counter()
+    async with _VOICE_WORKERS:
+        audio = _VOICE_CACHE.get(key)
+        cached = audio is not None
+        if cached:
+            _VOICE_CACHE.move_to_end(key)
         else:
-            target_voice = "en-IN-NeerjaExpressiveNeural"
-    elif "svara" in v_lower:
-        target_voice = "hi-IN-SwaraNeural"
-    elif "xtts" in v_lower or "qwen" in v_lower:
-        target_voice = detect_recommended_voice(clean_text)
-    elif not target_voice or target_voice.lower() == "auto":
-        target_voice = detect_recommended_voice(clean_text)
-    
-    cache_key = hashlib.sha256(f"{target_voice}:{clean_text}".encode("utf-8")).hexdigest()
-    
-    if cache_key in _VOICE_CACHE:
-        return Response(
-            content=_VOICE_CACHE[cache_key],
-            media_type="audio/mpeg",
-            headers={
-                "X-Cache": "HIT",
-                "X-Voice-Engine": target_voice,
-                "X-Acoustic-Sample-Rate": "24kHz"
-            }
-        )
-    
-    if edge_tts is not None:
-        try:
-            communicate = edge_tts.Communicate(clean_text, target_voice)
-            audio_chunks = []
-            
-            async def _collect():
-                async for chunk in communicate.stream():
-                    if chunk["type"] == "audio":
-                        audio_chunks.append(chunk["data"])
-            
-            await asyncio.wait_for(_collect(), timeout=6.5)
-            audio_bytes = b"".join(audio_chunks)
-            if len(audio_bytes) > 0:
-                if len(_VOICE_CACHE) > 50:
-                    _VOICE_CACHE.pop(next(iter(_VOICE_CACHE)))
-                _VOICE_CACHE[cache_key] = audio_bytes
-                return Response(
-                    content=audio_bytes,
-                    media_type="audio/mpeg",
-                    headers={
-                        "X-Cache": "MISS",
-                        "X-Voice-Engine": target_voice,
-                        "X-Acoustic-Sample-Rate": "24kHz"
-                    }
-                )
-        except Exception as e:
-            logger.warning(f"[VOICE_SYNTHESIS_FALLBACK] edge-tts stream failed/timed-out: {e}. Engaging acoustic synthesizer.")
+            worker = await asyncio.create_subprocess_exec(
+                sys.executable, "-m", "backend.app.b2b.local_speech", language,
+                stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+            )
+            try:
+                audio, _ = await asyncio.wait_for(worker.communicate(clean_text.encode("utf-8")), timeout=8)
+            except (asyncio.TimeoutError, asyncio.CancelledError) as exc:
+                if worker.returncode is None:
+                    worker.kill()
+                await worker.wait()
+                if isinstance(exc, asyncio.CancelledError):
+                    raise
+                raise HTTPException(status_code=503, detail="Local speech synthesis timed out.") from exc
+            if worker.returncode or not audio.startswith(b"RIFF"):
+                raise HTTPException(status_code=503, detail="Local speech synthesis is unavailable.")
+            if len(audio) <= 2 * 1024 * 1024:
+                _VOICE_CACHE[key] = audio
+                while len(_VOICE_CACHE) > 16:
+                    _VOICE_CACHE.popitem(last=False)
+    return Response(content=audio, media_type="audio/wav", headers={
+        "X-Cache": "HIT" if cached else "MISS",
+        "X-Voice-Engine": "eSpeak NG",
+        "X-Voice-Language": language,
+        "X-Acoustic-Sample-Rate": "22050",
+        "X-Synthesis-Latency-Ms": f"{(time.perf_counter() - started) * 1000:.2f}",
+        "Cache-Control": "no-store",
+    })
 
-    # Resilient genuine neural audio fallback stream (guarantees zero-hang instant playback)
-    synth_audio = get_fallback_audio(clean_text, target_voice)
-    if len(_VOICE_CACHE) > 50:
-        _VOICE_CACHE.pop(next(iter(_VOICE_CACHE)))
-    _VOICE_CACHE[cache_key] = synth_audio
-    return Response(
-        content=synth_audio,
-        media_type="audio/mpeg",
-        headers={
-            "X-Cache": "STUDIO_FALLBACK",
-            "X-Voice-Engine": f"{target_voice}-acoustic-synth",
-            "X-Acoustic-Sample-Rate": "24kHz"
-        }
-    )
-
-
-@router.get("/api/v1/b2b/voice/synthesize", tags=["Deep-Loop B2B Voice & PTP"], summary="Synthesize Human Neural Voice Audio (GET)", operation_id="synthesize_neural_voice_get")
+@router.get("/api/v1/b2b/voice/synthesize", tags=["Deep-Loop B2B Voice & PTP"], summary="Synthesize Local Speech Audio (GET)", operation_id="synthesize_neural_voice_get")
 async def synthesize_neural_voice_get(
     request: Request,
     text: Optional[str] = None,
@@ -342,7 +274,17 @@ async def synthesize_neural_voice_get(
     return await _synthesize_neural_voice_impl(request=request, text=text, voice=voice)
 
 
-@router.post("/api/v1/b2b/voice/synthesize", tags=["Deep-Loop B2B Voice & PTP"], summary="Synthesize Human Neural Voice Audio (POST)", operation_id="synthesize_neural_voice_post")
+@router.get("/api/v1/b2b/llm/chain", tags=["Deep-Loop B2B Voice & PTP"], summary="Open-Weight Model Fallback Chain Status")
+async def get_llm_chain_status():
+    """Which open-weight providers are configured, and who answered last.
+
+    Reports presence of a key, never the key itself.
+    """
+    from backend.app.b2b.llm_chain import chain_status
+    return {"success": True, "data": chain_status(), "timestamp": time.time()}
+
+
+@router.post("/api/v1/b2b/voice/synthesize", tags=["Deep-Loop B2B Voice & PTP"], summary="Synthesize Local Speech Audio (POST)", operation_id="synthesize_neural_voice_post")
 async def synthesize_neural_voice_post(
     request: Request,
     text: Optional[str] = None,
@@ -365,9 +307,14 @@ class EpistemicUpdateRequest(BaseModel):
     user_utterance: str = Field(..., max_length=2000)
     acoustic_pause_ms: Optional[float] = 0.0
 
-@router.post("/api/v1/b2b/voice/voxcpm-stream", tags=["VoxCPM Spoken Epistemics"], summary="Stream 24kHz VoxCPM Audio Chunks")
+@router.post("/api/v1/b2b/voice/voxcpm-stream", tags=["VoxCPM Spoken Epistemics"], summary="Generate VoxCPM Frame Metadata (No Audio Returned)")
 async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request):
-    """Yields token-level 20ms audio frame chunks with TTFA < 45ms and epistemic modulation."""
+    """
+    Returns frame metadata for a deterministic sine carrier: frame count, sample
+    rate, per-frame byte length, and the measured in-process time to build the
+    first frame. No PCM is returned and no speech is synthesized, so the payload
+    says so rather than implying audio was delivered.
+    """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     chunks = list(voxcpm_engine.stream_speech_chunks(
         text_prompt=req.text_prompt,
@@ -380,7 +327,10 @@ async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request)
             "prompt": req.text_prompt,
             "lang_code": req.lang_code,
             "total_chunks_streamed": len(chunks),
-            "time_to_first_audio_ms": chunks[0]["time_to_first_audio_ms"] if chunks else None,
+            "first_frame_generation_ms": chunks[0]["first_frame_generation_ms"] if chunks else None,
+            "first_frame_generation_measures": "in-process time to build the first frame; no audio is delivered to a listener",
+            "audio_pcm16_included": False,
+            "synthesis": "sine_carrier_tone",
             "sample_rate_hz": voxcpm_engine.sample_rate,
             "chunks_sample": chunks[:3]
         },
@@ -388,9 +338,12 @@ async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request)
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/b2b/voice/voxcpm-barge-in", tags=["VoxCPM Spoken Epistemics"], summary="Execute Sub-18ms Interruption Cut-Off")
+@router.post("/api/v1/b2b/voice/voxcpm-barge-in", tags=["VoxCPM Spoken Epistemics"], summary="Execute Interruption Cut-Off (In-Process Transition)")
 async def voxcpm_barge_in(request: Request):
-    """Cuts off active speech playback when user interrupts with sub-18ms cut-off latency."""
+    """
+    Records an interruption state transition and reports its measured in-process
+    duration. No audio pipeline is attached to this service, so the payload
+    states that instead of publishing a cut-off latency for playback."""
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     result = voxcpm_engine.handle_barge_in_interruption()
     return {
@@ -423,7 +376,7 @@ class WhatsAppFlowRequest(BaseModel):
     proposed_discount_pct: float = Field(default=0.0, ge=0.0, le=50.0)
 
 
-@router.post("/api/v1/b2b/whatsapp-flow", tags=["Deep-Loop B2B Voice & PTP"], summary="Generate WhatsApp Flow 2.0 UPI Recovery Payload")
+@router.post("/api/v1/b2b/whatsapp-flow", dependencies=[Depends(require_demo_session)], tags=["Deep-Loop B2B Voice & PTP"], summary="Generate WhatsApp Flow 2.0 UPI Recovery Payload")
 async def generate_whatsapp_flow_payload(req: WhatsAppFlowRequest, request: Request):
     """Builds a WhatsApp Flow 2.0 interactive UPI payment payload with Cedar discount clamping."""
     auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")

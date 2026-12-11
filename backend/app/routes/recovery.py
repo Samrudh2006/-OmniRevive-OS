@@ -601,12 +601,21 @@ def run_surge_stream(rate_tps: int = Query(1000, ge=1, le=10000), duration_sec: 
 
 
 @router.get("/api/v1/streaming/columnar-olap", summary="ClickHouse-Style Sub-10ms OLAP Columnar Aggregation")
-def query_columnar_olap(bank: Optional[str] = None, min_amount: Optional[float] = None):
-    """
-    Executes vectorized SIMD columnar queries over transaction drop records in sub-10ms.
+def query_columnar_olap(bank: Optional[str] = None, min_amount: Optional[float] = None, sample: bool = False):
+    """Aggregates the invoices this deployment holds.
+
+    Pass sample=true for the synthetic 2,500-row columnar demo; that response says
+    it is synthetic. The default answer is the real invoice table, which can be
+    empty.
     """
     from backend.app.streaming import columnar_analytics_store
-    res = columnar_analytics_store.execute_olap_aggregation(bank_filter=bank, min_amount=min_amount)
+    if sample:
+        res = columnar_analytics_store.execute_olap_aggregation(bank_filter=bank, min_amount=min_amount)
+    else:
+        from backend.app.b2b.invoice_store import invoice_store
+        res = columnar_analytics_store.aggregate_invoices(invoice_store.list_invoices(), min_amount=min_amount)
+        if bank:
+            res["ignored_filters"] = ["bank: invoice records carry no bank column"]
     return {"success": True, "data": res, "timestamp": time.time()}
 
 

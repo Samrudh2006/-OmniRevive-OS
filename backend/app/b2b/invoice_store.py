@@ -30,6 +30,11 @@ class InvoiceRecord(BaseModel):
     created_at: float = Field(default_factory=time.time)
     updated_at: float = Field(default_factory=time.time)
 
+# The only invoice ids the sandbox page may materialise, and the only ids a
+# caller without a credential may read. Nothing else is fictional.
+DEMO_INVOICE_IDS = ("inv_enterprise_998",)
+
+
 class InvoiceStore:
     """
     Durable and Memory-Cached Repository for B2B Enterprise Invoices backed by SQLite WAL mode.
@@ -73,13 +78,9 @@ class InvoiceStore:
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_inv_status ON b2b_invoices (status)")
 
-        # Load existing from DB or seed defaults
-        cursor = conn.cursor()
-        cursor.execute("SELECT COUNT(*) FROM b2b_invoices")
-        if cursor.fetchone()[0] == 0:
-            self._seed_default_invoices()
-        else:
-            self._load_from_db()
+        # Only what is already stored. Nothing fictional is created on startup;
+        # the sandbox ids are materialised on demand by ensure_demo_invoice().
+        self._load_from_db()
 
     def _load_from_db(self):
         conn = self._get_conn()
@@ -146,6 +147,16 @@ class InvoiceStore:
                 inv.created_at,
                 inv.updated_at
             ))
+
+    def ensure_demo_invoice(self, invoice_id: str):
+        """Materialise a sandbox invoice on demand, and only a sandbox id."""
+        if invoice_id not in DEMO_INVOICE_IDS:
+            return None
+        existing = self._invoices.get(invoice_id)
+        if existing:
+            return existing
+        self._seed_default_invoices()
+        return self._invoices.get(invoice_id)
 
     def _seed_default_invoices(self):
         inv_998 = InvoiceRecord(

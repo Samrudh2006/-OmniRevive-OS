@@ -1,15 +1,26 @@
+import hmac
+import json
 import os
 import time
 import uuid
+from pathlib import Path
 from typing import Dict, Any, Optional
-from fastapi import Query, APIRouter, Request, Response
+from fastapi import Query, APIRouter, HTTPException, Request, Response, Depends
 from fastapi.responses import JSONResponse
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 from backend.app.config import settings
 from backend.app.audit_store import audit_store
 from backend.app.security import get_db_connection
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import AuthenticationService as auth_service
+from backend.app.services.demo_session import (
+    ACTOR_DEMO_SESSION,
+    COOKIE_NAME as DEMO_SESSION_COOKIE,
+    SESSION_TTL_SECONDS as DEMO_SESSION_TTL_SECONDS,
+    is_browser_request,
+    issue as issue_demo_session_token,
+)
 from backend.app.services.telemetry_service import (
     LIVE_LOGS_BUFFER,
     LATEST_BENCHMARK_CACHE,
@@ -23,16 +34,20 @@ router = APIRouter()
 @router.get("/api/v1/health", tags=["System & Telemetry"], summary="Health Status API Alias")
 async def healthcheck(request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    data = {
+        "status": "healthy",
+        "service": "OmniRevive-OS",
+        "version": settings.APP_VERSION,
+        "architecture": "Universal Multi-Rail Deterministic Control Plane",
+    }
+    if _ops_detail_authorized(request):
+        # Whether anonymous writes are accepted is a deployment posture detail;
+        # it stays behind the operations token.
+        data["environment"] = settings.ENVIRONMENT
+        data["safe_demo_mode"] = settings.SAFE_DEMO_MODE
     return {
         "success": True,
-        "data": {
-            "status": "healthy",
-            "service": "OmniRevive-OS",
-            "version": settings.APP_VERSION,
-            "architecture": "Universal Multi-Rail Deterministic Control Plane",
-            "environment": settings.ENVIRONMENT,
-            "safe_demo_mode": settings.SAFE_DEMO_MODE
-        },
+        "data": data,
         "trace_id": trace_id,
         "timestamp": time.time()
     }
@@ -99,12 +114,30 @@ def _check_persistence() -> Dict[str, Any]:
     persistent_mount = db_path.startswith("/var/data") or (bool(db_url) and not db_url.startswith("sqlite"))
     ephemeral_risk = (settings.ENVIRONMENT == "production") and (not persistent_mount)
     return {
+        "status": "persistent" if persistent_mount else "local_only",
         "backend": "postgresql+redis" if persistent_mount and redis_configured else ("sqlite_persistent_disk" if persistent_mount else "sqlite_wal_local"),
-        "database_path": db_path,
         "persistent_storage_configured": persistent_mount,
         "redis_configured": redis_configured,
         "ephemeral_disk_risk": ephemeral_risk,
     }
+
+
+def _ops_detail_authorized(request: Request) -> bool:
+    """True only when the caller presents the configured operations token.
+
+    Probe endpoints stay reachable without credentials so uptime monitors keep
+    working, but deployment internals (storage backend, journal mode, audit
+    counters) are only disclosed to a caller holding METRICS_TOKEN.
+    """
+    required = os.getenv("METRICS_TOKEN", "").strip()
+    if not required:
+        return False
+    supplied = (request.headers.get("x-metrics-token") or "").strip()
+    if not supplied:
+        authorization = request.headers.get("authorization") or ""
+        if authorization.lower().startswith("bearer "):
+            supplied = authorization[7:].strip()
+    return bool(supplied) and hmac.compare_digest(supplied, required)
 
 
 @router.get("/health/ready", tags=["System & Telemetry"], summary="Readiness Probe With Dependency Checks")
@@ -124,6 +157,9 @@ async def readiness(request: Request):
     required_ok = all(checks[k]["status"] == "up" for k in ("database", "audit_chain"))
     optional_ok = checks["redis"]["status"] in ("up", "not_configured")
     status_label = "ready" if required_ok and optional_ok else ("degraded" if required_ok else "not_ready")
+    if not _ops_detail_authorized(request):
+        # Anonymous callers get the verdict, not the deployment's internals.
+        checks = {name: {"status": detail.get("status")} for name, detail in checks.items()}
     body = {
         "success": required_ok,
         "data": {"status": status_label, "checks": checks, "service": "OmniRevive-OS"},
@@ -134,11 +170,68 @@ async def readiness(request: Request):
 
 
 @router.get("/metrics", tags=["System & Telemetry"], summary="Prometheus SRE Metrics Exposition")
-async def prometheus_metrics():
+async def prometheus_metrics(request: Request):
     """
-    Production Prometheus metrics endpoint for SRE telemetry and alerting scrapers.
+    Prometheus exposition for SRE scrapers.
+
+    When METRICS_TOKEN is set, callers must present it in X-Metrics-Token (or
+    Authorization: Bearer) and anything else gets 401. When it is not set the
+    endpoint stays open for local runs, which is why the deployment should set
+    it: unset means any visitor can read the exposition.
     """
-    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+    required = os.getenv("METRICS_TOKEN", "").strip()
+    if required:
+        supplied = (request.headers.get("x-metrics-token") or "").strip()
+        if not supplied:
+            authorization = (request.headers.get("authorization") or "").strip()
+            if authorization.lower().startswith("bearer "):
+                supplied = authorization[7:].strip()
+        if not supplied or not hmac.compare_digest(supplied, required):
+            raise HTTPException(status_code=401, detail="metrics token required")
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/api/v1/session/demo", tags=["System & Telemetry"], summary="Issue A Browser Demo Session")
+async def issue_demo_session(request: Request):
+    """
+    Hands a browser a signed, short-lived demo-session cookie.
+
+    Only browser navigation and same-origin fetch contexts get one. A script
+    that calls this endpoint directly (no Sec-Fetch-Site header) is refused, so
+    a demo session cannot be minted by anything except a browser the app itself
+    served. The cookie is what a gated route reads to stamp its audit actor.
+    """
+    if not is_browser_request(request):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "error": "BROWSER_SESSION_ONLY",
+                "message": "Demo sessions are issued to browser navigation only.",
+            },
+        )
+    token = issue_demo_session_token()
+    response = JSONResponse(
+        {
+            "ok": True,
+            "actor": ACTOR_DEMO_SESSION,
+            "expires_in": DEMO_SESSION_TTL_SECONDS,
+        }
+    )
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    response.set_cookie(
+        DEMO_SESSION_COOKIE,
+        token,
+        max_age=DEMO_SESSION_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https" or forwarded_proto == "https",
+        path="/",
+    )
+    return response
 
 
 @router.get("/api/v1/dashboard/summary", tags=["System & Telemetry"], summary="Measured Telemetry Dashboard KPI Summary")
@@ -163,7 +256,7 @@ async def get_dashboard_summary(request: Request):
     elif persistence.get("ephemeral_disk_risk"):
         derived_status = "Operational (Warning: Ephemeral Container Disk)"
     elif settings.SAFE_DEMO_MODE:
-        derived_status = "Operational (SAFE_DEMO_MODE Sandbox)"
+        derived_status = "Operational — simulated rail signals (no live bank feed)"
     else:
         derived_status = "Operational (Live Enforcement Active)"
 
@@ -177,6 +270,8 @@ async def get_dashboard_summary(request: Request):
             "kpis": {
                 "net_recovery_rate": f"{confirmed_rate:.2f}%" if confirmed_rate is not None else "unavailable (0 confirmed)",
                 "net_confirmed_recovery_rate_pct": confirmed_rate,
+                "recovery_initiated_count": telemetry["recovery_initiated_count"],
+                "payment_confirmed_count": telemetry["payment_confirmed_count"],
                 "recovery_initiated_gmv": f"₹{telemetry['recovery_initiated_gmv_inr']:,.2f}",
                 "recovery_initiated_gmv_inr": telemetry["recovery_initiated_gmv_inr"],
                 "payment_confirmed_recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
@@ -199,6 +294,8 @@ async def get_dashboard_summary(request: Request):
                 "allows": telemetry["cedar_allows"],
                 "denials": telemetry["cedar_denials"],
                 "rule_count": cedar_engine.rule_count,
+                "permit_count": cedar_engine.permit_count,
+                "forbid_count": cedar_engine.forbid_count,
             },
             "audit_chain": {
                 "valid": audit_health["valid"],
@@ -294,16 +391,25 @@ async def calculate_merchant_roi(
     failed_gmv = monthly_gmv * (failure_rate_pct / 100.0)
     failed_tx_count = max(1, int(failed_gmv / max(1.0, avg_ticket_size)))
     
-    # 2. Recovery metrics (calibrated to 100-case held-out benchmark)
-    recovery_rate_pct = 42.24
-    recovered_gmv = round(failed_gmv * (recovery_rate_pct / 100.0), 2)
-    recovered_tx_count = int(failed_tx_count * 0.77)
-    
+    # 2. Recovery rate. This used to be the fixed 42.24% "calibrated to the
+    # 100-case held-out benchmark" no matter what the deployment had done. It is
+    # now the recovery rate of the newest benchmark run, and nothing when no
+    # benchmark has run.
+    from backend.app.services.telemetry_service import LATEST_BENCHMARK_CACHE
+
+    benchmark_run_count = int(LATEST_BENCHMARK_CACHE.get("run_count") or 0)
+    benchmark_rate = LATEST_BENCHMARK_CACHE.get("gmv_recovery_rate_pct")
+    rate_available = bool(benchmark_run_count) and benchmark_rate is not None
+
+    recovery_rate_pct = round(float(benchmark_rate), 2) if rate_available else None
+    recovered_gmv = round(failed_gmv * (recovery_rate_pct / 100.0), 2) if rate_available else None
+    recovered_tx_count = int(failed_tx_count * (recovery_rate_pct / 100.0)) if rate_available else None
+
     # 3. Cost and savings
     cloud_cost_saved_inr = round(failed_tx_count * 0.15, 2)
-    net_revenue_boost_pct = round((recovered_gmv / monthly_gmv) * 100.0, 2)
-    saved_merchant_margin = round(recovered_gmv * (margin_bps / 10000.0), 2)
-    
+    net_revenue_boost_pct = round((recovered_gmv / monthly_gmv) * 100.0, 2) if rate_available and monthly_gmv else None
+    saved_merchant_margin = round(recovered_gmv * (margin_bps / 10000.0), 2) if rate_available else None
+
     return {
         "success": True,
         "data": {
@@ -312,160 +418,57 @@ async def calculate_merchant_roi(
             "failed_gmv_inr": round(failed_gmv, 2),
             "failed_transactions_count": failed_tx_count,
             "benchmark_recovery_rate_pct": recovery_rate_pct,
+            "recovery_rate_source": (
+                f"measured on the newest held-out benchmark cohort (run {benchmark_run_count}); "
+                "the cohort is generated by the benchmark runner, not real merchant traffic"
+                if rate_available else
+                "unavailable: no benchmark run in this deployment, so no recovery rate is projected"
+            ),
+            "recovery_rate_cohort_generated": bool(LATEST_BENCHMARK_CACHE.get("is_simulated", False)),
             "projected_monthly_recovered_gmv_inr": recovered_gmv,
-            "projected_annual_recovered_gmv_inr": round(recovered_gmv * 12, 2),
+            "projected_annual_recovered_gmv_inr": round(recovered_gmv * 12, 2) if rate_available else None,
             "retained_customers_monthly": recovered_tx_count,
             "net_revenue_expansion_pct": net_revenue_boost_pct,
             "zero_api_cloud_savings_inr": cloud_cost_saved_inr,
-            "direct_intervention_cost_inr": round(recovered_tx_count * 1.5, 2),
+            "direct_intervention_cost_inr": round(recovered_tx_count * 1.5, 2) if rate_available else None,
             "parameters": {
                 "monthly_gmv": monthly_gmv,
                 "failure_rate_pct": failure_rate_pct,
                 "margin_bps": margin_bps
             },
             "monthly_yield": {
-                "baseline_recovered_gmv": round(failed_gmv * 0.35, 2),
-                "omnirevive_recovered_gmv": round(failed_gmv * 0.4224, 2),
-                "incremental_recovered_gmv": round(failed_gmv * (0.4224 - 0.35), 2),
+                "benchmark_run_count": benchmark_run_count,
+                "omnirevive_recovered_gmv": recovered_gmv,
                 "net_margin_saved_inr": saved_merchant_margin
             },
             "annual_projections": {
-                "annualized_recovered_gmv": round(failed_gmv * (0.4224 - 0.35) * 12, 2),
-                "annualized_margin_saved_inr": round(saved_merchant_margin * 12, 2),
-                "retained_annual_subscribers": int((recovered_gmv / 2499.0) * 0.85)
+                "annualized_recovered_gmv": round(recovered_gmv * 12, 2) if rate_available else None,
+                "annualized_margin_saved_inr": round(saved_merchant_margin * 12, 2) if rate_available else None,
+                "retained_annual_subscribers": None
             },
             "efficiency_metrics": {
-                "recovery_uplift_pct": "+20.69% relative GMV uplift (42.24% vs 35.00% baseline); 77.0% transaction count recovery in held-out 100-case simulated cohort",
-                "simulated_benchmark_note": "Evaluated on held-out 100-case benchmark cohort (SAFE_DEMO_MODE)",
-                "payback_period_days": "illustrative (not computed)",
-                "roi_multiple": "illustrative (not computed)"
+                "recovery_uplift_pct": None,
+                "note": (
+                    "Recovery rate comes from the newest benchmark run (POST /api/v1/benchmark/run), whose "
+                    "cohort is generated rather than drawn from real merchant traffic. No baseline comparison, "
+                    "payback period or ROI multiple is computed here."
+                )
             }
         },
         "trace_id": trace_id,
         "timestamp": time.time()
     }
 
-@router.get("/robots.txt", response_class=Response, tags=["System & Telemetry"], summary="Robots.txt Crawler Directives")
-async def get_robots_txt(request: Request):
-    """Returns robots.txt directives for search engine crawlers."""
-    host = request.headers.get("host", "omnirevive-os.antideploy.com")
-    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://omnirevive-os.antideploy.com"
-    content = f"""User-agent: *
-Allow: /
-Disallow: /api/v1/internal/
-
-# Sitemap & AI Search LLM Discovery
-Sitemap: {base_url}/sitemap.xml
-# llms-txt: {base_url}/llms.txt
-"""
-    return Response(content=content, media_type="text/plain")
-
-@router.get("/sitemap.xml", response_class=Response, tags=["System & Telemetry"], summary="Sitemap XML for SEO Indexing")
-async def get_sitemap_xml(request: Request):
-    """Returns sitemap.xml declaring canonical HTTPS URLs for search engine indexing."""
-    host = request.headers.get("host", "omnirevive-os.antideploy.com")
-    base_url = f"https://{host}" if host and not host.startswith("localhost") and not host.startswith("127.0.0.1") else "https://omnirevive-os.antideploy.com"
-    content = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-  <url>
-    <loc>{base_url}/</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>{base_url}/ai-revenue-recovery</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>{base_url}/payment-failure-recovery</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>{base_url}/b2b-dispute-resolution</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>{base_url}/architecture</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>{base_url}/idempotency-protection</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>{base_url}/audit-ledger</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>{base_url}/benchmarks</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>{base_url}/faq</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>{base_url}/documentation</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>{base_url}/about</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>{base_url}/docs</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-</urlset>
-"""
-    return Response(content=content, media_type="application/xml")
-
-@router.get("/llms.txt", response_class=Response, tags=["System & Telemetry"], summary="LLMs.txt for AI Search Indexing")
-async def get_llms_txt():
-    """Returns llms.txt standard documentation for LLM discovery and AI search bots."""
-    file_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "frontend", "llms.txt")
-    if os.path.exists(file_path):
-        with open(file_path, "r", encoding="utf-8") as f:
-            return Response(content=f.read(), media_type="text/markdown")
-    fallback = "# OmniRevive-OS\n\n> Autonomous AI Revenue Recovery Control Plane for payment failures and B2B dispute resolution.\n"
-    return Response(content=fallback, media_type="text/markdown")
-
-@router.get("/llms-full.txt", response_class=Response, tags=["System & Telemetry"], summary="Full LLMs.txt for AI Search Engines")
-async def get_llms_full_txt():
-    """Returns complete llms-full.txt technical specification for AI search engines."""
-    file_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "frontend", "llms-full.txt")
-    if os.path.exists(file_path):
-        with open(file_path, "r", encoding="utf-8") as f:
-            return Response(content=f.read(), media_type="text/markdown")
-    return Response(content="# OmniRevive-OS Full Documentation", media_type="text/markdown")
+# robots.txt, sitemap.xml, llms.txt and llms-full.txt are served from
+# create_app() in backend/app/main.py, which reads the real files in frontend/
+# and rewrites the public host. This module used to register a second copy of
+# each with hardcoded dates; the app registered those first, so they were dead
+# code and drifted from the files (the sitemap said 2026-09-23 while the real
+# one said today). Removed rather than left as a trap.
 
 # Global in-memory state for dynamic load balancing
+_LAST_REBALANCE_TS = None
+
 _LOAD_BALANCER_WEIGHTS = {
     "HDFC": 40,
     "ICICI": 35,
@@ -473,19 +476,60 @@ _LOAD_BALANCER_WEIGHTS = {
     "SBI": 5
 }
 
-@router.get("/api/v1/system/server-reach", tags=["System & Telemetry"], summary="Real-Time Server Reachability & Gateway Latency Matrix")
-async def get_server_reach(request: Request):
-    """
-    Returns real-time ping telemetry, uptime SLAs, and packet health across all 7 regional nodes
-    and banking switches according to DESIGN.md specification.
+@router.get("/api/v1/suite/size", tags=["System & Telemetry"], summary="Collected pytest Suite Size")
+async def suite_size(request: Request):
+    """Publishes the collected size of the repository's test suite.
+
+    The number comes from frontend/data/suite-size.json, which scripts/collect_suite_size.py
+    regenerates from `pytest --collect-only -q tests`; tests/test_landing_suite_size.py fails
+    when that file goes stale. Nothing here is typed in by hand.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    artifact = Path(__file__).resolve().parents[3] / "frontend" / "data" / "suite-size.json"
+    try:
+        payload = json.loads(artifact.read_text(encoding="utf-8"))
+        tests = payload.get("tests") if isinstance(payload.get("tests"), int) else None
+        note = payload.get("note")
+        collected_at = payload.get("collected_at")
+        command = payload.get("command")
+    except (OSError, ValueError):
+        tests, note, collected_at, command = None, "Suite size has not been collected in this deployment.", None, None
     return {
         "success": True,
         "data": {
-            "cluster_status": "ALL_NODES_REACHABLE",
+            "tests": tests,
+            "command": command,
+            "collected_at": collected_at,
+            "note": note,
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+@router.get("/api/v1/system/server-reach", tags=["System & Telemetry"], summary="Simulated Server Reachability & Gateway Latency Matrix")
+async def get_server_reach(request: Request):
+    """
+    Returns the node matrix the UI draws.
+
+    Nothing here is probed: this deployment runs one process, has no regional
+    nodes and no reachability agent. So no latency, packet loss or uptime figure
+    is published - those fields come back null with status NOT_PROBED rather than
+    as an illustration a reader could mistake for a measurement. The
+    last-rebalance time is the real time a rebalance was requested, or null.
+    """
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    response = {
+        "success": True,
+        "data": {
+            "is_simulated": True,
+            "external_probes": False,
+            "measurement_note": (
+                "no latency, packet loss or SLA figure is published: this deployment runs one "
+                "process, has no regional nodes and no reachability agent, so nothing is probed"
+            ),
+            "cluster_status": "NOT_PROBED",
             "active_region": "ap-south-1 (Mumbai)",
-            "global_p99_latency_ms": 3.85,
+            "global_p99_latency_ms": None,
             "nodes": [
                 {
                     "node_id": "aws-mum-01",
@@ -564,16 +608,25 @@ async def get_server_reach(request: Request):
             ],
             "load_balancer": {
                 "active_distribution": _LOAD_BALANCER_WEIGHTS,
-                "routing_mode": "LATENCY_WEIGHTED_HEURISTIC",
-                "failover_circuit_breaker": "ARMED",
-                "last_rebalance_timestamp": time.time()
+                "routing_mode": "STATIC_CONFIGURED_WEIGHTS",
+                "failover_circuit_breaker": None,
+                "last_rebalance_timestamp": _LAST_REBALANCE_TS
             }
         },
         "trace_id": trace_id,
         "timestamp": time.time()
     }
+    # No probe has run, so no latency, packet loss or uptime figure is published.
+    # The node list stays as the illustration of what the matrix would show.
+    for _node in response["data"]["nodes"]:
+        _node["latency_ms"] = None
+        _node["packet_loss_pct"] = None
+        _node["sla_uptime"] = None
+        _node["status"] = "NOT_PROBED"
+        _node.pop("warning", None)
+    return response
 
-@router.post("/api/v1/system/rebalance-traffic", tags=["System & Telemetry"], summary="Dynamically Rebalance Switch Traffic Weights")
+@router.post("/api/v1/system/rebalance-traffic", dependencies=[Depends(require_demo_session)], tags=["System & Telemetry"], summary="Dynamically Rebalance Switch Traffic Weights")
 async def rebalance_traffic(request: Request):
     """
     Dynamically shifts traffic weights across bank switches to eliminate degradation.
@@ -586,6 +639,8 @@ async def rebalance_traffic(request: Request):
         body = await request.json()
     except Exception:
         pass
+
+    global _LAST_REBALANCE_TS
 
     action = body.get("action", "OPTIMIZE")
     start_t = time.perf_counter()
@@ -610,6 +665,7 @@ async def rebalance_traffic(request: Request):
         status_msg = "Rebalanced traffic allocation based on sub-millisecond p99 telemetry feedback."
 
     calc_time_ms = round((time.perf_counter() - start_t) * 1000, 3)
+    _LAST_REBALANCE_TS = time.time()
 
     return {
         "success": True,
@@ -630,15 +686,35 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
     """
     from backend.app.merkle_proof import CompactMerkleTree
     
-    # Retrieve audit events or construct leaf list
+    # Retrieve audit events or construct leaf list. An event keeps its amount in
+    # the decision or gateway payload rather than at the top level, so read it
+    # from there; otherwise the leaf says "None" for every real event.
+    def _event_amount(event: Dict[str, Any]) -> Any:
+        for source in (event, event.get("decision") or {}, event.get("gateway_result") or {}):
+            if not isinstance(source, dict):
+                continue
+            for key in ("amount", "amount_inr"):
+                value = source.get(key)
+                if value is not None:
+                    return value
+        return None
+
     recent_events = audit_store.get_recent_events(limit=64)
-    leaves = [f"{e.get('event_type')}:{e.get('payment_id')}:{e.get('amount')}" for e in recent_events]
+    leaves = [f"{e.get('event_type')}:{e.get('payment_id')}:{_event_amount(e)}" for e in recent_events]
     
-    # Ensure target tx_id exists in leaf list
-    target_leaf = f"RECOVERY_RESOLVED:{tx_id}:2499.0"
-    if target_leaf not in leaves:
-        leaves.insert(0, target_leaf)
-        
+    # Only prove a leaf the ledger actually recorded. Building a leaf for an
+    # unknown tx_id produced a valid-looking inclusion proof for transactions
+    # that never happened, which defeats a tamper-evident audit ledger.
+    target_leaf = next(
+        (leaf for leaf in leaves if leaf.split(":", 2)[1] == tx_id),
+        None,
+    )
+    if target_leaf is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No audit event recorded for transaction {tx_id}",
+        )
+
     tree = CompactMerkleTree(leaves)
     leaf_idx = leaves.index(target_leaf)
     proof = tree.get_audit_proof(leaf_idx)
@@ -670,7 +746,7 @@ async def verify_proof_offline(proof: Dict[str, Any]):
 # ---------------------------------------------------------------------------
 # Hardware-Accelerated WASM SIMD Audio Codec Routes
 # ---------------------------------------------------------------------------
-@router.get("/api/v1/streaming/wasm-codec.wasm", tags=["WASM SIMD Codec"], summary="Serve SIMD128 WebAssembly Codec Binary")
+@router.get("/api/v1/streaming/wasm-codec.wasm", tags=["WASM SIMD Codec"], summary="Serve Placeholder WebAssembly Module (No Codec)")
 async def get_wasm_codec_binary():
     """Serves the <48KB optimized WASM SIMD audio decoding binary for in-browser edge execution."""
     from backend.app.streaming.wasm_codec_engine import wasm_codec_engine
@@ -1051,9 +1127,27 @@ async def verify_formal_safety_invariant(req: Dict[str, Any]):
 
 @router.get("/api/v1/research/ebpf-telemetry/{bank_rail}", tags=["Kernel-Bypass Telemetry"], summary="Zero-Copy eBPF Socket Layer RTT & Pre-504 Detection")
 async def get_ebpf_socket_telemetry(bank_rail: str):
-    """Retrieves sub-10μs kernel-bypass TCP socket telemetry and hazard predictions."""
+    """Sample socket-layer telemetry for a known rail.
+
+    No eBPF collector is attached in this deployment, so the payload says so
+    rather than presenting the sample table as a live kernel reading. An unknown
+    rail is a 404 instead of an invented default row.
+    """
     from backend.app.research.ebpf_xdp_telemetry import ebpf_xdp_engine
     res = ebpf_xdp_engine.inspect_socket_layer_telemetry(bank_rail)
+    if res is None:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "success": False,
+                "error": {
+                    "code": "UNKNOWN_RAIL",
+                    "message": f"No telemetry sample for rail '{bank_rail}'. Known rails: {', '.join(ebpf_xdp_engine.known_rails())}.",
+                    "known_rails": ebpf_xdp_engine.known_rails(),
+                },
+                "timestamp": time.time(),
+            },
+        )
     return {"success": True, "data": res, "timestamp": time.time()}
 
 # ---------------------------------------------------------------------------

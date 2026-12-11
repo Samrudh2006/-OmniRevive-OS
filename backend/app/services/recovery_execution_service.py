@@ -113,17 +113,19 @@ async def execute_recovery_pipeline(
         error_description=error_description,
         metadata=meta
     )
-    conf_pct = int(diagnosis.confidence * 100)
+    # The diagnosis reports a basis, not a confidence percentage. A catalog hit
+    # has no model score, and the semantic fallback is an uncalibrated
+    # similarity, so nothing here prints a percentage.
     decision_trace_steps.append({
         "timestamp": now_ist_str,
         "step": "AI Diagnosis",
         "title": "AI Diagnosis Completed",
-        "details": f"{diagnosis.raw_error_code} • {conf_pct}% confidence",
+        "details": f"{diagnosis.raw_error_code} • {diagnosis.confidence_basis}",
         "status": "COMPLETED",
-        "badge": f"{conf_pct}% confidence"
+        "badge": "no calibrated score"
     })
 
-    log_system_event("INFO", "DiagnosticEngine", f"Diagnosed {payment_id} as {diagnosis.failure_class} ({conf_pct}% conf)", trace_id=trace_id)
+    log_system_event("INFO", "DiagnosticEngine", f"Diagnosed {payment_id} as {diagnosis.failure_class} ({diagnosis.confidence_basis})", trace_id=trace_id)
 
     # Step 5: Recovery Hazard / Window Optimization
     hazard_rec = recovery_optimizer.select_optimal_retry_window(
@@ -139,9 +141,9 @@ async def execute_recovery_pipeline(
         "timestamp": now_ist_str,
         "step": "Recovery Strategy Selected",
         "title": "Recovery Strategy Selected",
-        "details": f"{strategy_label} • Success Prob: {hazard_rec.success_probability * 100:.1f}%",
+        "details": f"{strategy_label} • window +{delay_m}m from a synthetic bank hazard profile",
         "status": "COMPLETED",
-        "badge": f"Prob: {hazard_rec.success_probability * 100:.1f}%"
+        "badge": f"window +{delay_m}m"
     })
 
     # Step 6: Deterministic Policy Gatekeeper (Tier 3)
@@ -328,9 +330,20 @@ async def execute_recovery_pipeline(
         "strategy": "POISSON_RETRY" if diagnosis.recommended_strategy == "DELAYED_RETRY" else diagnosis.recommended_strategy,
         "recommended_action_label": strategy_label,
         "recommended_retry_at": f"{retry_time_ist} (in {delay_m}m)" if action_taken == "SCHEDULE_MANDATE_RETRY" else ("Immediate (+0m)" if action_taken == "CREATE_1CLICK_PAYMENT_LINK" else action_taken),
-        "success_probability": f"{hazard_rec.success_probability * 100:.1f}%",
+        "success_probability_pct": round(hazard_rec.success_probability * 100, 1),
+        "success_probability_basis": "synthetic bank hazard profile; not a measured recovery outcome",
         "max_attempts": f"{attempt_count} / 3",
         "confidence": diagnosis.confidence,
+        "confidence_basis": diagnosis.confidence_basis,
+        "confidence_label": (
+            f"heuristic {diagnosis.confidence:.2f}, not calibrated"
+            if diagnosis.confidence is not None
+            else (
+                f"heuristic cosine {diagnosis.match_score:.2f}, not calibrated"
+                if diagnosis.match_score is not None
+                else ("not measured (catalog match)" if "catalog" in diagnosis.confidence_basis else "not measured")
+            )
+        ),
         "policy_result": policy_verdict.verdict,
         "cedar_evaluation": cedar_eval.to_dict(),
         "reason": "; ".join(policy_verdict.violated_rules) if policy_verdict.violated_rules else "Within retry limit, not quiet hours, Cedar permit verified",

@@ -44,9 +44,15 @@ class LocalVectorSpaceSemanticClassifier:
 
     @classmethod
     def classify(cls, text: str) -> Tuple[FailureClassType, float]:
+        """Returns the class and the raw cosine similarity to its prototype.
+
+        The similarity is not a calibrated probability: it is a dot product of
+        two bag-of-words vectors. It is reported as a match score, and nothing
+        in the payload calls it a confidence.
+        """
         vec = cls.vectorize_text(text)
         if np.linalg.norm(vec) == 0:
-            return "ABANDONED_AUTH", 0.65
+            return "ABANDONED_AUTH", 0.0
             
         best_class: FailureClassType = "ABANDONED_AUTH"
         best_sim: float = 0.0
@@ -58,8 +64,7 @@ class LocalVectorSpaceSemanticClassifier:
                 best_sim = sim
                 best_class = f_class
                 
-        confidence = float(np.clip(best_sim * 1.2, 0.70, 0.95))
-        return best_class, confidence
+        return best_class, float(best_sim)
 
 
 class LocalOllamaClient:
@@ -127,159 +132,133 @@ class DiagnosticEngine:
         "GATEWAY_ERROR": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.94,
             "reasons": ["BANK_GATEWAY_TIMEOUT", "TRANSIENT_INFRASTRUCTURE_SPIKE"]
         },
         "GATEWAY_TIMEOUT": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.95,
             "reasons": ["BANK_GATEWAY_TIMEOUT", "TRANSIENT_INFRASTRUCTURE_SPIKE"]
         },
         "SERVER_ERROR": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.91,
             "reasons": ["INTERNAL_SERVER_ERROR", "ISSUER_UNAVAILABLE"]
         },
         "504_GATEWAY_TIMEOUT": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.96,
             "reasons": ["HTTP_504_ISSUING_BANK_TIMEOUT"]
         },
         "PAYMENT_CARD_ISSUING_BANK_DEGRADED": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.95,
             "reasons": ["BANK_NODE_DEGRADATION_REPORTED"]
         },
         "INSUFFICIENT_FUNDS": {
             "class": "INSUFFICIENT_FUNDS",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.92,
             "reasons": ["SOFT_BALANCE_DECLINE", "ALTERNATIVE_PAYMENT_REQUIRED"]
         },
         "BALANCE_LOW": {
             "class": "INSUFFICIENT_FUNDS",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.90,
             "reasons": ["ACCOUNT_BALANCE_INSUFFICIENT"]
         },
         "BAD_REQUEST_ERROR_LOW_BALANCE": {
             "class": "INSUFFICIENT_FUNDS",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.89,
             "reasons": ["BALANCE_BELOW_TRANSACTION_VALUE"]
         },
         "PAYMENT_EXPIRED": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.88,
             "reasons": ["MANDATE_TOKEN_EXPIRED", "RE_AUTHORIZATION_REQUIRED"]
         },
         "MANDATE_INACTIVE": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.91,
             "reasons": ["E_MANDATE_REGISTRATION_INACTIVE"]
         },
         "TOKEN_EXPIRED": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.93,
             "reasons": ["CARD_TOKENIZATION_EXPIRED"]
         },
         "PAYMENT_AUTHENTICATION_FAILED": {
             "class": "ABANDONED_AUTH",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.86,
             "reasons": ["CUSTOMER_ABANDONED_2FA_STEP", "OTP_TIMEOUT"]
         },
         "PAYMENT_CANCELLED_BY_USER": {
             "class": "ABANDONED_AUTH",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.92,
             "reasons": ["USER_DISMISSED_PAYMENT_MODAL"]
         },
         "OTP_EXPIRED": {
             "class": "ABANDONED_AUTH",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.89,
             "reasons": ["2FA_SESSION_EXPIRED"]
         },
         "SUSPICIOUS_VELOCITY": {
             "class": "SUSPICIOUS_VELOCITY",
             "strategy": "ESCALATE_HUMAN",
-            "confidence": 0.95,
             "reasons": ["HIGH_TRANSACTION_VELOCITY_SPIKE", "CARD_TESTING_PATTERN"]
         },
         "HIGH_RISK_ANOMALY": {
             "class": "SUSPICIOUS_VELOCITY",
             "strategy": "ESCALATE_HUMAN",
-            "confidence": 0.97,
             "reasons": ["GEOGRAPHIC_IP_MISMATCH", "SECURITY_RISK"]
         },
         # --- Card Network Tokenization Error Codes (Visa VTS / Mastercard MDES / RuPay) ---
         "TOKEN_REVOKED": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.96,
             "reasons": ["CARDHOLDER_REVOKED_TOKEN", "NETWORK_TOKEN_REPROVISION_REQUIRED"]
         },
         "TOKEN_SUSPENDED": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.91,
             "reasons": ["ISSUER_TEMPORARY_TOKEN_SUSPENSION", "STEP_UP_AUTH_NEEDED"]
         },
         "CARD_TOKEN_CRYPTOGRAM_INVALID": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.95,
             "reasons": ["CRYPTOGRAM_EXPIRED_OR_REUSED", "REPROVISION_FRESH_CRYPTOGRAM"]
         },
         "TOKEN_DELETED": {
             "class": "EXPIRED_MANDATE",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.94,
             "reasons": ["TOKEN_REMOVED_FROM_DEVICE_VAULT", "ENROLL_NEW_CARD"]
         },
         # --- NPCI UPI Banking Switch Degradation Codes ---
         "UPI_U30_DEGRADATION": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.96,
             "reasons": ["NPCI_UPI_U30_CORE_SWITCH_DEGRADATION", "RETRY_AFTER_SWITCH_RECOVERY"]
         },
         "UPI_ZM_INVALID_MPIN": {
             "class": "ABANDONED_AUTH",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.93,
             "reasons": ["CUSTOMER_ENTERED_INVALID_UPI_PIN", "DISPATCH_RETRY_LINK"]
         },
         "UPI_XB_BENEFICIARY_DOWN": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.95,
             "reasons": ["BENEFICIARY_BANK_SWITCH_UNREACHABLE", "TEMPORARY_UPI_OUTAGE"]
         },
         "UPI_ZH_PSP_TIMEOUT": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.94,
             "reasons": ["PSP_APPLICATION_TIMEOUT_RESPONSE", "DYNAMIC_WEIBULL_RETRY"]
         },
         "UPI_UT_TRANSACTION_LIMIT_EXCEEDED": {
             "class": "INSUFFICIENT_FUNDS",
             "strategy": "DISPATCH_PAYMENT_LINK",
-            "confidence": 0.90,
             "reasons": ["BANK_DAILY_UPI_LIMIT_BREACHED", "USE_NETBANKING_OR_CARD"]
         },
         "NPCI_SWITCH_DEGRADATION": {
             "class": "TRANSIENT_GATEWAY",
             "strategy": "DELAYED_RETRY",
-            "confidence": 0.97,
             "reasons": ["NPCI_CENTRAL_SWITCH_CONGESTION", "SCHEDULED_HAZARD_OPTIMIZATION"]
         }
     }
@@ -344,7 +323,7 @@ class DiagnosticEngine:
             if ollama_res and "failure_class" in ollama_res and "confidence" in ollama_res:
                 f_class_llm = ollama_res.get("failure_class", "TRANSIENT_GATEWAY")
                 strategy_llm = ollama_res.get("recommended_strategy", "DELAYED_RETRY")
-                confidence_llm = float(ollama_res.get("confidence", 0.88))
+                confidence_llm = float(ollama_res.get("confidence")) if ollama_res.get("confidence") is not None else None
                 reasons_llm = list(ollama_res.get("reason_codes", ["OLLAMA_LOCAL_INFERENCE"]))
                 requires_human_llm = (strategy_llm == "ESCALATE_HUMAN")
                 summary_llm = ollama_res.get("diagnostic_summary", "Ollama local open-source model inference.")
@@ -354,6 +333,7 @@ class DiagnosticEngine:
                     raw_error_code=error_code,
                     failure_class=f_class_llm,
                     confidence=confidence_llm,
+                    confidence_basis="self-reported by the local model; uncalibrated",
                     recommended_strategy=strategy_llm,
                     reason_codes=reasons_llm,
                     requires_human=requires_human_llm,
@@ -368,14 +348,21 @@ class DiagnosticEngine:
         if matched_spec:
             f_class: FailureClassType = matched_spec["class"]
             strategy: RecoveryStrategyType = matched_spec["strategy"]
-            confidence: float = matched_spec["confidence"]
+            # A catalog hit is a deterministic lookup, so there is no model score
+            # to report. It used to carry a hand-written 0.86-0.97 per code.
+            confidence = None
+            confidence_basis = "error-code catalog mapping (deterministic lookup, no model score)"
             reasons: List[str] = list(matched_spec["reasons"])
             requires_human: bool = (strategy == "ESCALATE_HUMAN")
             summary = f"Classified {normalized_code} as {f_class} with recommended strategy {strategy}."
 
         else:
             # On-Device Open-Source Vector Space AI Classifier (Zero External API Keys)
-            f_class, confidence = LocalVectorSpaceSemanticClassifier.classify(f"{normalized_code} {error_description}")
+            f_class, match_sim = LocalVectorSpaceSemanticClassifier.classify(f"{normalized_code} {error_description}")
+            confidence = None
+            confidence_basis = (
+                f"heuristic cosine similarity {match_sim:.2f} to the {f_class} prototype; not calibrated"
+            )
             
             if f_class == "TRANSIENT_GATEWAY":
                 strategy = "DELAYED_RETRY"
@@ -399,7 +386,8 @@ class DiagnosticEngine:
                 summary = "Local Open-Source Vector Model flagged suspicious risk pattern."
             else:
                 f_class = "ABANDONED_AUTH"
-                confidence = 0.55
+                confidence = None
+                confidence_basis = "no prototype matched; no score produced"
                 strategy = "ESCALATE_HUMAN"
                 requires_human = True
                 reasons = ["LOCAL_VECTOR_UNCLASSIFIED_LOW_CONFIDENCE"]
@@ -437,6 +425,8 @@ class DiagnosticEngine:
             raw_error_code=error_code,
             failure_class=f_class,
             confidence=confidence,
+            confidence_basis=confidence_basis,
+            match_score=match_sim if "match_sim" in locals() else None,
             recommended_strategy=strategy,
             reason_codes=reasons,
             requires_human=requires_human,

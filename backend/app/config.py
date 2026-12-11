@@ -35,6 +35,10 @@ class Settings(BaseSettings):
 
     # Security & Execution Modes
     SAFE_DEMO_MODE: bool = True
+    # Gate for the routes that dispatch, approve or move money. True keeps them
+    # behind a browser demo session or an API key; set false to switch the gate
+    # off entirely, which is the single reversal switch for that change.
+    REQUIRE_DEMO_SESSION: bool = True
     # Controls exposure of experimental research & streaming showcase routers/routes.
     # None defaults to enabled when SAFE_DEMO_MODE=True and disabled when SAFE_DEMO_MODE=False.
     EXPOSE_EXPERIMENTAL_RESEARCH_ROUTES: Optional[bool] = None
@@ -46,14 +50,16 @@ class Settings(BaseSettings):
     MERCHANT_TENANT_KEYS: Dict[str, str] = {}
     # Optional mapping of merchant_id -> per-merchant HMAC webhook secret (binds webhook tenant identity cryptographically)
     MERCHANT_WEBHOOK_SECRETS: Dict[str, str] = {}
-    CANONICAL_DOMAIN: str = "https://omnirevive-os.antideploy.com"
+    CANONICAL_DOMAIN: str = "https://razorrevive-os.onrender.com"
     CORS_ALLOWED_ORIGINS: list[str] = [
         "http://localhost:8000",
         "http://127.0.0.1:8000",
         "http://localhost:3000",
-        "https://omnirevive-os.antideploy.com",
+        "https://razorrevive-os.onrender.com",
         "https://razorpay-target-0-1percent.onrender.com",
-        "https://razorrevive-os.onrender.com"
+        # The GitHub Pages fallback mirror calls this API cross-origin: it has no
+        # backend of its own, so its /api calls name this origin directly.
+        "https://samrudh2006.github.io"
     ]
     REDIS_URL: Optional[str] = None
     # Inbound request timeout (seconds). 0 disables. Streaming endpoints are exempt.

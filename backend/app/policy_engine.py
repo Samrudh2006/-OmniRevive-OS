@@ -86,8 +86,10 @@ class PolicyEngine:
                 applied_modifications=applied_modifications
             )
 
-        # Gate 2: Minimum Confidence Cutoff (< 0.60 -> Suppress)
-        if diagnosis.confidence < settings.MIN_CONFIDENCE_THRESHOLD:
+        # Gate 2: Minimum Confidence Cutoff (< 0.60 -> Suppress).
+        # A diagnosis with no score at all (a catalog lookup) has nothing to be
+        # below a cutoff; the deterministic mapping is the authority there.
+        if diagnosis.confidence is not None and diagnosis.confidence < settings.MIN_CONFIDENCE_THRESHOLD:
             violated_rules.append(f"CONFIDENCE_TOO_LOW ({diagnosis.confidence:.2f} < {settings.MIN_CONFIDENCE_THRESHOLD:.2f})")
             applied_modifications.append("Action suppressed due to low diagnostic confidence.")
             return PolicyVerdict(
@@ -98,7 +100,11 @@ class PolicyEngine:
             )
 
         # Gate 3: High-Value Anomaly Escalation (> ₹50,000 and confidence < 0.85)
-        if diagnosis.amount > settings.HIGH_VALUE_THRESHOLD_INR and diagnosis.confidence < settings.HIGH_VALUE_CONFIDENCE_THRESHOLD:
+        if (
+            diagnosis.amount > settings.HIGH_VALUE_THRESHOLD_INR
+            and diagnosis.confidence is not None
+            and diagnosis.confidence < settings.HIGH_VALUE_CONFIDENCE_THRESHOLD
+        ):
             violated_rules.append(f"HIGH_VALUE_UNCERTAIN_ANOMALY (INR {diagnosis.amount:,.2f} > INR {settings.HIGH_VALUE_THRESHOLD_INR:,.2f} & Conf {diagnosis.confidence:.2f} < {settings.HIGH_VALUE_CONFIDENCE_THRESHOLD:.2f})")
             applied_modifications.append("Rerouted to Human CFO Queue.")
             return PolicyVerdict(

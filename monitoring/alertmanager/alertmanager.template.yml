@@ -1,0 +1,19 @@
+# Rendered by docker compose: __SMTP_PASSWORD__ is replaced with the value of
+# ALERTMANAGER_SMTP_PASSWORD at container start. Nothing here is a secret.
+route:
+  receiver: his-email
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: his-email
+    email_configs:
+      - to: '__ALERT_EMAIL__'
+        from: '__SMTP_FROM__'
+        smarthost: '__SMTP_SMARTHOST__'
+        auth_username: '__SMTP_USERNAME__'
+        auth_password: '__SMTP_PASSWORD__'
+        require_tls: true
+        send_resolved: true

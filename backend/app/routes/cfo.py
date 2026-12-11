@@ -1,10 +1,11 @@
 import time
 import uuid
 from typing import Optional, List
-from fastapi import Query, APIRouter, Request, HTTPException, status
+from fastapi import Query, APIRouter, Request, HTTPException, status, Depends
 from pydantic import BaseModel, Field
 from backend.app.schemas import CFOApprovalItem
 from backend.app.services.cfo_service import cfo_service
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import auth_service
 
 router = APIRouter(prefix="/api/v1/cfo", tags=["Executive CFO Governance & Approval Gating"])
@@ -20,6 +21,7 @@ async def list_cfo_queue(request: Request, status: Optional[str] = None, limit: 
     Enforces Zero-Trust boundary rules and audit trail visibility.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     items = cfo_service.list_queue(status=status, limit=limit)
     return {
         "success": True,
@@ -34,6 +36,7 @@ async def list_cfo_queue(request: Request, status: Optional[str] = None, limit: 
 @router.get("/{approval_id}", summary="Get Specific CFO Approval Record Details")
 async def get_cfo_approval_item(approval_id: str, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     item = cfo_service.get_approval(approval_id)
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"CFO Approval {approval_id} not found.")
@@ -44,19 +47,15 @@ async def get_cfo_approval_item(approval_id: str, request: Request):
         "timestamp": time.time()
     }
 
-@router.post("/approve", summary="Authorize & Execute High-Value Recovery via Cedar CFO Policy")
+@router.post("/approve", dependencies=[Depends(require_demo_session)], summary="Authorize & Execute High-Value Recovery via Cedar CFO Policy")
 async def approve_cfo_escalation(payload: CFOActionPayload, request: Request):
     """
     Approve an escalated item. Enforces AWS Cedar `Role::CFO` policy validation,
     transitions state: PENDING_APPROVAL -> APPROVED -> EXECUTED, and commits to SHA-256 ledger.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
-    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO")
+    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     
-    # If in demo mode, treat operator as CFO
-    if actor == "Role::Demo_Operator":
-        actor = "Role::CFO"
-
     try:
         updated = cfo_service.process_decision(
             approval_id=payload.approval_id,
@@ -77,17 +76,14 @@ async def approve_cfo_escalation(payload: CFOActionPayload, request: Request):
     except ValueError as ve:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
 
-@router.post("/reject", summary="Reject High-Value Recovery Proposal")
+@router.post("/reject", dependencies=[Depends(require_demo_session)], summary="Reject High-Value Recovery Proposal")
 async def reject_cfo_escalation(payload: CFOActionPayload, request: Request):
     """
     Rejects an escalated recovery proposal. Transitions state to REJECTED and commits audit log.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
-    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO")
+    _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     
-    if actor == "Role::Demo_Operator":
-        actor = "Role::CFO"
-
     try:
         updated = cfo_service.process_decision(
             approval_id=payload.approval_id,
@@ -142,9 +138,9 @@ class MultiRegionLockRequest(BaseModel):
     ttl_seconds: float = Field(default=300.0, gt=0)
 
 
-@router.post("/sign-approval", summary="Sign CFO Approval with Ed25519")
+@router.post("/sign-approval", dependencies=[Depends(require_demo_session)], summary="Sign CFO Approval with Ed25519")
 async def sign_cfo_approval(payload: CFOSignRequest, request: Request):
-    auth_service.verify_request_auth(request, required_role="Role::CFO")
+    auth_service.verify_request_auth(request, required_role="Role::CFO", allow_demo=False)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     env = _cfo_ephemeral_signer.sign_approval(
         approval_id=payload.approval_id,
@@ -194,7 +190,7 @@ async def verify_cfo_signature(payload: CFOVerifyRequest, request: Request):
     }
 
 
-@router.post("/quorum-lock", summary="Acquire Multi-Region Active-Active CAS Lock (ap-south-1 & ap-south-2)")
+@router.post("/quorum-lock", dependencies=[Depends(require_demo_session)], summary="Acquire Multi-Region Active-Active CAS Lock (ap-south-1 & ap-south-2)")
 async def acquire_multiregion_quorum_lock(payload: MultiRegionLockRequest, request: Request):
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")

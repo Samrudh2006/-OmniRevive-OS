@@ -1,0 +1,65 @@
+{
+  "_comment": "Uptime Kuma monitor definitions, importable one by one in the Uptime Kuma UI (Add new monitor). Self-hosted MIT software; no paid service.",
+  "monitors": [
+    {
+      "name": "OmniRevive landing page",
+      "type": "http",
+      "url": "https://razorrevive-os.onrender.com/",
+      "method": "GET",
+      "accepted_statuscodes": [
+        "200-299"
+      ],
+      "interval": 60,
+      "retries": 2,
+      "description": "The page a customer sees first."
+    },
+    {
+      "name": "Health",
+      "type": "http",
+      "url": "https://razorrevive-os.onrender.com/health",
+      "method": "GET",
+      "accepted_statuscodes": [
+        "200-299"
+      ],
+      "interval": 60,
+      "retries": 2,
+      "description": "Process up and answering."
+    },
+    {
+      "name": "Prometheus metrics",
+      "type": "http",
+      "url": "https://razorrevive-os.onrender.com/metrics",
+      "method": "GET",
+      "accepted_statuscodes": [
+        "200-299"
+      ],
+      "interval": 60,
+      "retries": 2,
+      "description": "Metric exposition reachable, so the dashboard keeps receiving data."
+    },
+    {
+      "name": "Dashboard summary",
+      "type": "http",
+      "url": "https://razorrevive-os.onrender.com/api/v1/dashboard/summary",
+      "method": "GET",
+      "accepted_statuscodes": [
+        "200-299"
+      ],
+      "interval": 300,
+      "retries": 2,
+      "description": "The KPI payload the main screen renders."
+    },
+    {
+      "name": "CFO queue refuses anonymous callers",
+      "type": "http",
+      "url": "https://razorrevive-os.onrender.com/api/v1/cfo/queue",
+      "method": "GET",
+      "accepted_statuscodes": [
+        "401"
+      ],
+      "interval": 300,
+      "retries": 1,
+      "description": "Inverted check: 401 is healthy here. A 200 means the approval queue is readable without a credential."
+    }
+  ]
+}

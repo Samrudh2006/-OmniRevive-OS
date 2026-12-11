@@ -65,43 +65,8 @@ class CFOApprovalService:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_cfo_status ON cfo_approval_queue (status)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_cfo_entity ON cfo_approval_queue (entity_id)")
 
-            # Seed default high-value pending approval if empty for immediate demo capability
-            cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM cfo_approval_queue")
-            if cursor.fetchone()[0] == 0:
-                now = time.time()
-                conn.execute("""
-                    INSERT INTO cfo_approval_queue (
-                        approval_id, request_type, entity_id, amount, currency, status,
-                        requester, reason, requested_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    "cfo_app_default_01",
-                    "HIGH_VALUE_RECOVERY_ANOMALY",
-                    "pay_ent_high_9921",
-                    125000.0,
-                    "INR",
-                    "PENDING_APPROVAL",
-                    "POLICY_ENGINE_GATE_3",
-                    "Transaction amount INR 125,000 exceeds ₹50,000 high-value threshold with confidence 0.72 < 0.85.",
-                    now - 1200
-                ))
-                conn.execute("""
-                    INSERT INTO cfo_approval_queue (
-                        approval_id, request_type, entity_id, amount, currency, status,
-                        requester, reason, requested_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    "cfo_app_default_02",
-                    "B2B_INVOICE_TDS_MUTATION",
-                    "inv_enterprise_998",
-                    85000.0,
-                    "INR",
-                    "PENDING_APPROVAL",
-                    "B2B_VOICE_AGENT",
-                    "Proposed GSTIN & 10% TDS line item mutation for Acme Pvt Ltd under GST Rule 46.",
-                    now - 600
-                ))
+    # Historical starter rows are retained in storage, but are not executive proposals.
+    _STARTER_ROW_IDS = ("cfo_app_default_01", "cfo_app_default_02")
 
     def create_request(
         self,
@@ -150,17 +115,18 @@ class CFOApprovalService:
                        requester, reason, requested_at, decided_at, decided_by,
                        decision_notes, cedar_policy_evaluated, cedar_decision
                 FROM cfo_approval_queue
-                WHERE status = ?
+                WHERE status = ? AND approval_id NOT IN (?, ?)
                 ORDER BY requested_at DESC LIMIT ?
-            """, (status.upper(), limit))
+            """, (status.upper(), *self._STARTER_ROW_IDS, limit))
         else:
             cursor.execute("""
                 SELECT approval_id, request_type, entity_id, amount, currency, status,
                        requester, reason, requested_at, decided_at, decided_by,
                        decision_notes, cedar_policy_evaluated, cedar_decision
                 FROM cfo_approval_queue
+                WHERE approval_id NOT IN (?, ?)
                 ORDER BY requested_at DESC LIMIT ?
-            """, (limit,))
+            """, (*self._STARTER_ROW_IDS, limit))
 
         items = []
         for r in cursor.fetchall():
@@ -183,6 +149,8 @@ class CFOApprovalService:
         return items
 
     def get_approval(self, approval_id: str) -> Optional[CFOApprovalItem]:
+        if approval_id in self._STARTER_ROW_IDS:
+            return None
         conn = self._get_conn()
         cursor = conn.cursor()
         cursor.execute("""

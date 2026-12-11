@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Dict, Any, Optional, List
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, status, Response
+
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,7 @@ try:
 except ImportError:
     structlog = None
 
+from backend.app.asset_versions import stamp_asset_versions
 from backend.app.config import Settings, settings
 from backend.app.middleware.rate_limiter import SlidingWindowRateLimiter
 from backend.app.middleware.resilience import RequestResilienceMiddleware
@@ -178,10 +180,119 @@ def _filter_router_excluding_prefixes(
     return filtered
 
 
-def _serve_seo_page(filename: str):
+_SITEMAP_URL_BLOCK = re.compile(r"<url>.*?</url>", re.S)
+_SITEMAP_LASTMOD = re.compile(r"<lastmod>[^<]*</lastmod>")
+
+
+_SITEMAP_DATE_CACHE: Dict[str, tuple] = {}
+
+
+def _last_commit_date(target: str) -> Optional[str]:
+    """Date of the last commit that touched ``target``, when git history is present."""
+    import subprocess
+
+    repo_root = os.path.dirname(os.path.dirname(frontend_dir))
+    try:
+        completed = subprocess.run(
+            ["git", "log", "-1", "--format=%cs", "--", os.path.relpath(target, repo_root)],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        return None
+    if completed.returncode != 0:
+        return None
+    value = completed.stdout.strip()
+    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or "") else None
+
+
+def _sitemap_lastmod_for(url: str, frontend_dir: str) -> Optional[str]:
+    """Last-modified date of the file that actually serves ``url``.
+
+    The sitemap used to carry one hand-typed date for every entry, which drifts
+    from the pages it describes. Each entry now reports the last commit that
+    touched its page file, falling back to the file's mtime where git history is
+    not available. An entry with no matching file gets no <lastmod> at all
+    rather than a guess.
+    """
+    path = url.split("://", 1)[-1]
+    path = path.split("/", 1)[1] if "/" in path else ""
+    slug = path.strip("/")
+    if not slug:
+        target = os.path.join(frontend_dir, "index.html")
+    else:
+        target = os.path.join(frontend_dir, "pages", f"{slug.split('/')[0]}.html")
+    if not os.path.isfile(target):
+        return None
+    try:
+        mtime = os.path.getmtime(target)
+    except OSError:
+        return None
+    cached = _SITEMAP_DATE_CACHE.get(target)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    stamp = _last_commit_date(target) or time.strftime("%Y-%m-%d", time.gmtime(mtime))
+    _SITEMAP_DATE_CACHE[target] = (mtime, stamp)
+    return stamp
+
+
+def _sitemap_with_real_lastmod(body: str, frontend_dir: str) -> str:
+    def _rewrite_block(match: "re.Match[str]") -> str:
+        block = match.group(0)
+        loc = re.search(r"<loc>([^<]+)</loc>", block)
+        if not loc:
+            return block
+        stamp = _sitemap_lastmod_for(loc.group(1).strip(), frontend_dir)
+        if stamp is None:
+            return _SITEMAP_LASTMOD.sub("", block)
+        if _SITEMAP_LASTMOD.search(block):
+            return _SITEMAP_LASTMOD.sub(f"<lastmod>{stamp}</lastmod>", block, count=1)
+        return block.replace("</loc>", f"</loc>\n    <lastmod>{stamp}</lastmod>", 1)
+
+    return _SITEMAP_URL_BLOCK.sub(_rewrite_block, body)
+
+
+# Error codes the demo UI reads directly from a gated response.
+_GATE_ERROR_CODES = frozenset({"AUTH_REQUIRED", "BROWSER_SESSION_ONLY"})
+
+
+def _public_base_url(request: Request) -> str:
+    """The scheme and host the page is actually being served from.
+
+    Canonical links, og:url, robots.txt and the sitemap ship with
+    CANONICAL_DOMAIN baked in, but the same build answers on the Render host
+    too, and the antideploy domain currently serves an older build. A canonical
+    that names a different host tells crawlers to index somewhere else, so the
+    host is taken from the request. Local and test hosts keep the configured
+    domain so local runs and the metadata tests stay stable.
+    """
+    host = (request.headers.get("host") or "").split(",")[0].strip()
+    if not host or host.startswith(("localhost", "127.0.0.1", "0.0.0.0", "testserver")):
+        return settings.CANONICAL_DOMAIN.rstrip("/")
+    scheme = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+    if scheme not in ("http", "https"):
+        scheme = "https"
+    return f"{scheme}://{host}"
+
+
+def _rewrite_public_host(text: str, request: Request) -> str:
+    """Point the baked-in absolute URLs at the host serving this request."""
+    canonical = settings.CANONICAL_DOMAIN.rstrip("/")
+    base = _public_base_url(request)
+    if base == canonical:
+        return text
+    return text.replace(canonical, base)
+
+
+def _serve_seo_page(filename: str, request: Request):
     page_path = os.path.join(frontend_dir, "pages", filename)
     if os.path.exists(page_path):
-        return FileResponse(page_path, media_type="text/html; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
+        with open(page_path, "r", encoding="utf-8") as handle:
+            body = _rewrite_public_host(handle.read(), request)
+        body = stamp_asset_versions(body, frontend_dir)
+        return HTMLResponse(body, headers={"Cache-Control": "public, max-age=3600"})
     raise HTTPException(status_code=404, detail=f"Page {filename} not found")
 
 
@@ -256,26 +367,47 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
             return FileResponse(img_path, media_type="image/png", headers={"Cache-Control": "public, max-age=31536000, immutable"})
         raise HTTPException(status_code=404, detail="AWS logo image not found")
 
+    @fastapi_app.get("/aws_logo.webp")
+    async def serve_aws_logo_webp():
+        """The same 444x353 mark as lossless WebP: 19.5 KB instead of 47.5 KB.
+
+        The PNG route above stays as the onerror fallback in the markup.
+        """
+        img_path = os.path.join(frontend_dir, "assets", "aws_logo.webp")
+        if not os.path.exists(img_path):
+            img_path = os.path.join(frontend_dir, "aws_logo.webp")
+        if os.path.exists(img_path):
+            return FileResponse(img_path, media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+        raise HTTPException(status_code=404, detail="AWS logo image not found")
+
     @fastapi_app.get("/robots.txt")
-    async def serve_robots():
+    async def serve_robots(request: Request):
         robots_path = os.path.join(frontend_dir, "robots.txt")
         if os.path.exists(robots_path):
-            return FileResponse(robots_path, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
-        return Response(content="User-agent: *\nAllow: /\nSitemap: https://omnirevive-os.antideploy.com/sitemap.xml\n", media_type="text/plain")
+            with open(robots_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            return Response(content=body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
+        base = _public_base_url(request)
+        return Response(content=f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", media_type="text/plain")
 
     @fastapi_app.get("/sitemap.xml")
-    async def serve_sitemap():
+    async def serve_sitemap(request: Request):
         sitemap_path = os.path.join(frontend_dir, "sitemap.xml")
         if os.path.exists(sitemap_path):
-            return FileResponse(sitemap_path, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
+            with open(sitemap_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            body = _sitemap_with_real_lastmod(body, frontend_dir)
+            return Response(content=body, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
         raise HTTPException(status_code=404, detail="Sitemap not found")
 
     @fastapi_app.get("/llms.txt")
     @fastapi_app.get("/.well-known/llms.txt")
-    async def serve_llms_txt():
+    async def serve_llms_txt(request: Request):
         llms_path = os.path.join(frontend_dir, "llms.txt")
         if os.path.exists(llms_path):
-            return FileResponse(llms_path, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
+            with open(llms_path, "r", encoding="utf-8") as handle:
+                body = _rewrite_public_host(handle.read(), request)
+            return Response(content=body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=86400"})
         raise HTTPException(status_code=404, detail="llms.txt not found")
 
     @fastapi_app.get("/llms-full.txt")
@@ -286,8 +418,8 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         raise HTTPException(status_code=404, detail="llms-full.txt not found")
 
     for route_path, filename in SEO_PAGE_ROUTES.items():
-        async def _seo_endpoint(page_file: str = filename):
-            return _serve_seo_page(page_file)
+        async def _seo_endpoint(request: Request, page_file: str = filename):
+            return _serve_seo_page(page_file, request)
 
         slug = route_path.lstrip("/").replace("-", "_")
         _seo_endpoint.__name__ = f"serve_{slug}"
@@ -304,12 +436,15 @@ def _register_static_and_seo_routes(fastapi_app: FastAPI) -> None:
         return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
     @fastapi_app.get("/", response_class=HTMLResponse)
-    async def serve_dashboard():
+    async def serve_dashboard(request: Request):
         """Serves the OmniRevive-OS Universal Control Plane Dashboard."""
         frontend_path = os.path.join(frontend_dir, "index.html")
         if os.path.exists(frontend_path):
             with open(frontend_path, "r", encoding="utf-8") as f:
-                return f.read()
+                html = _rewrite_public_host(f.read(), request)
+            # Content-hash every /static/ reference so a new build gets a new URL.
+            html = stamp_asset_versions(html, frontend_dir)
+            return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
         return "<h1>OmniRevive-OS Universal Control Plane Running</h1>"
 
 
@@ -349,6 +484,99 @@ def _register_experimental_showcase_routers(fastapi_app: FastAPI) -> None:
     fastapi_app.include_router(evaluation_router)
     fastapi_app.include_router(live_stream_router)
     fastapi_app.include_router(agency_router)
+
+
+# --- Published spec must match the running API -------------------------------
+# Auth is enforced inside the endpoints (auth_service.verify_request_auth), which
+# OpenAPI cannot see, so the generated document used to declare 158 paths and no
+# security at all while the API answered 401. The spec is derived from the code
+# that actually enforces auth: any operation whose handler calls the auth service
+# or the demo-session gate is published with the ApiKeyAuth requirement.
+def _install_security_schema(fastapi_app: FastAPI) -> None:
+    import inspect as _inspect
+
+    from fastapi.openapi.utils import get_openapi as _get_openapi
+
+    def _openapi():
+        if fastapi_app.openapi_schema:
+            return fastapi_app.openapi_schema
+        schema = _get_openapi(
+            title=fastapi_app.title,
+            version=fastapi_app.version,
+            description=fastapi_app.description,
+            routes=fastapi_app.routes,
+        )
+        schemes = schema.setdefault("components", {}).setdefault("securitySchemes", {})
+        schemes["ApiKeyAuth"] = {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-API-Key",
+            "description": (
+                "SRE or CFO API key. Sent as X-API-Key or Authorization: Bearer <key>. "
+                "Without it the endpoint answers 401 in production; a deployment in "
+                "safe demo mode answers anonymous requests, which is why the UI works "
+                "without one."
+            ),
+        }
+        schemes["MetricsToken"] = {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Metrics-Token",
+            "description": "Prometheus scrape token, required when METRICS_TOKEN is set on the deployment.",
+        }
+
+        from fastapi.routing import iter_route_contexts as _iter_route_contexts
+
+        paths = schema.get("paths", {})
+        marked = 0
+        public_paths = 0
+        seen: set = set()
+        for context in _iter_route_contexts(fastapi_app.routes):
+            path = getattr(context, "path_format", "") or ""
+            methods = getattr(context, "methods", None) or set()
+            endpoint = getattr(context, "endpoint", None)
+            if not path or not methods:
+                continue
+            try:
+                source = _inspect.getsource(endpoint) if endpoint is not None else ""
+            except (OSError, TypeError):
+                source = ""
+            # Two independent gates: the router-level dependency chain and an
+            # explicit auth call inside the handler body.
+            guarded = ("verify_request_auth" in source) or ("require_demo_session" in source)
+            if not guarded:
+                dependant = getattr(getattr(context, "original_route", None), "dependant", None)
+                pending = [dependant] if dependant is not None else []
+                while pending:
+                    node = pending.pop()
+                    for sub in getattr(node, "dependencies", None) or []:
+                        name = getattr(getattr(sub, "call", None), "__name__", "")
+                        if name in ("verify_request_auth", "require_demo_session"):
+                            guarded = True
+                        pending.append(sub)
+            for method in methods:
+                if (path, method.upper()) in seen:
+                    continue
+                operation = paths.get(path, {}).get(method.lower())
+                if not operation:
+                    continue
+                seen.add((path, method.upper()))
+                if path == "/metrics":
+                    operation["security"] = [{"MetricsToken": []}]
+                    marked += 1
+                elif guarded:
+                    operation["security"] = [{"ApiKeyAuth": []}]
+                    marked += 1
+                else:
+                    operation["security"] = []
+                    public_paths += 1
+        schema.setdefault("info", {})["x-security-operations"] = marked
+        schema.setdefault("info", {})["x-public-operations"] = public_paths
+        fastapi_app.openapi_schema = schema
+        return schema
+
+    fastapi_app.openapi = _openapi
+
 
 
 def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
@@ -414,13 +642,36 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(self), payment=(self)"
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
 
+        # Static assets were served without a cache policy, which Lighthouse
+        # flagged: every visit re-downloaded the CSS and JS. Versioned query
+        # strings (?v=) make a day of caching safe; the HTML stays short-lived.
+        if request.url.path.startswith(("/static/", "/assets/", "/docs-assets/")):
+            if "cache-control" not in {key.lower() for key in response.headers.keys()}:
+                if request.url.path.endswith((".css", ".js", ".woff", ".woff2", ".svg")):
+                    response.headers["Cache-Control"] = "public, max-age=86400"
+                else:
+                    response.headers["Cache-Control"] = "public, max-age=604800"
+
         csp_directives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com",
+            # Inline handlers are gone: index.html's 241 attributes became data-inline
+            # actions in js/inline-actions.js with one delegated listener, and the
+            # remaining inline <script> blocks are static configuration only. Keep
+            # 'unsafe-eval' out too; nothing calls eval or new Function.
+            # No 'unsafe-inline' and no 'unsafe-eval'. Every handler is a data-inline
+            # action in js/inline-actions.js, and every former inline <script> block is
+            # now its own file, so nothing on the page needs an inline script.
+            "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data: blob: https:",
-            "connect-src 'self' ws: wss: https:",
+            # Measured 2026-12-11: the app talks only to its own origin (relative
+            # fetch plus one same-origin EventSource for the telemetry stream).
+            # No WebSocket, no third-party API host. ws:/wss:/https: allowed any
+            # host to receive data if a script were ever injected.
+            # Cloudflare Web Analytics reports to cloudflareinsights.com; without
+            # this the beacon loads and then silently fails to send.
+            "connect-src 'self' https://cloudflareinsights.com",
             "frame-src 'self' https://challenges.cloudflare.com",
             "media-src 'self' blob: data:",
             "object-src 'none'",
@@ -447,6 +698,21 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
             _nf = os.path.join(frontend_dir, "404.html")
             if os.path.exists(_nf):
                 return FileResponse(_nf, status_code=404, media_type="text/html; charset=utf-8", headers={"X-Trace-ID": trace_id})
+        # Gate errors are read by visitor-facing JS, so their code and message sit
+        # at the top level instead of nested one level down under error.message.
+        if isinstance(exc.detail, dict) and exc.detail.get("error") in _GATE_ERROR_CODES:
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={
+                    "success": False,
+                    "error": exc.detail["error"],
+                    "message": exc.detail.get("message", ""),
+                    "code": f"HTTP_{exc.status_code}",
+                    "trace_id": trace_id,
+                    "timestamp": time.time(),
+                },
+                headers={"X-Trace-ID": trace_id},
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={
@@ -520,6 +786,7 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
     else:
         logger.info("[STRICT_PROFILE] Experimental research & streaming showcase routers disabled.")
 
+    _install_security_schema(fastapi_app)
     return fastapi_app
 
 

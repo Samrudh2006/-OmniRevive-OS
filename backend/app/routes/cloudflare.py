@@ -1,10 +1,11 @@
 import time
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request, HTTPException, status
+from fastapi import APIRouter, Request, HTTPException, status, Depends
 from backend.app.services.cloudflare_turnstile import turnstile_verifier
 from backend.app.services.r2_storage import r2_storage
 from backend.app.services.auth_service import AuthenticationService as auth_service
+from backend.app.services.demo_session import require_demo_session
 
 router = APIRouter(prefix="/api/v1/cloudflare", tags=["Cloudflare Free-Tier Integration"])
 
@@ -51,7 +52,7 @@ def get_cloudflare_capabilities():
         "timestamp": time.time()
     }
 
-@router.post("/backup-to-r2", summary="Trigger Automated SQLite Backup to Cloudflare R2")
+@router.post("/backup-to-r2", dependencies=[Depends(require_demo_session)], summary="Trigger Automated SQLite Backup to Cloudflare R2")
 def trigger_r2_backup(request: Request):
     """Backs up the SQLite transaction & audit ledger to Cloudflare R2."""
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")

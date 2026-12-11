@@ -40,7 +40,13 @@ class DiagnosisProposal(BaseModel):
     amount: float = Field(..., gt=0.0)
     raw_error_code: str
     failure_class: FailureClassType
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    # No calibrated confidence is produced anywhere in this build: a catalog
+    # match is deterministic and the semantic fallback is an uncalibrated
+    # cosine similarity. The score, when one exists, is reported as a match
+    # score with its basis, never as a confidence.
+    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    confidence_basis: str = "not scored"
+    match_score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     recommended_strategy: RecoveryStrategyType
     reason_codes: List[str] = Field(default_factory=list)
     requires_human: bool = False

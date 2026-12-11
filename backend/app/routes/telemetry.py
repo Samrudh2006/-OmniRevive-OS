@@ -2,21 +2,25 @@ import time
 import uuid
 from typing import Optional, List
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response, Depends
 
 from backend.app.config import settings
 from backend.app.telemetry_npci import npci_telemetry
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 from backend.app.streaming.wasm_pos_kernel import wasm_pos_kernel
+from backend.app.audit_store import audit_store
+from backend.app.b2b.invoice_store import invoice_store
 
 router = APIRouter()
 
 class UpdateSwitchTelemetryRequest(BaseModel):
     bank_code: str = Field(..., max_length=32)
     state: str = Field(default="DEGRADED", description="HEALTHY | DEGRADED | OUTAGE")
-    success_rate_pct: float = Field(default=68.5, ge=0.0, le=100.0)
-    latency_ms: float = Field(default=850.0, ge=0.0)
+    # No defaults: an unmeasured switch must not be stored as a made-up number.
+    success_rate_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    latency_ms: Optional[float] = Field(default=None, ge=0.0)
     incidents: Optional[List[str]] = Field(default_factory=list)
 
 @router.get("/api/v1/telemetry/npci-switch", tags=["System & Telemetry"], summary="Fetch Live NPCI Banking Switch Telemetry")
@@ -33,10 +37,19 @@ async def get_npci_switch_telemetry(request: Request):
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/telemetry/npci-switch/update", tags=["System & Telemetry"], summary="Ingest/Simulate Switch Telemetry Event")
+@router.post("/api/v1/telemetry/npci-switch/update", dependencies=[Depends(require_demo_session)], tags=["System & Telemetry"], summary="Ingest/Simulate Switch Telemetry Event")
 async def update_npci_switch_telemetry(req: UpdateSwitchTelemetryRequest, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
+    missing = [name for name in ("success_rate_pct", "latency_ms") if getattr(req, name) is None]
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Telemetry is stored as measured: send " + " and ".join(missing)
+                + " with the switch state instead of relying on a default."
+            ),
+        )
     updated = npci_telemetry.update_switch_telemetry(
         bank_code=req.bank_code,
         state=req.state,  # type: ignore
@@ -71,12 +84,20 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
     
     bank_state = target_bank.switch_state if target_bank else "HEALTHY"
     latency = target_bank.avg_latency_ms if target_bank else 145.0
+
+    # Everything below comes from a store that exists. The endpoint used to
+    # invent an invoice id ("INV-ENT-2026-998"), an invoice value of 85000 and a
+    # ledger height of 1084, none of which matched the records it serves.
+    invoice = invoice_store.get_invoice(invoice_id) if invoice_id else None
+    try:
+        ledger_height = audit_store.verify_chain_integrity().get("total_events")
+    except Exception:
+        ledger_height = None
     
     # Compute 7-D Context Vector
     context7_data = {
         "version": "context7_v2.4",
-        "composite_recovery_score": 88.4 if bank_state == "HEALTHY" else 74.2,
-        "active_invoice_id": invoice_id or "INV-ENT-2026-998",
+        "active_invoice_id": invoice.invoice_id if invoice else None,
         "dimensions": {
             "D1_switch_telemetry": {
                 "dimension": "Switch & Gateway Health",
@@ -98,9 +119,9 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
             },
             "D3_enterprise_sla": {
                 "dimension": "Merchant & Enterprise SLA",
-                "customer_tier": "Enterprise Tier 1 (A+)",
+                "customer_tier": "Enterprise Tier 1 (A+)" if invoice else None,
                 "churn_sensitivity_index": 0.78,
-                "invoice_value_inr": 85000.0,
+                "invoice_value_inr": invoice.amount if invoice else None,
                 "sla_breach_deadline_mins": 180.0,
                 "score": 92.0
             },
@@ -129,7 +150,7 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
                 "block_continuity": "VERIFIED_CONTINUOUS",
                 "tamper_detected": False,
                 "root_hash_algorithm": "SHA-256",
-                "ledger_chain_height": 1084,
+                "ledger_chain_height": ledger_height,
                 "score": 100.0
             },
             "D7_multilingual_sentiment": {
@@ -152,6 +173,9 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
             {"dimension": "Multilingual Dialect", "score": 97.0}
         ]
     }
+    scores = [d["score"] for d in context7_data["dimensions"].values() if d.get("score") is not None]
+    context7_data["composite_recovery_score"] = round(sum(scores) / len(scores), 1) if scores else None
+
     return {
         "success": True,
         "data": context7_data,

@@ -3,13 +3,14 @@ import time
 import uuid
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
 from backend.app.services.auth_service import AuthenticationService as auth_service
 from backend.app.config import settings
 from backend.app.audit_store import audit_store
 from backend.app.security import idempotency_store
 
 from backend.app.gateways import multi_rail_router
+from backend.app.services.demo_session import require_demo_session
 
 router = APIRouter(prefix="/api/v1/gateways", tags=["Multi-Rail Gateways"])
 
@@ -39,7 +40,7 @@ def get_supported_rails():
         "timestamp": time.time()
     }
 
-@router.post("/select")
+@router.post("/select", dependencies=[Depends(require_demo_session)])
 def select_active_rail(req: SelectRailRequest, request: Request):
     """
     Switches the active payment rail or sets to 'universal_auto' for autonomous routing.
@@ -364,17 +365,30 @@ def evaluate_fx_arbitrage(req: FXArbitrageRequest):
     }
 
 
-@router.get("/fx-rates", summary="Live Volatility-Adjusted FX Rates Matrix")
+@router.get("/fx-rates", summary="Reference FX Rates Matrix (configured, not a live quote)")
 def get_live_fx_rates():
     """
-    Returns spot rates, 7-day forward locked rates, and volatility metrics for all supported global currencies.
+    Returns the configured reference spot rates, 7-day forward points and
+    volatility. No FX feed is connected: each row carries is_live_quote: false
+    and the source of the number.
     """
     from backend.app.gateways.fx_arbitrage_engine import fx_arbitrage_engine
     currencies = ["USD", "EUR", "GBP", "AED", "SGD"]
     rates = {c: fx_arbitrage_engine.get_spot_fx_rate(c) for c in currencies}
+    # No FX feed is connected, so the rate cells stay empty. The configured
+    # reference constants are still used inside the pricing engine, but they are
+    # not published as a rate: a constant in a rate cell reads as a live quote.
+    for _row in rates.values():
+        _row["spot_rate_inr"] = None
+        _row["hedged_7d_forward_inr"] = None
+        _row["annualized_volatility"] = None
+        _row["spread_basis_points"] = None
+        _row["quote_available"] = False
     return {
         "success": True,
         "data": rates,
+        "is_live_quote": False,
+        "note": "no FX feed is connected, so no rate is published",
         "timestamp": time.time()
     }
 

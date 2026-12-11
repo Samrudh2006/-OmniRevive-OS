@@ -118,6 +118,14 @@ class CedarPolicyEngine:
     def rule_count(self) -> int:
         return len(re.findall(r"(?m)^\s*(permit|forbid)\s*\(", self._raw_policy_text))
 
+    @property
+    def permit_count(self) -> int:
+        return len(re.findall(r"(?m)^\s*permit\s*\(", self._raw_policy_text))
+
+    @property
+    def forbid_count(self) -> int:
+        return len(re.findall(r"(?m)^\s*forbid\s*\(", self._raw_policy_text))
+
     def _map_reason_policy_id(self, raw_reasons: List[str], action_name: str, decision: str) -> str:
         for reason in raw_reasons:
             m = re.match(r"^policy(\d+)$", str(reason))

@@ -29,6 +29,9 @@ from typing import Dict, List, Any, Optional, Tuple
 logger = logging.getLogger("OmniRevive.FXArbitrage")
 
 # Base spot exchange rates against INR with standard inter-bank baseline
+# Configured reference rates for pricing illustrations, not a live market quote.
+# No FX feed is connected, so every response built from this table says so and
+# carries no rate timestamp.
 SPOT_FX_RATES = {
     "USD": {"rate": 86.85, "volatility_annualized": 0.042, "spread_bps": 12},
     "EUR": {"rate": 94.20, "volatility_annualized": 0.055, "spread_bps": 15},
@@ -653,7 +656,10 @@ class CrossBorderFXArbitrageEngine:
             "hedged_7d_forward_inr": hedged_rate,
             "annualized_volatility": vol,
             "spread_basis_points": meta["spread_bps"],
-            "timestamp": time.time()
+            "is_live_quote": False,
+            "rate_source": "configured reference rate (SPOT_FX_RATES in backend/app/gateways/fx_arbitrage_engine.py), no FX feed connected",
+            "rates_as_of": None,
+            "served_at": time.time()
         }
 
     @classmethod

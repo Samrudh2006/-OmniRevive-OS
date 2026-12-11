@@ -1,3 +1,4 @@
+import re
 import time
 import uuid
 import httpx
@@ -15,6 +16,178 @@ local_ai_breaker = CircuitBreaker("local_ai", failure_threshold=2, reset_seconds
 
 class CopilotChatRequest(BaseModel):
     query: str = Field(..., max_length=2000, description="Natural language question or operator instruction for Razor Copilot")
+
+
+# A question that names a record id is a question about this deployment's own
+# ledger, not a question about the product. The keyword table further down used
+# to answer those from whichever branch happened to match a common word, so
+# "why did pay_9A12BC34DE fail?" returned a paragraph about the architecture.
+_ID_PATTERN = re.compile(r"\b((?:pay|tr|evt|trace|event)[_-][A-Za-z0-9]{3,})\b", re.IGNORECASE)
+
+
+def _when(timestamp) -> str:
+    try:
+        return time.strftime("%d %b %Y, %H:%M:%S", time.localtime(float(timestamp)))
+    except (TypeError, ValueError, OSError):
+        return "an unrecorded time"
+
+
+def _short_hash(value) -> str:
+    if not isinstance(value, str) or len(value) < 16:
+        return ""
+    return f"{value[:12]}…{value[-4:]}"
+
+
+def _ledger_reply(sentence: str, facts, evidence: str) -> dict:
+    """A sentence first, the facts behind it second, the source line last."""
+    lines = [sentence, ""]
+    lines.extend(f"• **{label}**: {value}" for label, value in facts)
+    lines.extend(["", f"*Source: {evidence}*"])
+    return {
+        "sentence": sentence,
+        "facts": [{"label": label, "value": value} for label, value in facts],
+        "evidence": evidence,
+        "markdown": "\n".join(lines),
+    }
+
+
+def _answer_from_ledger(query: str, merchant_id: Optional[str] = None):
+    """Answer a question about a recorded payment or the ledger itself.
+
+    Returns None for conceptual questions, which keep their existing answers.
+    Every sentence is written from fields the ledger actually returned; when a
+    field is absent the sentence says so instead of filling it in.
+    """
+    from backend.app.audit_store import audit_store
+
+    low = query.lower()
+    id_match = _ID_PATTERN.search(query)
+    asks_chain = any(k in low for k in ("chain", "tamper", "integrity", "verify"))
+    asks_count = any(k in low for k in ("how many", "count", "number of"))
+    asks_latest = any(k in low for k in ("last failure", "latest failure", "most recent", "last recorded", "newest"))
+    if not (id_match or asks_chain or asks_count or asks_latest):
+        return None
+
+    try:
+        events = audit_store.get_events(limit=50, merchant_id=merchant_id) or []
+        verification = audit_store.verify_chain_integrity() or {}
+    except Exception:
+        return _ledger_reply(
+            "The audit ledger could not be read, so nothing about it is quoted here.",
+            [("Ledger", "unreadable for this question")],
+            "no ledger field was available, so none was inferred",
+        )
+
+    if id_match:
+        subject = id_match.group(1)
+        needle = subject.lower()
+        hit = None
+        for event in events:
+            haystack = [event.get("payment_id"), event.get("trace_id"), event.get("event_id"), event.get("sequence_id")]
+            if any(value is not None and needle in str(value).lower() for value in haystack):
+                hit = event
+                break
+        if hit is None:
+            plural = "" if len(events) == 1 else "s"
+            return _ledger_reply(
+                f"<strong>No record for {subject} in the ledger.</strong> It holds {len(events)} block{plural} "
+                "and none of them carry that id, so nothing is shown in its place.",
+                [("Blocks held", str(len(events))), ("Looked for", subject)],
+                "newest page of /api/v1/audit/events; no block matched this id",
+            )
+        decision = hit.get("decision") or {}
+        cause = hit.get("failure_class") or "an unrecorded failure class"
+        code = f" ({decision.get('raw_error_code')})" if decision.get("raw_error_code") else ""
+        hash_short = _short_hash(hit.get("current_hash"))
+        sentence = (
+            f"<strong>{hit.get('payment_id') or hit.get('trace_id') or subject}</strong> failed with {cause}{code} "
+            f"at {_when(hit.get('timestamp'))}. The policy gate returned {hit.get('policy_verdict') or 'no verdict'} "
+            f"and OmniRevive recorded the action <strong>{hit.get('action_taken') or 'none'}</strong>."
+        )
+        facts = [
+            ("Failure class", cause),
+            ("Error code", decision.get("raw_error_code") or "not recorded"),
+            ("Action taken", hit.get("action_taken") or "not recorded"),
+            ("Block", f"#{hit.get('sequence_id')}" + (f" · {hash_short}" if hash_short else "")),
+        ]
+        evidence = (
+            f"block #{hit.get('sequence_id')} ({hit.get('event_id')}), fields payment_id, failure_class, "
+            "decision.raw_error_code, policy_verdict, action_taken, timestamp"
+        )
+        return _ledger_reply(sentence, facts, evidence)
+
+    if asks_chain:
+        total = int(verification.get("total_events") or 0)
+        valid = bool(verification.get("valid"))
+        head = _short_hash(verification.get("latest_head_hash")) or "none"
+        if not valid:
+            broken = verification.get("broken_at_sequence")
+            sentence = (
+                "<strong>No.</strong> The chain is broken"
+                + (f" at block {broken}" if isinstance(broken, int) else "")
+                + ", which means a record was changed after it was written. Nothing recorded after that point can be "
+                "trusted until the chain is rebuilt."
+            )
+        elif total == 0:
+            sentence = (
+                "<strong>Yes, and it is empty.</strong> The verifier found a valid chain with no blocks in it, so "
+                "there is nothing to verify yet and nothing at risk."
+            )
+        elif total == 1:
+            sentence = (
+                "<strong>Yes, the chain is intact, but it only holds one block.</strong> Every link matches; with a "
+                "single block there is nothing yet that a rewrite could be checked against, so the guarantee starts "
+                "with the second block."
+            )
+        else:
+            sentence = (
+                f"<strong>Yes, the chain is intact.</strong> The verifier walked {total} blocks and every link still "
+                "matches its predecessor, so nothing recorded has been altered since it was written."
+            )
+        return _ledger_reply(
+            sentence,
+            [("Chain valid", "yes" if valid else "no"), ("Blocks", str(total)), ("Head hash", head)],
+            "/api/v1/audit/verify, fields valid, total_events, latest_head_hash",
+        )
+
+    if asks_count:
+        capped = len(events) == 50
+        plural = "" if len(events) == 1 else "s"
+        sentence = (
+            f"<strong>{len(events)} failure{plural}</strong> "
+            + ("is" if len(events) == 1 else "are")
+            + " recorded"
+            + (" in the newest page of the ledger; there may be older blocks beyond it." if capped else " in the ledger.")
+        )
+        return _ledger_reply(
+            sentence,
+            [("Failures recorded", str(len(events))), ("Chain blocks", str(int(verification.get("total_events") or 0)))],
+            "newest page of /api/v1/audit/events and /api/v1/audit/verify",
+        )
+
+    if not events:
+        return _ledger_reply(
+            "<strong>No failure is recorded yet.</strong> The ledger holds no blocks, so there is no latest failure to name.",
+            [("Failures recorded", "0")],
+            "newest page of /api/v1/audit/events",
+        )
+    newest = events[0]
+    newest_decision = newest.get("decision") or {}
+    newest_code = f" ({newest_decision.get('raw_error_code')})" if newest_decision.get("raw_error_code") else ""
+    sentence = (
+        f"The most recent failure is <strong>{newest.get('payment_id') or newest.get('trace_id')}</strong> at "
+        f"{_when(newest.get('timestamp'))}, recorded as {newest.get('failure_class') or 'an unrecorded failure class'}"
+        f"{newest_code}, with <strong>{newest.get('action_taken') or 'no action'}</strong> as the action."
+    )
+    return _ledger_reply(
+        sentence,
+        [
+            ("Failure class", newest.get("failure_class") or "not recorded"),
+            ("Action taken", newest.get("action_taken") or "not recorded"),
+            ("Block", f"#{newest.get('sequence_id')}"),
+        ],
+        f"block #{newest.get('sequence_id')} ({newest.get('event_id')})",
+    )
 
 @router.post("/api/v1/copilot/chat", tags=["AI Copilot & SRE Assistant"], summary="Hybrid Ollama LLM + Domain Neural Index Chat")
 async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
@@ -45,13 +218,47 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
                 "timestamp": time.time()
             }
 
+    # Benchmark figures come from the newest benchmark run, never from a constant.
+    from backend.app.services.telemetry_service import LATEST_BENCHMARK_CACHE
+
+    _bench_runs = int(LATEST_BENCHMARK_CACHE.get("run_count") or 0)
+    _bench_rate = LATEST_BENCHMARK_CACHE.get("gmv_recovery_rate_pct")
+    _bench_measured_at = "unknown"
+    if LATEST_BENCHMARK_CACHE.get("measured_at"):
+        from datetime import datetime, timezone as _tz
+        _bench_measured_at = datetime.fromtimestamp(
+            float(LATEST_BENCHMARK_CACHE["measured_at"]), tz=_tz.utc
+        ).strftime("%Y-%m-%d %H:%M UTC")
+    if _bench_runs and _bench_rate is not None:
+        _bench_clause = (
+            f"a measured {round(float(_bench_rate), 2)}% GMV recovery on the newest held-out "
+            f"benchmark run (run {_bench_runs})"
+        )
+        _bench_answer = (
+            "📊 **Newest Held-Out Benchmark Run** (run "
+            f"{_bench_runs}, cohort {LATEST_BENCHMARK_CACHE.get('benchmark_cohort', 'held-out')}):\n\n"
+            f"• **GMV Recovery Rate**: {round(float(_bench_rate), 2)}%\n"
+            f"• **Recovered GMV**: {LATEST_BENCHMARK_CACHE.get('recovered_gmv')} against "
+            f"{LATEST_BENCHMARK_CACHE.get('at_risk_gmv')} at risk\n"
+            f"• **Run measured at**: {_bench_measured_at}\n"
+            "• The cohort is generated by the benchmark runner, not real merchant traffic."
+        )
+    else:
+        _bench_clause = "no benchmark recovery figure until a benchmark run exists"
+        _bench_answer = (
+            "📊 **No benchmark has been run in this deployment.**\n\n"
+            "Run `POST /api/v1/benchmark/run` to produce a held-out cohort, and the recovery "
+            "rate, GMV figures and category breakdown will be reported from that run. Until "
+            "then no recovery percentage is quoted."
+        )
+
     # 1. Attempt Local Open-Source AI connection (Ollama, LM Studio, LocalAI, text-gen-webui)
     system_prompt = (
         "You are OmniRevive AI Copilot, a senior enterprise SRE & payment recovery architect for OmniRevive-OS across universal payment rails (Juspay, Cashfree, PhonePe, Razorpay, Stripe). "
         "OmniRevive-OS is an autonomous 3-tier deterministic recovery control plane for Indian payments (Fast-Loop B2C, Deep-Loop B2B Voice, and Governance). "
         "Key capabilities: Real-time NPCI switch telemetry, SciPy-fitted Weibull hazard retries (+45m on SBI/HDFC 504 outage), 1-Click WhatsApp dynamic UPI links, "
         "autonomous Hinglish/Telugu/English B2B voice dispute resolution & PTP locks, Distributed CAS Mutex with 0 double debits, SQLite WAL mode, "
-        "TRAI quiet hours (21:00-09:00 IST), max 10%/500 INR discount clamp, and 42.24% Net GMV Recovery Yield across 100 cases. "
+        f"TRAI quiet hours (21:00-09:00 IST), max 10%/500 INR discount clamp, and {_bench_clause}. "
         "Answer the user's question directly, accurately, warmly, concisely, and professionally like an expert software & fintech engineer."
     )
 
@@ -129,6 +336,24 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
             "timestamp": time.time()
         }
 
+    # 1b. Questions about this deployment's own records are answered from the
+    # ledger, and never from the keyword table below. The auth and tenant scoping
+    # match /api/v1/audit/events so this cannot become an unauthenticated read.
+    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
+    scoped_merchant = auth_service.resolve_authorized_tenant(request, requested_merchant_id=None)
+    ledger_answer = _answer_from_ledger(query, merchant_id=scoped_merchant)
+    if ledger_answer:
+        return {
+            "success": True,
+            "data": {
+                "source": "audit_ledger",
+                "answer": ledger_answer,
+                "response": ledger_answer["markdown"],
+            },
+            "trace_id": trace_id,
+            "timestamp": time.time(),
+        }
+
     # 2. High-Precision Domain Knowledge & SRE Neural Engine Fallback
     q = query.lower()
 
@@ -156,7 +381,9 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
             "When a customer card fails due to soft declines or insufficient funds:\n"
             "1. OmniRevive halts aggressive card charges to eliminate bank decline fees.\n"
             "2. It instantly dispatches a verified WhatsApp message containing a pre-filled UPI Intent link (`upi://pay?...`) and a dense scannable QR code.\n"
-            "3. The customer taps once to open Google Pay/PhonePe/Paytm and completes payment in under 3 seconds with a **77.0% transaction recovery rate (42.24% net GMV yield)**."
+            "3. The customer taps once to open Google Pay/PhonePe/Paytm and completes payment in under 3 seconds. "
+            "No recovery percentage is quoted here; the measured figure lives in the benchmark panel and is "
+            "reported only when a benchmark run exists."
         )
     elif any(k in q for k in ["voice", "gst", "gstin", "b2b", "call", "hinglish", "speech", "invoice", "ptp"]):
         answer = (
@@ -170,20 +397,12 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
         answer = (
             "🛡️ **Atomic CAS Mutex Locks & Zero Double-Debits Guarantee**:\n\n"
             "During concurrent webhook storms (e.g., 50 simultaneous retry webhooks):\n"
-            "1. Thread 1 acquires an atomic in-memory Compare-And-Swap (CAS) mutex on `merchant_id:payment_id` immediately (simulated demo timing, not a benchmark).\n"
+            "1. Thread 1 acquires an atomic in-memory Compare-And-Swap (CAS) mutex on `merchant_id:payment_id` immediately (simulated timing, not a benchmark).\n"
             "2. Threads 2 through 50 are instantly rejected with **HTTP 409 Conflict**.\n"
             "3. Every state transition is cryptographically written to an immutable **SHA-256 hash-chained SQLite WAL ledger**."
         )
     elif any(k in q for k in ["benchmark", "100", "recovery rate", "gmv", "yield", "score", "stat", "result"]):
-        answer = (
-            "📊 **Held-Out 100-Case Empirical Benchmark Results**:\n\n"
-            "Tested against 100 diverse Indian payment failure scenarios:\n"
-            "• **Net GMV Recovery Yield**: 42.24% (₹4,15,450 recovered from ₹9,83,603 at risk).\n"
-            "• **Success Rate**: 77/100 transactions successfully recovered.\n"
-            "• **Double Debits**: Exactly 0 violations (100% mutex efficiency).\n"
-            "• **Regulatory Violations**: 0 TRAI quiet hour breaches.\n"
-            "• **Decision Latency**: simulated demo timings, not measured benchmarks."
-        )
+        answer = _bench_answer
     elif any(k in q for k in ["trai", "rbi", "dpdp", "compliance", "law", "discount", "quiet", "privacy"]):
         answer = (
             "🏛️ **Regulatory Guardrails & Compliance Enforcements**:\n\n"
@@ -219,7 +438,7 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
         answer = (
             "💳 **CRED Pay & Ultra High-Ticket Concurrency Architecture**:\n\n"
             "Built for premium transactions (>₹50,000 credit card repayments and member settlements):\n"
-            "• **Atomic CAS Mutex (simulated demo)**: Strictly guarantees **0 Double-Debits** under concurrent retry storms across 50+ threads.\n"
+            "• **Atomic CAS Mutex (simulated run)**: Strictly guarantees **0 Double-Debits** under concurrent retry storms across 50+ threads.\n"
             "• **Dynamic Discount Clamping**: Enforces strict mathematical limits (min(10%, ₹500)) to prevent fee waiver exploitation.\n"
             "• **Member Tier Routing**: Flags transactions for `CRED_BLACK_ELITE` priority SLAs and encrypted cryptographic audit logging."
         )
