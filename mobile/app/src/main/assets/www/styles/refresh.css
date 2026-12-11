@@ -355,3 +355,34 @@ html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\]:not(#_light) {
   #view-card_tokens .grid-cols-2 { grid-template-columns: 1fr; }
   #view-card_tokens .mono { overflow-wrap: anywhere; }
 }
+
+/* Phone header: the brand box gets about 104px next to the logo, which split
+   "OmniRevive" and "-OS" onto two lines at 16px. The suffix never breaks, and
+   below 400px it is dropped so the wordmark stays on one line at 360 too. */
+@media (max-width: 419px) {
+  .header-brand-title { white-space: nowrap; }
+  .brand-highlight { white-space: nowrap; }
+}
+@media (max-width: 399px) {
+  #app-header .brand-highlight { display: none; }
+}
+
+/* The remediation badge holds values like AUTOMATIC_TOKEN_REPROVISION, which broke
+   mid-token while it shared the row with its label. On a phone it takes the row. */
+@media (max-width: 639px) {
+  #token-remediation-box > div:first-child { flex-wrap: wrap; row-gap: 6px; }
+  #token-res-action { flex: 1 1 100%; text-align: center; }
+  #view-card_tokens .mono { overflow-wrap: normal; }
+  #view-card_tokens .grid-cols-2 .mono { overflow-wrap: anywhere; }
+}
+
+/* Phone header overflow: at 390 the header's right group ended at x=476, so the
+   account avatar sat 116px off-screen behind overflow-x:hidden. Two controls were
+   paying for space they cannot use on a phone: the Tours label (the icon still
+   opens the same menu) and the engine-status chip, whose state also shows in the
+   drawer and on the overview. Both give way below 480px. */
+@media (max-width: 479px) {
+  #app-header > div:last-child > div.relative > button > span { display: none; }
+  #app-header > div:last-child > div.relative > button { padding-left: .7rem; padding-right: .7rem; gap: .2rem; }
+  #app-header > div:last-child > :nth-last-child(2) { display: none; }
+}
