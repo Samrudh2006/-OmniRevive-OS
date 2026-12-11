@@ -6707,6 +6707,90 @@ forbid (
       target.click();
     });
 
+    // Dialogs: the four overlays open with no role, no aria-modal and no focus
+    // move, so a keyboard or screen-reader user stayed on the page behind them.
+    // One observer covers the whole group: it tags each dialog, moves focus in
+    // when it becomes visible, keeps Tab inside it, and puts focus back on the
+    // control that opened it when it closes. Nothing here duplicates per-dialog
+    // open or close logic.
+    (function () {
+      var dialogIds = ["command-palette-modal", "architecture-node-modal", "whatsapp-modal",
+                       "dispatched-email-modal", "apk-download-modal"];
+      var focusReturn = null;
+      var isVisible = function (el) {
+        return !!el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none";
+      };
+      var focusables = function (el) {
+        return Array.prototype.filter.call(
+          el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'),
+          function (node) { return node.offsetParent !== null; }
+        );
+      };
+      var wire = function (id) {
+        var el = document.getElementById(id);
+        if (!el || el.dataset.dialogWired === "1") { return; }
+        el.dataset.dialogWired = "1";
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        if (!el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby")) {
+          var heading = el.querySelector("h1, h2, h3");
+          if (heading) {
+            if (!heading.id) { heading.id = id + "-title"; }
+            el.setAttribute("aria-labelledby", heading.id);
+          } else {
+            el.setAttribute("aria-label", "Dialog");
+          }
+        }
+        new MutationObserver(function () {
+          var open = isVisible(el);
+          if (open && !el.dataset.dialogOpen) {
+            el.dataset.dialogOpen = "1";
+            focusReturn = document.activeElement;
+            if (!el.contains(document.activeElement)) {
+              var items = focusables(el);
+              // Land on something a screen reader can name: a field if there is
+              // one, otherwise the first control with a real label.
+              var named = items.filter(function (node) {
+                return ((node.getAttribute("aria-label") || node.getAttribute("title") || node.innerText || "").trim()).length > 1;
+              });
+              var target = el.querySelector("[autofocus]") || el.querySelector("input, select, textarea") || named[0] || items[0] || el;
+              try { target.focus({ preventScroll: true }); } catch (err) {}
+            }
+          } else if (!open && el.dataset.dialogOpen) {
+            delete el.dataset.dialogOpen;
+            var back = focusReturn;
+            focusReturn = null;
+            if (back && back.focus && document.contains(back)) {
+              try { back.focus({ preventScroll: true }); } catch (err) {}
+            }
+          }
+        }).observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+      };
+      // The dialogs sit further down this document, so wire them once the parser
+      // has reached them, and again after load in case a shell clone adds more.
+      var wireAll = function () { dialogIds.forEach(wire); };
+      wireAll();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", wireAll);
+      }
+      window.addEventListener("load", wireAll);
+
+      // Tab stays inside the open dialog instead of walking into the page behind.
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Tab") { return; }
+        var active = document.activeElement;
+        if (!active || !active.closest) { return; }
+        var dialog = active.closest('[role="dialog"][aria-modal="true"]');
+        if (!dialog || !isVisible(dialog)) { return; }
+        var items = focusables(dialog);
+        if (!items.length) { return; }
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+      });
+    })();
+
     // Every modal and the mobile drawer close on a backdrop click, and a keyboard
     // user has no pointer. Escape is wired once for the whole group here instead
     // of a handler per dialog: each branch only runs when that layer is open, and
@@ -7079,7 +7163,8 @@ forbid (
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="window.__ready(function(){closeDispatchedEmailModal()}, this)"
+          <button type="button" aria-label="Close the dispatched email preview"
+            onclick="window.__ready(function(){closeDispatchedEmailModal()}, this)"
             class="text-slate-400 hover:text-white font-bold text-lg p-1 cursor-pointer">✕</button>
         </div>
       </div>
