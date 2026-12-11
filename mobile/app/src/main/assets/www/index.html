@@ -1414,8 +1414,12 @@
               if(k==='mean_latency_ms')return Number(v).toFixed(2)+'ms';
               if(k==='total'||k==='safety_suppressions'||k==='quiet_hour_deferrals')return String(Math.round(v));
               return '\u20b9'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+            /* Counts are cohort facts, not progress: they print their measured value at once.
+               Only the money and the rates ramp with the animation, so the case count never
+               reads as a short run while the panel is still animating. */
+            var BM_COUNT_KEYS={total:1,safety_suppressions:1,quiet_hour_deferrals:1};
             function bmApply(e){var f=(e==null?1:e);
-              [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');x.textContent=BM.ok?bmFmt(k,BM[k]==null?null:BM[k]*f):'\u2014'});
+              [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');var v=BM[k]==null?null:BM[k]*(BM_COUNT_KEYS[k]?1:f);x.textContent=BM.ok?bmFmt(k,v):'\u2014'});
               var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
               if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'\u2014';
               if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'\u2014';
