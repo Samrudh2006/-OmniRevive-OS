@@ -93,7 +93,7 @@
             Select any mathematical derivation or control plane layer to inspect its live operation:
           </div>
           <div class="space-y-1 pl-1 text-[11px] pt-1">
-            <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull Hazard ($h(t)$)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
+            <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull hazard h(t)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
             <div>• <strong class="text-emerald-600 dark:text-emerald-400">CAS Mutex Idempotency</strong>: Atomic compare-and-swap preventing duplicate charges.</div>
             <div>• <strong class="text-amber-600 dark:text-amber-300">Deterministic Clamping</strong>: Hard statutory caps: discount &le; min(10%, ₹500).</div>
           </div>
@@ -487,7 +487,7 @@
         } else if (text.includes("audit") || text.includes("sha") || text.includes("hash") || text.includes("ledger") || text.includes("security") || text.includes("hmac")) {
           return " **Cryptographic SHA-256 Tamper-Evident Audit Ledger**:\n\n" +
                  "Every recovery event, discount mutation, and policy check is committed to a sequential hash chain:\n" +
-                 "$$\\text{Hash}_n = \\text{SHA-256}(\\text{Hash}_{n-1} + \\text{EventData})$$\n" +
+                 "Hash_n = SHA-256(Hash_(n-1) + EventData)\n" +
                  "Continuous verification from Genesis (`0000...`) to Head guarantees that tampering with historical records immediately breaks the cryptographic proof.";
         } else if (text.includes("stripe") || text.includes("netflix") || text.includes("uber") || text.includes("competitor") || text.includes("difference")) {
           return " **OmniRevive-OS vs. Tier-1 Industry Systems**:\n\n" +

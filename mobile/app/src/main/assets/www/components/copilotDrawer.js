@@ -74,7 +74,7 @@ const COPILOT_MODES_DATA = {
         Select any mathematical derivation or control plane layer to inspect its live operation:
       </div>
       <div class="space-y-1 pl-1 text-[11px] pt-1">
-        <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull Hazard ($h(t)$)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
+        <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull hazard h(t)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
         <div>• <strong class="text-emerald-600 dark:text-emerald-400">CAS Mutex Idempotency</strong>: Atomic compare-and-swap preventing duplicate charges.</div>
         <div>• <strong class="text-amber-600 dark:text-amber-300">Deterministic Clamping</strong>: Hard statutory caps: discount &le; min(10%, ₹500).</div>
       </div>

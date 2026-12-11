@@ -938,6 +938,10 @@ export function formatMathFormula(formula) {
   s = s.replace(/\\_/g, '_');
   s = s.replace(/\\%/g, '%');
   s = s.replace(/\\underbrace\{([^{}]+)\}_\{([^{}]+)\}/g, '[$1 ($2)]');
+  // Math delimiters and any leftover TeX escape, so a label never prints a
+  // dollar sign or a backslash to the reader.
+  s = s.replace(/\$([^$]+)\$/g, '$1');
+  s = s.replace(/\\([A-Za-z]+)/g, '$1');
   return s.trim();
 }
 

@@ -5008,19 +5008,19 @@ forbid (
                 <div class="space-y-4 text-xs">
                   <div>
                     <div class="flex justify-between text-slate-300 font-semibold mb-1">
-                      <span>Shape Parameter ($k$):</span>
+                      <span>Shape parameter k:</span>
                       <span class="text-sky-400 mono font-bold" id="weibull-k-val">1.65</span>
                     </div>
                     <input type="range" min="0.5" max="3.5" step="0.05" value="1.65" id="weibull-k"
                       oninput="renderWeibullCurve()"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
-                    <div class="text-[10px] text-slate-400 mt-1">$k > 1$ represents increasing recovery hazard (bank
-                      servers rebooting)</div>
+                    <div class="text-[10px] text-slate-400 mt-1">k above 1 means the recovery hazard rises with time (bank
+                      servers coming back up)</div>
                   </div>
 
                   <div>
                     <div class="flex justify-between text-slate-300 font-semibold mb-1">
-                      <span>Scale Parameter ($\lambda$ in mins):</span>
+                      <span>Scale parameter &lambda; (mins):</span>
                       <span class="text-purple-400 mono font-bold" id="weibull-lambda-val">45.0m</span>
                     </div>
                     <input type="range" min="10" max="180" step="5" value="45" id="weibull-lambda"
@@ -5032,7 +5032,7 @@ forbid (
 
                   <div>
                     <div class="flex justify-between text-slate-300 font-semibold mb-1">
-                      <span>Failure Age ($t$ elapsed mins):</span>
+                      <span>Failure age t (mins elapsed):</span>
                       <span class="text-amber-400 mono font-bold" id="weibull-age-val">15.0m</span>
                     </div>
                     <input type="range" min="0" max="120" step="2" value="15" id="weibull-age"
@@ -5054,7 +5054,7 @@ forbid (
               <div class="custom-card p-5 space-y-4 lg:col-span-2 flex flex-col justify-between">
                 <div>
                   <div class="flex justify-between items-center pb-2 border-b border-[#142442]">
-                    <h3 class="text-sm font-bold text-white"> Recovery Hazard Probability Density Function $f(t)$</h3>
+                    <h3 class="text-sm font-bold text-white"> Recovery Hazard Probability Density Function f(t)</h3>
                     <span class="text-xs text-slate-400 mono" id="weibull-curve-status">Live Dynamic Calculation</span>
                   </div>
                   <div
@@ -5066,15 +5066,15 @@ forbid (
                 <!-- Empirical Bank Recovery Matrix -->
                 <div class="grid grid-cols-3 gap-2 text-center text-xs mono pt-2">
                   <div class="p-2 bg-[#081224] rounded-lg border border-[#142442]">
-                    <div class="text-slate-400 text-[10px]">HDFC Outage ($k=1.8$)</div>
+                    <div class="text-slate-400 text-[10px]">HDFC Outage (k=1.8)</div>
                     <div class="text-sky-400 font-bold mt-0.5">Peak: +45 mins</div>
                   </div>
                   <div class="p-2 bg-[#081224] rounded-lg border border-[#142442]">
-                    <div class="text-slate-400 text-[10px]">SBI Degradation ($k=2.1$)</div>
+                    <div class="text-slate-400 text-[10px]">SBI Degradation (k=2.1)</div>
                     <div class="text-amber-400 font-bold mt-0.5">Peak: +60 mins</div>
                   </div>
                   <div class="p-2 bg-[#081224] rounded-lg border border-[#142442]">
-                    <div class="text-slate-400 text-[10px]">Soft Decline ($k=1.1$)</div>
+                    <div class="text-slate-400 text-[10px]">Soft Decline (k=1.1)</div>
                     <div class="text-emerald-400 font-bold mt-0.5">Peak: +15 mins</div>
                   </div>
                 </div>
@@ -5369,7 +5369,7 @@ forbid (
                   <p><strong>Tier 2 (Reasoning Kernel):</strong> Fast Loop (Weibull Poisson retry windows & 1-click UPI
                     links) and Deep Loop (B2B Voice agent & PTP FSM).</p>
                   <p><strong>Tier 3 (Deterministic Policy Engine):</strong> Validates TRAI quiet hours (21:00–09:00
-                    IST), clamps discounts $\le \min(10\%, ₹500)$, escalates amounts $> ₹50,000$, and records SHA-256
+                    IST), clamps discounts to at most 10% or ₹500, escalates amounts above ₹50,000, and records SHA-256
                     hash chains.</p>
                 </div>
 
@@ -5426,9 +5426,9 @@ forbid (
                           rails.</td>
                         <td class="p-2 text-rose-300">Unconstrained retry regime; does not model continuous
                           time-to-event hazard rate.</td>
-                        <td class="p-2 font-semibold text-emerald-400">SciPy Weibull Hazard rate $h(t)$: shape $k < 1$
-                            diagnoses liquidity/salary delay; $k> 1$ diagnoses credential failure triggering instant
-                            WhatsApp UPI pivot.</td>
+                        <td class="p-2 font-semibold text-emerald-400">SciPy Weibull hazard rate h(t): shape k below 1
+                            points to a liquidity or salary delay; k above 1 points to a credential failure that
+                            needs an instant WhatsApp UPI pivot.</td>
                       </tr>
                       <tr class="hover:bg-[#0c182c]/40">
                         <td class="p-2 font-bold text-white">Razorpay Optimizer</td>
