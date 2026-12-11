@@ -216,7 +216,7 @@ res = b2b_voice_engine.process_customer_turn(req)
     overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with every gateway rail this deployment has configured. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
     mathFormula: "SelectedRail = arg max_{r ∈ R} ( SuccessRate(r) × Yield(r) - Fee(r) )",
     architecture: [
-      "1. Real-time health check probes across all 6 connected gateway SDKs",
+      "1. Real-time health check probes across every connected gateway SDK",
       "2. Ticket-size & merchant-category based adaptive routing rules",
       "3. Instant fallback to CRED for high-ticket >₹50,000 mandates",
       "4. Instant fallback to Cashfree Auto-Collect for salary-cycle mandates",
