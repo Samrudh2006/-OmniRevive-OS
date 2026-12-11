@@ -2143,10 +2143,10 @@ function updateOverviewBankGrid() {
 
   if (sbiLabel && sbiBtn) {
     if (sbi.state === 'DEGRADED') {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently DEGRADED)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: DEGRADED)";
       sbiBtn.className = "px-3 py-1.5 bg-[#25131d] hover:bg-[#381628] border border-amber-500/70 text-amber-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-950/40";
     } else if (sbi.state === 'OUTAGE') {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently OUTAGE)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: OUTAGE)";
       sbiBtn.className = "px-3 py-1.5 bg-[#380b10] hover:bg-[#4d1017] border border-rose-500/70 text-rose-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-rose-950/40";
     } else {
       sbiLabel.textContent = "Degrade SBI Switch (Simulate 504 Outage)";
