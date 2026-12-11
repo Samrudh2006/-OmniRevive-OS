@@ -1290,7 +1290,12 @@
           <li class="rd-reveal" data-k="run" style="--d:160ms">2. Engines run<span>Fast loop, then the voice loop, step by step</span></li>
           <li class="rd-reveal" data-k="ok" style="--d:240ms">3. Decision logged<span>Simulated run</span></li>
         </ol>
-        <div class="cp rd-reveal" id="cp" role="region" aria-label="Interactive animated preview of the simulated control plane: click any sidebar section to inspect workflows" style="--d:120ms">
+        <!-- The animated replica is 439 of this document's nodes. It ships as a
+           template and is mounted when a visitor scrolls near it, so the landing
+           page does not lay out or paint it on arrival. -->
+        <div id="cp-sentinel" aria-hidden="true"></div>
+        <template id="cp-template">
+<div class="cp rd-reveal" id="cp" role="region" aria-label="Interactive animated preview of the simulated control plane: click any sidebar section to inspect workflows" style="--d:120ms">
           <aside class="cp-side" aria-hidden="true">
             <div class="cp-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="cpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="url(#cpg)" stroke="#2bb5e6" stroke-width="1" stroke-linejoin="round"/></svg><span class="w">OmniRevive-OS</span></div>
             <h6 role="heading" aria-level="3"><span>Recovery Engines</span><span class="mut">Core</span></h6>
@@ -1399,8 +1404,8 @@
             </div>
           </div>
         </div>
+        </template>
         <p class="rd-note">Sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as &#8212;.</p>
-        <script src="/static/js/inline-index-6.js?v=1"></script>
       </section>
 
       <!-- =========================================================================
@@ -6215,6 +6220,7 @@ forbid (
 
   <!-- SCRIPT LOGIC -->
   <script src="/static/js/inline-index-7.js?v=1"></script>
+<script src="/static/js/cp-lazy.js?v=1"></script>
 
   <!-- CMDK SPOTLIGHT COMMAND PALETTE MODAL -->
   <div id="command-palette-modal"

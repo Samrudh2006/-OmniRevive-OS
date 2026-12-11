@@ -420,5 +420,10 @@
       }
     });
 
-    window.__loadInlineAppBundles();
+    // The app bundles used to be loaded here on every visit, which put the whole
+    // workspace bundle inside the startup window: Lighthouse attributed 37.7 KB
+    // of the 43.7 KB transferred for app-inline-1.js to being unused on this
+    // page. Every path that needs them already loads them: the first pointer or
+    // key interaction, a control click through __ready, the copilot pill, and
+    // the launch control.
   
