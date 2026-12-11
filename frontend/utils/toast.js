@@ -13,7 +13,9 @@ export function showToast(message, type = "info") {
     toastContainer.setAttribute("aria-label", "Notifications");
     toastContainer.setAttribute("aria-live", "polite");
     toastContainer.setAttribute("aria-atomic", "true");
-    toastContainer.style.top = "max(1rem, env(safe-area-inset-top, 16px))";
+    const headerEl = document.getElementById("app-header") || document.querySelector("nav");
+    const headerBottom = headerEl ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
+    toastContainer.style.top = Math.max(headerBottom + 12, 12) + "px";
     toastContainer.style.right = "max(1rem, env(safe-area-inset-right, 16px))";
     document.body.appendChild(toastContainer);
   }

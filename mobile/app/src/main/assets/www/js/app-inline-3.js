@@ -91,6 +91,7 @@
     window.showOmniToast = function(title, message, type = 'info', duration = 4000) {
       const container = document.getElementById('omni-toast-container');
       if (!container) return;
+      if (typeof window.__syncToastOffsets === 'function') window.__syncToastOffsets();
 
       window.playFintechAudio(type === 'success' ? 'success' : 'inspect');
 
