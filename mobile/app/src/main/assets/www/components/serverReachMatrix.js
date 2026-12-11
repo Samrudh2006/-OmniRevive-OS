@@ -48,7 +48,9 @@ class ServerReachMatrix {
     }
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
-    const { nodes, load_balancer, active_region, global_p99_latency_ms } = this.data;
+    const { nodes, load_balancer, active_region, global_p99_latency_ms, external_probes } = this.data;
+    const p99Label = global_p99_latency_ms == null ? 'not probed' : `${global_p99_latency_ms}ms`;
+    const val = (v, suffix = '') => (v == null ? 'not probed' : `${v}${suffix}`);
     const dist = load_balancer.active_distribution || { HDFC: 40, ICICI: 35, Axis: 20, SBI: 5 };
 
     container.innerHTML = `
@@ -63,27 +65,27 @@ class ServerReachMatrix {
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Global Load Balancer &amp; Server Reachability Matrix</h3>
-                <span class="px-2 py-0.5 rounded text-[9.5px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mono">
-                  SIMULATED 7-NODE TELEMETRY
+                <span class="px-2 py-0.5 rounded text-[9.5px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 mono">
+                  NOT PROBED
                 </span>
               </div>
               <div class="text-[11px] text-slate-400">
-                Primary Core: <span class="text-cyan-300 font-semibold">${esc(active_region)}</span> • Global p99 Ping: <span class="text-emerald-300 font-mono font-bold">${esc(global_p99_latency_ms)}ms</span>
+                Primary Core: <span class="text-cyan-300 font-semibold">${esc(active_region)}</span> • Global p99 Ping: <span class="text-emerald-300 font-mono font-bold">${esc(p99Label)}</span>
               </div>
             </div>
           </div>
 
           <!-- Action Toolbar -->
           <div class="flex items-center gap-2">
-            <button onclick="window._serverReachMatrixInstance?.pingAllNodes()" 
+            <button <span data-inline="instance" data-m="pingAllNodes"> 
                     class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
               <span></span> <span>Ping All Nodes</span>
             </button>
-            <button onclick="window._serverReachMatrixInstance?.rebalanceWeights('OPTIMIZE')" 
+            <button <span data-inline="instance" data-m="rebalanceWeights" data-a1="OPTIMIZE"> 
                     class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm shadow-cyan-500/10">
               <span></span> <span>Rebalance Weights</span>
             </button>
-            <button onclick="window._serverReachMatrixInstance?.rebalanceWeights('FAILOVER_SBI')" 
+            <button <span data-inline="instance" data-m="rebalanceWeights" data-a1="FAILOVER_SBI"> 
                     class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
               <span></span> <span>Simulate SBI 504 Failover</span>
             </button>
@@ -158,10 +160,10 @@ class ServerReachMatrix {
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
                     <span class="text-slate-400 text-[10px]">Ping:</span>
-                    <span class="font-bold text-cyan-300 text-[11px]">${esc(node.latency_ms)}ms</span>
+                    <span class="font-bold text-cyan-300 text-[11px]">${esc(val(node.latency_ms, 'ms'))}</span>
                   </div>
                   <div class="text-[10px] text-slate-400">
-                    SLA: <span class="text-slate-200 font-semibold">${esc(node.sla_uptime)}</span>
+                    SLA: <span class="text-slate-200 font-semibold">${esc(val(node.sla_uptime))}</span>
                   </div>
                 </div>
               </div>
@@ -191,11 +193,11 @@ class ServerReachMatrix {
   async pingAllNodes() {
     if (window.playFintechAudio) window.playFintechAudio('switch');
     if (window.showOmniToast) {
-      window.showOmniToast('Probing Gateway Latencies', 'Dispatching concurrent ICMP/TCP ping probes to all 7 regional nodes...', 'info', 2500);
+      window.showOmniToast('Reloading Sample Matrix', 'This deployment has no reachability agent, so no node is probed. Reloading the illustration.', 'info', 2500);
     }
     await this.fetchReachabilityData();
     if (window.showOmniToast) {
-      window.showOmniToast('Probes Completed', 'All 7 nodes responded within SLA thresholds (Global p99: ' + (this.data?.global_p99_latency_ms || 3.85) + 'ms).', 'success');
+      window.showOmniToast('Sample Matrix Reloaded', 'Illustrative figures only - nothing was probed.', 'info');
     }
   }
 

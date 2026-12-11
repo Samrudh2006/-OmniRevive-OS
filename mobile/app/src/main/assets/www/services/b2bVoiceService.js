@@ -10,25 +10,40 @@ import { refreshAuditLedger } from "./auditService.js?v=2.1.0";
 
 export async function triggerVoiceTurnAction() {
   let customSpeech = "";
-  document.querySelectorAll("#voice-custom-speech").forEach(el => {
+  document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach(el => {
     if (el.value && el.value.trim()) customSpeech = el.value.trim();
   });
   const selectSpeech = document.querySelector("#voice-speech-select")?.value;
   const speech = customSpeech || selectSpeech || "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
   
-  let invId = "inv_enterprise_998";
-  document.querySelectorAll("#voice-inv-id").forEach(el => {
+  let invId = "";
+  document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach(el => {
     if (el.value && el.value.trim()) invId = el.value.trim();
   });
+  if (!invId) {
+    showToast("Enter an invoice id first. For the sample invoice, run the GST dispute scenario in Tours & Tests.", "warning");
+    return;
+  }
+
+  const amountField = document.querySelector("#voice-inv-amount");
+  if (amountField && !amountField.value) {
+    showToast("Enter the invoice value in INR before starting the turn.", "warning");
+    amountField.focus();
+    return;
+  }
+
+  // The dispatch target is only ever what the operator selected.
+  const refText = document.getElementById("voice-invoice-ref-text");
+  if (refText) refText.textContent = `Target: ${invId} (₹${amountField ? amountField.value : "unknown value"})`;
 
   let amt = 85000;
-  document.querySelectorAll("#voice-inv-amount").forEach(el => {
+  document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach(el => {
     if (el.value && !isNaN(parseFloat(el.value))) amt = parseFloat(el.value);
   });
 
   stopSpeaking();
 
-  document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerHTML = "<span></span> <span>Processing Autonomous Voice Dialogue...</span>";
   });
@@ -73,12 +88,41 @@ export async function triggerVoiceTurnAction() {
       tts_model: ttsModel
     });
 
+    const hashText = document.getElementById("voice-bar-hash-text");
+    if (hashText) hashText.textContent = data.audit_hash
+      ? `Ledger block ${data.audit_hash.slice(0, 12)}…`
+      : "Turn not committed to ledger";
+    const engineChip = document.getElementById("voice-engine-chip");
+    if (engineChip) {
+      try {
+        const chain = await safeApiCall("/api/v1/b2b/llm/chain");
+        const last = chain.last_answer;
+        if (last && last.answered_by_model) {
+          engineChip.textContent = `Answered by ${last.answered_by}`;
+          engineChip.title = `${last.model} · ${last.latency_ms}ms · ${(last.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ")}`;
+        } else {
+          engineChip.textContent = "Local responder (no model key)";
+          engineChip.title = (last?.attempts || []).map((a) => `${a.provider}:${a.status}`).join(" → ") || "chain not run";
+        }
+      } catch (err) {
+        engineChip.textContent = data.bedrock_inference
+          ? (data.bedrock_inference.is_live_bedrock ? "Bedrock live" : "Local inference")
+          : "Rule engine";
+      }
+    }
+
     if (data.acoustic_telemetry) {
       const telemEl = document.getElementById("acoustic-pipeline-label");
       if (telemEl) {
-        const sttShort = data.acoustic_telemetry.stt_engine.split("/")[1] || data.acoustic_telemetry.stt_engine;
-        const ttsShort = data.acoustic_telemetry.tts_engine.split("/")[1] || data.acoustic_telemetry.tts_engine;
-        telemEl.innerText = `ASR: ${sttShort} (${data.acoustic_telemetry.stt_latency_ms}ms) | TTS: ${ttsShort} (${data.acoustic_telemetry.tts_latency_ms}ms) • ${data.acoustic_telemetry.sample_rate}`;
+        const t = data.acoustic_telemetry;
+        // This path takes text in and returns text: no ASR or TTS runs, so the
+        // label says that and reports the one figure the server measured.
+        const measured = typeof t.turn_processing_ms === "number"
+          ? `turn processed in ${t.turn_processing_ms}ms`
+          : "turn time not reported";
+        telemEl.innerText = t.stt_integrated || t.tts_integrated
+          ? `ASR: ${t.stt_engine} | TTS: ${t.tts_engine}`
+          : `Text turn, no ASR/TTS integrated · ${measured}`;
       }
     }
 
@@ -89,7 +133,7 @@ export async function triggerVoiceTurnAction() {
     document.querySelectorAll(".mutation-result-banner").forEach(banner => {
       banner.classList.remove("hidden");
       const dispatchBtn = data.dispatch_id ? `
-        <button onclick="window.openDispatchedEmailModal('${data.dispatch_id}')" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
+        <button <span data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}"> class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
           <span></span> <span>View Dispatched Email</span>
         </button>
       ` : '';
@@ -173,7 +217,7 @@ export async function triggerVoiceTurnAction() {
   } catch (err) {
     showToast("Voice Turn Error: " + err.message, "error");
   } finally {
-    document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerHTML = "<span></span> <span>Process Autonomous Voice Dialogue Turn</span>";
     });
@@ -181,18 +225,19 @@ export async function triggerVoiceTurnAction() {
 }
 
 export async function loadPTPRecords() {
+  const activeEl = document.getElementById("ptp-active-count");
+  const gmvEl = document.getElementById("ptp-gmv-count");
+  const windowEl = document.getElementById("ptp-window");
+  const container = document.getElementById("ptp-table-rows");
   try {
     const data = await safeApiCall("/api/v1/ptp/active");
     const records = data.ptp_records || [];
-    const container = document.getElementById("ptp-table-rows");
+    if (activeEl) activeEl.textContent = `${data.total_active_locks ?? records.length} Active`;
+    if (gmvEl) gmvEl.textContent = formatINR(records.reduce((sum, r) => sum + (r.amount || 0), 0));
+    if (windowEl) windowEl.textContent = records[0]?.promised_window_label || "No window scheduled";
     if (!container) return;
-
-    if (records.length === 0) {
-      container.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No active Promise-to-Pay locks.</td></tr>`;
-      return;
-    }
-
-    container.innerHTML = records.map(r => `
+    container.innerHTML = records.length
+      ? records.map(r => `
       <tr class="border-b border-slate-200 dark:border-[#1e293b] hover:bg-slate-50 dark:hover:bg-[#0c182c]/40 transition text-xs">
         <td class="p-3 font-mono text-sky-400 font-semibold">${escapeHtml(r.invoice_id)}</td>
         <td class="p-3 text-slate-300">${escapeHtml(r.customer_contact)}</td>
@@ -201,9 +246,10 @@ export async function loadPTPRecords() {
         <td class="p-3">
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-800 mono">${escapeHtml(r.status)}</span>
         </td>
-      </tr>
-    `).join("");
+      </tr>`).join("")
+      : `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No active Promise-to-Pay locks.</td></tr>`;
   } catch (err) {
-    console.error("Could not load PTP records", err);
+    for (const el of [activeEl, gmvEl, windowEl]) if (el) el.textContent = "n/a";
+    if (container) container.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-rose-400 text-xs">${escapeHtml(err.message)}</td></tr>`;
   }
 }

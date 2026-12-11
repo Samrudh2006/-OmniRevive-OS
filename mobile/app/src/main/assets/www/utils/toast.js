@@ -9,17 +9,24 @@ export function showToast(message, type = "info") {
     toastContainer = document.createElement("div");
     toastContainer.id = "rr-toast-container";
     toastContainer.className = "fixed z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
-    toastContainer.setAttribute("role", "region");
+    toastContainer.setAttribute("role", "status");
     toastContainer.setAttribute("aria-label", "Notifications");
     toastContainer.setAttribute("aria-live", "polite");
-    toastContainer.setAttribute("aria-atomic", "true");
-    toastContainer.style.top = "max(1rem, env(safe-area-inset-top, 16px))";
+    toastContainer.setAttribute("aria-atomic", "false");
+    toastContainer.style.top = "12px";
     toastContainer.style.right = "max(1rem, env(safe-area-inset-right, 16px))";
     document.body.appendChild(toastContainer);
+    // The inline bundle owns the placement rule (below the header, clear of the
+    // bottom bars); use it when it is loaded, and re-run it once it is.
+    if (typeof window.__syncToastOffsets === "function") window.__syncToastOffsets();
+    window.addEventListener("load", () => {
+      if (typeof window.__syncToastOffsets === "function") window.__syncToastOffsets();
+    });
   }
 
+  // The container is the single live region; a second role on each toast would
+  // announce the same message twice.
   const toast = document.createElement("div");
-  toast.setAttribute("role", type === "error" ? "alert" : "status");
   
   const isDark = document.documentElement.classList.contains("dark");
   toast.className = `p-3.5 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 pointer-events-auto select-none backdrop-blur-xl cursor-pointer transition-all`;

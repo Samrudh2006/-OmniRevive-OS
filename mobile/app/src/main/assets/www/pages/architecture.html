@@ -6,10 +6,10 @@
   <title>OmniRevive-OS System Architecture & Dual-Speed Control Plane</title>
   <meta name="description" content="Technical architecture documentation for OmniRevive-OS: Dual-Speed Control Plane, Fast-Loop vs Deep-Loop, AWS Cedar policy gatekeeper, and Qdrant semantic memory.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://omnirevive-os.antideploy.com/architecture">
+  <link rel="canonical" href="https://razorrevive-os.onrender.com/architecture">
   <meta property="og:title" content="OmniRevive-OS System Architecture & Dual-Speed Control Plane">
   <meta property="og:description" content="Deep engineering architecture: Fast-Loop failover, AWS Cedar zero-trust policies, and SHA-256 Merkle audit trees.">
-  <meta property="og:url" content="https://omnirevive-os.antideploy.com/architecture">
+  <meta property="og:url" content="https://razorrevive-os.onrender.com/architecture">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OmniRevive-OS">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,9 +29,9 @@
     "publisher": {
       "@type": "Organization",
       "name": "OmniRevive-OS",
-      "url": "https://omnirevive-os.antideploy.com/"
+      "url": "https://razorrevive-os.onrender.com/"
     },
-    "mainEntityOfPage": "https://omnirevive-os.antideploy.com/architecture"
+    "mainEntityOfPage": "https://razorrevive-os.onrender.com/architecture"
   }
   </script>
   <script type="application/ld+json">
@@ -39,8 +39,8 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://omnirevive-os.antideploy.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Architecture", "item": "https://omnirevive-os.antideploy.com/architecture" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://razorrevive-os.onrender.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Architecture", "item": "https://razorrevive-os.onrender.com/architecture" }
     ]
   }
   </script>
@@ -60,6 +60,8 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.7; padding: 0 1rem; }
+    a { color: #38bdf8; }
+    a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
@@ -79,7 +81,7 @@
     li { margin-bottom: 0.5rem; }
     .card { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; padding: 1.75rem; margin: 2rem 0; }
     pre { background: var(--code-bg); border: 1px solid var(--surface-border); border-radius: 8px; padding: 1.25rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.9rem; color: #e2e8f0; margin-bottom: 1.5rem; }
-    footer { max-width: 900px; margin: 0 auto; padding: 3rem 0; border-top: 1px solid var(--surface-border); color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: gap; gap: 1rem; }
+    footer { max-width: 900px; margin: 0 auto; padding: 3rem 0; border-top: 1px solid var(--surface-border); color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
     footer a { color: var(--text-muted); text-decoration: none; }
     footer a:hover { color: #fff; }
   </style>

@@ -1,25 +1,31 @@
 # OmniRevive-OS
 
-> OmniRevive-OS is an autonomous AI-powered revenue recovery control plane for fintech payment failures and B2B dispute resolution. It features Fast-Loop autonomous gateway failover, Weibull hazard curve retry modeling, Deep-Loop neural voice agents, Redis Compare-And-Swap (CAS) distributed idempotency, AWS Cedar zero-trust security gatekeeping, and cryptographic SHA-256 Merkle audit ledgers.
+> OmniRevive-OS is a revenue recovery control plane for failed payments and B2B invoice disputes. A Fast-Loop diagnoses a failed payment, chooses a retry or a payment link under policy, and schedules the action; a Deep-Loop runs a state-machine driven receivables conversation and registers promise-to-pay dates. Every decision is appended to a SHA-256 hash-chained audit ledger. This deployment is not connected to a bank, NPCI or gateway feed and moves no money.
 
-## Key Capabilities & Core Architecture
-- **Dual-Speed Control Plane**: Fast-Loop for instant gateway failover & Smart Retries alongside Deep-Loop neural voice negotiation for enterprise B2B disputes.
-- **Mathematical Determinism**: Weibull hazard rate survival modeling calibrated on NPCI UPI switch health telemetry.
-- **Strict Idempotency**: Redis atomic Compare-And-Swap (CAS) distributed mutex preventing double-debit mutations.
-- **Institutional Compliance**: TRAI quiet hours (9 PM - 9 AM IST) enforcement, RBI financial safety bounds, and AWS Cedar formal policy gatekeeper.
-- **Tamper-Evident Audit Ledger**: Sequential SHA-256 Merkle hash chain for immutable regulatory verification.
+## Key Capabilities
+- **Two recovery loops**: Fast-Loop for B2C payment failures, Deep-Loop for B2B invoice disputes, both driven from one decision trace.
+- **Policy gate**: AWS Cedar policies evaluated through `cedarpy` (Rust bindings). Interventions at or above INR 50,000 need CFO sign-off, discounts are capped at 10%, and retries stop at 3 attempts.
+- **Idempotency**: a compare-and-swap mutex keyed on merchant and payment stops a second mutation of the same payment. This deployment runs it against SQLite WAL; Redis is optional and not configured here.
+- **Retry timing**: a retry is scheduled inside a hazard-shaped window derived from the failure class and the rail's telemetry. The window is a heuristic, not a model calibrated on labelled outcomes, and no confidence score is published.
+- **TRAI quiet hours**: automated outreach is deferred between 21:00 and 09:00 IST.
+- **Audit ledger**: sequential SHA-256 hash chain with chain verification and Merkle inclusion proofs.
+
+## Benchmarks
+- The held-out cohort is `benchmarks/test_dataset_100.json`: 100 cases across five failure classes (TRANSIENT_GATEWAY, INSUFFICIENT_FUNDS, EXPIRED_MANDATE, ABANDONED_AUTH, SUSPICIOUS_VELOCITY).
+- `POST /api/v1/benchmark/run` executes it in the deployment; `GET /api/v1/benchmark/latest` returns that run's own metrics. No page on this site publishes a recovery figure before a run exists in the deployment.
+- The run is deterministic: the cohort is fixed and the outcome generator is seeded, so a reader who runs it gets the same numbers.
 
 ## Documentation & Deep Dives
-- [System Architecture](https://omnirevive-os.antideploy.com/architecture): Detailed dual-speed control plane design and component specifications.
-- [AI Revenue Recovery](https://omnirevive-os.antideploy.com/ai-revenue-recovery): Technical breakdown of the 6-stage autonomous payment recovery pipeline.
-- [B2B Dispute Resolution](https://omnirevive-os.antideploy.com/b2b-dispute-resolution): Deterministic Finite State Machine (FSM) voice agent for invoice reconciliation.
-- [Idempotency Protection](https://omnirevive-os.antideploy.com/idempotency-protection): Atomic CAS mutexes, HMAC signatures, and duplicate-charge protection.
-- [Empirical Benchmarks](https://omnirevive-os.antideploy.com/benchmarks): Held-out 100-case test suite metrics (77.0% transaction recovery rate, 42.24% net GMV yield).
-- [Audit Ledger & Security](https://omnirevive-os.antideploy.com/audit-ledger): Cryptographic Merkle tree verification and SRE audit trail.
-- [FAQ](https://omnirevive-os.antideploy.com/faq): Frequently asked technical and architectural questions.
-- [API Reference](https://omnirevive-os.antideploy.com/docs): OpenAPI and Swagger specification for developers.
+- [System Architecture](https://razorrevive-os.onrender.com/architecture): dual-speed control plane design and component specifications.
+- [AI Revenue Recovery](https://razorrevive-os.onrender.com/ai-revenue-recovery): the recovery pipeline from webhook ingest to scheduled action.
+- [B2B Dispute Resolution](https://razorrevive-os.onrender.com/b2b-dispute-resolution): the receivables state machine and promise-to-pay handling.
+- [Idempotency Protection](https://razorrevive-os.onrender.com/idempotency-protection): compare-and-swap mutexes, HMAC signatures and duplicate-charge protection.
+- [Benchmarks](https://razorrevive-os.onrender.com/benchmarks): the held-out cohort and the deployment's own run, when one exists.
+- [Audit Ledger & Security](https://razorrevive-os.onrender.com/audit-ledger): hash-chain verification and Merkle inclusion proofs.
+- [FAQ](https://razorrevive-os.onrender.com/faq): technical and architectural questions.
+- [API Reference](https://razorrevive-os.onrender.com/docs): OpenAPI specification.
 
 ## Repository & Open Source
 - GitHub: https://github.com/Samrudh2006/-OmniRevive-OS
-- Track: Razorpay AI Buildathon 2026 (Track 03: AI Revenue Recovery)
+- Built for: Razorpay AI Buildathon 2026 (Track 03: AI Revenue Recovery)
 - Author: Samrudh Dwivedula

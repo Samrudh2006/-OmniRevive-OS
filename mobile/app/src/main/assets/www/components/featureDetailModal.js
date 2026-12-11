@@ -210,7 +210,7 @@ res = b2b_voice_engine.process_customer_turn(req)
     metrics: [
       { label: "Gateways", value: "6 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Stripe" },
       { label: "Fallback", value: "Auto", sub: "Multi-rail failover" },
-      { label: "Uptime", value: "No SLA", sub: "Demo deployment" },
+      { label: "Uptime", value: "No SLA", sub: "No live merchant traffic" },
       { label: "Routing Fee", value: "Optimized", sub: "Lowest Interbank Rate" }
     ],
     overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with Razorpay, Juspay, PhonePe, CRED, Cashfree, and Stripe. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
@@ -323,7 +323,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "HMAC Tampering", value: "BLOCKED", sub: "401 Unauthorized" },
       { label: "Quiet Hours Breach", value: "BLOCKED", sub: "Suppressed by Policy" }
     ],
-    overview: "Red-Team Attack Lab is an interactive security testing sandbox. SREs and security auditors can execute 12 automated adversarial attack vectors (HMAC signature tampering, expired replay timestamps, negative amount injections, illegal FSM state jumps, quiet hours breaches) to verify system resilience.",
+    overview: "Red-Team Attack Lab is an interactive security testing harness. SREs and security auditors can execute 12 automated adversarial attack vectors (HMAC signature tampering, expired replay timestamps, negative amount injections, illegal FSM state jumps, quiet hours breaches) to verify system resilience.",
     mathFormula: "ResilienceScore = ( ∑_{k=1}^{12} 𝕀(Attack_k → BLOCKED) ) / 12 = 100%",
     architecture: [
       "1. HMAC SHA-256 secret key tampering injection test",
@@ -370,7 +370,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
 
   sandbox: {
     category: "BANKING & SIMULATION",
-    title: "Interactive Multi-Bank SRE Sandbox Lab",
+    title: "Interactive Multi-Bank SRE Simulator Lab",
     badge: "18 Failure Topologies · Real-Time Chaos Injection",
     icon: "💥",
     metrics: [
@@ -379,7 +379,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "Deterministic Seed", value: "RFC-8941", sub: "100% Reproducible" },
       { label: "Outage Recovery", value: "Autonomous", sub: "Zero Human Intervention" }
     ],
-    overview: "The Sandbox Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
+    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
     mathFormula: "λ_chaos(t) = λ_0 · 𝟙_outage(t) + λ_recovery · 𝟙_recovered(t)",
     architecture: [
       "1. Select simulation scenario (e.g. HDFC 504 Gateway Timeout)",
@@ -444,12 +444,12 @@ export default {
     mathFormula: "ContractVer(A) = Major.Minor.Patch,   BackwardCompatible(ΔMinor) = True",
     architecture: [
       "1. FastAPI automatic OpenAPI generation with Pydantic v2 strict schemas",
-      "2. Swagger UI (/docs) and ReDoc (/redoc) interactive testing sandboxes",
+      "2. Swagger UI (/docs) and ReDoc (/redoc) interactive API test consoles",
       "3. Bearer JWT and API-key HMAC authentication schemes",
       "4. Server-Sent Events (SSE) /api/v1/stream/live for real-time telemetry streaming",
       "5. Client SDK generators for Flutter, Android Kotlin, and Web TypeScript"
     ],
-    codeSnippet: `curl -X POST "https://omnirevive-os.antideploy.com/api/v1/recovery/fast-loop" \\
+    codeSnippet: `curl -X POST "https://razorrevive-os.onrender.com/api/v1/recovery/fast-loop" \\
   -H "Authorization: Bearer omni_live_secret_key" \\
   -H "Content-Type: application/json" \\
   -d '{"payment_id": "pay_SBI_8912", "amount": 1499.00}'`,
@@ -487,10 +487,10 @@ export default {
   terms_of_service: {
     category: "LEGAL & ENTERPRISE SLA",
     title: "Enterprise Service Level Agreement & Terms",
-    badge: "Project terms · Demo, no SLA",
+    badge: "Project terms · no SLA",
     icon: "📜",
     metrics: [
-      { label: "Availability", value: "No SLA", sub: "Demo deployment" },
+      { label: "Availability", value: "No SLA", sub: "No live merchant traffic" },
       { label: "CAS Mutex Lock", value: "CAS", sub: "Atomic lock" },
       { label: "Data", value: "Sample only", sub: "No real merchant data" },
       { label: "Security audit", value: "None yet", sub: "Not independently audited" }
@@ -506,7 +506,7 @@ export default {
     ],
     codeSnippet: `def evaluate_enterprise_sla():
     uptime_ratio = (total_seconds - incident_seconds) / total_seconds
-    # No uptime SLA is offered for this demo
+    # No uptime SLA is offered for this deployment
     return {"status": "OPERATIONAL", "sla_tier": "ENTERPRISE_GOLD"}`,
     tabId: "audit_ledger"
   },
@@ -624,7 +624,7 @@ res = b2b_voice_engine.process_customer_turn(req)
     icon: "🏛️",
     metrics: [
       { label: "API Endpoints", value: "48 APIs", sub: "OpenAPI 3.1.0 Contract" },
-      { label: "Test Coverage", value: "600+ Tests", sub: "100% Pass Rate" },
+      { label: "Test Coverage", value: "see CI", sub: "this build publishes no count" },
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
       { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Qdrant · R2" }
     ],
@@ -673,7 +673,7 @@ async def trigger_fast_loop(req: RecoveryRequest):
       "Q: Is there a free tier? → Yes — entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
     ],
     codeSnippet: `# Quickstart: Connect your payment webhook
-curl -X POST "https://omnirevive-os.antideploy.com/api/v1/webhook" \\
+curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
   -H "X-Signature: hmac_sha256_your_secret" \\
   -H "Content-Type: application/json" \\
   -d '{"payment_id": "pay_XYZ", "amount": 1499, "failure_code": "U69"}'
@@ -723,7 +723,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
     metrics: [
       { label: "Builder", value: "Samrudh", sub: "Dwivedula — Solo Engineer" },
       { label: "Build Time", value: "72 Hours", sub: "Hackathon Sprint" },
-      { label: "Test Suite", value: "600+ Tests", sub: "100% Passing" },
+      { label: "Test Suite", value: "see CI", sub: "no count published here" },
       { label: "Stack", value: "Full-Stack", sub: "Python + JS + Flutter" }
     ],
     overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment — all on a $0 infrastructure budget.",
@@ -742,7 +742,7 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
 omnirevive = ControlPlane(
     ai_engines=["Weibull", "Qdrant", "Bedrock", "Indic-ASR"],
     rails=18,          # Indian banking rails
-    tests=600,  # 600+,         # All passing
+    tests=None,  # count comes from the CI run
     infra_cost="$0",   # Cloudflare + Antideploy free tier
     compliance=["RBI", "TRAI", "AWS-Cedar", "DPDP-2023"]
 )`,
@@ -751,16 +751,16 @@ omnirevive = ControlPlane(
 
   benchmarks_page: {
     category: "DISCOVER · BENCHMARKS",
-    title: "Production Benchmark Suite — 600+ Tests",
-    badge: "100-Case Held-Out Cohort · 600+ Automated Tests",
+    title: "Production Benchmark Suite",
+    badge: "100-Case Held-Out Cohort",
     icon: "🏆",
     metrics: [
-      { label: "Total Tests", value: "600+", sub: "Collected, all passing" },
+      { label: "Total Tests", value: "see CI", sub: "no count published here" },
       { label: "Recovery Accuracy", value: "Sim.", sub: "Simulated SBI/HDFC cohort" },
       { label: "Ragas Faithfulness", value: "n/a", sub: "Not evaluated" },
       { label: "Benchmark Suite", value: "300+", sub: "Enterprise Merchant Cohort" }
     ],
-    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. All 600+ automated pytest tests passed when counted on 26 Nov 2026.",
+    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in the repo; the landing page publishes the suite's collected test count, read from the repository, and no coverage figure is published.",
     mathFormula: "Benchmark Score = (Passed Tests) / (Total Tests) = 100% (all collected tests pass)",
     architecture: [
       "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across 18 bank failure modes",
@@ -777,7 +777,7 @@ pytest tests/ -v --tb=short
 # test_adversarial.py .......... 12/12 BLOCKED
 # test_evaluation_metrics.py
 # test_audit_hash_chain.py ..... 100% Tamper-Proof
-# ====== 600+ passed ======`,
+# ====== suite passed ======`,
     tabId: "evaluation"
   },
 
@@ -792,10 +792,10 @@ pytest tests/ -v --tb=short
       { label: "Auth Methods", value: "2 Schemes", sub: "HMAC SHA-256 + Bearer Keys" },
       { label: "Response Types", value: "JSON + SSE", sub: "Real-Time Streaming" }
     ],
-    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API sandbox. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
+    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
     mathFormula: "Paths = 149,   Schemas = Pydantic v2 Strict,   OpenAPI = 3.1.0",
     architecture: [
-      "GET  /docs — Swagger UI interactive browser sandbox",
+      "GET  /docs — Swagger UI interactive browser console",
       "GET  /redoc — ReDoc documentation with full schema explorer",
       "GET  /openapi.json — Raw OpenAPI 3.1.0 specification download",
       "POST /api/v1/simulate/failure — B2C Weibull retry & guardrail pipeline",
@@ -829,10 +829,10 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
       "GET /api/v1/stream/live — Real-time SSE telemetry stream (18 bank rails)",
       "Cloudflare Health Checks: External probes every 60 seconds from 5 PoPs",
       "Automated Alerting: Circuit breaker trips when error rate exceeds 15% in 30s window",
-      "No uptime SLA (demo deployment)"
+      "No uptime SLA (this deployment)"
     ],
     codeSnippet: `# Live health endpoint
-curl https://omnirevive-os.antideploy.com/health
+curl https://razorrevive-os.onrender.com/health
 {
   "status": "healthy",
   "version": "1.1.0",
@@ -843,7 +843,7 @@ curl https://omnirevive-os.antideploy.com/health
     "merkle_ledger": "verified",
     "cloudflare_edge": "330+ PoPs"
   },
-  "tests_passing": "600+"
+  "tests_passing": null
 }`,
     tabId: "overview"
   },
@@ -868,7 +868,7 @@ curl https://omnirevive-os.antideploy.com/health
       "/architecture — 3-Tier Control Plane: Edge + App + Data Architecture",
       "/idempotency-protection — Redis CAS Distributed Idempotency Mutex",
       "/audit-ledger — SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
-      "/benchmarks — 600+ Test Production Benchmark Suite & Ragas Evaluation",
+      "/benchmarks — Production Benchmark Suite & Ragas Evaluation",
       "/faq — Integration, Compliance & Performance FAQs",
       "/documentation — 48 REST API Endpoints & Developer Quickstart",
       "/about — Builder Profile & Razorpay AI Buildathon 2026 Context"
@@ -876,7 +876,7 @@ curl https://omnirevive-os.antideploy.com/health
     codeSnippet: `# robots.txt
 User-agent: *
 Allow: /
-Sitemap: https://omnirevive-os.antideploy.com/sitemap.xml
+Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
 
 # sitemap.xml includes all 10 knowledge pages
 # with lastmod, changefreq, and priority tags
@@ -938,6 +938,10 @@ export function formatMathFormula(formula) {
   s = s.replace(/\\_/g, '_');
   s = s.replace(/\\%/g, '%');
   s = s.replace(/\\underbrace\{([^{}]+)\}_\{([^{}]+)\}/g, '[$1 ($2)]');
+  // Math delimiters and any leftover TeX escape, so a label never prints a
+  // dollar sign or a backslash to the reader.
+  s = s.replace(/\$([^$]+)\$/g, '$1');
+  s = s.replace(/\\([A-Za-z]+)/g, '$1');
   return s.trim();
 }
 
@@ -957,10 +961,10 @@ export function openFeatureDetailModal(featureKey) {
 
   container.innerHTML = `
     <!-- Separate Backdrop Layer (Never propagates opacity to modal box) -->
-    <div id="feature-detail-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" onclick="closeFeatureDetailModal()"></div>
+    <div id="feature-detail-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" <span data-inline="dyn" data-fn="closeFeatureDetailModal">></div>
 
     <!-- Modal Box Shell (Uses semantic active theme tokens) -->
-    <div id="feature-detail-modal-box" class="relative z-10 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 my-auto max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#060d1d] border border-slate-200 dark:border-slate-800 shadow-2xl" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+    <div id="feature-detail-modal-box" class="relative z-10 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 my-auto max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#060d1d] border border-slate-200 dark:border-slate-800 shadow-2xl" role="dialog" aria-modal="true" <span data-inline="stopProp">>
       
       <!-- Background Glowing Orbs (Dark mode only, behind content) -->
       <div class="hidden dark:block absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-500/10 blur-3xl pointer-events-none -z-10"></div>
@@ -982,7 +986,7 @@ export function openFeatureDetailModal(featureKey) {
           </div>
         </div>
         
-        <button onclick="closeFeatureDetailModal()" class="w-9 h-9 rounded-full bg-surface-secondary border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors duration-150 cursor-pointer modal-close-button shrink-0" aria-label="Close dialog">
+        <button <span data-inline="dyn" data-fn="closeFeatureDetailModal"> class="w-9 h-9 rounded-full bg-surface-secondary border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors duration-150 cursor-pointer modal-close-button shrink-0" aria-label="Close dialog">
           ✕
         </button>
       </div>
@@ -1051,13 +1055,13 @@ export function openFeatureDetailModal(featureKey) {
       <!-- Action Footer -->
       <div class="modal-footer-region pt-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="modal-status-label text-[11px] font-mono">
-          Mode: <span class="text-emerald-600 dark:text-emerald-400 font-bold">● Active in SAFE_DEMO_MODE (Simulated Controls)</span>
+          Mode: <span class="text-emerald-600 dark:text-emerald-400 font-bold">● Active (simulated controls)</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="closeFeatureDetailModal(); launchControlPlane('${data.tabId}');" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+          <button <span data-inline="featureGo" data-a1="${data.tabId}"> class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
             <span> Open Interactive Workspace Tab</span>
           </button>
-          <button onclick="closeFeatureDetailModal()" class="modal-btn-close px-4 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+          <button <span data-inline="dyn" data-fn="closeFeatureDetailModal"> class="modal-btn-close px-4 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
             Close
           </button>
         </div>

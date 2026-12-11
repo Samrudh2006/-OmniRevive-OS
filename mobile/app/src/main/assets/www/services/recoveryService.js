@@ -13,7 +13,7 @@ export async function triggerFastLoopPipeline() {
   const phone = document.querySelector("#fast-phone")?.value || "+91 98765 43210";
   const payId = document.querySelector("#fast-pay-id")?.value || "pay_9A12BC34DE";
 
-  document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerText = " Executing Recovery Pipeline...";
   });
@@ -27,17 +27,22 @@ export async function triggerFastLoopPipeline() {
       customer_phone: phone
     });
 
-    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
-    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = data.success_probability || "82.6%");
-    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = data.max_attempts || "1 / 3");
+    // No invented fallbacks: a field the response does not carry reads as unknown.
+    const orUnknown = (v) => (v === null || v === undefined || v === "" ? "\u2014" : v);
+    document.querySelectorAll('[data-src-id="res-rec-action"]').forEach(el => el.innerText = orUnknown(data.recommended_action_label));
+    document.querySelectorAll('[data-src-id="res-retry-at"]').forEach(el => el.innerText = orUnknown(data.recommended_retry_at));
+    // The optimizer ranks windows on a synthetic hazard profile; its probability is
+    // not a measured outcome, so the tile says so instead of quoting the number.
+    document.querySelectorAll('[data-src-id="res-success-prob"]').forEach(el => el.innerText = "not measured");
+    document.querySelectorAll('[data-src-id="res-max-attempts"]').forEach(el => el.innerText = orUnknown(data.max_attempts));
 
-    document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
-    document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = typeof data.confidence === "number" ? data.confidence.toFixed(2) : data.confidence);
-    document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
-    document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
-    document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
+    document.querySelectorAll('[data-src-id="dt-failure-class"]').forEach(el => el.innerText = data.failure_class);
+    document.querySelectorAll('[data-src-id="dt-strategy"]').forEach(el => el.innerText = data.strategy);
+    // The diagnosis reports a basis, not a calibrated confidence.
+    document.querySelectorAll('[data-src-id="dt-confidence"]').forEach(el => el.innerText = data.confidence_label || "not measured");
+    document.querySelectorAll('[data-src-id="dt-policy-result"]').forEach(el => el.innerText = data.policy_result);
+    document.querySelectorAll('[data-src-id="dt-reason"]').forEach(el => el.innerText = data.reason);
+    document.querySelectorAll('[data-src-id="trace-id-display"]').forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
 
     if (data.decision_trace && data.decision_trace.length > 0) {
       const timelineHtml = data.decision_trace.map(t => {
@@ -52,7 +57,7 @@ export async function triggerFastLoopPipeline() {
         </div>
       `;
       }).join('');
-      document.querySelectorAll("#trace-timeline-list").forEach(el => el.innerHTML = timelineHtml);
+      document.querySelectorAll('[data-src-id="trace-timeline-list"]').forEach(el => el.innerHTML = timelineHtml);
     }
 
     refreshAuditLedger();
@@ -60,7 +65,7 @@ export async function triggerFastLoopPipeline() {
   } catch (err) {
     showToast("Pipeline Notice: " + err.message, "warning");
   } finally {
-    document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerText = " Ingest Webhook & Trigger Recovery Pipeline";
     });
@@ -130,36 +135,129 @@ export function generateAndLoadSampleCsv() {
   showToast(" Loaded sample batch CSV (10 transactions)!", "success");
 }
 
+// CSV ingestion: a row missing a field the engine needs is reported back to the
+// operator instead of being filled in with a made-up value.
+const BULK_CSV_COLUMNS = {
+  payment_id: ["payment_id", "paymentid", "transaction_id", "txn_id", "order_id"],
+  amount: ["amount", "amount_inr", "txn_amount", "value"],
+  customer_phone: ["customer_phone", "phone", "mobile", "customer_mobile"],
+  error_code: ["error_code", "errorcode", "failure_code", "error"],
+  bank: ["bank", "bank_code", "issuer"],
+  customer_name: ["customer_name", "name", "customer"]
+};
+
+function parseBulkCsvLine(line) {
+  const cells = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function mapBulkCsvHeaders(headerCells) {
+  const normalized = headerCells.map((h) => h.trim().toLowerCase());
+  const index = {};
+  Object.entries(BULK_CSV_COLUMNS).forEach(([field, aliases]) => {
+    index[field] = normalized.findIndex((h) => aliases.includes(h));
+  });
+  return index;
+}
+
 export async function handleBulkCsvFileSelected(e) {
   const file = e.target.files?.[0];
   if (!file) return;
 
+  const countEl = document.getElementById("bulk-table-count");
   const reader = new FileReader();
-  reader.onload = async function(evt) {
+  reader.onload = async function (evt) {
     const text = evt.target.result;
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) {
-      showToast("CSV must have at least 1 data row.", "error");
+      showToast("CSV needs a header row and at least one data row.", "error");
+      return;
+    }
+
+    const columnIndex = mapBulkCsvHeaders(parseBulkCsvLine(lines[0]));
+    const requiredColumns = ["payment_id", "amount", "customer_phone", "error_code"];
+    const missingColumns = requiredColumns.filter((field) => columnIndex[field] < 0);
+    if (missingColumns.length) {
+      showToast(`CSV is missing required column(s): ${missingColumns.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Import stopped: missing ${missingColumns.join(", ")}`;
       return;
     }
 
     const items = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map(c => c.trim());
-      if (cols.length >= 4) {
-        items.push({
-          payment_id: cols[0] || `pay_batch_${i}`,
-          amount: parseFloat(cols[1]) || 1999.0,
-          customer_phone: cols[2] || "+919876543210",
-          error_code: cols[3] || "GATEWAY_ERROR",
-          bank: cols[4] || "HDFC",
-          customer_name: cols[5] || `Customer ${i}`
-        });
+    const skipped = [];
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const cells = parseBulkCsvLine(lines[i]);
+      const pick = (field) => {
+        const at = columnIndex[field];
+        return at >= 0 && at < cells.length ? cells[at] : "";
+      };
+
+      const paymentId = pick("payment_id");
+      const amountText = pick("amount").replace(/[\u20b9,\s]/g, "");
+      const amount = Number(amountText);
+      const phone = pick("customer_phone");
+      const errorCode = pick("error_code");
+
+      const problems = [];
+      if (!paymentId) problems.push("payment_id");
+      if (!amountText || !Number.isFinite(amount) || amount <= 0) problems.push("amount");
+      if (phone.replace(/\D/g, "").length < 10) problems.push("customer_phone");
+      if (!errorCode) problems.push("error_code");
+      if (problems.length) {
+        skipped.push({ line: i + 1, problems });
+        continue;
       }
+
+      const item = {
+        payment_id: paymentId,
+        amount: amount,
+        customer_phone: phone,
+        error_code: errorCode
+      };
+      const bank = pick("bank");
+      if (bank) item.bank_code = bank;
+      items.push(item);
     }
 
-    await processBatchJsonItems(items);
-    showToast(` Processed ${items.length} CSV transactions in batch!`, "success");
+    if (!items.length) {
+      const first = skipped[0];
+      showToast(`No usable rows. Line ${first.line} is missing ${first.problems.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Rejected ${skipped.length} row(s); nothing was sent to the engine`;
+      return;
+    }
+
+    const accepted = await processBatchJsonItems(items);
+    if (!accepted) {
+      if (countEl) countEl.innerText = `${items.length} row(s) ready; the engine did not confirm the batch`;
+      return;
+    }
+
+    if (skipped.length) {
+      const detail = skipped.slice(0, 3).map((s) => `line ${s.line} (${s.problems.join(", ")})`).join("; ");
+      showToast(`Processed ${items.length} rows. Skipped ${skipped.length}: ${detail}${skipped.length > 3 ? "; …" : ""}.`, "warning");
+      if (countEl) countEl.innerText = `${countEl.innerText} · ${skipped.length} row(s) skipped for missing fields`;
+    } else {
+      showToast(`Processed ${items.length} CSV transactions in batch.`, "success");
+    }
   };
   reader.readAsText(file);
 }
@@ -169,8 +267,11 @@ export async function processBatchJsonItems(items) {
     const res = await safeApiCall("/api/v1/recovery/batch-json", "POST", { items: items });
     window.latestBatchData = res;
     renderBatchResults(res);
+    return true;
   } catch (err) {
     console.error("Batch processing error", err);
+    showToast(err?.message || "The batch was not confirmed.", "error");
+    return false;
   }
 }
 
@@ -195,8 +296,8 @@ export function renderBatchResults(data) {
   if (recEl) recEl.innerText = `₹${Number(expectedRecoveryGmv).toLocaleString('en-IN')}`;
   if (delEl) delEl.innerText = delayedCount;
   if (linksEl) linksEl.innerText = linksCount;
-  if (latEl) latEl.innerText = `${(data.processing_time_ms || 2.4).toFixed(1)}ms`;
-  if (countEl) countEl.innerText = `Showing ${items.length} diagnosed transactions (SAFE_DEMO_MODE simulation)`;
+  if (latEl) latEl.innerText = Number.isFinite(data.processing_time_ms) ? `${data.processing_time_ms.toFixed(1)}ms` : "n/a";
+  if (countEl) countEl.innerText = items.length ? `Showing ${items.length} diagnosed transactions` : "No batch uploaded yet";
 
   const tbody = document.getElementById("bulk-table-body");
   if (tbody && items.length > 0) {
@@ -207,12 +308,12 @@ export function renderBatchResults(data) {
       <tr class="hover:bg-[#081224] transition-colors">
         <td class="p-2.5 text-white font-medium">${escapeHtml(item.payment_id)}</td>
         <td class="p-2.5 text-emerald-400 font-bold">₹${Number(item.amount || 0).toLocaleString('en-IN')}</td>
-        <td class="p-2.5 text-slate-300">${escapeHtml(item.bank_code || item.bank || 'HDFC')}</td>
+        <td class="p-2.5 text-slate-300">${escapeHtml(item.bank_code || item.bank || 'n/a')}</td>
         <td class="p-2.5 text-sky-400">${escapeHtml(item.failure_class)}</td>
         <td class="p-2.5 text-slate-200">${escapeHtml(item.strategy)}</td>
         <td class="p-2.5 text-slate-300">${escapeHtml(item.action_status || item.action || 'SCHEDULED')}</td>
         <td class="p-2.5 text-purple-300">${escapeHtml(retryLabel)}</td>
-        <td class="p-2.5 text-slate-300">${Number(item.confidence || 0).toFixed(2)}</td>
+        <td class="p-2.5 text-slate-300">${item.confidence == null ? "not scored" : Number(item.confidence).toFixed(2)}</td>
         <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">${escapeHtml(item.policy_verdict || item.policy_result || 'ALLOWED')}</span></td>
       </tr>
     `;
@@ -233,7 +334,7 @@ export function exportBatchResolutionCsv() {
     csvRows.push([
       sanitizeCsvCell(it.payment_id),
       it.amount,
-      sanitizeCsvCell(it.bank || "HDFC"),
+      sanitizeCsvCell(it.bank || it.bank_code || ""),
       sanitizeCsvCell(it.failure_class),
       sanitizeCsvCell(it.strategy),
       sanitizeCsvCell(it.action),
