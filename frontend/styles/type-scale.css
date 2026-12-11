@@ -239,3 +239,20 @@ svg text {
   line-height: 1.5;
   padding: 0.05rem 0.35rem;
 }
+
+/* The remaining stock shades arrive through Tailwind variant selectors, which outrank
+   a plain class rule. Same lightness steps, pulled toward the brand blue. */
+html .text-slate-500,
+html .text-slate-600,
+html .text-slate-700,
+html .text-slate-300,
+html .bg-slate-900,
+html .bg-slate-800 {
+  color: inherit;
+}
+html .text-slate-500 { color: #5f7189 !important; }
+html .text-slate-600 { color: #45566e !important; }
+html .text-slate-700 { color: #33465c !important; }
+html .text-slate-300 { color: #c6d2e2 !important; }
+html .bg-slate-900 { background-color: #0c1626 !important; }
+html .bg-slate-800 { background-color: #1b2740 !important; }
