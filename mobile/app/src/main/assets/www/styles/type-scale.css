@@ -205,3 +205,14 @@ body {
     padding-right: 56px; /* the text column ends left of the pill, whatever its height */
   }
 }
+
+/* Three rules in main.css carry !important or sit on a higher-specificity selector,
+   so the floor above cannot reach them. They are named here at matching weight. */
+html:not(.dark) .landing-sb-step .stage-num,
+html.dark .landing-sb-step .stage-num,
+.landing-sb-step .stage-num,
+.stage-num,
+.mac-kbd,
+svg text {
+  font-size: 0.68rem !important;
+}
