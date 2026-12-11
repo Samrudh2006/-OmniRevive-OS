@@ -6476,13 +6476,29 @@ forbid (
         "/static/js/app-inline-3.js?v=1"
       ];
       function loadNext(i) {
-        if (i >= urls.length) return;
+        if (i >= urls.length) {
+          if (window.__copilotOpenIntent && typeof window.toggleAiCopilotDrawer === "function") {
+            window.__copilotOpenIntent = false;
+            window.toggleAiCopilotDrawer();
+          }
+          return;
+        }
         var s = document.createElement("script");
         s.src = urls[i];
         s.onload = function () { loadNext(i + 1); };
+        s.onerror = function () { loadNext(i + 1); };
         document.body.appendChild(s);
       }
       loadNext(0);
+    };
+    // The copilot controller lives in app-inline-2.js, which loads on the first
+    // pointerdown. A click on the pill is that same pointerdown, so the handler ran
+    // before the controller existed and the drawer never opened. Remember the
+    // intent and replay it once the bundle is in.
+    window.__copilotClick = function () {
+      if (typeof window.toggleAiCopilotDrawer === "function") { window.toggleAiCopilotDrawer(); return; }
+      window.__copilotOpenIntent = true;
+      window.__loadInlineAppBundles();
     };
     window.addEventListener("pointerdown", window.__loadInlineAppBundles, { once: true, passive: true });
     window.addEventListener("keydown", window.__loadInlineAppBundles, { once: true, passive: true });
@@ -7412,7 +7428,7 @@ forbid (
   <!-- Floating Trigger Pill (Elevated on mobile above bottom nav bar: bottom-20 lg:bottom-6) -->
   <div id="ai-copilot-trigger-container" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[9999]"
     style="z-index: 9999 !important;">
-    <button onclick="toggleAiCopilotDrawer()" id="ai-copilot-trigger"
+    <button onclick="window.__copilotClick()" id="ai-copilot-trigger"
       class="relative group px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-[#0c55ea] via-[#0284c7] to-[#2bb5e6] text-white text-xs sm:text-sm font-extrabold shadow-2xl flex items-center gap-2.5 sm:gap-3 border border-white/40 cursor-pointer backdrop-blur-md"
       aria-label="Ask in Chat AI, open OmniRevive copilot">
       <span class="absolute -top-1 -right-1 flex h-4 w-4">
