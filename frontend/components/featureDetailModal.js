@@ -1140,7 +1140,7 @@ export function openFeatureDetailModal(featureKey) {
 
   // The gateway panel counts rails. Take that count from the API that owns the
   // list, so the page cannot drift from it again.
-  if (featureKey === "multi_rail" || /Multi-Rail Router/i.test(data.title || "")) {
+  if (/Multi-Rail/i.test(data.title || "")) {
     fillRailCounts(container);
   }
   if (/NPCI Switch Radar/i.test(data.title || "")) {
