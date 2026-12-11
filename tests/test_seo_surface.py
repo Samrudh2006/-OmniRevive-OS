@@ -125,6 +125,6 @@ def test_share_card_uses_a_page_image_not_a_vendor_logo():
     og = re.search(r'<meta property="og:image" content="([^"]+)"', html).group(1)
     twitter = re.search(r'<meta name="twitter:image" content="([^"]+)"', html).group(1)
     assert og == twitter
-    assert og.endswith("/assets/hero_fintech_india_day.jpg")
+    assert og.endswith("/assets/og_share_card.jpg")
     assert "logo" not in og
-    assert os.path.isfile(os.path.join(FRONTEND_DIR, "assets", "hero_fintech_india_day.jpg"))
+    assert os.path.isfile(os.path.join(FRONTEND_DIR, "assets", "og_share_card.jpg"))
