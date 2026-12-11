@@ -107,6 +107,19 @@ if (typeof window !== "undefined") {
   window.godlyMotion = godlyMotion;
 }
 
+// A template's innerHTML is mounted twice: once in the landing preview and once
+// in the control plane. Only the control-plane copy keeps the element ids, so an
+// id stays unique; both copies carry data-src-id, which is what the update code
+// selects on. Without this the page had two of every id and getElementById only
+// ever reached the first.
+function injectTemplate(target, tmpl, keepIds) {
+  target.innerHTML = tmpl.innerHTML;
+  target.querySelectorAll("[id]").forEach((el) => {
+    el.setAttribute("data-src-id", el.id);
+    if (!keepIds) el.removeAttribute("id");
+  });
+}
+
 // =========================================================================
 // Component Mount Helper
 // =========================================================================
@@ -123,11 +136,11 @@ export function mountComponents() {
   const tmplBm = document.getElementById("tmpl-benchmark-summary");
   const tmplAl = document.getElementById("tmpl-audit-ledger");
 
-  if (fastLoopSlot && tmplFl) fastLoopSlot.innerHTML = tmplFl.innerHTML;
-  if (deepLoopSlot && tmplDl) deepLoopSlot.innerHTML = tmplDl.innerHTML;
-  if (traceSlot && tmplDt) traceSlot.innerHTML = tmplDt.innerHTML;
-  if (benchmarkSlot && tmplBm) benchmarkSlot.innerHTML = tmplBm.innerHTML;
-  if (auditSlot && tmplAl) auditSlot.innerHTML = tmplAl.innerHTML;
+  if (fastLoopSlot && tmplFl) injectTemplate(fastLoopSlot, tmplFl, false);
+  if (deepLoopSlot && tmplDl) injectTemplate(deepLoopSlot, tmplDl, false);
+  if (traceSlot && tmplDt) injectTemplate(traceSlot, tmplDt, false);
+  if (benchmarkSlot && tmplBm) injectTemplate(benchmarkSlot, tmplBm, false);
+  if (auditSlot && tmplAl) injectTemplate(auditSlot, tmplAl, false);
 
   const flDedicated = document.getElementById("fast-loop-dedicated-mount");
   const dtDedicated = document.getElementById("decision-trace-dedicated-mount");
@@ -135,11 +148,11 @@ export function mountComponents() {
   const bmDedicated = document.getElementById("benchmark-dedicated-mount");
   const alDedicated = document.getElementById("audit-ledger-dedicated-mount");
 
-  if (flDedicated && tmplFl) flDedicated.innerHTML = tmplFl.innerHTML;
-  if (dtDedicated && tmplDt) dtDedicated.innerHTML = tmplDt.innerHTML;
-  if (dlDedicated && tmplDl) dlDedicated.innerHTML = tmplDl.innerHTML;
-  if (bmDedicated && tmplBm) bmDedicated.innerHTML = tmplBm.innerHTML;
-  if (alDedicated && tmplAl) alDedicated.innerHTML = tmplAl.innerHTML;
+  if (flDedicated && tmplFl) injectTemplate(flDedicated, tmplFl, true);
+  if (dtDedicated && tmplDt) injectTemplate(dtDedicated, tmplDt, true);
+  if (dlDedicated && tmplDl) injectTemplate(dlDedicated, tmplDl, true);
+  if (bmDedicated && tmplBm) injectTemplate(bmDedicated, tmplBm, true);
+  if (alDedicated && tmplAl) injectTemplate(alDedicated, tmplAl, true);
 }
 
 // =========================================================================
@@ -191,7 +204,8 @@ export function switchNavTab(tabName) {
     "overview", "fast_loop", "npci_switch", "bulk_recovery", "card_tokens",
     "deep_loop", "financial_yield", "red_team", "ptp_calendar",
     "audit_ledger", "benchmark", "policy_engine", "analytics",
-    "configuration", "logs", "alerts", "docs", "cfo_approvals", "evaluation"
+    "configuration", "logs", "alerts", "docs", "cfo_approvals", "evaluation",
+    "analytics_density"
   ];
 
   views.forEach((v) => {
@@ -204,6 +218,13 @@ export function switchNavTab(tabName) {
     targetView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  // The density panel is a section of the Analytics tab, not a tab of its own.
+  // It used to share the id view-analytics, so getElementById only ever found
+  // the first panel and this one never appeared.
+  const densityPanel = document.getElementById("view-analytics_density");
+  if (densityPanel) densityPanel.classList.toggle("hidden", tabName !== "analytics");
+
 
   if (tabName === "evaluation") evalDashboard.refreshMetrics();
   if (tabName === "cfo_approvals") {
@@ -330,34 +351,34 @@ export function selectScenario(type) {
 
   if (type === "A") {
     switchNavTab("overview");
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "GATEWAY_ERROR"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 12500));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "GATEWAY_ERROR"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 12500));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
     triggerFastLoopPipeline();
     simulateBankDegradation("SBI");
     showToast("[Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === "B") {
     switchNavTab("overview");
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "INSUFFICIENT_FUNDS"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 2499));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_B2C_SOFT_DECLINE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "INSUFFICIENT_FUNDS"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 2499));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_B2C_SOFT_DECLINE"));
     triggerFastLoopPipeline();
     setTimeout(openWhatsAppPreviewModal, 400);
     showToast("[Scenario B] Soft Balance Decline: 1-Click WhatsApp Recovery & UPI QR Generated!", "success");
   } else if (type === "C") {
     switchNavTab("deep_loop");
     const gstSpeech = "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
-    document.querySelectorAll("#voice-speech-select").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((el) => {
       el.value = gstSpeech;
       if (el.selectedIndex < 0) el.selectedIndex = 0;
     });
-    document.querySelectorAll("#voice-custom-speech").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((el) => {
       el.value = gstSpeech;
     });
-    document.querySelectorAll("#voice-inv-id").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach((el) => {
       el.value = "inv_enterprise_998";
     });
-    document.querySelectorAll("#voice-inv-amount").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach((el) => {
       el.value = 85000;
     });
 
@@ -522,9 +543,9 @@ export async function simulateBankDegradation(bankCode = "SBI") {
   refreshFullNPCISwitchView();
 
   if (newState === "DEGRADED") {
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "GATEWAY_ERROR"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 12500));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "GATEWAY_ERROR"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 12500));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
   }
 
   safeApiCall("/api/v1/telemetry/npci-switch/update", "POST", {

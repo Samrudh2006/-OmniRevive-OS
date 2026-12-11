@@ -10,14 +10,14 @@ import { refreshAuditLedger } from "./auditService.js?v=2.1.0";
 
 export async function triggerVoiceTurnAction() {
   let customSpeech = "";
-  document.querySelectorAll("#voice-custom-speech").forEach(el => {
+  document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach(el => {
     if (el.value && el.value.trim()) customSpeech = el.value.trim();
   });
   const selectSpeech = document.querySelector("#voice-speech-select")?.value;
   const speech = customSpeech || selectSpeech || "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
   
   let invId = "";
-  document.querySelectorAll("#voice-inv-id").forEach(el => {
+  document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach(el => {
     if (el.value && el.value.trim()) invId = el.value.trim();
   });
   if (!invId) {
@@ -37,13 +37,13 @@ export async function triggerVoiceTurnAction() {
   if (refText) refText.textContent = `Target: ${invId} (₹${amountField ? amountField.value : "unknown value"})`;
 
   let amt = 85000;
-  document.querySelectorAll("#voice-inv-amount").forEach(el => {
+  document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach(el => {
     if (el.value && !isNaN(parseFloat(el.value))) amt = parseFloat(el.value);
   });
 
   stopSpeaking();
 
-  document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerHTML = "<span></span> <span>Processing Autonomous Voice Dialogue...</span>";
   });
@@ -211,7 +211,7 @@ export async function triggerVoiceTurnAction() {
   } catch (err) {
     showToast("Voice Turn Error: " + err.message, "error");
   } finally {
-    document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerHTML = "<span></span> <span>Process Autonomous Voice Dialogue Turn</span>";
     });

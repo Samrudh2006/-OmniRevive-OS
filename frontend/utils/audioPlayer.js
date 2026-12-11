@@ -735,10 +735,10 @@ export function toggleMicrophoneSTT() {
     let nextIdx = (samples.indexOf(currentVal) + 1) % samples.length;
     const selectedSample = samples[nextIdx];
 
-    document.querySelectorAll("#voice-custom-speech").forEach((input) => {
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((input) => {
       input.value = selectedSample;
     });
-    document.querySelectorAll("#voice-speech-select").forEach((sel) => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((sel) => {
       sel.value = selectedSample;
     });
     showToast(" Speak (STT) not supported — loaded sample objection. Click 'Execute' to hear AI response!", "info");
@@ -794,10 +794,10 @@ export function toggleMicrophoneSTT() {
     }
     if (transcript) {
       capturedTranscript = transcript;
-      document.querySelectorAll("#voice-custom-speech").forEach((input) => {
+      document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((input) => {
         input.value = transcript;
       });
-      document.querySelectorAll("#voice-speech-select").forEach((sel) => {
+      document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((sel) => {
         sel.value = transcript;
       });
       // Show interim transcript in the UI so user sees what was heard

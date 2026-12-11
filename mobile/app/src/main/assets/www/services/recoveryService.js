@@ -13,7 +13,7 @@ export async function triggerFastLoopPipeline() {
   const phone = document.querySelector("#fast-phone")?.value || "+91 98765 43210";
   const payId = document.querySelector("#fast-pay-id")?.value || "pay_9A12BC34DE";
 
-  document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerText = " Executing Recovery Pipeline...";
   });
@@ -29,20 +29,20 @@ export async function triggerFastLoopPipeline() {
 
     // No invented fallbacks: a field the response does not carry reads as unknown.
     const orUnknown = (v) => (v === null || v === undefined || v === "" ? "\u2014" : v);
-    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = orUnknown(data.recommended_action_label));
-    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = orUnknown(data.recommended_retry_at));
+    document.querySelectorAll('[data-src-id="res-rec-action"]').forEach(el => el.innerText = orUnknown(data.recommended_action_label));
+    document.querySelectorAll('[data-src-id="res-retry-at"]').forEach(el => el.innerText = orUnknown(data.recommended_retry_at));
     // The optimizer ranks windows on a synthetic hazard profile; its probability is
     // not a measured outcome, so the tile says so instead of quoting the number.
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = "not measured");
-    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = orUnknown(data.max_attempts));
+    document.querySelectorAll('[data-src-id="res-success-prob"]').forEach(el => el.innerText = "not measured");
+    document.querySelectorAll('[data-src-id="res-max-attempts"]').forEach(el => el.innerText = orUnknown(data.max_attempts));
 
-    document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
-    document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
+    document.querySelectorAll('[data-src-id="dt-failure-class"]').forEach(el => el.innerText = data.failure_class);
+    document.querySelectorAll('[data-src-id="dt-strategy"]').forEach(el => el.innerText = data.strategy);
     // The diagnosis reports a basis, not a calibrated confidence.
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence_label || "not measured");
-    document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
-    document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
-    document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
+    document.querySelectorAll('[data-src-id="dt-confidence"]').forEach(el => el.innerText = data.confidence_label || "not measured");
+    document.querySelectorAll('[data-src-id="dt-policy-result"]').forEach(el => el.innerText = data.policy_result);
+    document.querySelectorAll('[data-src-id="dt-reason"]').forEach(el => el.innerText = data.reason);
+    document.querySelectorAll('[data-src-id="trace-id-display"]').forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
 
     if (data.decision_trace && data.decision_trace.length > 0) {
       const timelineHtml = data.decision_trace.map(t => {
@@ -57,7 +57,7 @@ export async function triggerFastLoopPipeline() {
         </div>
       `;
       }).join('');
-      document.querySelectorAll("#trace-timeline-list").forEach(el => el.innerHTML = timelineHtml);
+      document.querySelectorAll('[data-src-id="trace-timeline-list"]').forEach(el => el.innerHTML = timelineHtml);
     }
 
     refreshAuditLedger();
@@ -65,7 +65,7 @@ export async function triggerFastLoopPipeline() {
   } catch (err) {
     showToast("Pipeline Notice: " + err.message, "warning");
   } finally {
-    document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerText = " Ingest Webhook & Trigger Recovery Pipeline";
     });

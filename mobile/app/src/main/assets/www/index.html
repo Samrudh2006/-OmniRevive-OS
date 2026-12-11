@@ -4976,7 +4976,7 @@ forbid (
           <!-- ========================================================================= -->
           <!-- VIEW: WEIBULL ANALYTICS & RECOVERY HAZARD SIMULATOR (PHASE 6 & 11) -->
           <!-- ========================================================================= -->
-          <div id="view-analytics" class="hidden space-y-5">
+          <div id="view-analytics_density" class="hidden space-y-5">
             <div
               class="p-4 rounded-xl bg-[#111b2d] border border-[#1f2c40] flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
               <div>
@@ -4987,8 +4987,8 @@ forbid (
                   </svg>
                   <span>Weibull Hazard Function & Probability Density Analytics</span>
                 </h2>
-                <p class="text-xs text-slate-400 mt-0.5">Empirical mathematical modeling: $h(t) =
-                  \frac{k}{\lambda}\left(\frac{t}{\lambda}\right)^{k-1}$ for optimal retry timing</p>
+                <p class="text-xs text-slate-400 mt-0.5">Hazard rate h(t) = (k/&lambda;) &middot; (t/&lambda;)<sup>k-1</sup>
+                  for the k and &lambda; you set below; the chart is computed from those two numbers</p>
               </div>
               <div class="flex items-center gap-2">
                 <span

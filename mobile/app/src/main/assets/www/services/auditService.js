@@ -52,7 +52,7 @@ export async function fetchAuditEvents(limit = 8) {
 }
 
 function showLedgerMessage(message) {
-  document.querySelectorAll("#audit-table-rows").forEach(el => {
+  document.querySelectorAll('[data-src-id="audit-table-rows"]').forEach(el => {
     el.innerHTML = `<tr><td colspan="11" class="p-3 text-slate-400">${escapeHtml(message)}</td></tr>`;
   });
 }
@@ -84,7 +84,7 @@ export async function refreshAuditLedger() {
         `;
       }).join('');
 
-      document.querySelectorAll("#audit-table-rows").forEach(el => el.innerHTML = rowsHtml);
+      document.querySelectorAll('[data-src-id="audit-table-rows"]').forEach(el => el.innerHTML = rowsHtml);
     } else if (Array.isArray(data.events)) {
       showLedgerMessage("No ledger events recorded.");
     } else {

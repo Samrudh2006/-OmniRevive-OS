@@ -10,11 +10,21 @@ const mountComponents = (...args) => {
   const benchmarkSlot = document.getElementById('benchmark-summary-slot');
   const auditSlot = document.getElementById('audit-ledger-slot');
 
-  if (fastLoopSlot && document.getElementById('tmpl-fast-loop-card')) fastLoopSlot.innerHTML = document.getElementById('tmpl-fast-loop-card').innerHTML;
-  if (deepLoopSlot && document.getElementById('tmpl-deep-loop-card')) deepLoopSlot.innerHTML = document.getElementById('tmpl-deep-loop-card').innerHTML;
-  if (traceSlot && document.getElementById('tmpl-decision-trace')) traceSlot.innerHTML = document.getElementById('tmpl-decision-trace').innerHTML;
-  if (benchmarkSlot && document.getElementById('tmpl-benchmark-summary')) benchmarkSlot.innerHTML = document.getElementById('tmpl-benchmark-summary').innerHTML;
-  if (auditSlot && document.getElementById('tmpl-audit-ledger')) auditSlot.innerHTML = document.getElementById('tmpl-audit-ledger').innerHTML;
+  const inject = (target, id, keepIds) => {
+    const tmpl = document.getElementById(id);
+    if (!target || !tmpl) return;
+    target.innerHTML = tmpl.innerHTML;
+    target.querySelectorAll('[id]').forEach((el) => {
+      el.setAttribute('data-src-id', el.id);
+      if (!keepIds) el.removeAttribute('id');
+    });
+  };
+  // Preview copies drop their ids so each id stays unique; both copies carry data-src-id.
+  inject(fastLoopSlot, 'tmpl-fast-loop-card', false);
+  inject(deepLoopSlot, 'tmpl-deep-loop-card', false);
+  inject(traceSlot, 'tmpl-decision-trace', false);
+  inject(benchmarkSlot, 'tmpl-benchmark-summary', false);
+  inject(auditSlot, 'tmpl-audit-ledger', false);
 
   const flDedicated = document.getElementById('fast-loop-dedicated-mount');
   const dtDedicated = document.getElementById('decision-trace-dedicated-mount');
@@ -22,11 +32,11 @@ const mountComponents = (...args) => {
   const bmDedicated = document.getElementById('benchmark-dedicated-mount');
   const alDedicated = document.getElementById('audit-ledger-dedicated-mount');
 
-  if (flDedicated && document.getElementById('tmpl-fast-loop-card')) flDedicated.innerHTML = document.getElementById('tmpl-fast-loop-card').innerHTML;
-  if (dtDedicated && document.getElementById('tmpl-decision-trace')) dtDedicated.innerHTML = document.getElementById('tmpl-decision-trace').innerHTML;
-  if (dlDedicated && document.getElementById('tmpl-deep-loop-card')) dlDedicated.innerHTML = document.getElementById('tmpl-deep-loop-card').innerHTML;
-  if (bmDedicated && document.getElementById('tmpl-benchmark-summary')) bmDedicated.innerHTML = document.getElementById('tmpl-benchmark-summary').innerHTML;
-  if (alDedicated && document.getElementById('tmpl-audit-ledger')) alDedicated.innerHTML = document.getElementById('tmpl-audit-ledger').innerHTML;
+  inject(flDedicated, 'tmpl-fast-loop-card', true);
+  inject(dtDedicated, 'tmpl-decision-trace', true);
+  inject(dlDedicated, 'tmpl-deep-loop-card', true);
+  inject(bmDedicated, 'tmpl-benchmark-summary', true);
+  inject(alDedicated, 'tmpl-audit-ledger', true);
 };
 
 // Launch Live Control Plane from Landing Showcase (Instant switch to Overview Dashboard)
@@ -652,7 +662,8 @@ function switchNavTab(tabName) {
     'overview', 'fast_loop', 'npci_switch', 'bulk_recovery', 'card_tokens',
     'deep_loop', 'financial_yield', 'red_team', 'ptp_calendar',
     'audit_ledger', 'benchmark', 'policy_engine', 'analytics',
-    'configuration', 'logs', 'alerts', 'docs', 'cfo_approvals'
+    'configuration', 'logs', 'alerts', 'docs', 'cfo_approvals',
+    'analytics_density'
   ];
 
   views.forEach(v => {
@@ -665,6 +676,10 @@ function switchNavTab(tabName) {
     targetView.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // The density panel is a section of the Analytics tab, not a tab of its own.
+  const densityPanel = document.getElementById('view-analytics_density');
+  if (densityPanel) densityPanel.classList.toggle('hidden', tabName !== 'analytics');
 
   if (tabName === 'ptp_calendar') loadPTPRecords();
   if (tabName === 'logs') loadLiveLogs();
@@ -1342,30 +1357,30 @@ function selectScenario(type) {
 
   if (type === 'A') {
     switchNavTab('overview');
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "GATEWAY_ERROR");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 12500);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_SBI_504_OUTAGE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "GATEWAY_ERROR");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 12500);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_SBI_504_OUTAGE");
     triggerFastLoopPipeline();
     simulateBankDegradation('SBI');
     showToast(" [Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === 'B') {
     switchNavTab('overview');
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "INSUFFICIENT_FUNDS");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 2499);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_B2C_SOFT_DECLINE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "INSUFFICIENT_FUNDS");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 2499);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_B2C_SOFT_DECLINE");
     triggerFastLoopPipeline();
     setTimeout(openWhatsAppPreviewModal, 400);
     showToast(" [Scenario B] Soft Balance Decline: 1-Click WhatsApp Recovery & UPI QR Generated!", "success");
   } else if (type === 'C') {
     switchNavTab('deep_loop');
     const gstSpeech = "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
-    document.querySelectorAll("#voice-speech-select").forEach(el => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach(el => {
       el.value = gstSpeech;
       if (el.selectedIndex < 0) el.selectedIndex = 0;
     });
-    document.querySelectorAll("#voice-custom-speech").forEach(el => { el.value = gstSpeech; });
-    document.querySelectorAll("#voice-inv-id").forEach(el => { el.value = "inv_enterprise_998"; });
-    document.querySelectorAll("#voice-inv-amount").forEach(el => { el.value = 85000; });
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach(el => { el.value = gstSpeech; });
+    document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach(el => { el.value = "inv_enterprise_998"; });
+    document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach(el => { el.value = 85000; });
 
     setTimeout(() => { triggerVoiceTurnAction(); }, 200);
     showToast(" [Scenario C] B2B GST Dispute: Voice Agent Proposed Mutation & Locked PTP", "info");
@@ -1386,7 +1401,7 @@ async function triggerFastLoopPipeline() {
   const phone = document.querySelector("#fast-phone")?.value || "+91 98765 43210";
   const payId = document.querySelector("#fast-pay-id")?.value || "pay_9A12BC34DE";
 
-  document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerText = " Executing Recovery Pipeline...";
   });
@@ -1400,17 +1415,17 @@ async function triggerFastLoopPipeline() {
       customer_phone: phone
     });
 
-    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
-    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = "not measured");
-    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = data.max_attempts || "1 / 3");
+    document.querySelectorAll('[data-src-id="res-rec-action"]').forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
+    document.querySelectorAll('[data-src-id="res-retry-at"]').forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
+    document.querySelectorAll('[data-src-id="res-success-prob"]').forEach(el => el.innerText = "not measured");
+    document.querySelectorAll('[data-src-id="res-max-attempts"]').forEach(el => el.innerText = data.max_attempts || "1 / 3");
 
-    document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
-    document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence_label || "not measured");
-    document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
-    document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
-    document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
+    document.querySelectorAll('[data-src-id="dt-failure-class"]').forEach(el => el.innerText = data.failure_class);
+    document.querySelectorAll('[data-src-id="dt-strategy"]').forEach(el => el.innerText = data.strategy);
+    document.querySelectorAll('[data-src-id="dt-confidence"]').forEach(el => el.innerText = data.confidence_label || "not measured");
+    document.querySelectorAll('[data-src-id="dt-policy-result"]').forEach(el => el.innerText = data.policy_result);
+    document.querySelectorAll('[data-src-id="dt-reason"]').forEach(el => el.innerText = data.reason);
+    document.querySelectorAll('[data-src-id="trace-id-display"]').forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
 
     if (data.decision_trace && data.decision_trace.length > 0) {
       const timelineHtml = data.decision_trace.map(t => `
@@ -1421,7 +1436,7 @@ async function triggerFastLoopPipeline() {
               <div class="text-[11px] text-slate-400">${t.details || ''}</div>
             </div>
           `).join('');
-      document.querySelectorAll("#trace-timeline-list").forEach(el => el.innerHTML = timelineHtml);
+      document.querySelectorAll('[data-src-id="trace-timeline-list"]').forEach(el => el.innerHTML = timelineHtml);
     }
 
     refreshAuditLedger();
@@ -1429,7 +1444,7 @@ async function triggerFastLoopPipeline() {
   } catch (err) {
     showToast("Pipeline Notice: " + err.message, "warning");
   } finally {
-    document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerText = " Ingest Webhook & Trigger Recovery Pipeline";
     });
@@ -1445,7 +1460,7 @@ async function triggerVoiceTurnAction() {
 
   UnifiedVoiceEngine.stop();
 
-  document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerHTML = " <span>Processing Autonomous Voice Dialogue...</span>";
   });
@@ -1554,7 +1569,7 @@ async function triggerVoiceTurnAction() {
   } catch (err) {
     showToast("Voice Turn Error: " + err.message, "error");
   } finally {
-    document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerHTML = " <span>Process Autonomous Voice Dialogue Turn</span>";
     });
@@ -2148,9 +2163,9 @@ async function simulateBankDegradation(bankCode = 'SBI') {
 
   // If degraded, also populate the Fast-Loop test fields for demo continuity
   if (newState === 'DEGRADED') {
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "GATEWAY_ERROR");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 12500);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_SBI_504_OUTAGE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "GATEWAY_ERROR");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 12500);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_SBI_504_OUTAGE");
   }
 
   // Safe asynchronous sync with backend telemetry (tolerant to offline/Render)
