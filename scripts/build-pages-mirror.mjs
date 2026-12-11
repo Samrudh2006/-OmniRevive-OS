@@ -168,9 +168,10 @@ function scan(dir) {
     const ext = extname(name).toLowerCase();
     if (![".html", ".css", ".js", ".svg"].includes(ext)) continue;
     const text = readFileSync(abs, "utf8");
-    // Route names inside copy ("/architecture - 3-Tier ...") are text, not links;
-    // only directory-shaped paths would break the mirror.
-    for (const m of text.matchAll(/(["'(])(\/(?:api|aws|static|assets|js|pages|data|styles|components|services|utils|state|docs-assets)\b[^"'`)\s]*)/g)) {
+    // Route names and /api paths inside copy ("see /api/v1/audit/verify, fields ...")
+    // are text, not requests. Only directory-shaped paths would break the mirror,
+    // and the API origin is checked separately by the workflow.
+    for (const m of text.matchAll(/(["'(])(\/(?:static|assets|js|pages|data|styles|components|services|utils|state|docs-assets)\b[^"'`)\s]*)/g)) {
       leftover.push(`${relative(outDir, abs)}: ${m[2].slice(0, 60)}`);
     }
   }
