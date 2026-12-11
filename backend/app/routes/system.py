@@ -4,7 +4,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Dict, Any, Optional
-from fastapi import Query, APIRouter, Request, Response
+from fastapi import Query, APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
@@ -12,6 +12,13 @@ from backend.app.config import settings
 from backend.app.audit_store import audit_store
 from backend.app.security import get_db_connection
 from backend.app.services.auth_service import AuthenticationService as auth_service
+from backend.app.services.demo_session import (
+    ACTOR_DEMO_SESSION,
+    COOKIE_NAME as DEMO_SESSION_COOKIE,
+    SESSION_TTL_SECONDS as DEMO_SESSION_TTL_SECONDS,
+    is_browser_request,
+    issue as issue_demo_session_token,
+)
 from backend.app.services.telemetry_service import (
     LIVE_LOGS_BUFFER,
     LATEST_BENCHMARK_CACHE,
@@ -141,6 +148,45 @@ async def prometheus_metrics():
     Production Prometheus metrics endpoint for SRE telemetry and alerting scrapers.
     """
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+@router.get("/api/v1/session/demo", tags=["System & Telemetry"], summary="Issue A Browser Demo Session")
+async def issue_demo_session(request: Request):
+    """
+    Hands a browser a signed, short-lived demo-session cookie.
+
+    Only browser navigation and same-origin fetch contexts get one. A script
+    that calls this endpoint directly (no Sec-Fetch-Site header) is refused, so
+    a demo session cannot be minted by anything except a browser the app itself
+    served. The cookie is what a gated route reads to stamp its audit actor.
+    """
+    if not is_browser_request(request):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "error": "BROWSER_SESSION_ONLY",
+                "message": "Demo sessions are issued to browser navigation only.",
+            },
+        )
+    token = issue_demo_session_token()
+    response = JSONResponse(
+        {
+            "ok": True,
+            "actor": ACTOR_DEMO_SESSION,
+            "expires_in": DEMO_SESSION_TTL_SECONDS,
+        }
+    )
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    response.set_cookie(
+        DEMO_SESSION_COOKIE,
+        token,
+        max_age=DEMO_SESSION_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https" or forwarded_proto == "https",
+        path="/",
+    )
+    return response
 
 
 @router.get("/api/v1/dashboard/summary", tags=["System & Telemetry"], summary="Measured Telemetry Dashboard KPI Summary")
