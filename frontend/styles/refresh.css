@@ -437,3 +437,12 @@ html.dark .cpm-evidence { border-top-color: #1f2c40; }
 #ai-copilot-drawer .copilot-mode-btn-active { background-color: #0c55ea !important; color: #ffffff !important; border: 1px solid #0940b5 !important; }
 #ai-copilot-drawer .copilot-mode-btn-inactive { background-color: transparent !important; }
 #ai-copilot-drawer .copilot-mode-btn-inactive:hover { background-color: rgba(12, 85, 234, .12) !important; }
+
+/* Copilot panel controls: plain, legible, and honest about being buttons. */
+.cpm-win-btn { width: 22px; height: 22px; border-radius: 9999px; border: 1px solid #cfdbe6; background: #f1f6fa;
+  color: #35445a; font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0; }
+.cpm-win-btn:hover { background: #e2efff; color: #0c2340; }
+.cpm-win-btn:focus-visible { outline: 2px solid #0c55ea; outline-offset: 2px; }
+html.dark .cpm-win-btn { background: #0b1424; border-color: #1f2c40; color: #cbd5e1; }
+html.dark .cpm-win-btn:hover { background: #142442; color: #ffffff; }
