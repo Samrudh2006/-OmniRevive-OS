@@ -216,3 +216,15 @@ html.dark .landing-sb-step .stage-num,
 svg text {
   font-size: 0.68rem !important;
 }
+
+/* Tailwind's stock slate greys read as "the default palette". These are the same
+   lightness steps pulled a few points toward the product's own blue, so the
+   neutrals belong to this page rather than to the framework. */
+.text-slate-300 { color: #c6d2e2; }
+.text-slate-400 { color: #93a3ba; }
+.text-slate-500 { color: #5f7189; }
+.text-slate-600 { color: #45566e; }
+.bg-slate-800 { background-color: #1b2740; }
+.bg-slate-900 { background-color: #0c1626; }
+.border-slate-200 { border-color: #dbe4ef; }
+.border-slate-300 { border-color: #c3d0e0; }
