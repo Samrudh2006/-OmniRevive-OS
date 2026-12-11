@@ -163,3 +163,45 @@ body {
     padding-bottom: 150px; /* 64px tab bar + 54px pill + 16px above the bar and 16px gap */
   }
 }
+
+/* Nothing on the page reads below 10.6px. The arbitrary Tailwind sizes the header,
+   the product mock and the decision trace still used are pulled up to one floor,
+   and anything inheriting from them comes with them. */
+.text-\[7px\],
+.text-\[8px\],
+.text-\[8\.5px\],
+.text-\[9px\],
+.text-\[9\.5px\],
+.text-\[10px\],
+.text-\[10\.5px\] {
+  font-size: 0.68rem !important;
+}
+
+/* Phone: the copilot pill collapses to its avatar so it stops sitting on card text,
+   and the benchmark card keeps its last line clear of the pill's column. */
+@media (max-width: 640px) {
+  #ai-copilot-trigger-container {
+    bottom: 68px; /* 64px tab bar + 4px gap */
+  }
+
+  #ai-copilot-trigger {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+
+  #ai-copilot-trigger .flex.flex-col {
+    display: none;
+  }
+
+  #hero-benchmark-card {
+    padding-bottom: 88px; /* the pill's height plus its gaps, so a copy change does not reopen it */
+  }
+
+  #hero-benchmark-card [data-benchmark-empty="hero"] {
+    padding-right: 56px; /* the text column ends left of the pill, whatever its height */
+  }
+}
