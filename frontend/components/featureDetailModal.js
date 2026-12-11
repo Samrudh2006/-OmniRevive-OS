@@ -550,10 +550,10 @@ result = omnirevive.recover(
   payment_failure: {
     category: "DISCOVER · FAILURE ANALYSIS",
     title: "Payment Failure Recovery: Stage-by-Stage",
-    badge: "6 Failure Stages · 18 Bank Error Codes",
+    badge: "6 Failure Stages · 26 Bank Error Codes",
     icon: "🏷️",
     metrics: [
-      { label: "Failure Codes", value: "18 Types", sub: "UPI, ENACH, CARD, NACH" },
+      { label: "Failure Codes", value: "26 Types", sub: "UPI, ENACH, CARD, NACH" },
       { label: "Stage Recovery", value: "Sim.", sub: "at Weibull peak window (simulated)" },
       { label: "Zero Retry Storm", value: "Sim.", sub: "Blind retry reduction (simulated)" },
       { label: "Bank Coverage", value: "8/8", sub: "HDFC, SBI, ICICI, Axis..." }
@@ -851,10 +851,10 @@ curl https://razorrevive-os.onrender.com/health
   sitemap_page: {
     category: "DISCOVER · SITEMAP",
     title: "OmniRevive-OS: Complete Site Map",
-    badge: "10 Knowledge Pages · SEO Indexed",
+    badge: "12 Knowledge Pages · SEO Indexed",
     icon: "🗺️",
     metrics: [
-      { label: "Knowledge Pages", value: "10", sub: "Google + AI Crawlable" },
+      { label: "Knowledge Pages", value: "12", sub: "Google + AI Crawlable" },
       { label: "Sitemap Format", value: "XML", sub: "sitemap.xml Standard" },
       { label: "Robots.txt", value: "Active", sub: "Googlebot Allowed" },
       { label: "Schema.org", value: "JSON-LD", sub: "Rich Search Results" }
@@ -890,6 +890,54 @@ Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
  * Transforms raw LaTeX tokens into clean, legible mathematical notation
  * for browser rendering without heavy external MathJax/KaTeX bundles.
  */
+let countsPromise = null;
+function loadCounts() {
+  if (!countsPromise) {
+    countsPromise = fetch("/api/v1/counts", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && j.data) || null)
+      .catch(() => null);
+  }
+  return countsPromise;
+}
+
+function fillCounts(container, title) {
+  const wanted =
+    /Red-Team/i.test(title) ? ["exploit_vectors"] :
+    /Payment Failure Recovery/i.test(title) ? ["bank_error_codes"] :
+    /Complete Site Map/i.test(title) ? ["knowledge_pages"] : null;
+  if (!wanted) return;
+  loadCounts().then((c) => {
+    if (!c) return;
+    const badge = container.querySelector("[data-badge-slot]");
+    if (wanted[0] === "exploit_vectors" && typeof c.exploit_vectors === "number") {
+      const n = c.exploit_vectors;
+      if (badge) badge.textContent = n + " Exploit Vectors · Defensive Resilience";
+      const set = (label, text) => {
+        const card = container.querySelector('[data-metric-label="' + label + '"]');
+        const v = card && card.querySelector("[data-metric-value]");
+        if (v) v.textContent = text;
+      };
+      set("Exploit Vectors", n + " Tests");
+      set("Attacks Blocked", n + "/" + n);
+    }
+    if (wanted[0] === "bank_error_codes" && typeof c.bank_error_codes === "number") {
+      const n = c.bank_error_codes;
+      if (badge) badge.textContent = "6 Failure Stages · " + n + " Bank Error Codes";
+      const card = container.querySelector('[data-metric-label="Failure Codes"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = n + " Types";
+    }
+    if (wanted[0] === "knowledge_pages" && typeof c.knowledge_pages === "number") {
+      const n = c.knowledge_pages;
+      if (badge) badge.textContent = n + " Knowledge Pages · SEO Indexed";
+      const card = container.querySelector('[data-metric-label="Knowledge Pages"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = String(n);
+    }
+  });
+}
+
 function fillBankCounts(container) {
   fetch("/api/v1/gateways/bank-pulse", { headers: { Accept: "application/json" } })
     .then((r) => (r.ok ? r.json() : null))
@@ -1146,6 +1194,7 @@ export function openFeatureDetailModal(featureKey) {
   if (/NPCI Switch Radar/i.test(data.title || "")) {
     fillBankCounts(container);
   }
+  fillCounts(container, data.title || "");
 
   // Bind escape key listener
   const onEscPress = (e) => {

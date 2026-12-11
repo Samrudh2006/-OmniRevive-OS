@@ -476,6 +476,34 @@ _LOAD_BALANCER_WEIGHTS = {
     "SBI": 5
 }
 
+@router.get("/api/v1/counts", tags=["System & Telemetry"], summary="Counts Derived From Code")
+async def derived_counts(request: Request):
+    """Publishes the counts the site quotes, each derived from the code it describes.
+
+    The numbers come from frontend/data/counts.json, which
+    scripts/collect_counts.py regenerates from tests/test_adversarial.py,
+    DiagnosticEngine.ERROR_CODE_MAP and frontend/pages/. Nothing here is typed
+    in by hand.
+    """
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    artifact = Path(__file__).resolve().parents[3] / "frontend" / "data" / "counts.json"
+    try:
+        payload = json.loads(artifact.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            payload = {}
+    except (OSError, ValueError):
+        payload = {}
+    return {
+        "success": True,
+        "data": {
+            "exploit_vectors": payload.get("exploit_vectors"),
+            "bank_error_codes": payload.get("bank_error_codes"),
+            "knowledge_pages": payload.get("knowledge_pages"),
+        },
+        "trace_id": trace_id,
+    }
+
+
 @router.get("/api/v1/suite/size", tags=["System & Telemetry"], summary="Collected pytest Suite Size")
 async def suite_size(request: Request):
     """Publishes the collected size of the repository's test suite.
