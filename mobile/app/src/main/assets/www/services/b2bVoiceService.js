@@ -21,7 +21,7 @@ export async function triggerVoiceTurnAction() {
     if (el.value && el.value.trim()) invId = el.value.trim();
   });
   if (!invId) {
-    showToast("Enter an invoice id first. For the sandbox invoice, run the GST dispute scenario in Tours & Tests.", "warning");
+    showToast("Enter an invoice id first. For the sample invoice, run the GST dispute scenario in Tours & Tests.", "warning");
     return;
   }
 

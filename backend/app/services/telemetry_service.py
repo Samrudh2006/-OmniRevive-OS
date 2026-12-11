@@ -196,7 +196,7 @@ def log_system_event(level: str, module: str, message: str, trace_id: str = "tr_
         LIVE_LOGS_BUFFER.pop()
 
 
-log_system_event("INFO", "Bootstrap", "OmniRevive-OS Control Plane initialized in Sandbox/Test Mode.")
+log_system_event("INFO", "Bootstrap", "OmniRevive-OS Control Plane initialized in simulation mode.")
 log_system_event("INFO", "Security", "HMAC SHA-256 Verifier & Distributed Idempotency Mutex active.")
 log_system_event("INFO", "Policy", "TRAI Quiet Hours (21:00-09:00 IST) & Discount Clamping (<=10%, <=500 INR) active.")
 
@@ -209,7 +209,7 @@ ACTIVE_SECURITY_ALERTS = [
         "severity": "HIGH",
         "title": "Suspicious Velocity Spike Detected (Simulated Rule Drill)",
         "description": "5 rapid card declines within 60s from IP 192.168.1.104. Automated defense triggered: Outreach suppressed and rerouted to fraud team.",
-        "timestamp": "Sandbox Fixture",
+        "timestamp": "Sample fixture",
         "status": "CONTAINED",
         "action_taken": "SAFETY_SUPPRESSION"
     },
@@ -218,7 +218,7 @@ ACTIVE_SECURITY_ALERTS = [
         "severity": "MEDIUM",
         "title": "HDFC Gateway Latency Spike (Simulated Fixture)",
         "description": "Issuing bank HDFC node response time exceeded 4500ms. Recovery hazard model shifted retry windows to +45m peak.",
-        "timestamp": "Sandbox Fixture",
+        "timestamp": "Sample fixture",
         "status": "MONITORING",
         "action_taken": "HAZARD_PEAK_SHIFT"
     }

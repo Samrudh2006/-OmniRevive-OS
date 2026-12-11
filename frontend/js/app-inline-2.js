@@ -120,7 +120,7 @@
             Welcome to OmniRevive-OS! Direct access to all live test environments:
           </div>
           <div class="space-y-1 pl-1 text-[11px] pt-1">
-            <div>• <strong class="text-sky-600 dark:text-sky-300">Live Chaos Sandbox</strong>: Real-time bank switch collapses & 5-stage recovery.</div>
+            <div>• <strong class="text-sky-600 dark:text-sky-300">Live Chaos Simulator</strong>: Real-time bank switch collapses & 5-stage recovery.</div>
             <div>• <strong class="text-purple-600 dark:text-purple-300">Voice AI Studio</strong>: Trilingual Hinglish, Telugu & English acoustic negotiation.</div>
             <div>• <strong class="text-emerald-600 dark:text-emerald-300">Decision Trail</strong>: Cryptographic SHA-256 Merkle audit certificates.</div>
           </div>
@@ -130,7 +130,7 @@
         suggestedTitle: "Quick Platform Navigation",
         suggestedIcon: "",
         cards: [
-          { id: "start_guided_tour", icon: "", iconColor: "text-sky-600 dark:text-sky-400", title: "Live Chaos Failure Sandbox" },
+          { id: "start_guided_tour", icon: "", iconColor: "text-sky-600 dark:text-sky-400", title: "Live Chaos Failure Simulator" },
           { id: "explore_voice", icon: "", iconColor: "text-purple-600 dark:text-purple-400", title: "Deep Loop Voice AI Studio" },
           { id: "explore_trail", icon: "", iconColor: "text-emerald-600 dark:text-emerald-400", title: "SHA-256 Decision Trail" },
           { id: "explore_roi", icon: "", iconColor: "text-teal-600 dark:text-teal-400", title: "Live ROI Calculator" },
@@ -255,7 +255,7 @@
       if (!pageLabel) return;
       const hash = window.location.hash || "";
       let pageName = "Overview";
-      if (hash.includes("showcase-sandbox") || hash.includes("sandbox")) pageName = "Chaos Sandbox";
+      if (hash.includes("showcase-sandbox") || hash.includes("sandbox")) pageName = "Chaos Simulator";
       else if (hash.includes("showcase-voice-studio") || hash.includes("voice")) pageName = "Voice AI Studio";
       else if (hash.includes("showcase-workspace") || hash.includes("workspace") || hash.includes("roi")) pageName = "ROI Calculator";
       else if (hash.includes("showcase-decision-trail") || hash.includes("decision")) pageName = "Decision Trail";
@@ -303,10 +303,10 @@
 
         case "start_guided_tour":
         case "explore_sandbox":
-          queryTitle = "▶ Tour: Live Chaos Failure Sandbox";
+          queryTitle = "▶ Tour: Live Chaos Failure Simulator";
           answerHtml = `
             <div class="space-y-2">
-              <div class="text-blue-600 dark:text-blue-400 font-bold">Live Chaos Failure Sandbox</div>
+              <div class="text-blue-600 dark:text-blue-400 font-bold">Live Chaos Failure Simulator</div>
               <div class="copilot-msg-content leading-relaxed">
                 Simulates real-time bank switch collapses (HDFC 504 timeouts, SBI rate limits) and demonstrates the 5-stage automated recovery:
               </div>
@@ -315,7 +315,7 @@
               </div>
               <div class="pt-1">
                 <a href="#showcase-sandbox" onclick="toggleAiCopilotDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c66ee] hover:bg-[#0952c2] text-white font-bold text-xs shadow-md transition-all">
-                  <span> Jump to Live Chaos Sandbox →</span>
+                  <span> Jump to Live Chaos Simulator →</span>
                 </a>
               </div>
             </div>

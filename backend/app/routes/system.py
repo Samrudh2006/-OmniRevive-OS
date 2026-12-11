@@ -163,7 +163,7 @@ async def get_dashboard_summary(request: Request):
     elif persistence.get("ephemeral_disk_risk"):
         derived_status = "Operational (Warning: Ephemeral Container Disk)"
     elif settings.SAFE_DEMO_MODE:
-        derived_status = "Operational (SAFE_DEMO_MODE Sandbox)"
+        derived_status = "Operational — simulated rail signals (no live bank feed)"
     else:
         derived_status = "Operational (Live Enforcement Active)"
 

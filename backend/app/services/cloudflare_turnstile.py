@@ -26,7 +26,7 @@ class CloudflareTurnstileVerifier:
         
         # In demo mode with dummy testing key, allow local bypass
         if settings.SAFE_DEMO_MODE and (not token or token.startswith("test_") or secret_key.startswith("1x000000")):
-            logger.info("[TURNSTILE] Demo mode bypass active for token.")
+            logger.info("[TURNSTILE] Local bypass active for token.")
             return {"success": True, "hostname": "localhost", "challenge_ts": "demo"}
 
         if not settings.SAFE_DEMO_MODE and secret_key.startswith("1x000000"):
@@ -55,7 +55,7 @@ class CloudflareTurnstileVerifier:
             logger.error(f"[TURNSTILE] Request to Cloudflare verification failed: {type(exc).__name__}")
             # Fail open in demo mode, fail closed in strict mode
             if settings.SAFE_DEMO_MODE:
-                return {"success": True, "warning": "Turnstile unreachable in demo"}
+                return {"success": True, "warning": "Turnstile unreachable locally"}
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="Turnstile verification service unreachable."

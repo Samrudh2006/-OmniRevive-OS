@@ -3091,7 +3091,12 @@ async function refreshDashboardSummary() {
     if (latSub) latSub.textContent = k.mean_latency_ms !== null ? "Measured runtime decision latency" : "Unavailable (0 pipeline runs)";
 
     if (statusText) statusText.textContent = data.system_status || "Status unavailable";
-    if (verLabel) verLabel.textContent = `v${data.version || "1.2.0"} • ${data.cedar_runtime?.evaluator_backend || "cedar"}`;
+    if (verLabel) {
+      const backend = String(data.cedar_runtime?.evaluator_backend || "");
+      const backendLabel = backend === "cedarpy_official_rust" ? "Cedar via cedarpy (Rust)"
+        : (backend ? backend : "Cedar policy engine");
+      verLabel.textContent = `v${data.version || "1.2.0"} • ${backendLabel}`;
+    }
   } catch (err) {
     for (const id of ["kpi-net-recovery", "kpi-recovered-gmv", "kpi-at-risk-gmv", "kpi-idempotency", "kpi-trai", "kpi-mean-latency"]) {
       const metric = document.getElementById(id);

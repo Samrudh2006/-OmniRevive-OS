@@ -210,7 +210,7 @@ res = b2b_voice_engine.process_customer_turn(req)
     metrics: [
       { label: "Gateways", value: "6 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Stripe" },
       { label: "Fallback", value: "Auto", sub: "Multi-rail failover" },
-      { label: "Uptime", value: "No SLA", sub: "Demo deployment" },
+      { label: "Uptime", value: "No SLA", sub: "No live merchant traffic" },
       { label: "Routing Fee", value: "Optimized", sub: "Lowest Interbank Rate" }
     ],
     overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with Razorpay, Juspay, PhonePe, CRED, Cashfree, and Stripe. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
@@ -323,7 +323,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "HMAC Tampering", value: "BLOCKED", sub: "401 Unauthorized" },
       { label: "Quiet Hours Breach", value: "BLOCKED", sub: "Suppressed by Policy" }
     ],
-    overview: "Red-Team Attack Lab is an interactive security testing sandbox. SREs and security auditors can execute 12 automated adversarial attack vectors (HMAC signature tampering, expired replay timestamps, negative amount injections, illegal FSM state jumps, quiet hours breaches) to verify system resilience.",
+    overview: "Red-Team Attack Lab is an interactive security testing harness. SREs and security auditors can execute 12 automated adversarial attack vectors (HMAC signature tampering, expired replay timestamps, negative amount injections, illegal FSM state jumps, quiet hours breaches) to verify system resilience.",
     mathFormula: "ResilienceScore = ( ∑_{k=1}^{12} 𝕀(Attack_k → BLOCKED) ) / 12 = 100%",
     architecture: [
       "1. HMAC SHA-256 secret key tampering injection test",
@@ -370,7 +370,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
 
   sandbox: {
     category: "BANKING & SIMULATION",
-    title: "Interactive Multi-Bank SRE Sandbox Lab",
+    title: "Interactive Multi-Bank SRE Simulator Lab",
     badge: "18 Failure Topologies · Real-Time Chaos Injection",
     icon: "💥",
     metrics: [
@@ -379,7 +379,7 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "Deterministic Seed", value: "RFC-8941", sub: "100% Reproducible" },
       { label: "Outage Recovery", value: "Autonomous", sub: "Zero Human Intervention" }
     ],
-    overview: "The Sandbox Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
+    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
     mathFormula: "λ_chaos(t) = λ_0 · 𝟙_outage(t) + λ_recovery · 𝟙_recovered(t)",
     architecture: [
       "1. Select simulation scenario (e.g. HDFC 504 Gateway Timeout)",
@@ -444,7 +444,7 @@ export default {
     mathFormula: "ContractVer(A) = Major.Minor.Patch,   BackwardCompatible(ΔMinor) = True",
     architecture: [
       "1. FastAPI automatic OpenAPI generation with Pydantic v2 strict schemas",
-      "2. Swagger UI (/docs) and ReDoc (/redoc) interactive testing sandboxes",
+      "2. Swagger UI (/docs) and ReDoc (/redoc) interactive API test consoles",
       "3. Bearer JWT and API-key HMAC authentication schemes",
       "4. Server-Sent Events (SSE) /api/v1/stream/live for real-time telemetry streaming",
       "5. Client SDK generators for Flutter, Android Kotlin, and Web TypeScript"
@@ -487,10 +487,10 @@ export default {
   terms_of_service: {
     category: "LEGAL & ENTERPRISE SLA",
     title: "Enterprise Service Level Agreement & Terms",
-    badge: "Project terms · Demo, no SLA",
+    badge: "Project terms · no SLA",
     icon: "📜",
     metrics: [
-      { label: "Availability", value: "No SLA", sub: "Demo deployment" },
+      { label: "Availability", value: "No SLA", sub: "No live merchant traffic" },
       { label: "CAS Mutex Lock", value: "CAS", sub: "Atomic lock" },
       { label: "Data", value: "Sample only", sub: "No real merchant data" },
       { label: "Security audit", value: "None yet", sub: "Not independently audited" }
@@ -506,7 +506,7 @@ export default {
     ],
     codeSnippet: `def evaluate_enterprise_sla():
     uptime_ratio = (total_seconds - incident_seconds) / total_seconds
-    # No uptime SLA is offered for this demo
+    # No uptime SLA is offered for this deployment
     return {"status": "OPERATIONAL", "sla_tier": "ENTERPRISE_GOLD"}`,
     tabId: "audit_ledger"
   },
@@ -792,10 +792,10 @@ pytest tests/ -v --tb=short
       { label: "Auth Methods", value: "2 Schemes", sub: "HMAC SHA-256 + Bearer Keys" },
       { label: "Response Types", value: "JSON + SSE", sub: "Real-Time Streaming" }
     ],
-    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API sandbox. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
+    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
     mathFormula: "Paths = 149,   Schemas = Pydantic v2 Strict,   OpenAPI = 3.1.0",
     architecture: [
-      "GET  /docs — Swagger UI interactive browser sandbox",
+      "GET  /docs — Swagger UI interactive browser console",
       "GET  /redoc — ReDoc documentation with full schema explorer",
       "GET  /openapi.json — Raw OpenAPI 3.1.0 specification download",
       "POST /api/v1/simulate/failure — B2C Weibull retry & guardrail pipeline",
@@ -829,7 +829,7 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
       "GET /api/v1/stream/live — Real-time SSE telemetry stream (18 bank rails)",
       "Cloudflare Health Checks: External probes every 60 seconds from 5 PoPs",
       "Automated Alerting: Circuit breaker trips when error rate exceeds 15% in 30s window",
-      "No uptime SLA (demo deployment)"
+      "No uptime SLA (this deployment)"
     ],
     codeSnippet: `# Live health endpoint
 curl https://razorrevive-os.onrender.com/health
@@ -1055,7 +1055,7 @@ export function openFeatureDetailModal(featureKey) {
       <!-- Action Footer -->
       <div class="modal-footer-region pt-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="modal-status-label text-[11px] font-mono">
-          Mode: <span class="text-emerald-600 dark:text-emerald-400 font-bold">● Active in SAFE_DEMO_MODE (Simulated Controls)</span>
+          Mode: <span class="text-emerald-600 dark:text-emerald-400 font-bold">● Active (simulated controls)</span>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="closeFeatureDetailModal(); launchControlPlane('${data.tabId}');" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
