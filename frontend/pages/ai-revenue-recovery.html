@@ -261,8 +261,8 @@ h(t) = (β / λ) * (t / λ)^(β - 1)
 
     <p>Where:</p>
     <ul>
-      <li><code>β = 1.85</code>: The Weibull shape parameter, representing an increasing hazard rate as bank maintenance windows conclude.</li>
-      <li><code>λ = 42 minutes</code>: The characteristic scale parameter representing the median bank CBS switch recovery period.</li>
+      <li><code>β = 1.05 to 1.30</code>: The Weibull shape parameter, set per bank (PNB 1.05 to ICICI 1.30). Above 1, so the hazard rises as the outage ages.</li>
+      <li><code>λ = 30 to 90 minutes</code>: The modelled recovery window per bank, from ICICI at 30 minutes to PNB at 90.</li>
     </ul>
     <p>By computing the mathematical maximum of the hazard curve <code>argmax h(t)</code>, the system schedules execution at the modelled recovery peak (typically +45 minutes). In the seed-42 simulation on the <a href="/benchmarks">benchmarks page</a> that strategy recovered 78.00% of transactions against 16.00% for standard exponential backoff.</p>
 
