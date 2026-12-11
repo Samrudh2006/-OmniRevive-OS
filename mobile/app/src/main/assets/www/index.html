@@ -1708,7 +1708,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4">
 
           <!-- Node 1: Weibull Dynamic Retries -->
-          <div onclick="window.__ready(function(){openNodeDeepDive('weibull_retries')}, this)"
+          <div role="button" tabindex="0" aria-label="Open Weibull retry node details" onclick="window.__ready(function(){openNodeDeepDive('weibull_retries')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Waveform & Trend Curve Watermark -->
             <div
@@ -1779,7 +1779,7 @@
           </div>
 
           <!-- Node 2: NPCI Switch Radar -->
-          <div onclick="window.__ready(function(){openNodeDeepDive('npci_switch')}, this)"
+          <div role="button" tabindex="0" aria-label="Open NPCI switch node details" onclick="window.__ready(function(){openNodeDeepDive('npci_switch')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated City Skyline Silhouette Watermark -->
             <div
@@ -1838,7 +1838,7 @@
           </div>
 
           <!-- Node 5: Redis CAS Mutex -->
-          <div onclick="window.__ready(function(){openNodeDeepDive('redis_cas')}, this)"
+          <div role="button" tabindex="0" aria-label="Open Redis CAS node details" onclick="window.__ready(function(){openNodeDeepDive('redis_cas')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Tiered Cloud Database Servers Watermark -->
             <div
@@ -1893,7 +1893,7 @@
           </div>
 
           <!-- Node 8: CFO Governance -->
-          <div onclick="window.__ready(function(){openNodeDeepDive('cfo_approval')}, this)"
+          <div role="button" tabindex="0" aria-label="Open CFO approval node details" onclick="window.__ready(function(){openNodeDeepDive('cfo_approval')}, this)"
             class="group relative rounded-2xl p-5 bg-white dark:bg-[#071326] border border-slate-200/90 dark:border-[#102a4d] hover:border-[#0c6cf2] dark:hover:border-sky-400 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
             <!-- Background Illustrated Branching Governance Circuits Watermark -->
             <div
@@ -2265,31 +2265,31 @@ forbid (
 
             <!-- 5 Pipeline Steps Visualizer (Interactive SRE Stages) -->
             <div class="grid grid-cols-5 gap-2 text-center text-[10px] font-bold select-none">
-              <div id="sb-stage-0" onclick="window.__ready(function(){inspectPipelineStage(0)}, this)"
+              <div id="sb-stage-0" role="button" tabindex="0" aria-label="Inspect pipeline stage 1" onclick="window.__ready(function(){inspectPipelineStage(0)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 1 Ingestion &amp; HMAC SHA-256 Validation">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 1</span>
                 <span class="stage-title">1. Ingested</span>
               </div>
-              <div id="sb-stage-1" onclick="window.__ready(function(){inspectPipelineStage(1)}, this)"
+              <div id="sb-stage-1" role="button" tabindex="0" aria-label="Inspect pipeline stage 2" onclick="window.__ready(function(){inspectPipelineStage(1)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 2 Redis CAS Atomic Mutex">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 2</span>
                 <span class="stage-title">2. Mutex Lock</span>
               </div>
-              <div id="sb-stage-2" onclick="window.__ready(function(){inspectPipelineStage(2)}, this)"
+              <div id="sb-stage-2" role="button" tabindex="0" aria-label="Inspect pipeline stage 3" onclick="window.__ready(function(){inspectPipelineStage(2)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 3 Weibull Hazard Rate Curve Inflection">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 3</span>
                 <span class="stage-title">3. Weibull Math</span>
               </div>
-              <div id="sb-stage-3" onclick="window.__ready(function(){inspectPipelineStage(3)}, this)"
+              <div id="sb-stage-3" role="button" tabindex="0" aria-label="Inspect pipeline stage 4" onclick="window.__ready(function(){inspectPipelineStage(3)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 4 AWS Cedar Zero-Trust Compliance">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 4</span>
                 <span class="stage-title">4. Cedar Policy</span>
               </div>
-              <div id="sb-stage-4" onclick="window.__ready(function(){inspectPipelineStage(4)}, this)"
+              <div id="sb-stage-4" role="button" tabindex="0" aria-label="Inspect pipeline stage 5" onclick="window.__ready(function(){inspectPipelineStage(4)}, this)"
                 class="landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
                 title="Click to inspect: Stage 5 Multi-Rail Recovery Link Dispatched">
                 <span class="stage-num font-mono text-[9px] text-slate-500">STAGE 5</span>
@@ -2528,7 +2528,7 @@ forbid (
         <div class="lg:col-span-5 flex flex-col justify-start pt-1 space-y-3">
 
           <!-- Logo: Torus Circle + Typography -->
-          <div class="flex items-center gap-2.5 select-none cursor-pointer" onclick="openFeatureDetailModal('overview')"
+          <div role="button" tabindex="0" aria-label="Open the feature overview details" class="flex items-center gap-2.5 select-none cursor-pointer" onclick="openFeatureDetailModal('overview')"
             title="OmniRevive-OS Platform Overview">
             <svg class="w-9 h-9 shrink-0 drop-shadow-sm" viewBox="0 0 40 40" fill="none"
               xmlns="http://www.w3.org/2000/svg">
@@ -2858,7 +2858,7 @@ forbid (
           </button>
 
           <!-- Logo & Title -->
-          <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.__ready(function(){switchNavTab('overview')}, this)">
+          <div role="button" tabindex="0" class="flex items-center gap-2.5 cursor-pointer" onclick="window.__ready(function(){switchNavTab('overview')}, this)">
             <div
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#0c2340] via-[#0c55ea] to-[#2bb5e6] p-0.5 shadow-md flex items-center justify-center shrink-0">
               <div class="w-full h-full bg-[#0c2340] rounded-full flex items-center justify-center">
@@ -2903,7 +2903,7 @@ forbid (
           <!-- DYNAMIC BREADCRUMB NAVIGATION (RiskSentinel-X Style) -->
           <div
             class="hidden sm:flex items-center gap-2 pl-3 ml-1 border-l border-slate-200 dark:border-[#1e3a6a] text-xs">
-            <span class="text-slate-500 dark:text-slate-400 font-medium cursor-pointer hover:text-sky-500 transition"
+            <span role="button" tabindex="0" class="text-slate-500 dark:text-slate-400 font-medium cursor-pointer hover:text-sky-500 transition"
               onclick="window.__ready(function(){switchNavTab('overview')}, this)">Recovery operations</span>
             <svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" fill="none" stroke="currentColor"
               viewBox="0 0 24 24">
@@ -3955,6 +3955,7 @@ forbid (
                     </div>
                     <div class="flex items-center gap-2 mt-1">
                       <span
+                        role="button" tabindex="0" aria-label="Open the Amazon Bedrock inference engine details"
                         class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#161e2d] text-amber-300 border border-[#FF9900]/40 mono cursor-pointer hover:bg-[#1f2a3d] hover:border-[#FF9900] transition flex items-center gap-2 shadow-xs"
                         onclick="window.__ready(function(){openAwsCedarModal()}, this)" title="View Amazon Bedrock Generative AI Pipeline">
                         <img src="aws_logo.png" onerror="this.src='/assets/aws_logo.png'" alt="AWS"
@@ -4811,6 +4812,7 @@ forbid (
 
             <!-- Upload Container / Dropzone -->
             <div
+              role="button" tabindex="0" aria-label="Upload a payment failure CSV file"
               class="custom-card p-6 border-dashed border-2 border-[#1e3a6a] hover:border-sky-500 rounded-2xl text-center space-y-3 transition-colors cursor-pointer"
               onclick="document.getElementById('bulk-csv-input').click()">
               <input type="file" id="bulk-csv-input" accept=".csv" class="hidden"
@@ -6662,6 +6664,51 @@ forbid (
     window.addEventListener("keydown", mountWorkspaceShell, { once: true, passive: true });
     window.addEventListener("pointerdown", window.__loadInlineAppBundles, { once: true, passive: true });
     window.addEventListener("keydown", window.__loadInlineAppBundles, { once: true, passive: true });
+
+    // Keyboard activation for the controls the design renders as cards, chips and
+    // nav tabs. role="button" + tabindex="0" makes them focusable and announces
+    // them as buttons, but the browser does not press a div on Enter or Space, so
+    // both keys are wired once here for every such element rather than per
+    // handler. A nested native control keeps its own behaviour.
+    window.addEventListener("keydown", function (event) {
+      var target = event.target;
+      if (!target || typeof target.getAttribute !== "function") { return; }
+      if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") { return; }
+      if (target.getAttribute("role") !== "button") { return; }
+      if (event.repeat) { return; }
+      if (event.key !== "Enter") { event.preventDefault(); }
+      target.click();
+    });
+
+    // Every modal and the mobile drawer close on a backdrop click, and a keyboard
+    // user has no pointer. Escape is wired once for the whole group here instead
+    // of a handler per dialog: each branch only runs when that layer is open, and
+    // the command palette keeps its own Escape handling.
+    window.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") { return; }
+      var isOpen = function (id) {
+        var el = document.getElementById(id);
+        if (!el) { return false; }
+        if (el.classList.contains("hidden")) { return false; }
+        return getComputedStyle(el).display !== "none";
+      };
+      if (isOpen("command-palette-modal")) { return; }
+      var layers = [
+        ["architecture-node-modal", function () { closeNodeDeepDive(); }],
+        ["whatsapp-modal", function () { closeWhatsAppPreviewModal(); }],
+        ["dispatched-email-modal", function () { closeDispatchedEmailModal(); }],
+        ["apk-download-modal", function () { closeApkDownloadModal(); }],
+        ["mobile-drawer", function () { toggleMobileMenu(); }]
+      ];
+      for (var i = 0; i < layers.length; i += 1) {
+        if (isOpen(layers[i][0])) {
+          event.preventDefault();
+          window.__ready(layers[i][1]);
+          return;
+        }
+      }
+    });
+
     window.__loadInlineAppBundles();
   </script>
 
@@ -6714,7 +6761,8 @@ forbid (
       <div class="bg-[#202c33] px-3.5 py-2.5 flex items-center justify-between border-b border-[#2a3942] select-none">
         <div class="flex items-center gap-2">
           <!-- Back arrow & Avatar -->
-          <button onclick="window.__ready(function(){closeWhatsAppPreviewModal()}, this)"
+          <button type="button" aria-label="Close the WhatsApp message preview"
+            onclick="window.__ready(function(){closeWhatsAppPreviewModal()}, this)"
             class="text-[#aebac1] hover:text-white p-1 -ml-1 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
@@ -8024,7 +8072,7 @@ forbid (
             <input id="os-palette-search" type="text"
               placeholder="Type a command or search action (e.g., 'simulate 504', 'copilot', 'cedar')..."
               class="bg-transparent text-sm w-full outline-none text-white placeholder-slate-400 font-medium">
-            <kbd class="mac-kbd" onclick="window.__ready(function(){closeCommandPalette()}, this)" style="cursor: pointer;">Esc</kbd>
+            <kbd role="button" tabindex="0" aria-label="Close the command palette" class="mac-kbd" onclick="window.__ready(function(){closeCommandPalette()}, this)" style="cursor: pointer;">Esc</kbd>
           </div>
 
           <!-- Actions List -->
@@ -8253,6 +8301,31 @@ forbid (
   html.sr-ready .sr-item{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
   html.sr-ready .sr-item.sr-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){html.sr-ready .sr-item{opacity:1;transform:none;transition:none}}
+
+  /* Keyboard focus has to be visible on every control, including the ones the
+     design renders as cards, chips and nav tabs instead of native buttons.
+     outline follows the element's own radius, so no shape is forced here. */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #0c6cf2;
+    outline-offset: 2px;
+  }
+  html.dark a:focus-visible,
+  html.dark button:focus-visible,
+  html.dark [role="button"]:focus-visible,
+  html.dark [tabindex]:focus-visible,
+  html.dark input:focus-visible,
+  html.dark select:focus-visible,
+  html.dark textarea:focus-visible,
+  html.dark summary:focus-visible {
+    outline-color: #38bdf8;
+  }
 </style>
 <script>
 (function(){

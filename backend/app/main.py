@@ -644,7 +644,11 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data: blob: https:",
-            "connect-src 'self' ws: wss: https:",
+            # Measured 2026-12-11: the app talks only to its own origin (relative
+            # fetch plus one same-origin EventSource for the telemetry stream).
+            # No WebSocket, no third-party API host. ws:/wss:/https: allowed any
+            # host to receive data if a script were ever injected.
+            "connect-src 'self'",
             "frame-src 'self' https://challenges.cloudflare.com",
             "media-src 'self' blob: data:",
             "object-src 'none'",
