@@ -2630,8 +2630,18 @@ function simulateUpiAppPayment(appName) {
 function syncToastOffsets() {
   if (typeof document === "undefined") return;
   const vh = window.innerHeight || 0;
-  const header = document.getElementById("app-header") || document.querySelector("nav");
-  const headerBottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+  // The first <nav> in the document is not always the visible header: the
+  // marketing page has a collapsed mobile menu before the real nav. Take the
+  // lowest edge among the headers that are actually painted near the top.
+  let headerBottom = 0;
+  document.querySelectorAll("#app-header, header, nav").forEach((el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 200 || box.height < 24) return;
+    if (box.top > vh * 0.4) return;
+    headerBottom = Math.max(headerBottom, Math.round(box.bottom));
+  });
   const top = Math.max(headerBottom + 12, 12);
   document.querySelectorAll("#rr-toast-container").forEach((el) => {
     el.style.top = top + "px";
@@ -2640,7 +2650,7 @@ function syncToastOffsets() {
   let bottom = 20;
   document.querySelectorAll("body *").forEach((el) => {
     if (el.id === "rr-toast-container" || el.id === "omni-toast-container") return;
-    if (header && (el === header || header.contains(el))) return;
+    if (el.closest("#app-header, header, nav")) return;
     const cs = getComputedStyle(el);
     if (cs.position !== "fixed" || cs.visibility === "hidden" || cs.display === "none") return;
     const box = el.getBoundingClientRect();
