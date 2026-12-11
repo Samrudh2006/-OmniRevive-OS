@@ -107,9 +107,9 @@
   <link rel="apple-touch-icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5' y1='3' x2='27' y2='29' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230c55ea'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
 
-  <script src="/static/js/demo-session.js?v=1"></script>
-  <script src="/static/js/roi-live.js?v=1"></script>
-  <script src="/static/js/copilot-live.js?v=1"></script>
+  <script defer src="/static/js/demo-session.js?v=1"></script>
+  <script defer src="/static/js/roi-live.js?v=1"></script>
+  <script defer src="/static/js/copilot-live.js?v=1"></script>
   <script>
     window.__loadVendorExtras = function () {
       if (window.__vendorExtrasLoaded) return;
@@ -124,8 +124,7 @@
   </script>
 
   <!-- High-Priority Instant Asset Preloading for Scenic Hero Backgrounds & AI Copilot Avatar -->
-  <link rel="preload" as="image" href="/assets/hero_fintech_india_day.webp?v=3.1" type="image/webp"
-    fetchpriority="high">
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -463,7 +462,10 @@
     html.light select:focus,
     html.light textarea:focus {
       border-color: #0c55ea !important;
-      outline: 2px solid rgba(12, 85, 234, 0.2) !important;
+      /* A 20% alpha outline reads as a hairline on a white panel; keep it solid
+         and add the same soft halo the dark theme uses. */
+      outline: 2px solid #0c55ea !important;
+      box-shadow: 0 0 0 3px rgba(12, 85, 234, 0.28) !important;
     }
 
     /* Tables in Light Mode */
@@ -2861,6 +2863,9 @@ forbid (
   <div id="workspace-shell-mount"></div>
   <template id="tmpl-app-workspace-shell">
     <div id="app-workspace-shell" class="min-h-screen flex flex-col hidden">
+      <!-- The landing page owns the document's one <h1>; this gives the app view
+           its own level-1 heading without adding a second one. -->
+      <div role="heading" aria-level="1" class="sr-only">OmniRevive OS control plane</div>
 
       <!-- A11Y / LIGHTHOUSE: SKIP TO MAIN CONTENT LINK -->
       <a href="#main-content-view"
@@ -4081,7 +4086,7 @@ forbid (
 
                     <!-- Neural Voice Model Selector with Next-Gen Models Registry -->
                     <div class="relative inline-flex items-center">
-                      <select id="neural-voice-select" onchange="window.__ready(function(){changeNeuralVoice(this.value)}, this)"
+                      <select aria-label="Voice model" id="neural-voice-select" onchange="window.__ready(function(){changeNeuralVoice(this.value)}, this)"
                         class="max-w-[240px] sm:max-w-xs truncate px-2 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-[#142442] hover:bg-slate-50 dark:hover:bg-[#1c3258] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#1f2c40] focus:ring-1 focus:ring-emerald-500 focus:outline-hidden transition cursor-pointer shadow-xs">
                         <optgroup label=" Autonomous Dialect Switching">
                           <option value="auto" selected>Auto-Adaptive Neural AI (Telugu / Hindi / English)</option>
@@ -4633,7 +4638,7 @@ forbid (
                   <div class="text-xs font-bold text-white">Interactive Weibull Hazard Curve: P(Recovery | t)</div>
                   <div class="flex items-center gap-2 text-xs">
                     <span class="text-slate-400">Select Bank:</span>
-                    <select id="weibull-bank-select" onchange="window.__ready(function(){renderWeibullCurve()}, this)"
+                    <select aria-label="Bank" id="weibull-bank-select" onchange="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="bg-[#081224] border border-[#142442] text-sky-400 rounded px-2 py-1 mono outline-none">
                       <option value="HDFC">HDFC Bank (Peak: +45m)</option>
                       <option value="SBI">SBI (Peak: +60m)</option>
@@ -4764,7 +4769,7 @@ forbid (
               <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                 <div>
                   <label class="text-slate-400 block mb-1">Target Bank Switch:</label>
-                  <select id="npci-sim-bank"
+                  <select aria-label="Simulated bank" id="npci-sim-bank"
                     class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                     <option value="HDFC">HDFC Bank</option>
                     <option value="SBI" selected>SBI (State Bank of India)</option>
@@ -4778,7 +4783,7 @@ forbid (
 
                 <div>
                   <label class="text-slate-400 block mb-1">Simulated Status:</label>
-                  <select id="npci-sim-status"
+                  <select aria-label="Simulated transaction status" id="npci-sim-status"
                     class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                     <option value="HEALTHY">HEALTHY (98%+ SR, <200ms)< /option>
                     <option value="DEGRADED" selected>DEGRADED (70-85% SR, >800ms)</option>
@@ -4788,7 +4793,7 @@ forbid (
 
                 <div>
                   <label class="text-slate-400 block mb-1">Simulated Success Rate (%):</label>
-                  <input type="number" id="npci-sim-sr" value="78.0" min="10" max="100" step="1"
+                  <input aria-label="Simulated success rate percent" type="number" id="npci-sim-sr" value="78.0" min="10" max="100" step="1"
                     class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                 </div>
 
@@ -4842,7 +4847,7 @@ forbid (
               role="button" tabindex="0" aria-label="Upload a payment failure CSV file"
               class="custom-card p-6 border-dashed border-2 border-[#1e3a6a] hover:border-sky-500 rounded-2xl text-center space-y-3 transition-colors cursor-pointer"
               onclick="document.getElementById('bulk-csv-input').click()">
-              <input type="file" id="bulk-csv-input" accept=".csv" class="hidden"
+              <input aria-label="CSV file to upload" type="file" id="bulk-csv-input" accept=".csv" class="hidden"
                 onchange="window.__ready(function(){handleBulkCsvFileSelected(event)}, this)">
               <div
                 class="w-12 h-12 rounded-full bg-[#08284d] text-sky-400 flex items-center justify-center mx-auto shadow-inner">
@@ -4955,12 +4960,12 @@ forbid (
                 <div class="space-y-3 text-xs">
                   <div>
                     <label class="text-slate-400 block mb-1">Token ID:</label>
-                    <input type="text" id="token-insp-id" value="tok_visa_vts_882910"
+                    <input aria-label="Token ID" type="text" id="token-insp-id" value="tok_visa_vts_882910"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                   </div>
                   <div>
                     <label class="text-slate-400 block mb-1">Card Network:</label>
-                    <select id="token-insp-net"
+                    <select aria-label="Card network" id="token-insp-net"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                       <option value="VISA">Visa (VTS - Visa Token Service)</option>
                       <option value="MASTERCARD">Mastercard (MDES)</option>
@@ -4969,7 +4974,7 @@ forbid (
                   </div>
                   <div>
                     <label class="text-slate-400 block mb-1">Simulated Network State:</label>
-                    <select id="token-insp-state"
+                    <select aria-label="Token state" id="token-insp-state"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                       <option value="ACTIVE">ACTIVE (Healthy Cryptogram)</option>
                       <option value="CRYPTOGRAM_EXPIRED" selected>CRYPTOGRAM_EXPIRED (>24h)</option>
@@ -5076,7 +5081,7 @@ forbid (
                       <span>Monthly Processed GMV:</span>
                       <span class="text-blue-400 mono font-bold text-sm" id="slider-gmv-val">₹1,00,00,000 (1 Cr)</span>
                     </div>
-                    <input type="range" min="1000000" max="50000000" step="500000" value="10000000" id="slider-gmv"
+                    <input aria-label="Monthly processed GMV in crore rupees" type="range" min="1000000" max="50000000" step="500000" value="10000000" id="slider-gmv"
                       oninput="window.__ready(function(){updateLiveRoiCalculator()}, this)"
                       class="w-full h-2.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600">
                   </div>
@@ -5086,7 +5091,7 @@ forbid (
                       <span>Estimated Payment Failure Rate:</span>
                       <span class="text-amber-400 mono font-bold text-sm" id="slider-fail-val">12.5%</span>
                     </div>
-                    <input type="range" min="5.0" max="25.0" step="0.5" value="12.5" id="slider-fail"
+                    <input aria-label="Estimated payment failure rate percent" type="range" min="5.0" max="25.0" step="0.5" value="12.5" id="slider-fail"
                       oninput="window.__ready(function(){updateLiveRoiCalculator()}, this)"
                       class="w-full h-2.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
                   </div>
@@ -5156,7 +5161,7 @@ forbid (
                       <span>Shape parameter k:</span>
                       <span class="text-sky-400 mono font-bold" id="weibull-k-val">1.65</span>
                     </div>
-                    <input type="range" min="0.5" max="3.5" step="0.05" value="1.65" id="weibull-k"
+                    <input aria-label="Weibull shape parameter k" type="range" min="0.5" max="3.5" step="0.05" value="1.65" id="weibull-k"
                       oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
                     <div class="text-[10px] text-slate-400 mt-1">k above 1 means the recovery hazard rises with time (bank
@@ -5168,7 +5173,7 @@ forbid (
                       <span>Scale parameter &lambda; (mins):</span>
                       <span class="text-purple-400 mono font-bold" id="weibull-lambda-val">45.0m</span>
                     </div>
-                    <input type="range" min="10" max="180" step="5" value="45" id="weibull-lambda"
+                    <input aria-label="Weibull scale parameter lambda" type="range" min="10" max="180" step="5" value="45" id="weibull-lambda"
                       oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
                     <div class="text-[10px] text-slate-400 mt-1">Characteristic life/recovery window of the degraded
@@ -5180,7 +5185,7 @@ forbid (
                       <span>Failure age t (mins elapsed):</span>
                       <span class="text-amber-400 mono font-bold" id="weibull-age-val">15.0m</span>
                     </div>
-                    <input type="range" min="0" max="120" step="2" value="15" id="weibull-age"
+                    <input aria-label="Failure age in minutes" type="range" min="0" max="120" step="2" value="15" id="weibull-age"
                       oninput="window.__ready(function(){renderWeibullCurve()}, this)"
                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
                   </div>
@@ -5263,10 +5268,10 @@ forbid (
                   <div>
                     <label class="text-slate-400 block mb-1">TRAI Quiet Hours Outreach Block:</label>
                     <div class="grid grid-cols-2 gap-2">
-                      <input type="text" id="cfg-trai-start" value="21:00 IST (09:00 PM)"
+                      <input aria-label="Recovery window start in minutes" type="text" id="cfg-trai-start" value="21:00 IST (09:00 PM)"
                         class="bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none"
                         readonly>
-                      <input type="text" id="cfg-trai-end" value="09:00 IST (09:00 AM)"
+                      <input aria-label="Recovery window end in minutes" type="text" id="cfg-trai-end" value="09:00 IST (09:00 AM)"
                         class="bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none"
                         readonly>
                     </div>
@@ -5276,19 +5281,19 @@ forbid (
 
                   <div>
                     <label class="text-slate-400 block mb-1">Maximum Discount Percentage Cap:</label>
-                    <input type="number" id="cfg-max-discount-pct" value="10" min="1" max="25"
+                    <input aria-label="Maximum discount percentage cap" type="number" id="cfg-max-discount-pct" value="10" min="1" max="25"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                   </div>
 
                   <div>
                     <label class="text-slate-400 block mb-1">Maximum Absolute Discount Cap (INR):</label>
-                    <input type="number" id="cfg-max-discount-inr" value="500" min="50" max="2000"
+                    <input aria-label="Maximum absolute discount cap in INR" type="number" id="cfg-max-discount-inr" value="500" min="50" max="2000"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                   </div>
 
                   <div>
                     <label class="text-slate-400 block mb-1">Human CFO Escalation Threshold (INR):</label>
-                    <input type="number" id="cfg-cfo-threshold" value="50000" min="10000" max="500000" step="5000"
+                    <input aria-label="Human CFO escalation threshold in INR" type="number" id="cfg-cfo-threshold" value="50000" min="10000" max="500000" step="5000"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                   </div>
                 </div>
@@ -5303,7 +5308,7 @@ forbid (
                 <div class="space-y-3">
                   <div>
                     <label class="text-slate-400 block mb-1">Distributed Mutex Backend:</label>
-                    <select id="cfg-mutex-backend"
+                    <select aria-label="Mutex backend" id="cfg-mutex-backend"
                       class="w-full bg-[#081224] border border-[#142442] text-white rounded-lg p-2 mono outline-none">
                       <option value="sqlite_wal" selected>SQLite WAL Mode (Durable across reboots)</option>
                       <option value="redis">Redis Distributed Lock (0.15s fallback)</option>
@@ -5312,7 +5317,7 @@ forbid (
 
                   <div>
                     <label class="text-slate-400 block mb-1">Webhook Signature Algorithm:</label>
-                    <input type="text" value="HMAC-SHA256 (Constant-Time Verification)"
+                    <input type="text" aria-label="Webhook signature algorithm" value="HMAC-SHA256 (Constant-Time Verification)"
                       class="w-full bg-[#081224] border border-[#142442] text-emerald-400 rounded-lg p-2 mono outline-none font-bold"
                       readonly>
                   </div>
@@ -5895,7 +5900,7 @@ forbid (
       <div class="space-y-3">
         <div>
           <label class="block text-[11px] text-slate-300 font-bold mb-1">Failure Scenario</label>
-          <select id="fast-scenario-select"
+          <select aria-label="Scenario preset" id="fast-scenario-select"
             class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-3 py-2 text-xs text-slate-200 mono outline-none focus:border-blue-500">
             <option value="GATEWAY_ERROR">GATEWAY_ERROR • HDFC Bank Timeout 504 (Weibull Hazard Retry)</option>
             <option value="INSUFFICIENT_FUNDS">INSUFFICIENT_FUNDS • Soft Balance Decline (1-Click UPI Payment Link)
@@ -5911,17 +5916,17 @@ forbid (
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Transaction Amount (INR)</label>
-            <input type="number" id="fast-amount" value="2499"
+            <input aria-label="Transaction amount in INR" type="number" id="fast-amount" value="2499"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Customer Phone</label>
-            <input type="text" id="fast-phone" value="+91 98765 43210"
+            <input aria-label="Customer phone number" type="text" id="fast-phone" value="+91 98765 43210"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Payment ID</label>
-            <input type="text" id="fast-pay-id" value="pay_9A12BC34DE"
+            <input aria-label="Payment ID" type="text" id="fast-pay-id" value="pay_9A12BC34DE"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-blue-500">
           </div>
         </div>
@@ -6114,7 +6119,7 @@ forbid (
               </button>
             </div>
           </div>
-          <select id="voice-speech-select"
+          <select aria-label="Speech script" id="voice-speech-select"
             onchange="document.querySelectorAll('#voice-custom-speech').forEach(el => el.value = this.value)"
             class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-3 py-2 text-xs text-slate-200 mono outline-none focus:border-purple-500">
             <optgroup label="🇮🇳 Telugu (Shruti Neural Voice)">
@@ -6163,7 +6168,7 @@ forbid (
             </optgroup>
           </select>
           <div class="mt-1.5">
-            <input type="text" id="voice-custom-speech"
+            <input aria-label="Custom objection text" type="text" id="voice-custom-speech"
               value="Mawa, invoice lo GST number thappu undi, kothadi 29AABCU9603R1Z2 pampistha update cheyandi"
               placeholder="Or type your own live objection / speak via microphone in Telugu, Hindi, or English..."
               class="w-full bg-[#070e1e] border border-[#1a2e54] rounded-lg px-3 py-1.5 text-xs text-slate-100 mono outline-none focus:border-emerald-500">
@@ -6176,17 +6181,17 @@ forbid (
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Invoice ID</label>
-            <input type="text" id="voice-inv-id" value="" placeholder="Invoice id (sample: inv_enterprise_998)"
+            <input aria-label="Invoice ID" type="text" id="voice-inv-id" value="" placeholder="Invoice id (sample: inv_enterprise_998)"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-purple-500">
           </div>
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Invoice Value (INR)</label>
-            <input type="number" id="voice-inv-amount" value="" placeholder="Invoice value (INR)"
+            <input aria-label="Invoice value in INR" type="number" id="voice-inv-amount" value="" placeholder="Invoice value (INR)"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-purple-500">
           </div>
           <div>
             <label class="block text-[11px] text-slate-300 font-bold mb-1">Customer Name</label>
-            <input type="text" id="voice-cust-name" value="" placeholder="Customer name"
+            <input aria-label="Customer name" type="text" id="voice-cust-name" value="" placeholder="Customer name"
               class="w-full bg-[#050c1b] border border-[#142442] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono outline-none focus:border-purple-500">
           </div>
         </div>
@@ -6883,7 +6888,7 @@ forbid (
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-        <input type="text" id="cmdk-search-input" oninput="window.__ready(function(){filterCommandPalette(this.value)}, this)"
+        <input aria-label="Search commands" type="text" id="cmdk-search-input" oninput="window.__ready(function(){filterCommandPalette(this.value)}, this)"
           placeholder="Type a command or search (e.g., 'benchmark', 'whatsapp', 'sbi', 'scenario')..."
           class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none font-medium">
         <kbd
@@ -7260,7 +7265,7 @@ forbid (
   </div>
 
   <!-- AWS CLOUD & CEDAR ZERO-TRUST SECURITY RADAR MODAL (macOS-grade translucent glass HUD) -->
-  <div id="aws-cedar-modal"
+  <div id="aws-cedar-modal" role="dialog" aria-modal="true" aria-labelledby="aws-cedar-modal-title"
     class="fixed inset-0 bg-slate-900/60 dark:bg-black/85 backdrop-blur-md hidden items-center justify-center z-50 p-3 sm:p-5">
     <div
       class="mac-glass-hud rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] bg-white dark:bg-[#070e1c] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800">
@@ -7279,7 +7284,7 @@ forbid (
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Enterprise Zero-Trust
+              <h3 id="aws-cedar-modal-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Enterprise Zero-Trust
                 Policy Engine & Security Radar</h3>
               <span
                 class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono">Cedar
@@ -7436,7 +7441,7 @@ forbid (
             <div>
               <label class="block text-[10.5px] font-bold text-slate-700 dark:text-slate-300 mb-1">Select Security Test
                 Case:</label>
-              <select id="cedar-test-case-select" onchange="window.__ready(function(){applyCedarTestCase(this.value)}, this)"
+              <select aria-label="Cedar test case" id="cedar-test-case-select" onchange="window.__ready(function(){applyCedarTestCase(this.value)}, this)"
                 class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200 font-semibold mono outline-none focus:border-indigo-500 shadow-sm">
                 <option value="sre_allow">Scenario 1: SRE Admin Trips SBI Circuit Breaker (MFA: True) ALLOW</option>
                 <option value="dev_deny">Scenario 2: Unauthorized Junior Dev Trips Circuit Breaker DENY</option>
@@ -7448,12 +7453,12 @@ forbid (
             <div class="grid grid-cols-2 gap-2 text-[11px] mono">
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-semibold">Principal:</label>
-                <input id="cedar-input-principal" type="text" value="Role::SRE_Admin"
+                <input aria-label="Cedar principal" id="cedar-input-principal" type="text" value="Role::SRE_Admin"
                   class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded px-2 py-1 text-slate-900 dark:text-slate-200 font-semibold outline-none focus:border-indigo-500 shadow-sm">
               </div>
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-semibold">Action:</label>
-                <input id="cedar-input-action" type="text" value="Action::TripCircuitBreaker"
+                <input aria-label="Cedar action" id="cedar-input-action" type="text" value="Action::TripCircuitBreaker"
                   class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded px-2 py-1 text-slate-900 dark:text-slate-200 font-semibold outline-none focus:border-indigo-500 shadow-sm">
               </div>
             </div>
@@ -7461,12 +7466,12 @@ forbid (
             <div class="grid grid-cols-2 gap-2 text-[11px] mono">
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-semibold">Resource:</label>
-                <input id="cedar-input-resource" type="text" value="BankingSwitch::SBI"
+                <input aria-label="Cedar resource" id="cedar-input-resource" type="text" value="BankingSwitch::SBI"
                   class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded px-2 py-1 text-slate-900 dark:text-slate-200 font-semibold outline-none focus:border-indigo-500 shadow-sm">
               </div>
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-semibold">MFA Verified:</label>
-                <select id="cedar-input-mfa"
+                <select aria-label="MFA verified" id="cedar-input-mfa"
                   class="w-full bg-white dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded px-2 py-1 text-slate-900 dark:text-slate-200 font-semibold outline-none shadow-sm">
                   <option value="true">true</option>
                   <option value="false">false</option>
@@ -7629,7 +7634,7 @@ forbid (
             <span class="text-[10px] text-slate-400 font-mono">PCI-DSS Req 3.4 / DPDP</span>
           </div>
           <div class="flex gap-2">
-            <input type="text" id="test-pii-input" oninput="window.__ready(function(){testLivePiiMasking()}, this)"
+            <input aria-label="Text to mask" type="text" id="test-pii-input" oninput="window.__ready(function(){testLivePiiMasking()}, this)"
               placeholder="Type a Card PAN, Phone, or UPI VPA..."
               class="flex-1 px-3 py-1.5 rounded-lg bg-[#0c1a30] border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-sky-500">
             <button onclick="window.__ready(function(){testLivePiiMasking()}, this)"
@@ -8018,7 +8023,7 @@ forbid (
         </button>
 
         <!-- Input -->
-        <input type="text" id="copilot-user-input" placeholder="Ask anything (e.g. 'Why did this payment fail?')..."
+        <input aria-label="Ask the copilot" type="text" id="copilot-user-input" placeholder="Ask anything (e.g. 'Why did this payment fail?')..."
           class="flex-1 bg-transparent text-xs focus:outline-none">
 
         <!-- Solid vibrant blue circular send button -->
@@ -8228,7 +8233,7 @@ forbid (
           <!-- Palette Search Header -->
           <div class="px-4 py-3 border-b border-white/10 flex items-center gap-3">
             <span class="text-sky-400 font-bold text-base">⌘</span>
-            <input id="os-palette-search" type="text"
+            <input aria-label="Search commands" id="os-palette-search" type="text"
               placeholder="Type a command or search action (e.g., 'simulate 504', 'copilot', 'cedar')..."
               class="bg-transparent text-sm w-full outline-none text-white placeholder-slate-400 font-medium">
             <kbd role="button" tabindex="0" aria-label="Close the command palette" class="mac-kbd" onclick="window.__ready(function(){closeCommandPalette()}, this)" style="cursor: pointer;">Esc</kbd>

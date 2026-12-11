@@ -2664,6 +2664,62 @@ function syncToastOffsets() {
 }
 window.__syncToastOffsets = syncToastOffsets;
 
+// Dialogs: Escape closes the topmost one, focus moves into it when it opens and
+// returns to the control that opened it. The Cedar radar and the feature detail
+// sheet both show and hide by toggling classes, so one observer covers them
+// without rewriting each open and close function.
+function visibleDialog(el) {
+  if (!el || el.classList.contains("hidden")) return false;
+  const cs = getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden") return false;
+  return el.getBoundingClientRect().height > 0;
+}
+
+function openDialogs() {
+  return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], #aws-cedar-modal, #feature-detail-modal'))
+    .filter(visibleDialog);
+}
+
+function watchDialog(el) {
+  if (el.__dialogWatched) return;
+  el.__dialogWatched = true;
+  let wasOpen = visibleDialog(el);
+  new MutationObserver(() => {
+    const isOpen = visibleDialog(el);
+    if (isOpen === wasOpen) return;
+    wasOpen = isOpen;
+    if (isOpen) {
+      window.__dialogTrigger = document.activeElement;
+      const first = el.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (first) first.focus();
+    } else {
+      const back = window.__dialogTrigger;
+      window.__dialogTrigger = null;
+      if (back && document.contains(back) && typeof back.focus === "function") back.focus();
+    }
+  }).observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+}
+
+function initDialogA11y() {
+  document.querySelectorAll('[role="dialog"][aria-modal="true"], #aws-cedar-modal, #feature-detail-modal').forEach(watchDialog);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const palette = document.getElementById("command-palette-modal");
+    if (palette && !palette.classList.contains("hidden")) return; // the palette closes itself
+    const open = openDialogs();
+    if (!open.length) return;
+    const top = open[open.length - 1];
+    e.preventDefault();
+    if (top.id === "aws-cedar-modal" && typeof window.closeAwsCedarModal === "function") { window.closeAwsCedarModal(); return; }
+    if (top.id === "feature-detail-modal" && typeof window.closeFeatureDetailModal === "function") { window.closeFeatureDetailModal(); return; }
+    top.classList.add("hidden");
+    top.classList.remove("flex");
+  });
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDialogA11y);
+else initDialogA11y();
+
 function showToast(message, type = "info") {
   let toastContainer = document.getElementById("rr-toast-container");
   if (!toastContainer) {

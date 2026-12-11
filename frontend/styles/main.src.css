@@ -3772,3 +3772,10 @@ html:not(.light) .dark\:border-\[\#1f2c40\] {
 .eyebrow{color:#075985!important;transition:none!important}
 html.dark .eyebrow,html:not(.light) .eyebrow{color:#7dd3fc!important}
 html.light .eyebrow{color:#075985!important}
+
+/* Keyboard focus has to be visible on light panels too. The compiled rule left
+   a 20% alpha outline on form fields, which reads as a hairline on white. */
+html.light input:focus, html.light select:focus, html.light textarea:focus {
+  outline: 2px solid #0c55ea !important;
+  box-shadow: 0 0 0 3px rgba(12, 85, 234, 0.28) !important;
+}
