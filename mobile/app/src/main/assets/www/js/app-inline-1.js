@@ -2624,14 +2624,55 @@ function simulateUpiAppPayment(appName) {
 }
 
 // Floating Toast Notification System (High-Contrast & Theme-Adaptive)
+// Toasts must never land on top of the sticky header, or on the landing nav
+// where the Launch button sits. Anchor the host just below whichever header is
+// on screen, and keep it clear of the fixed bars at the bottom of the viewport.
+function syncToastOffsets() {
+  if (typeof document === "undefined") return;
+  const vh = window.innerHeight || 0;
+  const header = document.getElementById("app-header") || document.querySelector("nav");
+  const headerBottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+  const top = Math.max(headerBottom + 12, 12);
+  document.querySelectorAll("#rr-toast-container").forEach((el) => {
+    el.style.top = top + "px";
+    el.style.right = "16px";
+  });
+  let bottom = 20;
+  document.querySelectorAll("body *").forEach((el) => {
+    if (el.id === "rr-toast-container" || el.id === "omni-toast-container") return;
+    if (header && (el === header || header.contains(el))) return;
+    const cs = getComputedStyle(el);
+    if (cs.position !== "fixed" || cs.visibility === "hidden" || cs.display === "none") return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 60 || box.height < 24 || box.height > 140) return;
+    if (box.top < vh * 0.55 || box.top > vh) return;
+    bottom = Math.max(bottom, Math.round(vh - box.top + 12));
+  });
+  document.querySelectorAll("#omni-toast-container").forEach((el) => {
+    el.style.bottom = bottom + "px";
+  });
+}
+window.__syncToastOffsets = syncToastOffsets;
+
 function showToast(message, type = "info") {
   let toastContainer = document.getElementById("rr-toast-container");
   if (!toastContainer) {
     toastContainer = document.createElement("div");
     toastContainer.id = "rr-toast-container";
-    toastContainer.className = "fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
+    toastContainer.className = "fixed right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
+    // A toast that only appears is silent to a screen reader; this is the live
+    // region that carries the message.
+    toastContainer.setAttribute("role", "status");
+    toastContainer.setAttribute("aria-live", "polite");
+    toastContainer.setAttribute("aria-atomic", "false");
     document.body.appendChild(toastContainer);
+    if (!window.__toastOffsetWired) {
+      window.__toastOffsetWired = true;
+      window.addEventListener("resize", syncToastOffsets);
+      window.addEventListener("load", syncToastOffsets);
+    }
   }
+  syncToastOffsets();
 
   const isDark = document.documentElement.classList.contains("dark");
   const toast = document.createElement("div");
