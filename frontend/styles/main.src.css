@@ -3108,7 +3108,7 @@ html.light .hero-scenic-bg::before {
 }
 
 html.dark .hero-scenic-bg::before {
-  background-image: linear-gradient(180deg, rgba(7, 14, 28, 0.25) 0%, rgba(7, 14, 28, 0.0) 40%, rgba(7, 14, 28, 0.85) 100%), url('/assets/hero_fintech_india_night.webp?v=3.1');
+  background-image: linear-gradient(180deg, rgba(7, 14, 28, 0.25) 0%, rgba(7, 14, 28, 0.0) 40%, rgba(7, 14, 28, 0.85) 100%), url(/assets/omni_hero_dark.webp);
   filter: contrast(1.12) saturate(1.2) brightness(1.05);
   opacity: 1;
 }
