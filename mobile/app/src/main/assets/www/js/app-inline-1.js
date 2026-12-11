@@ -2131,13 +2131,13 @@ function updateOverviewBankGrid() {
   if (cbBadge) {
     if (sbi.state === 'DEGRADED') {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#25131d] text-amber-400 border border-amber-900/60 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Holding Traffic for Weibull +45m Window)";
+      cbBadge.textContent = "TRIPPED (scenario preset: Weibull +45m hold, not a measured breaker state)";
     } else if (sbi.state === 'OUTAGE') {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#380b10] text-rose-400 border border-rose-800 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Circuit OPEN — Complete Outage)";
+      cbBadge.textContent = "TRIPPED (scenario preset: circuit open, complete outage)";
     } else {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]";
-      cbBadge.textContent = "CLOSED (Passing All Healthy Traffic)";
+      cbBadge.textContent = "CLOSED (scenario preset: all traffic passing)";
     }
   }
 
