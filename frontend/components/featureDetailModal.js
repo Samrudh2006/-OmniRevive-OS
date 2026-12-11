@@ -205,15 +205,15 @@ res = b2b_voice_engine.process_customer_turn(req)
   overview: {
     category: "PAYMENT RAILS",
     title: "Universal Multi-Rail Gateway Router",
-    badge: "6 Supported Gateways",
+    badge: "7 Supported Rails",
     icon: "🔀",
     metrics: [
-      { label: "Gateways", value: "6 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Stripe" },
+      { label: "Gateways", value: "7 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Groww / Jupiter / Fi, Stripe" },
       { label: "Fallback", value: "Auto", sub: "Multi-rail failover" },
       { label: "Uptime", value: "No SLA", sub: "No live merchant traffic" },
       { label: "Routing Fee", value: "Optimized", sub: "Lowest Interbank Rate" }
     ],
-    overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with Razorpay, Juspay, PhonePe, CRED, Cashfree, and Stripe. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
+    overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with every gateway rail this deployment has configured. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
     mathFormula: "SelectedRail = arg max_{r ∈ R} ( SuccessRate(r) × Yield(r) - Fee(r) )",
     architecture: [
       "1. Real-time health check probes across all 6 connected gateway SDKs",
@@ -890,6 +890,28 @@ Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
  * Transforms raw LaTeX tokens into clean, legible mathematical notation
  * for browser rendering without heavy external MathJax/KaTeX bundles.
  */
+function fillRailCounts(container) {
+  fetch("/api/v1/gateways/rails", { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      const d = (j && j.data) || null;
+      if (!d) return;
+      const names = Array.isArray(d.active_rail_names) ? d.active_rail_names : [];
+      const count = typeof d.total_supported_rails === "number" ? d.total_supported_rails : names.length;
+      if (!count) return;
+      const badge = container.querySelector("[data-badge-slot]");
+      if (badge) badge.textContent = count + " Supported Rails";
+      const card = container.querySelector('[data-metric-label="Gateways"]');
+      if (card) {
+        const value = card.querySelector("[data-metric-value]");
+        const sub = card.querySelector("[data-metric-sub]");
+        if (value) value.textContent = count + " Active";
+        if (sub && names.length) sub.textContent = names.join(", ");
+      }
+    })
+    .catch(() => {});
+}
+
 export function formatMathFormula(formula) {
   if (!formula) return "";
   let s = String(formula);
@@ -980,7 +1002,7 @@ export function openFeatureDetailModal(featureKey) {
             <div class="flex items-center gap-2">
               <span class="text-[10px] font-black tracking-widest uppercase text-blue-500">${data.category}</span>
               <span class="text-[10px] text-muted-foreground">·</span>
-              <span class="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">${data.badge}</span>
+              <span data-badge-slot class="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">${data.badge}</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-black text-foreground tracking-tight modal-title-text mt-0.5">${data.title}</h2>
           </div>
@@ -997,10 +1019,10 @@ export function openFeatureDetailModal(featureKey) {
         <!-- Key Metrics Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           ${data.metrics.map(m => `
-            <div class="modal-metric-card p-3 rounded-2xl space-y-1">
+            <div class="modal-metric-card p-3 rounded-2xl space-y-1" data-metric-label="${m.label}">
               <div class="modal-metric-label text-[10px] font-bold uppercase tracking-wider">${m.label}</div>
-              <div class="text-lg font-black text-sky-600 dark:text-sky-400 mono">${m.value}</div>
-              <div class="modal-metric-sub text-[9px] font-medium">${m.sub}</div>
+              <div class="text-lg font-black text-sky-600 dark:text-sky-400 mono" data-metric-value>${m.value}</div>
+              <div class="modal-metric-sub text-[9px] font-medium" data-metric-sub>${m.sub}</div>
             </div>
           `).join('')}
         </div>
@@ -1097,6 +1119,12 @@ export function openFeatureDetailModal(featureKey) {
       }
     });
   });
+
+  // The gateway panel counts rails. Take that count from the API that owns the
+  // list, so the page cannot drift from it again.
+  if (featureKey === "multi_rail" || /Multi-Rail Router/i.test(data.title || "")) {
+    fillRailCounts(container);
+  }
 
   // Bind escape key listener
   const onEscPress = (e) => {

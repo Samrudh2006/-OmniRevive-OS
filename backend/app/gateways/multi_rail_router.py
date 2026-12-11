@@ -1,5 +1,5 @@
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 from backend.app.gateways.base import PaymentGateway
 from backend.app.gateways.razorpay_adapter import RazorpayTestAdapter
 from backend.app.gateways.juspay_adapter import JuspayHyperSDKAdapter
@@ -133,12 +133,27 @@ class MultiRailRouter(PaymentGateway):
 
     def get_supported_rails_meta(self) -> Dict[str, Any]:
         """Returns enterprise architecture metadata and live capabilities for all supported fintech rails."""
+        rails_meta = self._rail_meta()
+        rail_entries = [r for r in rails_meta if r.get("kind") == "rail"]
+        # One list is the source: a rail is active when the list declares it and
+        # an adapter can actually route to it. The totals are counted, never typed.
+        active = [r for r in rail_entries if r["id"] in self.adapters]
         return {
             "active_rail": self.active_rail,
-            "total_supported_rails": len(self.adapters),
-            "rails": [
+            "total_supported_rails": len(active),
+            "active_rails": [r["id"] for r in active],
+            "active_rail_names": [r["name"] for r in active],
+            "configured_rails": [r["id"] for r in rail_entries],
+            "orchestrator": next((r["id"] for r in rails_meta if r.get("kind") == "orchestrator"), None),
+            "rails": rails_meta,
+        }
+
+    def _rail_meta(self) -> List[Dict[str, Any]]:
+        """The one rails list. Counts elsewhere are derived from it."""
+        return [
                 {
                     "id": "universal_auto",
+                    "kind": "orchestrator",
                     "name": "Omnitrix Auto-Switch",
                     "tagline": "Context-Aware Dynamic Rail Orchestrator",
                     "tier": "Tier-1 Autonomous",
@@ -177,6 +192,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "juspay",
+                    "kind": "rail",
                     "name": "Juspay HyperSDK",
                     "tagline": "India's Low-Latency Payments Switch",
                     "tier": "Payment Infrastructure",
@@ -215,6 +231,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "phonepe",
+                    "kind": "rail",
                     "name": "PhonePe Switch",
                     "tagline": "India's Largest UPI Switch (48% Market Share)",
                     "tier": "Tier-1 Heavyweight",
@@ -253,6 +270,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "cred",
+                    "kind": "rail",
                     "name": "CRED Pay",
                     "tagline": "High-Ticket Bill Payments & Member Settlement",
                     "tier": "Tier-1 Heavyweight",
@@ -291,6 +309,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "cashfree",
+                    "kind": "rail",
                     "name": "Cashfree Payments",
                     "tagline": "B2B Auto-Collect & Enterprise Payouts",
                     "tier": "Direct Peer Gateway",
@@ -329,6 +348,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "neobank",
+                    "kind": "rail",
                     "name": "Groww / Jupiter / Fi",
                     "tagline": "Neobanks & Wealthtech AutoPay Recovery",
                     "tier": "Wealthtech & Neobanking",
@@ -367,6 +387,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "stripe",
+                    "kind": "rail",
                     "name": "Stripe Multi-Currency",
                     "tagline": "Global Cross-Border SaaS & Export Rails",
                     "tier": "Tier-1 Global",
@@ -405,6 +426,7 @@ class MultiRailRouter(PaymentGateway):
                 },
                 {
                     "id": "razorpay",
+                    "kind": "rail",
                     "name": "Razorpay Standard",
                     "tagline": "Standard Indian Gateway Rail",
                     "tier": "Gateway Rail",
@@ -441,5 +463,4 @@ class MultiRailRouter(PaymentGateway):
                     ],
                     "status": "ONLINE"
                 }
-            ]
-        }
+        ]
