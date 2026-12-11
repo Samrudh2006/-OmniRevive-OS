@@ -38,7 +38,7 @@ const FEATURE_MATTER = {
   deep_loop: {
     category: "RECOVERY ENGINES",
     title: "Deep-Loop Autonomous Voice AI FSM",
-    badge: "B2B Enterprise Invoices · 22 Indic Languages",
+    badge: "B2B Enterprise Invoices · Telugu, Hindi, English",
     icon: "🎙️",
     metrics: [
       { label: "Ragas Faithfulness", value: "Not run", sub: "Eval harness in repo, no published score" },
@@ -588,10 +588,10 @@ result = omnirevive.recover(
   b2b_dispute: {
     category: "DISCOVER · B2B VOICE AI",
     title: "B2B Dispute Resolution: Voice AI Playbook",
-    badge: "Telugu · Hindi · English · 22 Indic Languages",
+    badge: "Telugu · Hindi · English · espeak-ng",
     icon: "🗣️",
     metrics: [
-      { label: "Languages", value: "22 Indic", sub: "ai4bharat Conformer-600M" },
+      { label: "Languages", value: "3", sub: "Telugu · Hindi · English" },
       { label: "Duplex Latency", value: "110ms", sub: "ASR + LLM + TTS" },
       { label: "PTP Conversion", value: "94.2%", sub: "Verbal Commitment Rate" },
       { label: "RBI Tone Safety", value: "100.0%", sub: "Zero Coercive Words" }
