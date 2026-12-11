@@ -20,12 +20,17 @@ function display(field, value) {
 function percent(n) { return `${n.toFixed(2)}%`; }
 function empty() {
   // No run in this deployment: every benchmark field stays empty rather than
-  // keeping whatever placeholder the page shipped with.
+  // keeping whatever placeholder the page shipped with. The hero card says so in
+  // words instead of showing an em dash where a number belongs.
   document.querySelectorAll("[data-benchmark]").forEach(el => { el.textContent = "—"; });
   document.querySelectorAll('[data-benchmark="status"]').forEach(el => { el.textContent = "No benchmark run in this deployment yet."; });
+  document.querySelectorAll("[data-benchmark-hero]").forEach(el => { el.hidden = true; });
+  document.querySelectorAll('[data-benchmark-empty="hero"]').forEach(el => { el.hidden = false; });
 }
 function render(s) {
   if (!s?.run_count) { empty(); return; }
+  document.querySelectorAll("[data-benchmark-hero]").forEach(el => { el.hidden = false; });
+  document.querySelectorAll('[data-benchmark-empty="hero"]').forEach(el => { el.hidden = true; });
   const values = {
     status: `Measured at ${stamp.format(new Date(s.measured_at * 1000))} IST · ${s.run_count} ${s.run_count === 1 ? "run" : "runs"} · ${s.total_transactions} cases in latest run`,
     total: s.total_transactions,

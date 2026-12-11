@@ -1058,13 +1058,17 @@
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
               <span>SIMULATED BENCHMARK</span>
             </div>
-            <div class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
+            <div data-benchmark-hero class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
                 data-benchmark="txRate">&#8212;</span> <span
                 class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ <span
                   data-benchmark="yield">&#8212;</span> GMV</span></div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
+            <div data-benchmark-hero class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
                 data-benchmark="recovered">&#8212;</span> recovered of <span data-benchmark="atRisk">&#8212;</span>
               GMV across <span data-benchmark="total">&#8212;</span> cases in the newest benchmark run</div>
+            <p data-benchmark-empty="hero" hidden
+              class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 pt-1">No benchmark run yet</p>
+            <p data-benchmark-empty="hero" hidden class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              This card fills from the newest benchmark run; nothing has been run in this deployment.</p>
           </div>
 
           <!-- Card 3: Regulatory Guard -->
