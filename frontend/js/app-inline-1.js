@@ -2929,7 +2929,7 @@ const TOUR_STEPS = [
     title: "1. Real-Time SRE Recovery Telemetry",
     badge: "Live Telemetry",
     badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-500/40",
-    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads an em dash. No double-debit figure is claimed here.",
+    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads n/a. No double-debit figure is claimed here.",
     highlightPadding: 8
   },
   {
