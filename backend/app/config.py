@@ -56,7 +56,10 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
         "http://localhost:3000",
         "https://razorrevive-os.onrender.com",
-        "https://razorpay-target-0-1percent.onrender.com"
+        "https://razorpay-target-0-1percent.onrender.com",
+        # The GitHub Pages fallback mirror calls this API cross-origin: it has no
+        # backend of its own, so its /api calls name this origin directly.
+        "https://samrudh2006.github.io"
     ]
     REDIS_URL: Optional[str] = None
     # Inbound request timeout (seconds). 0 disables. Streaming endpoints are exempt.
