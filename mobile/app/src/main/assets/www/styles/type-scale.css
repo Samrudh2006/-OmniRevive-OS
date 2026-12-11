@@ -150,3 +150,16 @@ section pre {
     min-width: 0;
   }
 }
+
+/* The copilot pill and the phone tab bar are fixed to the viewport, so the end of
+   the document has to reserve their height. Without this the last card on a page
+   sits underneath them and its text cannot be read. */
+body {
+  padding-bottom: 96px; /* 62px pill + 24px from the bottom edge + 10px breathing room */
+}
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 150px; /* 64px tab bar + 54px pill + 16px above the bar and 16px gap */
+  }
+}
