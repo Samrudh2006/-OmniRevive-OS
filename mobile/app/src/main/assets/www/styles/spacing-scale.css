@@ -1,0 +1,73 @@
+/*
+ * OmniRevive-OS — vertical rhythm scale
+ *
+ * One spacing scale for the landing page so sections stop inventing their own
+ * padding: 104px between bands on desktop, 56px on mobile, with the hero a step
+ * larger and the footer a step smaller. Loaded after main.css and refresh.css so
+ * it wins over the per-section utility classes.
+ */
+
+/* Desktop: 96-120px between bands */
+@media (min-width: 1024px) {
+  #recovery-demo,
+  #showcase-constellation,
+  #showcase-cedar-security,
+  #showcase-decision-trail,
+  #showcase-sandbox,
+  #showcase-voice-studio,
+  #showcase-workspace {
+    padding-top: 104px;
+    padding-bottom: 104px;
+    margin-top: 0;
+  }
+
+  body > section:first-of-type,
+  main > section:first-of-type {
+    padding-top: 120px;
+    padding-bottom: 104px;
+  }
+
+  #showcase-governance {
+    padding-top: 72px;
+    padding-bottom: 40px;
+    margin-top: 0;
+  }
+}
+
+/* Mobile: 56-64px between bands */
+@media (max-width: 1023px) {
+  #recovery-demo,
+  #showcase-constellation,
+  #showcase-cedar-security,
+  #showcase-decision-trail,
+  #showcase-sandbox,
+  #showcase-voice-studio,
+  #showcase-workspace {
+    padding-top: 56px;
+    padding-bottom: 56px;
+    margin-top: 0;
+  }
+
+  body > section:first-of-type,
+  main > section:first-of-type {
+    padding-top: 56px;
+    padding-bottom: 60px;
+  }
+
+  #showcase-governance {
+    padding-top: 48px;
+    padding-bottom: 32px;
+    margin-top: 0;
+  }
+}
+
+/* No empty band: a section with no rendered content must not reserve a stripe */
+#recovery-demo:empty,
+#showcase-constellation:empty,
+#showcase-cedar-security:empty,
+#showcase-decision-trail:empty,
+#showcase-sandbox:empty,
+#showcase-voice-studio:empty,
+#showcase-workspace:empty {
+  display: none;
+}
