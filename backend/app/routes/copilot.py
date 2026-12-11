@@ -1,3 +1,4 @@
+import re
 import time
 import uuid
 import httpx
@@ -15,6 +16,178 @@ local_ai_breaker = CircuitBreaker("local_ai", failure_threshold=2, reset_seconds
 
 class CopilotChatRequest(BaseModel):
     query: str = Field(..., max_length=2000, description="Natural language question or operator instruction for Razor Copilot")
+
+
+# A question that names a record id is a question about this deployment's own
+# ledger, not a question about the product. The keyword table further down used
+# to answer those from whichever branch happened to match a common word, so
+# "why did pay_9A12BC34DE fail?" returned a paragraph about the architecture.
+_ID_PATTERN = re.compile(r"\b((?:pay|tr|evt|trace|event)[_-][A-Za-z0-9]{3,})\b", re.IGNORECASE)
+
+
+def _when(timestamp) -> str:
+    try:
+        return time.strftime("%d %b %Y, %H:%M:%S", time.localtime(float(timestamp)))
+    except (TypeError, ValueError, OSError):
+        return "an unrecorded time"
+
+
+def _short_hash(value) -> str:
+    if not isinstance(value, str) or len(value) < 16:
+        return ""
+    return f"{value[:12]}…{value[-4:]}"
+
+
+def _ledger_reply(sentence: str, facts, evidence: str) -> dict:
+    """A sentence first, the facts behind it second, the source line last."""
+    lines = [sentence, ""]
+    lines.extend(f"• **{label}**: {value}" for label, value in facts)
+    lines.extend(["", f"*Source: {evidence}*"])
+    return {
+        "sentence": sentence,
+        "facts": [{"label": label, "value": value} for label, value in facts],
+        "evidence": evidence,
+        "markdown": "\n".join(lines),
+    }
+
+
+def _answer_from_ledger(query: str, merchant_id: Optional[str] = None):
+    """Answer a question about a recorded payment or the ledger itself.
+
+    Returns None for conceptual questions, which keep their existing answers.
+    Every sentence is written from fields the ledger actually returned; when a
+    field is absent the sentence says so instead of filling it in.
+    """
+    from backend.app.audit_store import audit_store
+
+    low = query.lower()
+    id_match = _ID_PATTERN.search(query)
+    asks_chain = any(k in low for k in ("chain", "tamper", "integrity", "verify"))
+    asks_count = any(k in low for k in ("how many", "count", "number of"))
+    asks_latest = any(k in low for k in ("last failure", "latest failure", "most recent", "last recorded", "newest"))
+    if not (id_match or asks_chain or asks_count or asks_latest):
+        return None
+
+    try:
+        events = audit_store.get_events(limit=50, merchant_id=merchant_id) or []
+        verification = audit_store.verify_chain_integrity() or {}
+    except Exception:
+        return _ledger_reply(
+            "The audit ledger could not be read, so nothing about it is quoted here.",
+            [("Ledger", "unreadable for this question")],
+            "no ledger field was available, so none was inferred",
+        )
+
+    if id_match:
+        subject = id_match.group(1)
+        needle = subject.lower()
+        hit = None
+        for event in events:
+            haystack = [event.get("payment_id"), event.get("trace_id"), event.get("event_id"), event.get("sequence_id")]
+            if any(value is not None and needle in str(value).lower() for value in haystack):
+                hit = event
+                break
+        if hit is None:
+            plural = "" if len(events) == 1 else "s"
+            return _ledger_reply(
+                f"<strong>No record for {subject} in the ledger.</strong> It holds {len(events)} block{plural} "
+                "and none of them carry that id, so nothing is shown in its place.",
+                [("Blocks held", str(len(events))), ("Looked for", subject)],
+                "newest page of /api/v1/audit/events; no block matched this id",
+            )
+        decision = hit.get("decision") or {}
+        cause = hit.get("failure_class") or "an unrecorded failure class"
+        code = f" ({decision.get('raw_error_code')})" if decision.get("raw_error_code") else ""
+        hash_short = _short_hash(hit.get("current_hash"))
+        sentence = (
+            f"<strong>{hit.get('payment_id') or hit.get('trace_id') or subject}</strong> failed with {cause}{code} "
+            f"at {_when(hit.get('timestamp'))}. The policy gate returned {hit.get('policy_verdict') or 'no verdict'} "
+            f"and OmniRevive recorded the action <strong>{hit.get('action_taken') or 'none'}</strong>."
+        )
+        facts = [
+            ("Failure class", cause),
+            ("Error code", decision.get("raw_error_code") or "not recorded"),
+            ("Action taken", hit.get("action_taken") or "not recorded"),
+            ("Block", f"#{hit.get('sequence_id')}" + (f" · {hash_short}" if hash_short else "")),
+        ]
+        evidence = (
+            f"block #{hit.get('sequence_id')} ({hit.get('event_id')}), fields payment_id, failure_class, "
+            "decision.raw_error_code, policy_verdict, action_taken, timestamp"
+        )
+        return _ledger_reply(sentence, facts, evidence)
+
+    if asks_chain:
+        total = int(verification.get("total_events") or 0)
+        valid = bool(verification.get("valid"))
+        head = _short_hash(verification.get("latest_head_hash")) or "none"
+        if not valid:
+            broken = verification.get("broken_at_sequence")
+            sentence = (
+                "<strong>No.</strong> The chain is broken"
+                + (f" at block {broken}" if isinstance(broken, int) else "")
+                + ", which means a record was changed after it was written. Nothing recorded after that point can be "
+                "trusted until the chain is rebuilt."
+            )
+        elif total == 0:
+            sentence = (
+                "<strong>Yes, and it is empty.</strong> The verifier found a valid chain with no blocks in it, so "
+                "there is nothing to verify yet and nothing at risk."
+            )
+        elif total == 1:
+            sentence = (
+                "<strong>Yes, the chain is intact, but it only holds one block.</strong> Every link matches; with a "
+                "single block there is nothing yet that a rewrite could be checked against, so the guarantee starts "
+                "with the second block."
+            )
+        else:
+            sentence = (
+                f"<strong>Yes, the chain is intact.</strong> The verifier walked {total} blocks and every link still "
+                "matches its predecessor, so nothing recorded has been altered since it was written."
+            )
+        return _ledger_reply(
+            sentence,
+            [("Chain valid", "yes" if valid else "no"), ("Blocks", str(total)), ("Head hash", head)],
+            "/api/v1/audit/verify, fields valid, total_events, latest_head_hash",
+        )
+
+    if asks_count:
+        capped = len(events) == 50
+        plural = "" if len(events) == 1 else "s"
+        sentence = (
+            f"<strong>{len(events)} failure{plural}</strong> "
+            + ("is" if len(events) == 1 else "are")
+            + " recorded"
+            + (" in the newest page of the ledger; there may be older blocks beyond it." if capped else " in the ledger.")
+        )
+        return _ledger_reply(
+            sentence,
+            [("Failures recorded", str(len(events))), ("Chain blocks", str(int(verification.get("total_events") or 0)))],
+            "newest page of /api/v1/audit/events and /api/v1/audit/verify",
+        )
+
+    if not events:
+        return _ledger_reply(
+            "<strong>No failure is recorded yet.</strong> The ledger holds no blocks, so there is no latest failure to name.",
+            [("Failures recorded", "0")],
+            "newest page of /api/v1/audit/events",
+        )
+    newest = events[0]
+    newest_decision = newest.get("decision") or {}
+    newest_code = f" ({newest_decision.get('raw_error_code')})" if newest_decision.get("raw_error_code") else ""
+    sentence = (
+        f"The most recent failure is <strong>{newest.get('payment_id') or newest.get('trace_id')}</strong> at "
+        f"{_when(newest.get('timestamp'))}, recorded as {newest.get('failure_class') or 'an unrecorded failure class'}"
+        f"{newest_code}, with <strong>{newest.get('action_taken') or 'no action'}</strong> as the action."
+    )
+    return _ledger_reply(
+        sentence,
+        [
+            ("Failure class", newest.get("failure_class") or "not recorded"),
+            ("Action taken", newest.get("action_taken") or "not recorded"),
+            ("Block", f"#{newest.get('sequence_id')}"),
+        ],
+        f"block #{newest.get('sequence_id')} ({newest.get('event_id')})",
+    )
 
 @router.post("/api/v1/copilot/chat", tags=["AI Copilot & SRE Assistant"], summary="Hybrid Ollama LLM + Domain Neural Index Chat")
 async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
@@ -161,6 +334,24 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
             },
             "trace_id": trace_id,
             "timestamp": time.time()
+        }
+
+    # 1b. Questions about this deployment's own records are answered from the
+    # ledger, and never from the keyword table below. The auth and tenant scoping
+    # match /api/v1/audit/events so this cannot become an unauthenticated read.
+    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
+    scoped_merchant = auth_service.resolve_authorized_tenant(request, requested_merchant_id=None)
+    ledger_answer = _answer_from_ledger(query, merchant_id=scoped_merchant)
+    if ledger_answer:
+        return {
+            "success": True,
+            "data": {
+                "source": "audit_ledger",
+                "answer": ledger_answer,
+                "response": ledger_answer["markdown"],
+            },
+            "trace_id": trace_id,
+            "timestamp": time.time(),
         }
 
     # 2. High-Precision Domain Knowledge & SRE Neural Engine Fallback

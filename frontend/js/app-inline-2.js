@@ -445,95 +445,49 @@
         </div>
       `;
 
-      // Function to generate rich intelligent in-browser response for any query
-      function getClientSideCopilotResponse(queryText) {
-        const text = queryText.toLowerCase();
-        if (text.includes("b2b") || text.includes("voice") || text.includes("gst") || text.includes("ptp") || text.includes("dispute") || text.includes("invoice")) {
-          return " **Autonomous B2B Hinglish Voice & Promise-to-Pay (PTP) Engine**:\n\n" +
-                 "When high-ticket commercial invoices (>₹50,000) encounter payment failure:\n" +
-                 "1. **Hinglish Acoustic NLP**: When a corporate client states *'Invoice mein GSTIN galat hai'*, the agent isolates the billing objection and extracts the 15-character GSTIN.\n" +
-                 "2. **CFO Approval Gate**: Rather than allowing an LLM to blindly modify tax books, an immutable **MutationProposal** is placed in the CFO Sign-off Queue.\n" +
-                 "3. **PTP Calendar Lock**: Upon negotiation, an auto-debit commitment is locked for **Friday 11:00 AM IST**.\n" +
-                 "4. **Reminder Suppression**: The state machine automatically pauses aggressive collection nudges until the PTP window, protecting enterprise relationships.";
-        } else if (text.includes("sbi") || text.includes("hdfc") || text.includes("504") || text.includes("weibull") || text.includes("hazard") || text.includes("retry") || text.includes("downtime") || text.includes("outage")) {
-          return " **Fast-Loop Telemetry & Weibull Hazard Retries**:\n\n" +
-                 "Traditional gateways retry failed bank charges instantly, causing cascading 504 gateway timeouts.\n\n" +
-                 "OmniRevive-OS solves this using a **SciPy-fitted Weibull Hazard Survival Model**:\n" +
-                 "1. Calculates recovery half-life dynamics from live NPCI switch signals.\n" +
-                 "2. Dynamically mode-shifts the retry window to the mathematical peak at **+45 minutes**.\n" +
-                 "3. The recovery figures are reported by the newest benchmark run; this answer quotes none.";
-        } else if (text.includes("whatsapp") || text.includes("qr") || text.includes("upi") || text.includes("soft") || text.includes("balance") || text.includes("insufficient") || text.includes("card")) {
-          return " **1-Click WhatsApp Recovery & Dynamic Dense UPI QR**:\n\n" +
-                 "For consumer soft declines (e.g., card insufficient balance):\n" +
-                 "1. Halts expensive card reprocessing loops.\n" +
-                 "2. Instantly generates a verified WhatsApp template with a pre-filled UPI Intent link (`upi://pay?...`) and dynamic QR code.\n" +
-                 "3. The consumer taps once on Google Pay, PhonePe, or Paytm to complete payment in under 3 seconds.";
-        } else if (text.includes("mutex") || text.includes("storm") || text.includes("double") || text.includes("concurrency") || text.includes("lock") || text.includes("idempot") || text.includes("race")) {
-          return " **Distributed Atomic CAS Mutex**:\n\n" +
-                 "During concurrent webhook storms:\n" +
-                 "1. Thread 1 acquires an in-memory atomic Compare-And-Swap (CAS) lock on `merchant_id:payment_id` atomically.\n" +
-                 "2. Threads 2 through 50 are instantly rejected with **HTTP 409 Conflict**.\n" +
-                 "3. This deployment publishes no concurrency test result, so none is quoted here.";
-        } else if (text.includes("architecture") || text.includes("3-tier") || text.includes("tier") || text.includes("how does") || text.includes("overview") || text.includes("control plane")) {
-          return " **OmniRevive-OS Three-Tier Financial Isolation Boundary**:\n\n" +
-                 "• **Tier 1 (Ingestion & Mutex)**: HMAC-SHA256 signature verification, replay drift checks (<300s), and atomic CAS idempotency locks.\n" +
-                 "• **Tier 2 (AI Reasoning Kernel)**: Fast-Loop Weibull hazard survival models & Deep-Loop B2B Hinglish conversational negotiation.\n" +
-                 "• **Tier 3 (Deterministic Policy Engine)**: Hard mathematical guardrails enforcing TRAI quiet-hours (21:00-09:00 IST), discount clamping (min(10%, ₹500)), and immutable SHA-256 audit chaining.";
-        } else if (text.includes("trai") || text.includes("dpdp") || text.includes("quiet") || text.includes("compliance") || text.includes("policy") || text.includes("discount") || text.includes("clamp")) {
-          return " **Deterministic Policy Engine & Regulatory Guardrails**:\n\n" +
-                 "1. **TRAI Quiet-Hours Logic**: Prohibits commercial automated outreach between 21:00 and 09:00 IST. Messages are placed in a deferred queue scheduled for 09:05 AM IST.\n" +
-                 "2. **Discount Clamping**: If an AI proposes an unauthorized 50% discount, the policy gate clamps it unconditionally to `min(10%, ₹500)`.\n" +
-                 "3. **DPDP PII Protection**: Irreversibly masks customer phone numbers (`+91 98765*****`) in logs and UI.";
-        } else if (text.includes("audit") || text.includes("sha") || text.includes("hash") || text.includes("ledger") || text.includes("security") || text.includes("hmac")) {
-          return " **Cryptographic SHA-256 Tamper-Evident Audit Ledger**:\n\n" +
-                 "Every recovery event, discount mutation, and policy check is committed to a sequential hash chain:\n" +
-                 "Hash_n = SHA-256(Hash_(n-1) + EventData)\n" +
-                 "Continuous verification from Genesis (`0000...`) to Head guarantees that tampering with historical records immediately breaks the cryptographic proof.";
-        } else if (text.includes("stripe") || text.includes("netflix") || text.includes("uber") || text.includes("competitor") || text.includes("difference")) {
-          return " **OmniRevive-OS vs. Tier-1 Industry Systems**:\n\n" +
-                 "• **vs. Stripe Smart Retries**: Stripe optimizes discrete time slots on unconstrained credit cards. OmniRevive-OS uses continuous Weibull hazard models adapted for Indian attempt caps (NPCI pre-debit notices & NACH return fees).\n" +
-                 "• **vs. Netflix Dunning**: Netflix does silent retries on ₹499 consumer plans. OmniRevive-OS handles high-value commercial B2B invoices (>₹50,000) with conversational voice negotiation.\n" +
-                 "• **vs. Uber Arrears**: Uber waits for the next ride. OmniRevive-OS mathematically manufactures the recovery trigger at the Weibull hazard peak via 1-Click WhatsApp UPI Intent links.";
-        } else if (text.includes("benchmark") || text.includes("yield") || text.includes("rate") || text.includes("score") || text.includes("gmv") || text.includes("results")) {
-          const st = window.OmniRoi && window.OmniRoi.state;
-          if (st && st.runCount > 0 && st.rate != null) {
-            const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-            return " **Benchmark (newest run " + st.runCount + ")**:\n\n" +
-                   "• **Transaction recovery**: " + st.txRate.toFixed(1) + "% of " + st.total + " cases\n" +
-                   "• **GMV recovery**: " + st.rate.toFixed(2) + "% (" + inr(st.recovered) + " of " + inr(st.atRisk) + " at risk)\n" +
-                   "• **Orchestration**: five-stage pipeline with CAS duplicate-debit protection.\n" +
-                   "• The cohort is generated by the benchmark runner, not real merchant traffic.";
+      // One row per line: a bullet gets its own row, a blank line becomes a single
+      // small spacer, and the rest stays text. The old chain turned every newline
+      // into a <br>, which stacked empty lines between bullets.
+      function formatMarkdownHtml(mdText) {
+        const inline = (text) => text
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>');
+        const rows = [];
+        String(mdText || '').split('\n').forEach((raw) => {
+          const line = raw.trimEnd();
+          if (!line.trim()) {
+            if (rows.length && rows[rows.length - 1] !== '<div class="h-1.5"></div>') rows.push('<div class="h-1.5"></div>');
+            return;
           }
-          return " **Benchmark**: no benchmark run in this deployment, so no recovery figure is quoted. Run `POST /api/v1/benchmark/run` to produce one.";
-        } else {
-          return ` **OmniRevive Copilot Architectural Intelligence**:\n\n` +
-                 "OmniRevive-OS is actively operating as a **3-Tier Deterministic Control Plane**:\n" +
-                 "• **Fast-Loop**: Webhook ingestion with Weibull hazard-adjusted retries (+45m on bank downtime).\n" +
-                 "• **Deep-Loop**: Conversational Hinglish B2B voice resolution with atomic invoice mutation & PTP locks.\n" +
-                 "• **Policy Engine**: In-memory CAS mutex locks to prevent duplicate-debit collisions.";
-        }
+          if (/^• /.test(line)) {
+            rows.push('<div class="flex items-start gap-1.5 pl-1"><span class="text-sky-600 dark:text-sky-400 font-bold">•</span><span>' + inline(line.slice(2)) + '</span></div>');
+            return;
+          }
+          rows.push(inline(line));
+        });
+        return rows.join('');
       }
 
-      function formatMarkdownHtml(mdText) {
-        return mdText
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '<em>$1</em>')
-          .replace(/^• (.*$)/gim, '<div class="flex items-start gap-1.5 pl-1"><span class="text-sky-600 dark:text-sky-400 font-bold">•</span><span>$1</span></div>')
-          .replace(/\n\n/g, '<div class="h-1.5"></div>')
-          .replace(/\n/g, '<br>');
+      // The copilot answers from this deployment's own records. When the endpoint
+      // cannot be reached there is no answer to give, and a canned paragraph would
+      // read as one, so the card says the call failed and stops there.
+      function copilotUnavailableNote() {
+        return '<strong>The copilot endpoint did not answer.</strong> No answer is shown, because the copilot ' +
+          'answers from this deployment\'s own records and it could not read them for this question.' +
+          '<div class="text-[10px] text-slate-500 mt-1.5">Nothing was inferred. Retry once the API is reachable, ' +
+          'or ask in the Ask panel, which reads the ledger directly.</div>';
       }
 
       try {
         const data = await safeApiCall("/api/v1/copilot/chat", "POST", { query: q });
-        let answer = data?.response || getClientSideCopilotResponse(q);
-        renderFocusedHeroCard(`Query: "${q}"`, formatMarkdownHtml(answer));
+        const answer = data?.response;
+        renderFocusedHeroCard(`Query: "${q}"`, answer ? formatMarkdownHtml(answer) : copilotUnavailableNote());
 
         if (data?.action_executed) {
           refreshAuditLedger();
         }
       } catch (err) {
-        const answer = getClientSideCopilotResponse(q);
-        renderFocusedHeroCard(`Query: "${q}"`, formatMarkdownHtml(answer));
+        renderFocusedHeroCard(`Query: "${q}"`, copilotUnavailableNote());
       }
     }
 

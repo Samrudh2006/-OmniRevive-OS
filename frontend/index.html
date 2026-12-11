@@ -1983,7 +1983,7 @@ forbid (
 );</pre>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center justify-between">
               <span> Cryptographically locked with SHA-256 verification hash. Checked prior to every mutation.</span>
-              <button onclick="openAwsCedarModal()"
+              <button onclick="window.__cedarReady('openAwsCedarModal')"
                 class="text-[#0c6cf2] dark:text-sky-400 font-bold hover:underline cursor-pointer">Full Inspector
                 →</button>
             </div>
@@ -2004,7 +2004,7 @@ forbid (
             <div>
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">Select Security Test
                 Case:</label>
-              <select id="landing-cedar-test-select" aria-label="Scenario" onchange="applyLandingCedarCase(this.value)"
+              <select id="landing-cedar-test-select" aria-label="Scenario" onchange="window.__cedarReady('applyLandingCedarCase', this.value)"
                 class="w-full bg-slate-50 dark:bg-[#030712] border border-slate-300 dark:border-[#1f2c40] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-semibold mono outline-none focus:border-indigo-500 shadow-sm">
                 <option value="sre_allow">Scenario 1: SRE Admin Trips SBI Circuit Breaker (MFA: True) ALLOW</option>
                 <option value="dev_deny">Scenario 2: Unauthorized Junior Dev Trips Circuit Breaker DENY</option>
@@ -2046,7 +2046,7 @@ forbid (
             </div>
 
             <!-- Execute Button -->
-            <button onclick="runLandingCedarEvaluation()"
+            <button onclick="window.__cedarReady('runLandingCedarEvaluation')"
               class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition cursor-pointer flex items-center justify-center gap-2 active:scale-95">
 
               <span>Execute Real-Time Cedar Authorization Query</span>
@@ -3041,7 +3041,7 @@ forbid (
           </div>
 
           <!-- AWS CLOUD & CEDAR ZERO-TRUST RADAR BUTTON -->
-          <button onclick="openAwsCedarModal()" id="header-aws-cedar-btn"
+          <button onclick="window.__cedarReady('openAwsCedarModal')" id="header-aws-cedar-btn"
             class="h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-[#081224] dark:hover:bg-[#0c182c] border border-slate-300 dark:border-[#1e3a6a] text-slate-800 dark:text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
             title="AWS Bedrock & Cedar Zero-Trust Engine">
             <!-- Dedicated AWS Logo circle matching w-5 h-5 -->
@@ -3929,7 +3929,7 @@ forbid (
                     <div class="flex items-center gap-2 mt-1">
                       <span
                         class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#161e2d] text-amber-300 border border-[#FF9900]/40 mono cursor-pointer hover:bg-[#1f2a3d] hover:border-[#FF9900] transition flex items-center gap-2 shadow-xs"
-                        onclick="openAwsCedarModal()" title="View Amazon Bedrock Generative AI Pipeline">
+                        onclick="window.__cedarReady('openAwsCedarModal')" title="View Amazon Bedrock Generative AI Pipeline">
                         <img src="aws_logo.png" onerror="this.src='/assets/aws_logo.png'" alt="AWS"
                           class="h-3.5 w-auto object-contain shrink-0">
                         <span id="voice-engine-chip">Inference engine not yet used</span>
@@ -3952,7 +3952,7 @@ forbid (
                     </svg>
                     <span id="voice-bar-hash-text">No voice turn signed yet</span>
                   </span>
-                  <button onclick="openAwsCedarModal()" id="voice-bar-cedar-chip"
+                  <button onclick="window.__cedarReady('openAwsCedarModal')" id="voice-bar-cedar-chip"
                     class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-[#141238] hover:bg-indigo-100 dark:hover:bg-[#1e1b4b] text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mono flex items-center gap-1.5 cursor-pointer transition shadow-xs">
                     <span> Cedar policy</span>
                     <span id="voice-bar-cedar-verdict"
@@ -6481,6 +6481,14 @@ forbid (
             window.__copilotOpenIntent = false;
             window.toggleAiCopilotDrawer();
           }
+          // A control on the landing page can be used before the bundles finish
+          // loading. The intent is replayed here so the first change is applied
+          // rather than dropped.
+          if (window.__cedarPending && typeof window.applyLandingCedarCase === "function") {
+            window.__cedarPending = false;
+            var sel = document.getElementById("landing-cedar-test-select");
+            window.applyLandingCedarCase(sel ? sel.value : "sre_allow");
+          }
           return;
         }
         var s = document.createElement("script");
@@ -6490,6 +6498,17 @@ forbid (
         document.body.appendChild(s);
       }
       loadNext(0);
+    };
+    // The Cedar playground's handlers live in app-inline-2.js. Calling a function
+    // that is not in yet threw "applyLandingCedarCase is not defined" and left the
+    // panel showing the previous scenario's decision, so every handler on the
+    // landing page goes through this shim: run it now if it exists, otherwise
+    // remember the intent and replay it when the bundle arrives.
+    window.__cedarPending = false;
+    window.__cedarReady = function (fn, arg) {
+      if (typeof window[fn] === "function") { window[fn](arg); return; }
+      window.__cedarPending = true;
+      window.__loadInlineAppBundles();
     };
     // The copilot controller lives in app-inline-2.js, which loads on the first
     // pointerdown. A click on the pill is that same pointerdown, so the handler ran
@@ -6502,7 +6521,7 @@ forbid (
     };
     window.addEventListener("pointerdown", window.__loadInlineAppBundles, { once: true, passive: true });
     window.addEventListener("keydown", window.__loadInlineAppBundles, { once: true, passive: true });
-    setTimeout(window.__loadInlineAppBundles, 12000);
+    window.__loadInlineAppBundles();
   </script>
 
   <!-- CMDK SPOTLIGHT COMMAND PALETTE MODAL -->
