@@ -114,9 +114,15 @@ export async function triggerVoiceTurnAction() {
     if (data.acoustic_telemetry) {
       const telemEl = document.getElementById("acoustic-pipeline-label");
       if (telemEl) {
-        const sttShort = data.acoustic_telemetry.stt_engine.split("/")[1] || data.acoustic_telemetry.stt_engine;
-        const ttsShort = data.acoustic_telemetry.tts_engine.split("/")[1] || data.acoustic_telemetry.tts_engine;
-        telemEl.innerText = `ASR: ${sttShort} (${data.acoustic_telemetry.stt_latency_ms}ms) | TTS: ${ttsShort} (${data.acoustic_telemetry.tts_latency_ms}ms) • ${data.acoustic_telemetry.sample_rate}`;
+        const t = data.acoustic_telemetry;
+        // This path takes text in and returns text: no ASR or TTS runs, so the
+        // label says that and reports the one figure the server measured.
+        const measured = typeof t.turn_processing_ms === "number"
+          ? `turn processed in ${t.turn_processing_ms}ms`
+          : "turn time not reported";
+        telemEl.innerText = t.stt_integrated || t.tts_integrated
+          ? `ASR: ${t.stt_engine} | TTS: ${t.tts_engine}`
+          : `Text turn, no ASR/TTS integrated · ${measured}`;
       }
     }
 

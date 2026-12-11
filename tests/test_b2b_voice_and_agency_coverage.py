@@ -302,9 +302,10 @@ def test_voice_dialogue_response_auto_enrichment():
     )
     assert resp.recommended_voice == "te-IN-ShrutiNeural"
     assert resp.whatsapp_upi_intent_url and resp.whatsapp_upi_intent_url.startswith("upi://pay?")
-    assert resp.acoustic_telemetry["stt_latency_ms"] == 95
-    assert resp.acoustic_telemetry["tts_latency_ms"] == 50
-    assert resp.acoustic_telemetry["indic_coverage"] == "Multilingual"
+    assert resp.acoustic_telemetry["stt_integrated"] is False
+    assert resp.acoustic_telemetry["tts_integrated"] is False
+    assert resp.acoustic_telemetry["turn_processing_ms"] is None  # nothing measured on this construction path
+    assert "stt_latency_ms" not in resp.acoustic_telemetry
 
     resp_other = VoiceDialogueResponse(
         call_session_id="call_enrich_2",
@@ -314,8 +315,8 @@ def test_voice_dialogue_response_auto_enrichment():
         active_stt_model="openai/whisper-large-v3",
         active_tts_model="kenpath/svara-tts-v1",
     )
-    assert resp_other.acoustic_telemetry["stt_latency_ms"] == 140
-    assert resp_other.acoustic_telemetry["tts_latency_ms"] == 80
+    assert resp_other.acoustic_telemetry["stt_integrated"] is False
+    assert resp_other.acoustic_telemetry["pipeline_mode"] == "text_turn"
 
 
 @pytest.mark.parametrize(

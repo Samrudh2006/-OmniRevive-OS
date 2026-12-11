@@ -14,7 +14,7 @@
 2. **Deep-Loop Receivables Engine**
    - **Finite state machine**: `OVERDUE`, `CONTACT_PENDING`, `CONTACTED`, `DISPUTE_DETECTED`, `DISPUTE_REVIEW`, `RESOLUTION_PROPOSED`, `PTP_REGISTERED`, `PAYMENT_PENDING`, `RECOVERED`, `ESCALATED`, `SUPPRESSED`, `FAILED`, `CLOSED`. Every transition is validated against a fixed table, so an arbitrary state jump is rejected.
    - **Conversation turns**: `POST /api/v1/b2b/voice/turn` runs one dialogue turn against that state machine in Telugu, Hindi or Indian English and returns text.
-   - **Speech**: `POST /api/v1/b2b/voice/synthesize` returns a WAV file synthesized locally with eSpeak NG, a formant synthesizer. The neural voice names in `GET /api/v1/b2b/voice/models` are the models the design targets, not what this deployment runs.
+   - **Speech**: `POST /api/v1/b2b/voice/synthesize` returns a WAV file synthesized locally with eSpeak NG, a formant synthesizer. `GET /api/v1/b2b/voice/models` lists only the engine that runs here (eSpeak NG, integrated) and states that no ASR is integrated; it publishes no download or latency figures, because none is measured for an unintegrated model.
    - **Precedent lookup**: past disputes are compared by semantic similarity through a vector store that runs in memory here, with a NumPy fallback.
 
 ### 2. Safety Invariants & Governance

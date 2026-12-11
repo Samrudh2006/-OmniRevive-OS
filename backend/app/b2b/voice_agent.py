@@ -16,6 +16,29 @@ from backend.app.b2b.ai_voice_brain import get_best_ai_response, normalize_lang
 
 logger = logging.getLogger("OmniRevive.B2B.VoiceAgent")
 
+def build_turn_telemetry(started_at: Optional[float], stt_model: Optional[str], tts_model: Optional[str]) -> Dict[str, Any]:
+    """Reports only what this service measured for this turn.
+
+    A voice turn arrives here as text: nothing is transcribed and nothing is
+    synthesized on this path, so there is no STT or TTS latency to report. The
+    one measured figure is how long the handler took, and the model names echo
+    the request for traceability while saying plainly that they are not
+    integrated.
+    """
+    measured_ms = None if started_at is None else round((time.perf_counter() - started_at) * 1000, 2)
+    return {
+        "stt_engine": stt_model or "none (text turn, no ASR)",
+        "tts_engine": tts_model or "none (no TTS on this path)",
+        "stt_integrated": False,
+        "tts_integrated": False,
+        "turn_processing_ms": measured_ms,
+        "measures": "wall time of this request's handler; no speech was transcribed or synthesized",
+        "sample_rate": None,
+        "pipeline_mode": "text_turn",
+        "indic_coverage": "n/a",
+    }
+
+
 def detect_recommended_voice(agent_speech: str, user_speech: str = "") -> str:
     """
     Intelligently selects the highest-fidelity native neural voice model
@@ -76,150 +99,31 @@ VOICE_MAP = {
 }
 
 VOICE_AI_MODELS_REGISTRY = {
-    "asr_models": [
-        {
-            "id": "gnani-conversational-asr",
-            "name": "gnani-ai/indic-conversational-asr-telugu-hindi",
-            "downloads": "1.85M/mo",
-            "type": "Conversational ASR / STT",
-            "description": "Gnani.ai ultra-natural Indic telephony ASR fine-tuned on noisy real-world call audio with natural barge-in VAD",
-            "latency_ms": 48,
-            "params": "420M",
-            "languages": "Telugu, Hindi, Kannada, Tamil, English"
-        },
-        {
-            "id": "indic-conformer-600m",
-            "name": "ai4bharat/indic-conformer-600m-multilingual",
-            "downloads": "338K/mo",
-            "type": "ASR / STT",
-            "description": "India's first open ASR suite covering all 22 scheduled languages",
-            "latency_ms": 110,
-            "params": "600M",
-            "languages": "22 Indic Languages + English"
-        },
-        {
-            "id": "whisper-v3-turbo",
-            "name": "openai/whisper-large-v3-turbo",
-            "downloads": "11.3M/mo",
-            "type": "ASR / STT",
-            "description": "Same Whisper accuracy, pruned decoder layers for ultra-fast inference",
-            "latency_ms": 95,
-            "params": "809M",
-            "languages": "Multilingual (99+ Languages)"
-        },
-        {
-            "id": "distil-large-v3",
-            "name": "distil-whisper/distil-large-v3",
-            "downloads": "7.66M/mo",
-            "type": "ASR / STT",
-            "description": "Distilled Whisper that is 6x faster with minimal accuracy loss",
-            "latency_ms": 65,
-            "params": "756M",
-            "languages": "English & Hinglish"
-        },
-        {
-            "id": "whisper-large-v3",
-            "name": "openai/whisper-large-v3",
-            "downloads": "4.60M/mo",
-            "type": "ASR / STT",
-            "description": "OpenAI flagship multilingual ASR reference checkpoint",
-            "latency_ms": 140,
-            "params": "1.55B",
-            "languages": "Multilingual"
-        },
-        {
-            "id": "whisper-large-v2",
-            "name": "openai/whisper-large-v2",
-            "downloads": "44.1M/mo",
-            "type": "ASR / STT",
-            "description": "The battle-tested multilingual ASR model running quietly in production",
-            "latency_ms": 160,
-            "params": "1.55B",
-            "languages": "Multilingual"
-        }
-    ],
+    "asr_models": [],
     "tts_models": [
         {
-            "id": "gnani-conversational-tts",
-            "name": "gnani-ai/indic-conversational-voice-suite",
-            "downloads": "2.41M/mo",
-            "type": "Ultra-Natural Conversational TTS",
-            "description": "Gnani.ai flagship conversational voice model with native Telugu, Hindi, and Indian English prosody, fillers, and empathy modulation",
-            "latency_ms": 52,
-            "params": "380M",
-            "voice_ids": ["te-IN-ShrutiNeural", "hi-IN-SwaraNeural", "en-IN-NeerjaExpressiveNeural"]
-        },
-        {
-            "id": "indic-parler-tts",
-            "name": "ai4bharat/indic-parler-tts",
-            "downloads": "341K/mo",
-            "type": "Neural TTS",
-            "description": "Open TTS for 21 Indic languages, 69 native voices, Apache-2.0",
-            "latency_ms": 120,
-            "params": "600M",
-            "voice_ids": ["te-IN-ShrutiNeural", "hi-IN-SwaraNeural", "en-IN-NeerjaExpressiveNeural"]
-        },
-        {
-            "id": "kokoro-82m",
-            "name": "hexgrad/Kokoro-82M",
-            "downloads": "14.1M/mo",
-            "type": "Real-time TTS",
-            "description": "82M param ultra-lightweight TTS model punching way above its size",
-            "latency_ms": 45,
-            "params": "82M",
-            "voice_ids": ["en-IN-NeerjaExpressiveNeural", "te-IN-ShrutiNeural"]
-        },
-        {
-            "id": "omnivoice",
-            "name": "k2-fsa/OmniVoice",
-            "downloads": "2.39M/mo",
-            "type": "Streaming TTS",
-            "description": "Compact, fast TTS model built for real-time voice agent pipelines",
-            "latency_ms": 50,
-            "params": "120M",
-            "voice_ids": ["en-IN-NeerjaExpressiveNeural"]
-        },
-        {
-            "id": "qwen3-tts",
-            "name": "Qwen/Qwen3-TTS-12Hz-1.7B",
-            "downloads": "2.04M/mo",
-            "type": "Multilingual TTS",
-            "description": "Alibaba multilingual TTS entry with custom voice adaptation",
-            "latency_ms": 115,
-            "params": "1.7B",
-            "voice_ids": ["en-IN-NeerjaExpressiveNeural", "hi-IN-SwaraNeural"]
-        },
-        {
-            "id": "xtts-v2",
-            "name": "coqui/XTTS-v2",
-            "downloads": "1.91M/mo",
-            "type": "Voice Cloning TTS",
-            "description": "Zero-shot voice cloning across 17 languages from a 6-second clip",
-            "latency_ms": 130,
-            "params": "2.2B",
-            "voice_ids": ["en-IN-NeerjaExpressiveNeural", "te-IN-ShrutiNeural", "hi-IN-SwaraNeural"]
-        },
-        {
-            "id": "s2-pro",
-            "name": "fishaudio/s2-pro",
-            "downloads": "440K/mo",
-            "type": "High-Fidelity TTS",
-            "description": "High-quality multilingual TTS model built for production voice apps",
-            "latency_ms": 90,
-            "params": "500M",
-            "voice_ids": ["en-IN-NeerjaExpressiveNeural"]
-        },
-        {
-            "id": "svara-tts-v1",
-            "name": "kenpath/svara-tts-v1",
-            "downloads": "123K/mo",
-            "type": "Expressive TTS",
-            "description": "Indian conversational voice model with warm prosody",
-            "latency_ms": 80,
-            "params": "150M",
-            "voice_ids": ["hi-IN-SwaraNeural", "en-IN-NeerjaExpressiveNeural"]
+            "id": "espeak-ng-local",
+            "name": "espeak-ng (local system binary, one subprocess per request)",
+            "type": "Formant synthesis, not a neural model",
+            "integrated": True,
+            "languages": "te, hi, en - selected from the request text or the voice prefix",
+            "evidence": (
+                "GET/POST /api/v1/b2b/voice/synthesize renders a WAV through "
+                "backend/app/b2b/local_speech.py; each response carries "
+                "X-Voice-Engine: eSpeak NG and its own measured X-Synthesis-Latency-Ms"
+            ),
+            "figures": (
+                "No latency or download figure is published here. Latency is measured "
+                "per synthesis call and returned in that call's response headers."
+            ),
         }
-    ]
+    ],
+    "asr_integration": "none - voice turns arrive as text; no ASR model runs in this repository",
+    "note": (
+        "This registry lists only what this deployment runs. Candidate models are not "
+        "listed, because a name, a parameter count or a download figure here would "
+        "describe a model nobody in this repo has integrated or measured."
+    ),
 }
 
 def detect_customer_language(speech: str, preferred_voice: Optional[str] = None) -> str:
@@ -284,8 +188,10 @@ class VoiceDialogueTurnRequest(BaseModel):
     customer_phone: str = Field(default="+919876543210")
     invoice_amount: float = Field(default=85000.0)
     preferred_voice: Optional[str] = None
-    stt_model: Optional[str] = "ai4bharat/indic-conformer-600m-multilingual"
-    tts_model: Optional[str] = "ai4bharat/indic-parler-tts"
+    # Optional echo of a model the caller wants associated with the turn. No ASR or
+    # TTS model is integrated, so these name a request, not a running engine.
+    stt_model: Optional[str] = None
+    tts_model: Optional[str] = None
 
 class VoiceDialogueResponse(BaseModel):
     call_session_id: str
@@ -293,8 +199,8 @@ class VoiceDialogueResponse(BaseModel):
     intent_detected: str
     action_taken: str
     recommended_voice: str = "en-IN-NeerjaExpressiveNeural"
-    active_stt_model: Optional[str] = "ai4bharat/indic-conformer-600m-multilingual"
-    active_tts_model: Optional[str] = "ai4bharat/indic-parler-tts"
+    active_stt_model: Optional[str] = None
+    active_tts_model: Optional[str] = None
     acoustic_telemetry: Optional[Dict[str, Any]] = None
     mutation_proposal: Optional[MutationProposal] = None
     ptp_created: bool = False
@@ -322,20 +228,9 @@ class VoiceDialogueResponse(BaseModel):
             self.whatsapp_upi_intent_url = "upi://pay?pa=omnirevive.enterprise@razorpay&pn=RazorpayRevive&am=85000.00&cu=INR&tn=InvoiceSettlement"
             
         if not self.acoustic_telemetry:
-            stt = self.active_stt_model or "ai4bharat/indic-conformer-600m-multilingual"
-            tts = self.active_tts_model or "ai4bharat/indic-parler-tts"
-            stt_lat = 65 if "distil" in str(stt).lower() else (95 if "turbo" in str(stt).lower() else (110 if "conformer" in str(stt).lower() else 140))
-            tts_lat = 45 if "kokoro" in str(tts).lower() else (50 if "omni" in str(tts).lower() else (80 if "svara" in str(tts).lower() else 120))
-            self.acoustic_telemetry = {
-                "stt_engine": stt,
-                "tts_engine": tts,
-                "stt_latency_ms": stt_lat,
-                "tts_latency_ms": tts_lat,
-                "total_duplex_latency_ms": stt_lat + tts_lat,
-                "sample_rate": "24kHz",
-                "pipeline_mode": "Zero-Lag Real-Time Streaming",
-                "indic_coverage": "22 Scheduled Indian Languages" if "indic" in str(stt).lower() or "indic" in str(tts).lower() else "Multilingual"
-            }
+            self.acoustic_telemetry = build_turn_telemetry(
+                None, self.active_stt_model, self.active_tts_model
+            )
         return self
 
 def extract_ptp_date_and_epoch(speech: str) -> tuple[str, float]:
@@ -887,6 +782,7 @@ class B2BVoiceDialogueEngine:
 
     @classmethod
     def process_customer_turn(cls, req: VoiceDialogueTurnRequest) -> VoiceDialogueResponse:
+        turn_started_at = time.perf_counter()
         speech = req.customer_speech_text.strip()
         resp = cls._process_turn_internal(req)
 
@@ -904,23 +800,12 @@ class B2BVoiceDialogueEngine:
                 resp.agent_speech_response = ai_reply
         # ---
 
-        resp.active_stt_model = req.stt_model or "ai4bharat/indic-conformer-600m-multilingual"
-        resp.active_tts_model = req.tts_model or "ai4bharat/indic-parler-tts"
+        resp.active_stt_model = req.stt_model
+        resp.active_tts_model = req.tts_model
 
-        stt = resp.active_stt_model
-        tts = resp.active_tts_model
-        stt_lat = 65 if "distil" in str(stt).lower() else (95 if "turbo" in str(stt).lower() else (110 if "conformer" in str(stt).lower() else 140))
-        tts_lat = 45 if "kokoro" in str(tts).lower() else (50 if "omni" in str(tts).lower() else (80 if "svara" in str(tts).lower() else 120))
-        resp.acoustic_telemetry = {
-            "stt_engine": stt,
-            "tts_engine": tts,
-            "stt_latency_ms": stt_lat,
-            "tts_latency_ms": tts_lat,
-            "total_duplex_latency_ms": stt_lat + tts_lat,
-            "sample_rate": "24kHz",
-            "pipeline_mode": "Zero-Lag Real-Time Streaming",
-            "indic_coverage": "22 Scheduled Indian Languages" if "indic" in str(stt).lower() or "indic" in str(tts).lower() else "Multilingual"
-        }
+        resp.acoustic_telemetry = build_turn_telemetry(
+            turn_started_at, resp.active_stt_model, resp.active_tts_model
+        )
 
         # If user explicitly selected a voice from dropdown, strictly preserve it
         if req.preferred_voice and req.preferred_voice.lower() != "auto":
