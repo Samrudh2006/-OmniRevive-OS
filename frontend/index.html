@@ -858,6 +858,30 @@
     }
     /* The hero headline types itself in. Both spans share one grid cell so the
        h1 always reserves its tallest state and the typing cannot shift the page. */
+    /* refresh.css is deferred to print and flipped to all on load. These two
+       rules live there and are the only thing that stops the theme toggle's two
+       18 px glyphs from stacking, which changed the nav height by 16 px and
+       pushed the page down once the deferred sheet landed. Critical here. */
+    .theme-ico, #theme-icon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+    .theme-ico svg, #theme-icon svg { display: block; width: 18px; height: 18px; }
+    /* The disclaimer's copy reflows when the webfont arrives: 5 lines in the
+       fallback, 6 in Hanken Grotesk at 390. The banner grew 83 -> 100 px at
+       2.9 s and pushed the whole page down 17 px. Its final height is reserved
+       here so the swap cannot move anything below it. */
+    #demo-disclaimer { min-height: 104px; }
+    @media (min-width: 640px) { #demo-disclaimer { min-height: 52px; } }
+    /* The hero's two call-to-action labels wrapped to two lines in the fallback
+       font and collapsed to one when Hanken Grotesk arrived, so the buttons
+       went 90 -> 50 px tall and moved the section under them. Their labels are
+       short enough to stay on one line at every width we ship. */
+    section.hero-scenic-bg .rzp-btn-primary,
+    section.hero-scenic-bg a[class*="h-12"],
+    section.hero-scenic-bg button[class*="h-12"] { white-space: nowrap; }
+    /* The landing's animated control-plane replica is 439 of the document's
+       1759 nodes and sits below the fold at load. Let the browser skip its
+       style, layout and paint until it is scrolled to; the remembered size
+       keeps the scrollbar honest after the first render. */
+    #cp { content-visibility: auto; contain-intrinsic-size: auto 920px; }
     #hero-headline-wrap h1 { display: grid; }
     #hero-headline-wrap h1 > span { grid-area: 1 / 1; }
     #hero-headline-sizer { visibility: hidden; pointer-events: none; }
@@ -877,6 +901,7 @@
 
     <!-- Transparent Safe Demo / Simulation Disclaimer Banner -->
     <div
+      id="demo-disclaimer"
       class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
       <span class="font-bold">Nothing here moves money.</span>
       No merchant or gateway credentials are configured on this deployment, so no payment is captured, refunded or
