@@ -674,6 +674,9 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
             "connect-src 'self' https://cloudflareinsights.com",
             "frame-src 'self' https://challenges.cloudflare.com",
             "media-src 'self' blob: data:",
+            # canvas-confetti renders through a blob worker; without worker-src
+            # the browser refuses it and logs a CSP violation on every run.
+            "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'"
