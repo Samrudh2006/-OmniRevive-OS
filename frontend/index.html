@@ -995,7 +995,7 @@
             class="hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 text-[11px] text-slate-600 dark:text-slate-300 shadow-xs whitespace-nowrap">
             <div id="os-forex-ticker" class="flex items-center gap-1.5">
               <span class="font-bold text-emerald-600 dark:text-emerald-400">USD/INR</span>
-              <span class="mono font-semibold" id="os-fx-usdinr" title="no FX feed is connected">&#8212;</span>
+              <span class="mono font-semibold" id="os-fx-usdinr" title="no FX feed is connected">n/a</span>
             </div>
             <span class="text-slate-300 dark:text-slate-600">|</span>
             <span id="os-status-clock" class="mono font-bold text-slate-700 dark:text-slate-200">--:--:-- IST</span>
@@ -1135,12 +1135,12 @@
               <span>SIMULATED BENCHMARK</span>
             </div>
             <div data-benchmark-hero class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
-                data-benchmark="txRate">&#8212;</span> <span
+                data-benchmark="txRate">n/a</span> <span
                 class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ <span
-                  data-benchmark="yield">&#8212;</span> GMV</span></div>
+                  data-benchmark="yield">n/a</span> GMV</span></div>
             <div data-benchmark-hero class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
-                data-benchmark="recovered">&#8212;</span> recovered of <span data-benchmark="atRisk">&#8212;</span>
-              GMV across <span data-benchmark="total">&#8212;</span> cases in the newest benchmark run</div>
+                data-benchmark="recovered">n/a</span> recovered of <span data-benchmark="atRisk">n/a</span>
+              GMV across <span data-benchmark="total">n/a</span> cases in the newest benchmark run</div>
             <p data-benchmark-empty="hero" hidden
               class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 pt-1">No benchmark run yet</p>
             <p data-benchmark-empty="hero" hidden class="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -1339,12 +1339,12 @@
             <div class="cp-view cp-body" id="cp-view" hidden></div>
             <div class="cp-body">
               <div class="cp-kpis">
-                <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">&#8212;</strong><em class="g">from the newest benchmark run</em></div>
-                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">&#8212;</strong><em class="mut">from the newest benchmark run</em></div>
-                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8212;</strong><em class="mut">of the same cohort</em></div>
+                <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">n/a</strong><em class="g">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">n/a</strong><em class="mut">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">n/a</strong><em class="mut">of the same cohort</em></div>
                 <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates, sample run</em></div>
-                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00&ndash;09:00 IST</em></div>
-                <div class="cp-k"><small class="mut">Diag. Latency</small><strong data-m="mean_latency_ms">&#8212;</strong><em class="bl">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00-09:00 IST</em></div>
+                <div class="cp-k"><small class="mut">Diag. Latency</small><strong data-m="mean_latency_ms">n/a</strong><em class="bl">from the newest benchmark run</em></div>
               </div>
               <div class="cp-two">
                 <div class="cp-card">
@@ -1391,13 +1391,13 @@
                 <div class="cp-card">
                   <h4 id="cp-bm-title" role="heading" aria-level="3">Benchmark Summary</h4><p id="cp-bm-sub">Held-out evaluation across simulated Indian payment failure scenarios; the batch size comes from the newest run</p>
                   <div class="cp-bm"><div>
-                    <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">&#8212;</b></div>
-                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">&#8212;</b></div>
-                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-m="recovered" data-k="r">&#8212;</b></div>
-                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-m="rate" data-k="p">&#8212;</b></div>
+                    <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">n/a</b></div>
+                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">n/a</b></div>
+                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-m="recovered" data-k="r">n/a</b></div>
+                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-m="rate" data-k="p">n/a</b></div>
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="mut">not measured</b></div>
-                    <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">&#8212;</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">&#8212;</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">&#8212;</b></div></div>
-                    <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">&#8212;</b>Total cases</div></span></div>
+                    <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">n/a</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">n/a</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">n/a</b></div></div>
+                    <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">n/a</b>Total cases</div></span></div>
                     <div class="cp-lg" id="cp-legend"></div><div class="mut" id="cp-legend-note" style="font-size:.68rem;margin-top:.2rem"></div></div></div>
                 </div>
               </div>
@@ -1405,7 +1405,7 @@
           </div>
         </div>
         </template>
-        <p class="rd-note">Sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as &#8212;.</p>
+        <p class="rd-note">Sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as n/a.</p>
       </section>
 
       <!-- =========================================================================
@@ -2202,13 +2202,13 @@ forbid (
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Annual Revenue Recovered
                 </div>
-                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">&#8212;</div>
+                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">n/a</div>
                 <div class="text-[10px] text-emerald-500/70 font-mono" id="roi-recovered-note">No benchmark run yet, so
                   no rate to project</div>
               </div>
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Customer Accounts Saved</div>
-                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">&#8212;</div>
+                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">n/a</div>
                 <div class="text-[10px] text-sky-500/70 font-mono" id="roi-accounts-note">Needs the same measured rate</div>
               </div>
             </div>
@@ -4793,17 +4793,17 @@ forbid (
                 <div class="grid grid-cols-2 gap-3.5">
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Monthly Recovered GMV</div>
-                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">&#8212;</div>
+                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-rate-note">No benchmark run yet</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Annualized Run-Rate</div>
-                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">&#8212;</div>
+                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-growth-note">Same measured rate, x12</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Retained Customers</div>
-                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">&#8212;</div>
+                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">Recovered transactions / mo</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
@@ -4887,7 +4887,7 @@ forbid (
                     <div class="text-lg font-bold text-emerald-400 mono" id="weibull-optimal-target">+38 mins (11:30 AM
                       IST)</div>
                     <div class="text-[11px] text-slate-300">Model recovery by that window, from your k and &lambda;: <strong class="text-white"
-                        id="weibull-yield-pct">&mdash;</strong></div>
+                        id="weibull-yield-pct">n/a</strong></div>
                   </div>
                 </div>
               </div>
@@ -5397,7 +5397,7 @@ forbid (
                     FSM Graph Transitions).
                   </p>
                   <p class="text-[11px] text-slate-500 mt-1 max-w-2xl" id="eval-metrics-note">
-                    Scores appear here after an evaluation run. Until one runs, every card reads &mdash;.
+                    Scores appear here after an evaluation run. Until one runs, every card reads n/a.
                   </p>
                 </div>
 
@@ -5434,22 +5434,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Faithfulness</div>
-                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">&mdash;</div>
+                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Invoice Fact Grounding</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Answer Relevancy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">&mdash;</div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Objection Intent Alignment</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Precision</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">&mdash;</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Qdrant Vector Retrieval</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Recall</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">&mdash;</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Dispute Precedent Coverage</div>
                     </div>
                   </div>
@@ -5469,7 +5469,7 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">G-Eval Goal Rubric</div>
-                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">&mdash;</div>
+                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Task Resolution Score</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
@@ -5480,12 +5480,12 @@ forbid (
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">RBI Tone Compliance</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">&mdash;</div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Non-Coercive Language</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">PII Zero-Leakage</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">&mdash;</div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">PAN / Aadhaar Redaction</div>
                     </div>
                   </div>
@@ -5506,22 +5506,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Tool Call Accuracy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">&mdash;</div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">API Invocation Precision</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Transition Fidelity</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">&mdash;</div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">FSM Dialogue DAG Path</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Mean Hops / Steps</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">&mdash;</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Convergence Speed</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Token Efficiency</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">&mdash;</div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Cost per ₹1,000 GMV</div>
                     </div>
                   </div>
@@ -5726,7 +5726,7 @@ forbid (
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Recommended Retry At</div>
-          <div class="font-bold text-[#10b981] mono text-[11px] leading-snug" id="res-retry-at">&mdash;</div>
+          <div class="font-bold text-[#10b981] mono text-[11px] leading-snug" id="res-retry-at">n/a</div>
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Success Probability</div>
@@ -5734,7 +5734,7 @@ forbid (
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Max Attempts</div>
-          <div class="font-bold text-white mono text-[11px] leading-snug" id="res-max-attempts">&mdash;</div>
+          <div class="font-bold text-white mono text-[11px] leading-snug" id="res-max-attempts">n/a</div>
         </div>
       </div>
 
@@ -7061,20 +7061,20 @@ forbid (
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sky-400">D1: Switch Health</span>
-              <span id="c7-d1-score" class="font-mono text-sky-300 font-bold">&mdash;</span>
+              <span id="c7-d1-score" class="font-mono text-sky-300 font-bold">n/a</span>
             </div>
             <div class="text-[11px] text-slate-300">Bank Switch Status, Latency &amp; NPCI Congestion Signal</div>
-            <div id="c7-d1-sub" class="text-[10px] text-slate-400 font-mono">&mdash;</div>
+            <div id="c7-d1-sub" class="text-[10px] text-slate-400 font-mono">n/a</div>
           </div>
 
           <!-- D2: Weibull Hazard -->
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
             <div class="flex items-center justify-between">
               <span class="font-bold text-purple-400">D2: Weibull Hazard</span>
-              <span id="c7-d2-score" class="font-mono text-purple-300 font-bold">&mdash;</span>
+              <span id="c7-d2-score" class="font-mono text-purple-300 font-bold">n/a</span>
             </div>
             <div class="text-[11px] text-slate-300">SciPy Survival Function &amp; Optimal Retry Timestamp</div>
-            <div id="c7-d2-sub" class="text-[10px] text-slate-400 font-mono">&mdash;</div>
+            <div id="c7-d2-sub" class="text-[10px] text-slate-400 font-mono">n/a</div>
           </div>
 
           <!-- D3: Enterprise SLA -->

@@ -28,7 +28,7 @@ export async function triggerFastLoopPipeline() {
     });
 
     // No invented fallbacks: a field the response does not carry reads as unknown.
-    const orUnknown = (v) => (v === null || v === undefined || v === "" ? "\u2014" : v);
+    const orUnknown = (v) => (v === null || v === undefined || v === "" ? "n/a" : v);
     document.querySelectorAll('[data-src-id="res-rec-action"]').forEach(el => el.innerText = orUnknown(data.recommended_action_label));
     document.querySelectorAll('[data-src-id="res-retry-at"]').forEach(el => el.innerText = orUnknown(data.recommended_retry_at));
     // The optimizer ranks windows on a synthetic hazard profile; its probability is
