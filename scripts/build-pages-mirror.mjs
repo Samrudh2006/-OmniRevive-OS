@@ -162,6 +162,21 @@ function walk(dir) {
 }
 walk(srcDir);
 
+// GitHub Pages has no rewrites: a clean URL like /faq only resolves if there is
+// a /faq/index.html. The site's own links are rewritten to /pages/*.html, so
+// in-site navigation worked, but every shared or crawled clean URL (/faq,
+// /benchmarks, /architecture ...) answered 404 on the mirror. Each route now
+// gets a directory copy of the page it maps to.
+let routeCopies = 0;
+for (const [route, dest] of routeMap) {
+  const src = join(outDir, dest);
+  if (!existsSync(src)) continue;
+  const target = join(outDir, route.replace(/^\//, ""), "index.html");
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(src, target);
+  routeCopies++;
+}
+
 // GitHub Pages serves 404.html for unknown paths. The frontend ships its own
 // 404 page, so keep that one; only fall back to the app shell when a build
 // arrives without it.
