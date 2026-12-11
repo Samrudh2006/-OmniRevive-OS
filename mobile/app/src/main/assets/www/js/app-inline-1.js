@@ -683,7 +683,7 @@ function switchNavTab(tabName) {
 
   if (tabName === 'ptp_calendar') loadPTPRecords();
   if (tabName === 'logs') loadLiveLogs();
-  if (tabName === 'audit_ledger' || tabName === 'overview') refreshAuditLedger();
+  if (tabName === 'audit_ledger' || tabName === 'overview') void refreshAuditPanel();
   if (tabName === 'overview' || tabName === 'npci_switch') { refreshFullNPCISwitchView(); void loadRailProbe(); }
   if (tabName === 'analytics') {
     setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 30);
@@ -1639,6 +1639,14 @@ async function refreshAuditLedger(...args) {
   const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
   const audit = await import(modulePath);
   return audit.refreshAuditLedger(...args);
+}
+
+// Verify the hash chain and load the rows together, so the badge reflects a
+// real verification of this ledger rather than a fixed label.
+async function refreshAuditPanel(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.refreshAuditPanel(...args);
 }
 
 // High-Performance 3D Financial Topology & Gateway Mesh Engine

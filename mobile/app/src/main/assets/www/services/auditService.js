@@ -5,9 +5,12 @@
 import { safeApiCall, showToast } from "./apiClient.js";
 import { escapeHtml } from "../utils/escapeHtml.js";
 
+const ROW_TARGETS = '#audit-table-rows, [data-src-id="audit-table-rows"]';
+const STATUS_TARGETS = '#chain-status-badge, #audit-verification-status, [data-src-id="chain-status-badge"], [data-src-id="audit-verification-status"]';
+
 function setAuditStatus(text, state) {
   const color = { valid: "text-emerald-400", broken: "text-rose-400", neutral: "text-slate-400" }[state];
-  document.querySelectorAll("#chain-status-badge, #audit-verification-status").forEach(el => {
+  document.querySelectorAll(STATUS_TARGETS).forEach(el => {
     el.textContent = text;
     el.classList.remove("text-emerald-400", "text-rose-400", "text-slate-400");
     el.classList.add(color);
@@ -24,20 +27,21 @@ async function getAuditVerification() {
   return data;
 }
 
-export async function verifyAuditLedgerIntegrity() {
+export async function verifyAuditLedgerIntegrity(options = {}) {
   setAuditStatus("Checking ledger…", "neutral");
   try {
     const data = await getAuditVerification();
     if (data.valid) {
       const count = `${data.total_events} ${data.total_events === 1 ? "block" : "blocks"}`;
-      setAuditStatus(`Verified: ${count}`, "valid");
+      setAuditStatus(data.total_events === 0 ? "Verified: empty chain (genesis only)" : `Verified: ${count}`, "valid");
     } else {
-      setAuditStatus("Ledger integrity check failed", "broken");
+      const brokenAt = Number.isInteger(data.broken_at_sequence) ? ` at block ${data.broken_at_sequence}` : "";
+      setAuditStatus(`Chain broken${brokenAt}`, "broken");
     }
     return data;
   } catch (err) {
     setAuditStatus("Verification unavailable", "neutral");
-    showToast(err.message, "error");
+    if (!options.quiet) showToast(err.message, "error");
   }
 }
 
@@ -51,8 +55,16 @@ export async function fetchAuditEvents(limit = 8) {
   }
 }
 
+function outcomeCell(event) {
+  const raw = event?.gateway_result?.status;
+  if (raw === undefined || raw === null || raw === "") {
+    return '<span class="text-slate-500 dark:text-slate-400">—</span>';
+  }
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ecfdf5] dark:bg-[#063b22] text-[#047857] dark:text-[#10b981] border border-[#a7f3d0] dark:border-[#0e5c36]">${escapeHtml(String(raw).toUpperCase())}</span>`;
+}
+
 function showLedgerMessage(message) {
-  document.querySelectorAll('[data-src-id="audit-table-rows"]').forEach(el => {
+  document.querySelectorAll(ROW_TARGETS).forEach(el => {
     el.innerHTML = `<tr><td colspan="11" class="p-3 text-slate-400">${escapeHtml(message)}</td></tr>`;
   });
 }
@@ -78,13 +90,13 @@ export async function refreshAuditLedger() {
             <td class="p-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(e.decision?.confidence ?? '—')}</td>
             <td class="p-2.5"><span class="text-[#047857] dark:text-[#10b981] font-bold">${escapeHtml(e.policy_verdict)}</span></td>
             <td class="p-2.5 text-slate-700 dark:text-slate-200">${escapeHtml(e.action_taken)}</td>
-            <td class="p-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ecfdf5] dark:bg-[#063b22] text-[#047857] dark:text-[#10b981] border border-[#a7f3d0] dark:border-[#0e5c36]">COMMITTED</span></td>
+            <td class="p-2.5">${outcomeCell(e)}</td>
             <td class="p-2.5 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(hashShort)}</td>
           </tr>
         `;
       }).join('');
 
-      document.querySelectorAll('[data-src-id="audit-table-rows"]').forEach(el => el.innerHTML = rowsHtml);
+      document.querySelectorAll(ROW_TARGETS).forEach(el => el.innerHTML = rowsHtml);
     } else if (Array.isArray(data.events)) {
       showLedgerMessage("No ledger events recorded.");
     } else {
@@ -93,6 +105,11 @@ export async function refreshAuditLedger() {
   } catch (err) {
     showLedgerMessage(err.message);
   }
+}
+
+export async function refreshAuditPanel() {
+  await verifyAuditLedgerIntegrity({ quiet: true });
+  await refreshAuditLedger();
 }
 
 export async function downloadAuditCertificate() {

@@ -37,6 +37,7 @@ import {
   fetchAuditEvents,
   verifyAuditLedgerIntegrity,
   refreshAuditLedger,
+  refreshAuditPanel,
   downloadAuditCertificate
 } from "./services/auditService.js?v=2.1.0";
 
@@ -233,7 +234,7 @@ export function switchNavTab(tabName) {
   }
   if (tabName === "ptp_calendar") loadPTPRecords();
   if (tabName === "logs") loadLiveLogs();
-  if (tabName === "audit_ledger" || tabName === "overview") refreshAuditLedger();
+  if (tabName === "audit_ledger" || tabName === "overview") void refreshAuditPanel();
   if (tabName === "overview" || tabName === "npci_switch") {
     refreshFullNPCISwitchView();
     void loadRailProbe();
@@ -1455,6 +1456,7 @@ window.loadPTPRecords = loadPTPRecords;
 window.fetchAuditEvents = fetchAuditEvents;
 window.verifyAuditLedgerIntegrity = verifyAuditLedgerIntegrity;
 window.refreshAuditLedger = refreshAuditLedger;
+window.refreshAuditPanel = refreshAuditPanel;
 window.downloadAuditCertificate = downloadAuditCertificate;
 
 window.refreshCfoQueueUI = refreshCfoQueueUI;
