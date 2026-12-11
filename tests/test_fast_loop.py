@@ -13,7 +13,9 @@ def test_diagnostic_engine_classifications():
     )
     assert d1.failure_class == "TRANSIENT_GATEWAY"
     assert d1.recommended_strategy == "DELAYED_RETRY"
-    assert d1.confidence >= 0.90
+    # A catalog hit is a deterministic lookup, so it carries no model score.
+    assert d1.confidence is None
+    assert "catalog" in d1.confidence_basis
 
     # 2. Insufficient Funds Classification
     d2 = DiagnosticEngine.diagnose(
@@ -80,17 +82,18 @@ def test_local_vector_space_semantic_classifier():
     # 1. Test bank timeout classification
     f_class, conf = LocalVectorSpaceSemanticClassifier.classify("Bank gateway server degraded 504 timeout")
     assert f_class == "TRANSIENT_GATEWAY"
-    assert conf >= 0.70
+    # Raw cosine similarity to the prototype, uncalibrated and not inflated.
+    assert 0.0 < conf <= 1.0
     
     # 2. Test balance decline classification
     f_class2, conf2 = LocalVectorSpaceSemanticClassifier.classify("Customer account balance insufficient for transfer")
     assert f_class2 == "INSUFFICIENT_FUNDS"
-    assert conf2 >= 0.70
+    assert 0.0 < conf2 <= 1.0
 
     # 3. Test fraud risk classification
     f_class3, conf3 = LocalVectorSpaceSemanticClassifier.classify("High risk velocity anomaly detected card testing")
     assert f_class3 == "SUSPICIOUS_VELOCITY"
-    assert conf3 >= 0.70
+    assert 0.0 < conf3 <= 1.0
 
 def test_local_ollama_client_offline_fallback():
     from backend.app.diagnostic_engine import LocalOllamaClient

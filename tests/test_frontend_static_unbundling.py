@@ -10,17 +10,33 @@ def test_frontend_root_serves_modular_html(client):
     res = client.get("/")
     assert res.status_code == 200
     text = res.text
-    assert "/static/main.js" in text
     assert "/static/styles/main.css" in text
     assert "cfo_approvals" in text
     assert "cfo-queue-tbody" in text
     assert "view-cfo_approvals" in text
     # Ensure massive monolithic inline script blocks were unbundled
     assert "function mountComponents() {" not in text
-    assert (
-        "<script type=\"module\" src=\"/static/main.js\"></script>" in text
-        or 's.src = "/static/main.js"' in text
-    )
+    assert 'role="status"' in text
+
+    # The page's scripts are all external now (CSP has no 'unsafe-inline'), so the
+    # module loader lives in one of them. Follow the script tags it names and
+    # check the loader still points at the modular entry.
+    import re
+
+    srcs = re.findall(r'<script[^>]+src="([^"]+)"', text)
+    assert srcs, "the page names no external scripts"
+    bodies = []
+    for src in srcs:
+        got = client.get(src.split("?")[0])
+        assert got.status_code == 200, src
+        bodies.append(got.text)
+    joined = "\n".join(bodies)
+    assert "/static/main.js" in joined
+    assert 'script.type = "module"' in joined
+    assert 'script.src = attempt === 0 ? modulePath' in joined
+    assert "data-inline" in text
+    assert "onclick=" not in text
+
 
 def test_frontend_static_assets_served(client):
     # Main JS

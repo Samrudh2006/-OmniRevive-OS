@@ -11,6 +11,7 @@ def test_audit_hash_chain_creation_and_continuity(tmp_path):
     initial_verify = ledger.verify_chain_integrity()
     assert initial_verify["valid"] is True
     assert initial_verify["total_events"] == 0
+    assert initial_verify["latest_head_hash"] == GENESIS_HASH
 
     # 2. Append Event 1
     e1 = ledger.record_event(

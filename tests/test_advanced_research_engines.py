@@ -140,10 +140,39 @@ def test_fastapi_endpoints_integration():
     assert res_c.status_code == 200
     assert res_c.json()["success"] is True
 
-    # 4. Merkle Proof
-    res_p = client.get("/api/v1/audit/proof/pay_test_api_99")
+    # 4. Merkle Proof: the ledger proves only what it actually recorded.
+    # An invented tx id used to get a 200 with a leaf the handler built itself.
+    res_unknown = client.get("/api/v1/audit/proof/pay_test_api_99")
+    assert res_unknown.status_code == 404
+
+    from backend.app.audit_store import audit_store as proof_ledger
+
+    ledger_events = [e for e in proof_ledger.get_recent_events(limit=64) if e.get("payment_id")]
+    if not ledger_events:
+        proof_ledger.record_event(
+            trace_id="tr_proof_test",
+            merchant_id="merchant_123",
+            payment_id="pay_proof_test_1",
+            event_type="payment.failed",
+            failure_class="GATEWAY_ERROR",
+            decision={"amount": 2499.0, "failure_class": "GATEWAY_ERROR"},
+            policy_verdict="ALLOWED",
+            action_taken="RETRY_SCHEDULED",
+        )
+        ledger_events = [e for e in proof_ledger.get_recent_events(limit=64) if e.get("payment_id")]
+    known_event = ledger_events[0]
+    res_p = client.get(f"/api/v1/audit/proof/{known_event['payment_id']}")
     assert res_p.status_code == 200
     proof_data = res_p.json()["proof"]
+    assert known_event["payment_id"] in proof_data["leaf_data"]
+    # The leaf carries the event's own amount, read from its payload, not a fixed one.
+    expected_amount = (
+        known_event.get("amount")
+        or (known_event.get("decision") or {}).get("amount")
+        or (known_event.get("gateway_result") or {}).get("amount")
+    )
+    if expected_amount is not None:
+        assert str(expected_amount) in proof_data["leaf_data"]
     
     # 5. Merkle Verify
     res_v = client.post("/api/v1/audit/verify-proof", json=proof_data)

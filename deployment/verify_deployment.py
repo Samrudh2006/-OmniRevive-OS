@@ -101,9 +101,21 @@ def run_verification(base_url: Optional[str] = None) -> Dict[str, Any]:
     record("readiness_probe", ok, f"status={st}, checks={ready_checks}")
 
     # 4. /metrics
+    # The endpoint is deliberately behind a MetricsToken (see the OpenAPI security
+    # marking for /metrics in backend/app/main.py), so an anonymous probe is
+    # supposed to be refused. Treat a 401 as proof that the endpoint is mounted and
+    # the guard is on, and only read the body when the deployment hands it over.
     st, text, _ = fetch("/metrics")
-    ok = st == 200 and ("# HELP" in text or "omnirevive_" in text or "process_" in text)
-    record("prometheus_metrics", ok, f"status={st}, bytes={len(text)}")
+    if st == 200:
+        ok = "# HELP" in text or "omnirevive_" in text or "process_" in text
+        detail = f"status=200, bytes={len(text)}"
+    elif st == 401:
+        ok = True
+        detail = "status=401 (MetricsToken required, endpoint mounted and guarded)"
+    else:
+        ok = False
+        detail = f"status={st}, bytes={len(text)}"
+    record("prometheus_metrics", ok, detail)
 
     # 5. /docs
     st, text, _ = fetch("/docs")

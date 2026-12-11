@@ -96,7 +96,7 @@ Every technology choice was benchmarked against 3 strict criteria:
 ### 8. Voice & Edge Audio: 48KB WASM SIMD Decoder vs. Cloud Voice APIs (Twilio/ElevenLabs)
 * **Why Not Twilio Media Streams or ElevenLabs API?**
   - Third-party cloud voice APIs cost $0.05–$0.15 per minute, add 800ms–1500ms network latency, and cannot perform real-time 30ms acoustic barge-in interruption.
-  - Our **48KB WebAssembly SIMD 128-bit Engine** decodes 24kHz acoustic tokens client-side in the user's browser with **sub-120ms Time-To-First-Audio (TTFA)** and **zero per-minute cloud fees**.
+  - The edge path today serves a **4KB placeholder WebAssembly module** (no v128 opcodes, exported function returns 0, no audio decoded) so the delivery path is exercised. A real SIMD decoder is the design target, not a shipped capability: no TTFA figure is claimed for it.
 
 ---
 

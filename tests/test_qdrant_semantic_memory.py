@@ -185,7 +185,9 @@ def test_diagnostic_engine_integration_with_qdrant():
         metadata={"issuing_bank": "SBI", "payment_rail": "UPI"}
     )
     assert proposal.payment_id == "pay_qdrant_test_01"
-    assert proposal.confidence >= 0.85
+    # The diagnosis carries a basis, not a confidence percentage.
+    assert proposal.confidence is None
+    assert proposal.confidence_basis
     # Verification that Qdrant precedent was queried and matched
     has_qdrant_reason = any("QDRANT_PRECEDENT_MATCH" in r for r in proposal.reason_codes)
     assert has_qdrant_reason or "Qdrant Advisory" in proposal.diagnostic_summary
@@ -206,9 +208,10 @@ def test_negative_qdrant_does_not_inflate_confidence():
         error_description="Soft balance decline on customer card",
         metadata={"issuing_bank": "HDFC", "payment_rail": "CARD"}
     )
-    # The baseline confidence for INSUFFICIENT_FUNDS in ERROR_CODE_MAP is 0.92.
+    # A catalog hit carries no model score at all, so there is nothing to inflate.
     # It must NOT be inflated to 0.98 just because historical recovery was high.
-    assert proposal.confidence == 0.92
+    assert proposal.confidence is None
+    assert "catalog" in proposal.confidence_basis
 
 def test_negative_low_similarity_rejection():
     """
@@ -261,7 +264,7 @@ def test_negative_qdrant_failure_graceful_degradation(monkeypatch):
     )
     assert proposal.payment_id == "pay_fallback_01"
     assert proposal.failure_class == "TRANSIENT_GATEWAY"
-    assert proposal.confidence >= 0.50
+    assert proposal.confidence is None
 
 def test_negative_precedent_cannot_override_policy_quiet_hours():
     """

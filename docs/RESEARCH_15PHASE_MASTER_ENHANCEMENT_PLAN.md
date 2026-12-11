@@ -216,12 +216,12 @@ Every enhancement targets:
   - *Defossez et al. (High Fidelity Neural Audio Compression, Meta AI / NeurIPS 2022)*; *Valin et al. (Opus Codec, IETF RFC 6716)*; *W3C WebAssembly SIMD 128 Specification*.
 * **Mathematical Enhancement**:
   - **WASM SIMD 128-bit Vectorization**: In-place fixed-point MDCT (Modified Discrete Cosine Transform) using `v128.load` and `f32x4.mul` instructions.
-  - **Sub-120ms Time-To-First-Audio (TTFA)**: Pure streaming chunk generation with acoustic tokenization at 24kHz.
-  - **Epistemic Barge-in Detection**: Acoustic spectral flux energy thresholding:
+  - **Target, not measured**: a sub-120ms TTFA is the design goal for a streaming codec. The served module is a placeholder that decodes nothing, so no TTFA is measured here.
+  - **Epistemic Barge-in Detection (design note)**: the formula below describes an intended detector; the running code records an in-process state transition and measures no acoustic cut-off.
     $$\Delta E(t) = \sum_k |\log |X(t, k)| - \log |X(t-1, k)|| > \gamma_{\text{interrupt}}$$
-    instantly cuts off synthesis within 30ms when the user speaks.
+    would cut synthesis when the user speaks; no such cut-off is implemented or measured in this repository.
 * **Data Calibration**:
-  - 48KB self-contained standalone `.wasm` binary structure with pure fallback JavaScript decoder for universal browser parity.
+  - A 4KB placeholder `.wasm` binary is served to exercise the delivery path; a real codec binary and its JavaScript fallback are not implemented.
 
 ---
 

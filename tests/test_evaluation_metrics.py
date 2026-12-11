@@ -131,8 +131,14 @@ def test_api_get_eval_metrics(client):
     assert "ragas_suite" in data["data"]
     assert "deepeval_suite" in data["data"]
     assert "langgraph_crewai_suite" in data["data"]
-    assert data["data"]["ragas_suite"]["faithfulness"] >= 0.80
-    assert data["data"]["deepeval_suite"]["zero_hallucination_rate"] >= 0.90
+    # Nothing is seeded, so an untouched deployment reports no runs at all.
+    if data["data"]["total_evaluated_turns"] == 0:
+        assert data["data"]["overall_health"] == "NOT_EVALUATED"
+        assert data["data"]["ragas_suite"]["faithfulness"] is None
+        assert data["data"]["ragas_suite"]["benchmark_status"] == "NO_RUNS"
+    else:
+        assert data["data"]["ragas_suite"]["faithfulness"] >= 0.80
+        assert data["data"]["deepeval_suite"]["zero_hallucination_rate"] >= 0.90
 
 def test_api_run_eval_suite(client):
     """Verifies POST /api/v1/eval/run-suite executes synthetic evaluation benchmark."""
