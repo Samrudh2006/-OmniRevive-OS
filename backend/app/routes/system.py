@@ -813,7 +813,7 @@ async def verify_proof_offline(proof: Dict[str, Any]):
 # ---------------------------------------------------------------------------
 # Hardware-Accelerated WASM SIMD Audio Codec Routes
 # ---------------------------------------------------------------------------
-@router.get("/api/v1/streaming/wasm-codec.wasm", tags=["WASM SIMD Codec"], summary="Serve SIMD128 WebAssembly Codec Binary")
+@router.get("/api/v1/streaming/wasm-codec.wasm", tags=["WASM SIMD Codec"], summary="Serve Placeholder WebAssembly Module (No Codec)")
 async def get_wasm_codec_binary():
     """Serves the <48KB optimized WASM SIMD audio decoding binary for in-browser edge execution."""
     from backend.app.streaming.wasm_codec_engine import wasm_codec_engine

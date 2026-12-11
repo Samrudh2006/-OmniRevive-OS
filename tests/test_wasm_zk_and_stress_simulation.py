@@ -106,7 +106,14 @@ def test_wasm_and_zk_fastapi_endpoints():
     # 2. WASM config
     resp_cfg = client.get("/api/v1/streaming/codec-config")
     assert resp_cfg.status_code == 200
-    assert resp_cfg.json()["data"]["sample_rate_hz"] == 24000
+    config = resp_cfg.json()["data"]
+    assert config["sample_rate_hz"] == 24000
+    # The served module is a placeholder: the payload must not claim SIMD or decoding.
+    assert config["decodes_audio"] is False
+    assert config["status"] == "PLACEHOLDER_MODULE"
+    assert "no v128" in config["simd_instructions"]
+    assert "simd_vector_width" not in config
+    assert "decode_simd_frame" in config["exported_function"]
 
     # 3. ZK Dispute Proof Generation
     resp_zk = client.post("/api/v1/research/zk-dispute-proof", json={

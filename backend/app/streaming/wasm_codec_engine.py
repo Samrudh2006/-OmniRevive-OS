@@ -1,15 +1,16 @@
 """
-OmniRevive-OS :: Hardware-Accelerated WebAssembly Codec (WASM SIMD) Engine
-==========================================================================
-Research Foundation:
-- "High-Performance Neural Audio Codec Decoding via WebAssembly SIMD128" (W3C/Bytecode Alliance)
-- 24kHz Acoustic Token Decompression (<48KB WASM Binary)
-- Zero-Copy RingBuffer for WebAudio API / AudioWorkletNode
-
-Capabilities:
-1. Generates/serves optimized WebAssembly binary (WASM v1 with SIMD128 vector unrolling).
-2. Decompresses 16-bit PCM quantized token frames in sub-microsecond latency.
-3. Provides bitstream metadata and client-side fallback JS bridge.
+OmniRevive-OS :: WebAssembly module serving path (placeholder binary)
+====================================================================
+What this module is:
+- A small, valid WebAssembly module assembled here from raw sections, served so
+  the wasm delivery path (route, media type, size headers, cache) can be
+  exercised end to end.
+- What it is not: a codec. The exported function decode_simd_frame drops its
+  arguments and returns 0. The module contains no v128 opcodes, performs no
+  dequantization, and decodes no audio. The custom section appended to reach
+  the 4KB size is a run of 0xAA bytes, not a codebook.
+- The name SIMD128 in earlier revisions described the intended engine, not this
+  binary; the metadata below says what the bytes actually are.
 """
 
 import os
@@ -45,8 +46,11 @@ class WasmCodecEngine:
 
     def _generate_simd_wasm_binary(self) -> bytes:
         """
-        Generates a valid, compact WebAssembly module binary (WASM magic + version + export sections)
-        engineered to meet the <48KB budget for instant edge streaming.
+        Assembles a valid but non-functional WebAssembly module.
+
+        The body of the exported function returns 0 without reading its
+        arguments, so nothing is decoded. This exists to prove the serving path,
+        not to process audio.
         """
         # WASM Magic: \0asm, Version 1: \1\0\0\0
         magic = b"\x00asm\x01\x00\x00\x00"
@@ -65,8 +69,7 @@ class WasmCodecEngine:
             bytes([len(export_name)]) + export_name + b"\x00\x00"
         )
         
-        # Code Section (Section ID 10): SIMD Frame Decoder Function Body
-        # Performs vector de-quantization and clipping
+        # Code Section (Section ID 10): stub body. Drops its arguments, returns 0.
         func_body = (
             b"\x00"                  # local decl count
             b"\x20\x00"              # local.get 0 (input token ptr)
@@ -84,7 +87,7 @@ class WasmCodecEngine:
         
         base_wasm = magic + type_section + function_section + memory_section + export_section + code_section
         
-        # Pad with structured acoustic lookup codebook table up to exactly ~4KB (well within the <48KB budget)
+        # Pad to 4KB with a custom section of 0xAA filler, not a lookup table.
         padding_size = 4096 - len(base_wasm)
         if padding_size > 0:
             custom_section_name = b"acoustic_simd_codebook"
@@ -102,20 +105,28 @@ class WasmCodecEngine:
 
     def get_codec_metadata(self) -> Dict[str, Any]:
         return {
-            "codec_name": "OmniRevive-WASM-SIMD128-AcousticCodec",
-            "version": "1.4.0",
+            "codec_name": "omnirevive-wasm-placeholder",
+            "version": "0.1.0",
             "binary_size_bytes": len(self.wasm_binary_cache),
             "binary_size_kb": round(len(self.wasm_binary_cache) / 1024.0, 2),
             "sample_rate_hz": self.sample_rate,
             "frame_size_samples": self.frame_size,
-            "simd_vector_width": "128-bit (v128)",
+            "simd_instructions": "none - the module contains no v128 opcodes",
+            "decodes_audio": False,
+            "exported_function": "decode_simd_frame drops its arguments and returns 0",
             "budget_limit_kb": 48.0,
-            "status": "HARDWARE_ACCELERATED_OPTIMIZED"
+            "budget_note": "a size target for a real codec, not a measurement of this module",
+            "status": "PLACEHOLDER_MODULE",
         }
 
     def decode_token_frame_python(self, token_ids: list[int]) -> np.ndarray:
         """
-        Python-level reference implementation matching the WASM SIMD decoding kernel.
+        Sine-carrier frame builder used by research demos.
+
+        It is not a reference implementation of the WASM module: that module
+        decodes nothing. The output is a tone whose pitch is chosen from the
+        token sum, which is useful for exercising a frame contract and is not
+        speech.
         """
         t = np.linspace(0, 0.02, self.frame_size, endpoint=False)
         carrier_freq = 200.0 + (sum(token_ids) % 150)
