@@ -74,6 +74,10 @@ function rewritePath(path) {
   if (bare === BASE || bare.startsWith(BASE + "/")) return path;
 
   if (bare === "/api" || bare.startsWith("/api/")) return API_ORIGIN + bare + q;
+  // The hero poster and the demo video live in docs/ and are served by the app
+  // under /docs-assets. The mirror has no copy of them (the video is 67 MB), so
+  // point those requests at the app rather than shipping a broken image.
+  if (bare.startsWith("/docs-assets/")) return API_ORIGIN + bare + q;
   if (bare === "/aws" || bare.startsWith("/aws/")) return API_ORIGIN + bare + q;
   if (bare === "/health" || bare.startsWith("/health/") || bare === "/metrics" || bare === "/docs" || bare === "/redoc" || bare === "/openapi.json") {
     return API_ORIGIN + bare + q;
