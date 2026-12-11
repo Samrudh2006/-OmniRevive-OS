@@ -1,0 +1,47 @@
+name: Deploy fallback mirror to GitHub Pages
+
+# The live site is a single Render service: the frontend and the API are the
+# same origin there. This mirror exists so that a Render outage, a suspended
+# free instance or a bad deploy cannot take the site down: the same commit is
+# published to GitHub Pages under /-OmniRevive-OS/.
+#
+# scripts/build-pages-mirror.mjs does the two things a mirror needs: prefix
+# every root-absolute path with the mirror base, and name the Render origin
+# explicitly for /api and /aws calls (there is no same-origin server here).
+# The route map comes from vercel.json, so the mirror follows the live
+# rewrites instead of drifting from them.
+
+on:
+  push:
+    branches: [main, fallback/pages-mirror]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-pages-mirror.mjs
+      - run: grep -q '/-OmniRevive-OS/static/' dist-mirror/index.html
+      - run: test -f dist-mirror/.nojekyll
+      - name: Publish dist-mirror to the gh-pages branch
+        env:
+          MIRROR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist-mirror
+          git init -q -b gh-pages .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Mirror build of ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${MIRROR_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

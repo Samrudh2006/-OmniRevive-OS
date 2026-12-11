@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/**
+ * Build a GitHub Pages mirror of the OmniRevive-OS frontend.
+ *
+ * The live site is one Render service: the static frontend and the FastAPI
+ * backend are the same origin. GitHub Pages serves this repo from
+ * /-OmniRevive-OS/, and it has no backend at all, so two things have to change
+ * for the mirror to be a real fallback rather than a page of broken links:
+ *
+ *   1. Every root-absolute path (/static/styles/main.css, /assets/x.webp,
+ *      /architecture) has to carry the mirror's base path, or it resolves
+ *      against samrudh2006.github.io and 404s.
+ *   2. Every API call (/api/..., /aws/...) has to name the Render origin
+ *      explicitly, because there is no same-origin server to proxy to.
+ *
+ * The route mapping is read from vercel.json rather than hardcoded, so a new
+ * page added to the live rewrites shows up here too.
+ */
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync } from "node:fs";
+import { join, dirname, relative, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const srcDir = join(repoRoot, "frontend");
+const outDir = join(repoRoot, "dist-mirror");
+const BASE = "/-OmniRevive-OS";
+const API_ORIGIN = "https://razorrevive-os.onrender.com";
+
+// --- route map from vercel.json -------------------------------------------
+const vercel = JSON.parse(readFileSync(join(repoRoot, "vercel.json"), "utf8"));
+const routeMap = new Map(); // "/architecture" -> "pages/architecture.html"
+const prefixRules = []; // [regex, replacementTemplate]
+for (const r of vercel.rewrites || []) {
+  const src = r.source;
+  const dest = r.destination;
+  if (dest.startsWith("http")) continue; // proxied to Render: handled as API origin
+  if (src.includes("(.*)")) {
+    // e.g. "/static/(.*)" -> "/$1": escape the literal parts, keep the capture
+    const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const [pre, post] = src.split("(.*)");
+    const re = new RegExp("^" + esc(pre) + "(.*)" + esc(post) + "$");
+    prefixRules.push([re, dest]);
+  } else {
+    routeMap.set(src, dest.replace(/^\//, ""));
+  }
+}
+
+const isRoute = (p) => routeMap.has(p);
+const stripQuery = (p) => {
+  const i = p.indexOf("?");
+  return i === -1 ? p : p.slice(0, i);
+};
+const queryOf = (p) => {
+  const i = p.indexOf("?");
+  return i === -1 ? "" : p.slice(i);
+};
+
+/** Rewrite one root-absolute path for the mirror. */
+function rewritePath(path) {
+  if (!path.startsWith("/")) return path;
+  if (path.startsWith("//")) return path; // protocol-relative, leave alone
+  const q = queryOf(path);
+  const bare = stripQuery(path);
+
+  if (bare === "/api" || bare.startsWith("/api/")) return API_ORIGIN + bare + q;
+  if (bare === "/aws" || bare.startsWith("/aws/")) return API_ORIGIN + bare + q;
+  if (bare === "/health" || bare.startsWith("/health/") || bare === "/metrics" || bare === "/docs" || bare === "/redoc" || bare === "/openapi.json") {
+    return API_ORIGIN + bare + q;
+  }
+  if (bare === "/") return BASE + "/" + q;
+
+  for (const [re, dest] of prefixRules) {
+    const m = bare.match(re);
+    if (m) return BASE + dest.replace("$1", m[1]) + q;
+  }
+  if (isRoute(bare)) return BASE + "/" + routeMap.get(bare) + q;
+  return BASE + bare + q;
+}
+
+// --- transforms -----------------------------------------------------------
+function transformHtml(text) {
+  // href/src/action attributes, double or single quoted
+  text = text.replace(/(\b(?:href|src|action)\s*=\s*)(["'])(\/[^"']*)\2/g, (_m, pre, q, p) => {
+    return pre + q + rewritePath(p) + q;
+  });
+  // srcset: each candidate is "path 1x"
+  text = text.replace(/(\bsrcset\s*=\s*)(["'])([^"']*)\2/g, (_m, pre, q, val) => {
+    const next = val
+      .split(",")
+      .map((c) => {
+        const parts = c.trim().split(/\s+/);
+        parts[0] = rewritePath(parts[0]);
+        return parts.join(" ");
+      })
+      .join(", ");
+    return pre + q + next + q;
+  });
+  // inline scripts and inline styles
+  text = transformJsStrings(text);
+  text = text.replace(/url\((\s*['"]?)(\/[^)'"\s]+)\1\s*\)/g, (_m, q, p) => `url(${q}${rewritePath(p)}${q})`);
+  return text;
+}
+
+function transformCss(text) {
+  return text.replace(/url\((\s*['"]?)(\/[^)'"\s]+)\1\s*\)/g, (_m, q, p) => `url(${q}${rewritePath(p)}${q})`);
+}
+
+function transformJsStrings(text) {
+  // "…/path" string literals. Only touch ones that look like URLs we own.
+  return text.replace(/(["'`])(\/(?:api|aws|static|assets|js|pages|data|styles|components|services|utils|state|docs-assets|docs|health|metrics)\b[^"'`\s]*)\1/g, (_m, q, p) => {
+    return q + rewritePath(p) + q;
+  }).replace(/(["'`])(\/(?:copilot_avatar\.jpg|aws_logo\.png|llms\.txt|llms-full\.txt|robots\.txt|sitemap\.xml)\b[^"'`\s]*)\1/g, (_m, q, p) => {
+    return q + rewritePath(p) + q;
+  }).replace(/(["'`])(\/[a-z0-9-]+)\1/g, (m, q, p) => {
+    // a bare route path such as "/architecture" that vercel.json rewrites to a page
+    if (!routeMap.has(p)) return m;
+    return q + rewritePath(p) + q;
+  });
+}
+
+// --- copy tree ------------------------------------------------------------
+rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir, { recursive: true });
+
+let files = 0;
+let changed = 0;
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    const rel = relative(srcDir, abs);
+    const st = statSync(abs);
+    if (st.isDirectory()) {
+      mkdirSync(join(outDir, rel), { recursive: true });
+      walk(abs);
+      continue;
+    }
+    const dest = join(outDir, rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    const ext = extname(name).toLowerCase();
+    if ([".html", ".htm", ".css", ".js", ".mjs", ".json", ".webmanifest", ".svg"].includes(ext)) {
+      const before = readFileSync(abs, "utf8");
+      const after =
+        ext === ".css" ? transformCss(before)
+        : ext === ".js" || ext === ".mjs" ? transformJsStrings(before)
+        : ext === ".svg" ? transformCss(before)
+        : transformHtml(before);
+      writeFileSync(dest, after);
+      if (after !== before) changed++;
+    } else {
+      copyFileSync(abs, dest);
+    }
+    files++;
+  }
+}
+walk(srcDir);
+
+// GitHub Pages serves 404.html for unknown paths; the app shell keeps deep
+// links working the way the live rewrites do.
+copyFileSync(join(outDir, "index.html"), join(outDir, "404.html"));
+writeFileSync(join(outDir, ".nojekyll"), "");
+
+// --- report ---------------------------------------------------------------
+const leftover = [];
+function scan(dir) {
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) { scan(abs); continue; }
+    const ext = extname(name).toLowerCase();
+    if (![".html", ".css", ".js", ".svg"].includes(ext)) continue;
+    const text = readFileSync(abs, "utf8");
+    // Route names inside copy ("/architecture - 3-Tier ...") are text, not links;
+    // only directory-shaped paths would break the mirror.
+    for (const m of text.matchAll(/(["'(])(\/(?:api|aws|static|assets|js|pages|data|styles|components|services|utils|state|docs-assets)\b[^"'`)\s]*)/g)) {
+      leftover.push(`${relative(outDir, abs)}: ${m[2].slice(0, 60)}`);
+    }
+  }
+}
+scan(outDir);
+
+console.log(`copied ${files} files, rewrote ${changed}, base ${BASE}`);
+console.log(`routes mapped from vercel.json: ${routeMap.size}, prefix rules: ${prefixRules.length}`);
+if (leftover.length) {
+  console.log(`LEFTOVER root-absolute paths: ${leftover.length}`);
+  for (const l of leftover.slice(0, 15)) console.log("  " + l);
+  process.exitCode = 1;
+} else {
+  console.log("no root-absolute paths left");
+}
