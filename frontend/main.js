@@ -1479,16 +1479,11 @@ window.runCedarTestEvaluation = runCedarTestEvaluation;
 
 // Global Event Listeners (Keyboard shortcuts: Cmd+K, Esc, Arrow Keys)
 window.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    const modal = document.getElementById("command-palette-modal");
-    if (modal && !modal.classList.contains("hidden")) {
-      closeCommandPalette();
-    } else {
-      openCommandPalette();
-    }
-    return;
-  }
+  // Ctrl/Cmd+K is owned by app-inline-1.js. This file had a second listener for
+  // it, so both handlers ran on one keypress: the first opened the palette and
+  // the second closed what the first had just opened. The palette worked on the
+  // first press of a page load and then never opened again. Do not re-add it
+  // here; the arrow keys and Escape below are idempotent and stay.
 
   const modal = document.getElementById("command-palette-modal");
   if (modal && !modal.classList.contains("hidden")) {
