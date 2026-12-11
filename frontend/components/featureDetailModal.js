@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Universal Feature Architecture Detail Modal Component
+ * OmniRevive-OS: Universal Feature Architecture Detail Modal Component
  * Displays rich technical matter, math formulas, security rules, and interactive triggers
  * for all 12 platform capabilities when clicked from the landing page or footer.
  */
@@ -515,7 +515,7 @@ export default {
 
   ai_recovery: {
     category: "DISCOVER · HOW IT WORKS",
-    title: "AI-Powered Revenue Recovery — Deep Dive",
+    title: "AI-Powered Revenue Recovery: Deep Dive",
     badge: "Weibull Hazard Model · 49.2% Recovery Rate",
     icon: "📊",
     metrics: [
@@ -524,7 +524,7 @@ export default {
       { label: "Latency", value: "<50ms", sub: "End-to-End AI Decision" },
       { label: "ARR Uplift", value: "+14.2%", sub: "Annual Recurring Revenue" }
     ],
-    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, Qdrant vector semantic memory recalls similar historical failure patterns to personalize recovery. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices — all running sub-50ms in a single autonomous control loop.",
+    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, Qdrant vector semantic memory recalls similar historical failure patterns to personalize recovery. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices. All running sub-50ms in a single autonomous control loop.",
     mathFormula: "P(recovery | t) = 1 - e^{-(t / λ)^k},   λ = 45m, k = 2.1",
     architecture: [
       "1. Webhook receives payment failure signal with HMAC SHA-256 signature verification",
@@ -549,7 +549,7 @@ result = omnirevive.recover(
 
   payment_failure: {
     category: "DISCOVER · FAILURE ANALYSIS",
-    title: "Payment Failure Recovery — Stage-by-Stage",
+    title: "Payment Failure Recovery: Stage-by-Stage",
     badge: "6 Failure Stages · 18 Bank Error Codes",
     icon: "🏷️",
     metrics: [
@@ -558,15 +558,15 @@ result = omnirevive.recover(
       { label: "Zero Retry Storm", value: "Sim.", sub: "Blind retry reduction (simulated)" },
       { label: "Bank Coverage", value: "18/18", sub: "HDFC, SBI, ICICI, Axis..." }
     ],
-    overview: "OmniRevive-OS classifies every payment failure into one of 6 stages — each with a distinct AI recovery action. Stage 1 (Soft Timeout) triggers an immediate Weibull-optimized retry. Stage 2 (Insufficient Funds) schedules a salary-cycle aligned follow-up. Stage 3 (Card Declined) triggers RBI CoFT token refresh. Stage 4 (UPI Timeout) activates NPCI switch radar. Stage 5 (GSTIN Mismatch) triggers Deep-Loop voice negotiation. Stage 6 (Hard Decline) escalates to CFO dual-key approval queue.",
+    overview: "OmniRevive-OS classifies every payment failure into one of 6 stages. Each with a distinct AI recovery action. Stage 1 (Soft Timeout) triggers an immediate Weibull-optimized retry. Stage 2 (Insufficient Funds) schedules a salary-cycle aligned follow-up. Stage 3 (Card Declined) triggers RBI CoFT token refresh. Stage 4 (UPI Timeout) activates NPCI switch radar. Stage 5 (GSTIN Mismatch) triggers Deep-Loop voice negotiation. Stage 6 (Hard Decline) escalates to CFO dual-key approval queue.",
     mathFormula: "Stage(e): 1: 504/U69 | 2: NSF | 3: TOKEN_INVALID | 4: NPCI_ERRORS | 5: GSTIN_MISMATCH | 6: HARD_DECLINE",
     architecture: [
-      "Stage 1 — Soft Timeout (U69/504): Weibull +45min retry (simulated recovery peak)",
-      "Stage 2 — Insufficient Funds: Salary-cycle aligned retry on 1st/10th of month",
-      "Stage 3 — Card Token Invalid: RBI CoFT automatic cryptogram refresh workflow",
-      "Stage 4 — NPCI Switch Congestion: NPCI Radar trips circuit breaker, reroutes rail",
-      "Stage 5 — GSTIN Mismatch: Deep-Loop trilingual voice AI negotiates B2B correction",
-      "Stage 6 — Hard Decline (>₹1L): CFO dual-key Ed25519 cryptographic quorum required"
+      "Stage 1, Soft Timeout (U69/504): Weibull +45min retry (simulated recovery peak)",
+      "Stage 2, Insufficient Funds: Salary-cycle aligned retry on 1st/10th of month",
+      "Stage 3, Card Token Invalid: RBI CoFT automatic cryptogram refresh workflow",
+      "Stage 4, NPCI Switch Congestion: NPCI Radar trips circuit breaker, reroutes rail",
+      "Stage 5, GSTIN Mismatch: Deep-Loop trilingual voice AI negotiates B2B correction",
+      "Stage 6, Hard Decline (>₹1L): CFO dual-key Ed25519 cryptographic quorum required"
     ],
     codeSnippet: `def classify_and_recover(error_code: str, amount: float):
     stage = classify_failure_stage(error_code)
@@ -587,7 +587,7 @@ result = omnirevive.recover(
 
   b2b_dispute: {
     category: "DISCOVER · B2B VOICE AI",
-    title: "B2B Dispute Resolution — Voice AI Playbook",
+    title: "B2B Dispute Resolution: Voice AI Playbook",
     badge: "Telugu · Hindi · English · 22 Indic Languages",
     icon: "🗣️",
     metrics: [
@@ -596,7 +596,7 @@ result = omnirevive.recover(
       { label: "PTP Conversion", value: "94.2%", sub: "Verbal Commitment Rate" },
       { label: "RBI Tone Safety", value: "100.0%", sub: "Zero Coercive Words" }
     ],
-    overview: "The Deep-Loop B2B Voice AI handles enterprise invoice disputes through multilingual natural conversation. When a CFO of a Delhi logistics firm disputes a ₹2.4L invoice citing a GSTIN error, Deep-Loop automatically corrects the GSTIN field in real-time, generates a revised PDF invoice, sends a WhatsApp payment link, and registers a legally-binding Promise-to-Pay commitment — all within one phone call lasting under 4 minutes.",
+    overview: "The Deep-Loop B2B Voice AI handles enterprise invoice disputes through multilingual natural conversation. When a CFO of a Delhi logistics firm disputes a ₹2.4L invoice citing a GSTIN error, Deep-Loop automatically corrects the GSTIN field in real-time, generates a revised PDF invoice, sends a WhatsApp payment link, and registers a legally-binding Promise-to-Pay commitment. All within one phone call lasting under 4 minutes.",
     mathFormula: "S_duplex = t_ASR + t_LLM_FSM + t_TTS ≤ 230ms",
     architecture: [
       "1. Dual-Engine ASR: Indic-Conformer-600M for Telugu/Hindi + Whisper-Large-v3 for English",
@@ -606,7 +606,7 @@ result = omnirevive.recover(
       "5. Parler-TTS / Kokoro-82M synthesizes natural voice reply in customer's language",
       "6. Automatic WhatsApp payment link + revised PDF invoice dispatched on PTP registration"
     ],
-    codeSnippet: `# Telugu B2B dispute — live call example
+    codeSnippet: `# Telugu B2B dispute: live call example
 req = VoiceDialogueTurnRequest(
     customer_speech_text="Mawa invoice lo GST number thappu undi",
     preferred_voice="te-IN-ShrutiNeural"
@@ -653,7 +653,7 @@ async def trigger_fast_loop(req: RecoveryRequest):
 
   faq_page: {
     category: "DISCOVER · FREQUENTLY ASKED",
-    title: "OmniRevive-OS — Frequently Asked Questions",
+    title: "OmniRevive-OS: Frequently Asked Questions",
     badge: "Technical Q&A · Integration · Compliance",
     icon: "❓",
     metrics: [
@@ -666,11 +666,11 @@ async def trigger_fast_loop(req: RecoveryRequest):
     mathFormula: null,
     architecture: [
       "Q: How does OmniRevive-OS connect to my payment gateway? → REST webhook: POST /api/v1/webhook with HMAC SHA-256 signature",
-      "Q: Does it work with UPI, ENACH, and cards? → Yes — 18 bank rails: HDFC, SBI, ICICI, Axis, Kotak, RBL + UPI/ENACH/NACH/Card",
-      "Q: Is it RBI compliant? → 100% — no raw PAN storage, TRAI quiet hours enforced, zero coercive outreach",
-      "Q: What's the recovery rate vs standard gateways? → 49.2% vs 35% — +14.2% ARR uplift for enterprise merchants",
-      "Q: Does it work for B2B invoices > ₹1 Lakh? → Yes — CFO dual-key Ed25519 quorum approval for high-value transactions",
-      "Q: Is there a free tier? → Yes — entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
+      "Q: Does it work with UPI, ENACH, and cards? → Yes. 18 bank rails: HDFC, SBI, ICICI, Axis, Kotak, RBL + UPI/ENACH/NACH/Card",
+      "Q: Is it RBI compliant? → 100%. No raw PAN storage, TRAI quiet hours enforced, zero coercive outreach",
+      "Q: What's the recovery rate vs standard gateways? → 49.2% vs 35%. +14.2% ARR uplift for enterprise merchants",
+      "Q: Does it work for B2B invoices > ₹1 Lakh? → Yes. CFO dual-key Ed25519 quorum approval for high-value transactions",
+      "Q: Is there a free tier? → Yes. Entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
     ],
     codeSnippet: `# Quickstart: Connect your payment webhook
 curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
@@ -695,14 +695,14 @@ curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
     overview: "OmniRevive-OS provides a contract-first OpenAPI 3.1.0 specification with 48 fully documented REST endpoints. Developers can trigger real-time payment recoveries, stream live failure telemetry via Server-Sent Events, query cryptographic Merkle audit proofs, and manage multi-rail gateway selections. Interactive Swagger UI is available at /docs, ReDoc at /redoc.",
     mathFormula: "API Version = v1.1.0,   Backward Compatible: ΔMinor = True",
     architecture: [
-      "POST /api/v1/recovery/fast-loop — Trigger Weibull-optimized B2C retry",
-      "POST /api/v1/b2b/voice-turn — Send customer speech to Deep-Loop Voice FSM",
-      "GET  /api/v1/audit/events — Stream SHA-256 Merkle audit ledger entries",
-      "POST /api/v1/audit/verify — Verify cryptographic chain integrity",
-      "GET  /api/v1/stream/live — Server-Sent Events real-time failure telemetry",
-      "POST /api/v1/recovery/bulk-csv — Upload batch CSV for parallel recovery"
+      "POST /api/v1/recovery/fast-loop: Trigger Weibull-optimized B2C retry",
+      "POST /api/v1/b2b/voice-turn: Send customer speech to Deep-Loop Voice FSM",
+      "GET  /api/v1/audit/events: Stream SHA-256 Merkle audit ledger entries",
+      "POST /api/v1/audit/verify: Verify cryptographic chain integrity",
+      "GET  /api/v1/stream/live: Server-Sent Events real-time failure telemetry",
+      "POST /api/v1/recovery/bulk-csv: Upload batch CSV for parallel recovery"
     ],
-    codeSnippet: `# Python SDK — Fast Loop Recovery
+    codeSnippet: `# Python SDK: Fast Loop Recovery
 import omnirevive
 
 client = omnirevive.Client(api_key="omni_live_secret_key")
@@ -721,16 +721,16 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
     badge: "Razorpay AI Buildathon 2026 · Solo Build",
     icon: "👤",
     metrics: [
-      { label: "Builder", value: "Samrudh", sub: "Dwivedula — Solo Engineer" },
+      { label: "Builder", value: "Samrudh", sub: "Dwivedula, Solo Engineer" },
       { label: "Build Time", value: "72 Hours", sub: "Hackathon Sprint" },
       { label: "Test Suite", value: "see CI", sub: "no count published here" },
       { label: "Stack", value: "Full-Stack", sub: "Python + JS + Flutter" }
     ],
-    overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment — all on a $0 infrastructure budget.",
+    overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment. All on a $0 infrastructure budget.",
     mathFormula: "Innovation Score = (Features × Tests) / Build Hours = (illustrative)",
     architecture: [
       "Builder: Samrudh Dwivedula (GitHub: @Samrudh2006)",
-      "Buildathon: Razorpay AI Hackathon 2026 — Target: 0.1% Selection",
+      "Buildathon: Razorpay AI Hackathon 2026: Target: 0.1% Selection",
       "Core Stack: Python 3.11 FastAPI · Vanilla JS · Flutter/Dart · Kotlin",
       "AI Stack: Weibull Hazard Model · Qdrant VectorDB · Amazon Bedrock · ai4bharat ASR",
       "Infra Stack: Cloudflare Workers · R2 · KV · D1 · Antideploy · GitHub Actions",
@@ -792,15 +792,15 @@ pytest tests/ -v --tb=short
       { label: "Auth Methods", value: "2 Schemes", sub: "HMAC SHA-256 + Bearer Keys" },
       { label: "Response Types", value: "JSON + SSE", sub: "Real-Time Streaming" }
     ],
-    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
+    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations. All directly from the browser.",
     mathFormula: "Paths = 149,   Schemas = Pydantic v2 Strict,   OpenAPI = 3.1.0",
     architecture: [
-      "GET  /docs — Swagger UI interactive browser console",
-      "GET  /redoc — ReDoc documentation with full schema explorer",
-      "GET  /openapi.json — Raw OpenAPI 3.1.0 specification download",
-      "POST /api/v1/simulate/failure — B2C Weibull retry & guardrail pipeline",
-      "GET  /api/v1/telemetry/live-stream — SSE real-time failure telemetry stream",
-      "GET  /api/v1/audit/verify — Cryptographic Merkle chain verification"
+      "GET  /docs: Swagger UI interactive browser console",
+      "GET  /redoc: ReDoc documentation with full schema explorer",
+      "GET  /openapi.json: Raw OpenAPI 3.1.0 specification download",
+      "POST /api/v1/simulate/failure: B2C Weibull retry & guardrail pipeline",
+      "GET  /api/v1/telemetry/live-stream: SSE real-time failure telemetry stream",
+      "GET  /api/v1/audit/verify: Cryptographic Merkle chain verification"
     ],
     codeSnippet: `# Try it live at: https://razorrevive-os.onrender.com/docs
 # Or via curl:
@@ -824,9 +824,9 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
     overview: "OmniRevive-OS continuously monitors its own health through a dedicated SRE observability stack. The /health endpoint returns real-time status of all subsystems: FastAPI application server, Redis CAS mutex, Qdrant vector store, Merkle audit ledger integrity, and Cloudflare edge connectivity. Automated circuit breakers trip within 0.23ms of detecting any degradation.",
     mathFormula: "SRE Health = ⋂_{s ∈ Systems} Healthy(s)  ⇒  Status = GREEN",
     architecture: [
-      "GET /health — Full system health check with subsystem status breakdown",
-      "GET /api/v1/audit/verify — Cryptographic Merkle chain integrity verification",
-      "GET /api/v1/stream/live — Real-time SSE telemetry stream (18 bank rails)",
+      "GET /health: Full system health check with subsystem status breakdown",
+      "GET /api/v1/audit/verify: Cryptographic Merkle chain integrity verification",
+      "GET /api/v1/stream/live: Real-time SSE telemetry stream (18 bank rails)",
       "Cloudflare Health Checks: External probes every 60 seconds from 5 PoPs",
       "Automated Alerting: Circuit breaker trips when error rate exceeds 15% in 30s window",
       "No uptime SLA (this deployment)"
@@ -850,7 +850,7 @@ curl https://razorrevive-os.onrender.com/health
 
   sitemap_page: {
     category: "DISCOVER · SITEMAP",
-    title: "OmniRevive-OS — Complete Site Map",
+    title: "OmniRevive-OS: Complete Site Map",
     badge: "10 Knowledge Pages · SEO Indexed",
     icon: "🗺️",
     metrics: [
@@ -862,16 +862,16 @@ curl https://razorrevive-os.onrender.com/health
     overview: "OmniRevive-OS is fully indexed for Google Search and AI discovery. The sitemap includes 10 dedicated knowledge pages covering AI recovery mechanics, payment failure analysis, B2B dispute resolution, system architecture, benchmarks, FAQ, documentation, and legal information. All pages include Schema.org JSON-LD structured data for rich search results.",
     mathFormula: null,
     architecture: [
-      "/ai-revenue-recovery — How AI Revenue Recovery Works (Weibull + Bedrock + Qdrant)",
-      "/payment-failure-recovery — 6-Stage Failure Classification & Recovery Actions",
-      "/b2b-dispute-resolution — Trilingual Voice AI B2B Dispute Negotiation System",
-      "/architecture — 3-Tier Control Plane: Edge + App + Data Architecture",
-      "/idempotency-protection — Redis CAS Distributed Idempotency Mutex",
-      "/audit-ledger — SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
-      "/benchmarks — Production Benchmark Suite & Ragas Evaluation",
-      "/faq — Integration, Compliance & Performance FAQs",
-      "/documentation — 48 REST API Endpoints & Developer Quickstart",
-      "/about — Builder Profile & Razorpay AI Buildathon 2026 Context"
+      "/ai-revenue-recovery: How AI Revenue Recovery Works (Weibull + Bedrock + Qdrant)",
+      "/payment-failure-recovery. 6-Stage Failure Classification & Recovery Actions",
+      "/b2b-dispute-resolution: Trilingual Voice AI B2B Dispute Negotiation System",
+      "/architecture. 3-Tier Control Plane: Edge + App + Data Architecture",
+      "/idempotency-protection: Redis CAS Distributed Idempotency Mutex",
+      "/audit-ledger: SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
+      "/benchmarks: Production Benchmark Suite & Ragas Evaluation",
+      "/faq: Integration, Compliance & Performance FAQs",
+      "/documentation. 48 REST API Endpoints & Developer Quickstart",
+      "/about: Builder Profile & Razorpay AI Buildathon 2026 Context"
     ],
     codeSnippet: `# robots.txt
 User-agent: *

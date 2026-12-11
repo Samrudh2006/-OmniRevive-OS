@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Unified Frontend Application Entrypoint
+ * OmniRevive-OS: Unified Frontend Application Entrypoint
  * Orchestrates modules, services, reactive state, and registers window actions.
  */
 
@@ -926,7 +926,7 @@ export async function openDispatchedEmailModal(dispatchId) {
       dispatchData = {
         recipient: "finance@acmeenterprises.in",
         sender: "Razorpay Enterprise Invoicing <invoices@enterprise.razorpay.com>",
-        subject: "Corrected Corporate Tax Invoice — #INV-ENT-2026-998",
+        subject: "Corrected Corporate Tax Invoice: #INV-ENT-2026-998",
         audit_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
         status: "DELIVERED",
         rendered_html: `

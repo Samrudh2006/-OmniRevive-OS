@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Fast-Loop Recovery & Batch Ingestion Service
+ * OmniRevive-OS: Fast-Loop Recovery & Batch Ingestion Service
  */
 
 import { safeApiCall, showToast } from "./apiClient.js?v=2.1.0";

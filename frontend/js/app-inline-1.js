@@ -483,7 +483,7 @@ function openNodeDeepDive(nodeKey) {
   if (descEl) descEl.textContent = data.description;
   if (metricsEl) {
     if (data.metrics === "__BENCHMARK_METRICS__") {
-      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : ", ";
       if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
     } else {
       metricsEl.textContent = data.metrics;

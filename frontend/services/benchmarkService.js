@@ -22,7 +22,7 @@ function empty() {
   // No run in this deployment: every benchmark field stays empty rather than
   // keeping whatever placeholder the page shipped with. The hero card says so in
   // words instead of showing an em dash where a number belongs.
-  document.querySelectorAll("[data-benchmark]").forEach(el => { el.textContent = "—"; });
+  document.querySelectorAll("[data-benchmark]").forEach(el => { el.textContent = ", "; });
   document.querySelectorAll('[data-benchmark="status"]').forEach(el => { el.textContent = "No benchmark run in this deployment yet."; });
   document.querySelectorAll("[data-benchmark-hero]").forEach(el => { el.hidden = true; });
   document.querySelectorAll('[data-benchmark-empty="hero"]').forEach(el => { el.hidden = false; });
@@ -53,7 +53,7 @@ function render(s) {
       <td class="p-3 font-semibold">${escapeHtml(names[i])}</td><td class="p-3">${stat.total}</td>
       <td class="p-3">${inr.format(stat.gmv_at_risk)}</td><td class="p-3">${stat.recovered}</td>
       <td class="p-3">${inr.format(stat.gmv_recovered)}</td>
-      <td class="p-3">${stat.total ? percent(stat.recovered / stat.total * 100) : "—"}</td>
+      <td class="p-3">${stat.total ? percent(stat.recovered / stat.total * 100) : ", "}</td>
     </tr>`).join("");
   });
   document.querySelectorAll("[data-benchmark-legend]").forEach(el => {

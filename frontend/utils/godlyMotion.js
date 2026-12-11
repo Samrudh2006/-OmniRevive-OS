@@ -1,5 +1,5 @@
 /**
- * Godly Motion Engine — OmniRevive-OS
+ * Godly Motion Engine: OmniRevive-OS
  * Implements:
  * 1. Kinetic Rolling Digit Odometer (inspired by rolling.kitlangton.dev)
  * 2. Lightswind Dynamic Mouse-Follow Spotlight Beam (inspired by lightswind.com)

@@ -42,7 +42,7 @@ export async function refreshCfoQueueUI() {
     container.replaceChildren();
     if (state) state.textContent = "Enter your CFO key to view the queue.";
     if (badgeEl) badgeEl.classList.add("hidden");
-    if (countEl) countEl.textContent = "—";
+    if (countEl) countEl.textContent = ", ";
     return;
   }
   container.replaceChildren();
@@ -80,7 +80,7 @@ export async function refreshCfoQueueUI() {
 
     container.innerHTML = queue.map((item) => {
       const recId = item.approval_id || item.escalation_id || "cfo_unknown";
-      const targetEntity = item.entity_id || item.invoice_id || "—";
+      const targetEntity = item.entity_id || item.invoice_id || ", ";
       const safeId = escapeHtml(recId);
       const safeEntity = escapeHtml(targetEntity);
       const safeReason = escapeHtml(item.reason || "High-value escalation");

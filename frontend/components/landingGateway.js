@@ -309,7 +309,7 @@ if (invoiceValue > 50000) {
     const metricsEl = document.getElementById("modal-node-metrics");
     if (metricsEl) {
       if (data.metrics === "__BENCHMARK_METRICS__") {
-        metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+        metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : ", ";
         if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
       } else {
         metricsEl.textContent = data.metrics;
@@ -351,7 +351,7 @@ if (invoiceValue > 50000) {
   resetPipelineStages() {
     const stageTitles = ["1. Ingested", "2. Mutex Lock", "3. Weibull Math", "4. Cedar Policy", "5. Dispatched"];
     document.querySelectorAll(".landing-sb-step").forEach((step, idx) => {
-      // Use theme-neutral base classes — CSS !important handles dark vs light bg/text
+      // Use theme-neutral base classes: CSS !important handles dark vs light bg/text
       step.className = "landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5";
       const titleSpan = step.querySelector(".stage-title");
       if (titleSpan) titleSpan.textContent = stageTitles[idx] || step.textContent.trim();

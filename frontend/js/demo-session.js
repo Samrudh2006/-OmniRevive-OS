@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Browser demo session
+ * OmniRevive-OS: Browser demo session
  *
  * Gated routes (dispatch, approve, move money) accept a browser demo session or
  * an API key. This script asks for the session once on load so a visitor who

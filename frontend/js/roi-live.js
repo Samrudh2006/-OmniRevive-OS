@@ -97,18 +97,18 @@
     },
 
     fmtInr: function (n) {
-      if (num(n) === null) return "—";
+      if (num(n) === null) return ", ";
       return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
     },
     fmtCompact: function (n) {
-      if (num(n) === null) return "—";
+      if (num(n) === null) return ", ";
       var v = Number(n);
       if (Math.abs(v) >= 10000000) return "₹" + (v / 10000000).toFixed(1) + " Cr";
       if (Math.abs(v) >= 100000) return "₹" + (v / 100000).toFixed(1) + " L";
       return "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 0 });
     },
     fmtCount: function (n) {
-      if (num(n) === null) return "—";
+      if (num(n) === null) return ", ";
       return Number(n).toLocaleString("en-IN");
     },
     notRun: "Not run yet",
@@ -138,7 +138,7 @@
     var footNote = document.getElementById("roi-foot-note");
     if (typeof rate !== "number") {
       if (recEl) recEl.textContent = "Not run yet";
-      if (accEl) accEl.textContent = "—";
+      if (accEl) accEl.textContent = ", ";
       if (recNote) recNote.textContent = "No benchmark run in this deployment, so no rate to project";
       if (accNote) accNote.textContent = "Needs the same measured rate";
       if (footNote) footNote.textContent = "Run the benchmark to get a measured rate";
@@ -177,9 +177,9 @@
     var rateNote = document.getElementById("roi-out-rate-note");
     var growthNote = document.getElementById("roi-out-growth-note");
     if (typeof rate !== "number") {
-      if (outMonthly) outMonthly.textContent = "—";
-      if (outAnnual) outAnnual.textContent = "—";
-      if (outUsers) outUsers.textContent = "—";
+      if (outMonthly) outMonthly.textContent = ", ";
+      if (outAnnual) outAnnual.textContent = ", ";
+      if (outUsers) outUsers.textContent = ", ";
       if (rateNote) rateNote.textContent = "No benchmark run in this deployment";
       if (growthNote) growthNote.textContent = "Needs the same measured rate";
       return;
@@ -242,11 +242,11 @@
           el.textContent = "₹" + usd.spot_rate_inr.toFixed(2);
           el.title = "reference rate";
         } else {
-          el.textContent = "—";
+          el.textContent = ", ";
           el.title = "no FX feed is connected";
         }
       })
-      .catch(function () { el.textContent = "—"; el.title = "no FX feed is connected"; });
+      .catch(function () { el.textContent = ", "; el.title = "no FX feed is connected"; });
   }
 
   /* Fill the page's [data-benchmark] fields (hero cards, summary panel) from the

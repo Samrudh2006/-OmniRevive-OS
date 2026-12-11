@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Executive CFO Approval & Zero-Trust Gating Service
+ * OmniRevive-OS: Executive CFO Approval & Zero-Trust Gating Service
  */
 
 import { safeApiCall, showToast } from "./apiClient.js";

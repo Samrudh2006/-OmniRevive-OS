@@ -716,7 +716,7 @@ export function replayLastSpeech() {
 }
 
 /**
- * Speak (STT) — hands-free voice input.
+ * Speak (STT): hands-free voice input.
  * On speech end, automatically fires the AI voice dialogue turn.
  * User experience: Click "Speak" → talk → AI responds in matching language. Done.
  */
@@ -741,7 +741,7 @@ export function toggleMicrophoneSTT() {
     document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((sel) => {
       sel.value = selectedSample;
     });
-    showToast(" Speak (STT) not supported — loaded sample objection. Click 'Execute' to hear AI response!", "info");
+    showToast(" Speak (STT) not supported. Loaded sample objection. Click 'Execute' to hear AI response!", "info");
     // Auto-trigger AI turn with the loaded sample
     setTimeout(() => {
       if (typeof window.triggerVoiceTurnAction === "function") {
@@ -817,7 +817,7 @@ export function toggleMicrophoneSTT() {
 
     //  AUTO-TRIGGER: If we captured any speech, immediately send to AI
     if (capturedTranscript && capturedTranscript.trim().length > 1) {
-      showToast(` Heard: "${capturedTranscript.slice(0, 50)}" — Processing AI response...`, "info");
+      showToast(` Heard: "${capturedTranscript.slice(0, 50)}". Processing AI response...`, "info");
       setTimeout(() => {
         if (typeof window.triggerVoiceTurnAction === "function") {
           window.triggerVoiceTurnAction();
