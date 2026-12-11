@@ -6,10 +6,10 @@
   <title>Payment Idempotency Protection & CAS Distributed Mutex | OmniRevive-OS</title>
   <meta name="description" content="Technical guide to duplicate-debit protection in fintech recovery: Redis Compare-And-Swap (CAS) distributed mutex, token locking, and replay defense.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://omnirevive-os.antideploy.com/idempotency-protection">
+  <link rel="canonical" href="https://razorrevive-os.onrender.com/idempotency-protection">
   <meta property="og:title" content="Payment Idempotency Protection & CAS Distributed Mutex | OmniRevive-OS">
   <meta property="og:description" content="How OmniRevive-OS works to prevent double-debits across concurrent webhook retries using Redis CAS locks and SHA-256 idempotency tokens.">
-  <meta property="og:url" content="https://omnirevive-os.antideploy.com/idempotency-protection">
+  <meta property="og:url" content="https://razorrevive-os.onrender.com/idempotency-protection">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OmniRevive-OS">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,8 +22,8 @@
     "headline": "Payment Idempotency Protection & CAS Distributed Mutex",
     "description": "Technical analysis of distributed concurrency control, atomic Compare-And-Swap (CAS) operations, and idempotency controls in fintech.",
     "author": { "@type": "Person", "name": "Samrudh Dwivedula", "url": "https://github.com/Samrudh2006" },
-    "publisher": { "@type": "Organization", "name": "OmniRevive-OS", "url": "https://omnirevive-os.antideploy.com/" },
-    "mainEntityOfPage": "https://omnirevive-os.antideploy.com/idempotency-protection"
+    "publisher": { "@type": "Organization", "name": "OmniRevive-OS", "url": "https://razorrevive-os.onrender.com/" },
+    "mainEntityOfPage": "https://razorrevive-os.onrender.com/idempotency-protection"
   }
   </script>
   <script type="application/ld+json">
@@ -31,8 +31,8 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://omnirevive-os.antideploy.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Idempotency Protection", "item": "https://omnirevive-os.antideploy.com/idempotency-protection" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://razorrevive-os.onrender.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Idempotency Protection", "item": "https://razorrevive-os.onrender.com/idempotency-protection" }
     ]
   }
   </script>
@@ -52,10 +52,12 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.7; padding: 0 1rem; }
+    a { color: #38bdf8; }
+    a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
-    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
+    .brand-badge { background: #0c6cf2; color: #ffffff; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
+    nav a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
     nav a:hover { color: #fff; }
     .btn-launch { background: var(--primary); color: #fff !important; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; }
     main { max-width: 900px; margin: 2.5rem auto 5rem; }
@@ -95,7 +97,7 @@
     <h1>Payment Idempotency Protection & CAS Distributed Mutex</h1>
     <div class="meta-bar">
       <span>Topic: Distributed Systems & Concurrency Invariants</span>
-      <span>Double Debits: 0 (50-thread test)</span>
+      <span>Double Debits: not measured here</span>
       <span>Author: Samrudh Dwivedula</span>
     </div>
 
@@ -124,9 +126,9 @@ def acquire_recovery_lock(tx_id: str, client_id: str, ttl_seconds: int = 15) -> 
     </ol>
 
     <h2>Formal Verification in Production Benchmarks</h2>
-    <p>Across our 100-case held-out production benchmark suite and 50-thread concurrent webhook storm stress tests, OmniRevive-OS achieved:</p>
+    <p>The repo ships a 50-worker concurrent webhook-storm benchmark (<code>python cli.py concurrency-benchmark</code>) that drives the CAS mutex. This deployment does not run it and publishes no result from it, so no double-debit count is claimed here. What the design guarantees:</p>
     <ul>
-      <li><strong>0 Double-Deduction Violations (50-thread test)</strong></li>
+      <li><strong>Duplicate charge containment:</strong> a second worker on the same payment id is rejected by the CAS lock, not charged twice.</li>
       <li><strong>Lock acquisition latency:</strong> not benchmarked</li>
       <li><strong>Deadlock Prevention:</strong> 15-second automatic expiration TTL prevents stranded locks during container crashes.</li>
     </ul>

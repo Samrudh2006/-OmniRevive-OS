@@ -6,10 +6,10 @@
   <title>Payment Failure Recovery: The 6-Step Autonomous Lifecycle | OmniRevive-OS</title>
   <meta name="description" content="A comprehensive technical breakdown of how autonomous payment failure recovery systems ingest, diagnose, validate, route, execute, and audit failed transactions.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://omnirevive-os.antideploy.com/payment-failure-recovery">
+  <link rel="canonical" href="https://razorrevive-os.onrender.com/payment-failure-recovery">
   <meta property="og:title" content="Payment Failure Recovery: The 6-Step Autonomous Lifecycle | OmniRevive-OS">
   <meta property="og:description" content="Technical guide to autonomous payment recovery: Webhook Ingestion, Vector Diagnosis, Policy Validation, Rail Routing, Execution, and Cryptographic Auditing.">
-  <meta property="og:url" content="https://omnirevive-os.antideploy.com/payment-failure-recovery">
+  <meta property="og:url" content="https://razorrevive-os.onrender.com/payment-failure-recovery">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OmniRevive-OS">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,9 +29,9 @@
     "publisher": {
       "@type": "Organization",
       "name": "OmniRevive-OS",
-      "url": "https://omnirevive-os.antideploy.com/"
+      "url": "https://razorrevive-os.onrender.com/"
     },
-    "mainEntityOfPage": "https://omnirevive-os.antideploy.com/payment-failure-recovery"
+    "mainEntityOfPage": "https://razorrevive-os.onrender.com/payment-failure-recovery"
   }
   </script>
   <script type="application/ld+json">
@@ -43,13 +43,13 @@
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://omnirevive-os.antideploy.com/"
+        "item": "https://razorrevive-os.onrender.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Payment Failure Recovery",
-        "item": "https://omnirevive-os.antideploy.com/payment-failure-recovery"
+        "item": "https://razorrevive-os.onrender.com/payment-failure-recovery"
       }
     ]
   }
@@ -70,10 +70,12 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.7; padding: 0 1rem; }
+    a { color: #38bdf8; }
+    a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
-    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
+    .brand-badge { background: #0c6cf2; color: #ffffff; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
+    nav a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
     nav a:hover { color: #fff; }
     .btn-launch { background: var(--primary); color: #fff !important; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; }
     main { max-width: 900px; margin: 2.5rem auto 5rem; }
@@ -121,17 +123,17 @@
     <p>Recovering failed fintech transactions at scale requires a deterministic, hardened state pipeline. When a payment drops, OmniRevive-OS executes a tightly bounded <strong>6-stage recovery lifecycle</strong> engineered to eliminate race conditions, double debits, and uncoordinated retries.</p>
 
     <div class="step-box">
-      <h3>Step 1: Webhook Ingestion & HMAC Verification</h3>
+      <h3 role="heading" aria-level="2">Step 1: Webhook Ingestion & HMAC Verification</h3>
       <p>Failure notifications arrive via payment gateway webhooks (Razorpay, Stripe, Juspay, Cashfree). The ingestion layer validates the <code>X-Razorpay-Signature</code> or rail-specific HMAC-SHA256 signature and checks the idempotency cache in Redis. Any replay attempt is discarded in under <strong>1.8ms</strong>.</p>
     </div>
 
     <div class="step-box">
-      <h3>Step 2: AI Diagnostic Kernel & Vector Memory</h3>
+      <h3 role="heading" aria-level="2">Step 2: AI Diagnostic Kernel & Vector Memory</h3>
       <p>The raw error payload (e.g., <code>BAD_REQUEST_ERROR: Issuer bank switch timeout</code>) is embedded and matched against historical failure resolutions using Qdrant vector memory. The kernel classifies the drop into an actionable failure taxonomy: Transient Infrastructure, Mandate Soft Decline, Insufficient Balance, or B2B Invoice Dispute.</p>
     </div>
 
     <div class="step-box">
-      <h3>Step 3: Policy Gatekeeper (AWS Cedar Rules)</h3>
+      <h3 role="heading" aria-level="2">Step 3: Policy Gatekeeper (AWS Cedar Rules)</h3>
       <p>Before any recovery action is authorized, the transaction passes through the deterministic <strong>AWS Cedar policy engine</strong>. Cedar enforces three non-negotiable boundaries:
       <ul>
         <li>Maximum discount bounds (cannot exceed merchant SLA caps).</li>
@@ -142,7 +144,7 @@
     </div>
 
     <div class="step-box">
-      <h3>Step 4: Smart Recovery Strategy Selection</h3>
+      <h3 role="heading" aria-level="2">Step 4: Smart Recovery Strategy Selection</h3>
       <p>Depending on the classified failure mode, the optimizer selects the highest-probability recovery vector:
       <ul>
         <li><strong>Weibull Peak Retry:</strong> For transient bank drops, scheduling a retry at the mathematical survival peak (+45 mins).</li>
@@ -153,12 +155,12 @@
     </div>
 
     <div class="step-box">
-      <h3>Step 5: Atomic Execution via CAS Mutex</h3>
+      <h3 role="heading" aria-level="2">Step 5: Atomic Execution via CAS Mutex</h3>
       <p>To prevent parallel webhook retries from charging the customer twice, the recovery engine locks the transaction key using a Redis <strong>Compare-And-Swap (CAS)</strong> distributed mutex with a 15-second TTL. The recovery charge executes atomically.</p>
     </div>
 
     <div class="step-box">
-      <h3>Step 6: SHA-256 Merkle Audit Ledger Sealing</h3>
+      <h3 role="heading" aria-level="2">Step 6: SHA-256 Merkle Audit Ledger Sealing</h3>
       <p>Upon completion (success or final drop), every state transition, diagnostic vector, and approval hash is appended to the tamper-evident <strong>SHA-256 Merkle audit chain</strong>. The resulting receipt is signed, archived in Cloudflare R2 / SQLite WAL, and exposed for auditor verification.</p>
     </div>
 

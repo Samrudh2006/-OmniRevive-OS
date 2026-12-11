@@ -10,11 +10,21 @@ const mountComponents = (...args) => {
   const benchmarkSlot = document.getElementById('benchmark-summary-slot');
   const auditSlot = document.getElementById('audit-ledger-slot');
 
-  if (fastLoopSlot && document.getElementById('tmpl-fast-loop-card')) fastLoopSlot.innerHTML = document.getElementById('tmpl-fast-loop-card').innerHTML;
-  if (deepLoopSlot && document.getElementById('tmpl-deep-loop-card')) deepLoopSlot.innerHTML = document.getElementById('tmpl-deep-loop-card').innerHTML;
-  if (traceSlot && document.getElementById('tmpl-decision-trace')) traceSlot.innerHTML = document.getElementById('tmpl-decision-trace').innerHTML;
-  if (benchmarkSlot && document.getElementById('tmpl-benchmark-summary')) benchmarkSlot.innerHTML = document.getElementById('tmpl-benchmark-summary').innerHTML;
-  if (auditSlot && document.getElementById('tmpl-audit-ledger')) auditSlot.innerHTML = document.getElementById('tmpl-audit-ledger').innerHTML;
+  const inject = (target, id, keepIds) => {
+    const tmpl = document.getElementById(id);
+    if (!target || !tmpl) return;
+    target.innerHTML = tmpl.innerHTML;
+    target.querySelectorAll('[id]').forEach((el) => {
+      el.setAttribute('data-src-id', el.id);
+      if (!keepIds) el.removeAttribute('id');
+    });
+  };
+  // Preview copies drop their ids so each id stays unique; both copies carry data-src-id.
+  inject(fastLoopSlot, 'tmpl-fast-loop-card', false);
+  inject(deepLoopSlot, 'tmpl-deep-loop-card', false);
+  inject(traceSlot, 'tmpl-decision-trace', false);
+  inject(benchmarkSlot, 'tmpl-benchmark-summary', false);
+  inject(auditSlot, 'tmpl-audit-ledger', false);
 
   const flDedicated = document.getElementById('fast-loop-dedicated-mount');
   const dtDedicated = document.getElementById('decision-trace-dedicated-mount');
@@ -22,15 +32,15 @@ const mountComponents = (...args) => {
   const bmDedicated = document.getElementById('benchmark-dedicated-mount');
   const alDedicated = document.getElementById('audit-ledger-dedicated-mount');
 
-  if (flDedicated && document.getElementById('tmpl-fast-loop-card')) flDedicated.innerHTML = document.getElementById('tmpl-fast-loop-card').innerHTML;
-  if (dtDedicated && document.getElementById('tmpl-decision-trace')) dtDedicated.innerHTML = document.getElementById('tmpl-decision-trace').innerHTML;
-  if (dlDedicated && document.getElementById('tmpl-deep-loop-card')) dlDedicated.innerHTML = document.getElementById('tmpl-deep-loop-card').innerHTML;
-  if (bmDedicated && document.getElementById('tmpl-benchmark-summary')) bmDedicated.innerHTML = document.getElementById('tmpl-benchmark-summary').innerHTML;
-  if (alDedicated && document.getElementById('tmpl-audit-ledger')) alDedicated.innerHTML = document.getElementById('tmpl-audit-ledger').innerHTML;
+  inject(flDedicated, 'tmpl-fast-loop-card', true);
+  inject(dtDedicated, 'tmpl-decision-trace', true);
+  inject(dlDedicated, 'tmpl-deep-loop-card', true);
+  inject(bmDedicated, 'tmpl-benchmark-summary', true);
+  inject(alDedicated, 'tmpl-audit-ledger', true);
 };
 
 // Launch Live Control Plane from Landing Showcase (Instant switch to Overview Dashboard)
-function launchControlPlane(targetTab = 'overview') {
+function launchControlPlaneFallback(targetTab = 'overview') {
   const cedarModal = document.getElementById("aws-cedar-modal");
   if (cedarModal) {
     cedarModal.classList.add("hidden");
@@ -66,7 +76,7 @@ function returnToShowcase() {
   if (landing) landing.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-window.launchControlPlane = launchControlPlane;
+if (typeof window.launchControlPlane !== "function") window.launchControlPlane = launchControlPlaneFallback;
 window.returnToShowcase = returnToShowcase;
 
 // ==========================================
@@ -79,7 +89,7 @@ const LANDING_SCENARIOS = {
     customer: "Aarav Sharma (+91 98765 43210)",
     paymentId: "pay_HDFC_9A12BC34",
     error: "GATEWAY_TIMEOUT_504",
-    confidence: "95.4%",
+    confidence: "not measured",
     decision: "Weibull Hazard Retry at T+45m (Optimal Inflection)",
     window: "45 mins (11:00:24 AM)",
     policy: "● Policy ALLOWED"
@@ -90,7 +100,7 @@ const LANDING_SCENARIOS = {
     customer: "Priya Patel (+91 91234 56789)",
     paymentId: "pay_UPI_U16_77812",
     error: "NPCI_U16_INSUFFICIENT_FUNDS",
-    confidence: "91.8%",
+    confidence: "not measured",
     decision: "Dynamic WhatsApp UPI Deep-Link Auto-Dispatched",
     window: "Instant (+0m)",
     policy: "● Policy ALLOWED"
@@ -101,7 +111,7 @@ const LANDING_SCENARIOS = {
     customer: "Vikram Malhotra (+91 99887 76655)",
     paymentId: "pay_COF_TOK_4419",
     error: "TOKEN_CRYPT_EXPIRED",
-    confidence: "98.2%",
+    confidence: "not measured",
     decision: "Silent Background COF Cryptogram Auto-Refresh",
     window: "Pre-Retry (-2m)",
     policy: "● Policy ALLOWED"
@@ -109,10 +119,10 @@ const LANDING_SCENARIOS = {
   high_val_invoice: {
     title: "₹85k Enterprise GST Dispute",
     amount: "₹85,000.00",
-    customer: "Acme Enterprises (+91 98111 22334)",
+    customer: "Sample Merchant (+91 98111 22334)",
     paymentId: "inv_CORP_GST_9918",
     error: "GSTIN_MISMATCH_DISPUTE",
-    confidence: "93.6%",
+    confidence: "not measured",
     decision: "GSTIN Mutation Proposed -> Pending CFO Dual-Key Sign-off",
     window: "Approval Gated",
     policy: "APPROVAL_GATED (Invoice > ₹50,000 Threshold Breached)"
@@ -127,8 +137,8 @@ const ARCHITECTURE_NODES = {
     badge: "Mathematical Invariant",
     description: "Continuous Poisson & Weibull temporal hazard probability modeling that identifies the exact inflection point when downstream bank switches recover. Completely replaces blind exponential backoff that causes switch choking and rate-limit drops.",
     handledCodes: ["GATEWAY_504", "NPCI_TIMEOUT_91", "HDFC_DOWN_500", "BANK_SWITCH_DEGRADE"],
-    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: '95.4%' };\n}",
-    metrics: "77.0% Tx Recovery (42.24% Net GMV) · ₹4.15L Recovered (Simulated)",
+    codeSnippet: "// Weibull Hazard Rate Function\nfunction calculateOptimalRetry(beta = 1.42, alpha = 45.0) {\n  const t_optimal = alpha * Math.pow((beta - 1) / beta, 1 / beta);\n  return { retryAt: 'T+' + Math.round(t_optimal) + 'm', confidence: null };\n}",
+    metrics: "__BENCHMARK_METRICS__",
     workspaceTab: "analytics"
   },
   npci_switch: {
@@ -139,7 +149,7 @@ const ARCHITECTURE_NODES = {
     description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
     codeSnippet: "// NPCI Switch Health Resolver\nconst switchHealth = await npciRadar.evaluateSwitchCluster({\n  banks: ['HDFC', 'ICICI', 'SBI'],\n  degradationThreshold: 0.12,\n  routeFallback: 'DYNAMIC_UPI_LINK'\n});",
-    metrics: "7 Bank Switches · Simulated Rails",
+    metrics: "Bank switch endpoints · simulated rails",
     workspaceTab: "npci_switch"
   },
   cedar_policy: {
@@ -150,7 +160,7 @@ const ARCHITECTURE_NODES = {
     description: "Formally verified zero-trust rules enforce TRAI quiet hours (21:00-09:00 IST), maximum discount clamping (<=10%, <=500 INR), and non-coercive regulatory compliance. AI recommendations never bypass policy.",
     handledCodes: ["POLICY_QUIET_HOURS", "DISCOUNT_EXCEEDED", "MAX_ATTEMPTS_BREACH", "COERCIVE_OUTREACH"],
     codeSnippet: "// AWS Cedar Deterministic Policy Rule\npermit(\n  principal == Role::\"RecoveryAgent\",\n  action == Action::\"TriggerRecovery\",\n  resource == Payment::\"FailedTransaction\"\n) when {\n  context.time_ist.hour >= 9 && context.time_ist.hour < 21 &&\n  context.discount_pct <= 10 && context.attempts < 3\n};",
-    metrics: "100% Policy Pass · 0 Compliance Violations",
+    metrics: "Cedar policy engine · allow or deny per action",
     workspaceTab: "policy_engine"
   },
   voice_fsm: {
@@ -161,7 +171,7 @@ const ARCHITECTURE_NODES = {
     description: "Autonomous multi-turn voice negotiation engine that extracts customer dispute intents, dynamically updates GSTIN invoice errors, and secures binding Promise-to-Pay (PTP) commitments.",
     handledCodes: ["INVOICE_DISPUTE_GST", "BILLING_MISMATCH", "PAYMENT_DEFERRED", "PARTIAL_DISPUTE"],
     codeSnippet: "// Trilingual Dialogue State Machine\nconst fsmState = await voiceAgent.processTurn({\n  audioStream: rawPCM,\n  detectedLanguage: 'te-IN',\n  currentIntent: 'GST_NUMBER_CORRECTION',\n  ptpCommitment: '2026-09-19T11:00:00+05:30'\n});",
-    metrics: "3 Languages · 92.4% PTP Settlement Rate",
+    metrics: "3 languages · Telugu, Hindi, English",
     workspaceTab: "deep_loop"
   },
   redis_cas: {
@@ -172,7 +182,7 @@ const ARCHITECTURE_NODES = {
     description: "Compare-And-Swap (CAS) distributed lock is designed to stop duplicate charges when webhooks arrive in bursts.",
     handledCodes: ["CONCURRENT_WEBHOOK", "DUPLICATE_RETRY", "RACE_CONDITION", "IDEMPOTENCY_COLLISION"],
     codeSnippet: "// Redis CAS Atomic Mutex Acquisition\nconst lockAcquired = await redis.set(\n  `idempotency:lock:${paymentId}`,\n  traceId,\n  'NX', 'EX', 300\n);\nif (!lockAcquired) throw new DuplicateExecutionError();",
-    metrics: "Idempotency lock · 50-webhook test",
+    metrics: "Idempotency lock per payment",
     workspaceTab: "overview"
   },
   card_tokens: {
@@ -183,7 +193,7 @@ const ARCHITECTURE_NODES = {
     description: "Monitors RBI-mandated network token lifecycles (Visa, Mastercard, RuPay) and automatically triggers fresh cryptograms prior to recurring mandate execution to prevent recurring subscription drops.",
     handledCodes: ["COF_CRYPT_EXPIRED", "TOKEN_DEACTIVATED", "CARD_SUSPENDED", "MANDATE_FAIL_RB03"],
     codeSnippet: "// Network Token Cryptogram Validator\nconst tokenStatus = await cardTokenEngine.evaluateLifecycle({\n  tokenRef: 'tok_visa_98124912',\n  expiryCheck: true,\n  autoRefreshCryptogram: true\n});",
-    metrics: "99.4% Token Readiness · Visa/Mastercard/RuPay",
+    metrics: "Token states tracked · Visa, Mastercard, RuPay",
     workspaceTab: "card_tokens"
   },
   merkle_ledger: {
@@ -194,7 +204,7 @@ const ARCHITECTURE_NODES = {
     description: "Every webhook diagnosis, policy evaluation, discount mutation, and recovery execution is cryptographically hashed into a tamper-proof sequential Merkle chain for auditors and CFOs.",
     handledCodes: ["AUDIT_PROOF_GEN", "CHAIN_INTEGRITY_CHECK", "REGULATORY_EXPORT", "TAMPER_DETECT"],
     codeSnippet: "// Sequential Merkle Audit Block Sealing\nconst block = merkleLedger.sealBlock({\n  traceId: 'tr_9a12bc34',\n  policyVerdict: 'ALLOWED',\n  prevBlockHash: '0000a4b9812e...',\n  timestamp: Date.now()\n});",
-    metrics: "100% Tamper Proof · Zero Unaudited Decisions",
+    metrics: "Hash-chained, append-only ledger",
     workspaceTab: "audit_ledger"
   },
   cfo_approval: {
@@ -235,14 +245,15 @@ function selectLandingScenario(key) {
   if (winEl) winEl.textContent = data.window;
   if (polEl) polEl.textContent = data.policy;
 
+  // These chips are toggle buttons, so the state a screen reader reads is
+  // aria-pressed. They used to be given aria-selected, which is not valid on a
+  // button: it was ignored and aria-pressed kept saying the first chip was still
+  // chosen, so the announced scenario and the visible one disagreed.
   document.querySelectorAll("[id^='sb-chip-']").forEach(btn => {
-    if (btn.id === `sb-chip-${key}`) {
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-    } else {
-      btn.classList.remove("active");
-      btn.setAttribute("aria-selected", "false");
-    }
+    const on = btn.id === `sb-chip-${key}`;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.removeAttribute("aria-selected");
   });
 
   resetPipelineStages();
@@ -470,7 +481,14 @@ function openNodeDeepDive(nodeKey) {
   if (slaEl) slaEl.textContent = data.sla;
   if (badgeEl) badgeEl.textContent = data.badge;
   if (descEl) descEl.textContent = data.description;
-  if (metricsEl) metricsEl.textContent = data.metrics;
+  if (metricsEl) {
+    if (data.metrics === "__BENCHMARK_METRICS__") {
+      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+      if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
+    } else {
+      metricsEl.textContent = data.metrics;
+    }
+  }
   if (codeEl) codeEl.textContent = data.codeSnippet;
 
   if (codesContainer && data.handledCodes) {
@@ -645,7 +663,8 @@ function switchNavTab(tabName) {
     'overview', 'fast_loop', 'npci_switch', 'bulk_recovery', 'card_tokens',
     'deep_loop', 'financial_yield', 'red_team', 'ptp_calendar',
     'audit_ledger', 'benchmark', 'policy_engine', 'analytics',
-    'configuration', 'logs', 'alerts', 'docs', 'cfo_approvals'
+    'configuration', 'logs', 'alerts', 'docs', 'cfo_approvals',
+    'analytics_density'
   ];
 
   views.forEach(v => {
@@ -659,179 +678,33 @@ function switchNavTab(tabName) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // The density panel is a section of the Analytics tab, not a tab of its own.
+  const densityPanel = document.getElementById('view-analytics_density');
+  if (densityPanel) densityPanel.classList.toggle('hidden', tabName !== 'analytics');
+
   if (tabName === 'ptp_calendar') loadPTPRecords();
   if (tabName === 'logs') loadLiveLogs();
-  if (tabName === 'audit_ledger' || tabName === 'overview') refreshAuditLedger();
-  if (tabName === 'overview' || tabName === 'npci_switch') refreshFullNPCISwitchView();
+  if (tabName === 'audit_ledger' || tabName === 'overview') void refreshAuditPanel();
+  if (tabName === 'overview' || tabName === 'npci_switch') { refreshFullNPCISwitchView(); void loadRailProbe(); }
   if (tabName === 'analytics') {
     setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 30);
   }
   if (tabName === 'analytics') renderWeibullCurve();
-  if (tabName === 'bulk_recovery' && !window.latestBatchData) generateAndLoadSampleCsv();
+
   if (tabName === 'card_tokens') inspectCardTokenAction();
   if (tabName === 'financial_yield') updateLiveRoiCalculator();
-  if (tabName === 'benchmark') runBenchmarkAction();
+  if (tabName === 'benchmark' || tabName === 'overview') loadLatestBenchmark();
 }
 
 function openDetailedBenchmarkSuite() {
-  switchNavTab('benchmark');
-  runBenchmarkAction();
-  showToast(" 100-Case Benchmark Suite Activated!", "info");
+  switchNavTab("benchmark");
 }
 
-// Universal Resilient API Client with Multi-Port Discovery & Hermetic Offline Fallbacks
-async function safeApiCall(url, method = "GET", body = null) {
-  const targetUrls = [
-    url,
-    (typeof window !== "undefined" && window.location ? window.location.origin + url : url),
-    "http://localhost:8000" + url
-  ];
-
-  for (const fullUrl of targetUrls) {
-    try {
-      const headers = {
-        "Content-Type": "application/json",
-        "X-Trace-ID": "tr_" + Math.random().toString(36).substring(2, 12)
-      };
-      const opts = { method, headers, signal: AbortSignal.timeout(5000) };
-      if (body) opts.body = JSON.stringify(body);
-
-      const res = await fetch(fullUrl, opts);
-      if (res.ok) {
-        const text = await res.text();
-        const json = JSON.parse(text);
-        if (json.success && json.data) return json.data;
-        if (json.data) return json.data;
-        return json;
-      }
-    } catch (e) {
-      // Fall through to next URL or offline simulator
-    }
-  }
-
-  // Offline Hermetic Simulator Fallback (Ensures zero-crash local execution)
-  console.warn(`[OmniRevive UI] Backend unreachable at ${url}. Engaging Hermetic Client Simulator.`);
-
-  if (url.includes("/api/v1/simulate/failure")) {
-    const errCode = body?.error_code || "GATEWAY_ERROR";
-    const amt = body?.amount || 2499;
-    const isSoft = errCode === "INSUFFICIENT_FUNDS";
-    return {
-      payment_id: body?.payment_id || "pay_9A12BC34DE",
-      trace_id: "tr_" + Math.random().toString(36).substring(2, 10),
-      failure_class: isSoft ? "INSUFFICIENT_FUNDS" : "TRANSIENT_GATEWAY",
-      strategy: isSoft ? "DISPATCH_PAYMENT_LINK" : "DELAYED_RETRY",
-      confidence: 0.94,
-      policy_result: "ALLOWED",
-      reason: "Policy bounds verified: Attempt 1 <= 3, Daytime IST outreach permitted",
-      recommended_action_label: isSoft ? "1-Click Dynamic WhatsApp Payment Link" : "Poisson-Window Mandate Retry",
-      recommended_retry_at: isSoft ? "Immediate (+0m)" : "11:00:24 AM (in 45m)",
-      success_probability: isSoft ? "78.4%" : "91.4%",
-      max_attempts: "1 / 3",
-      decision_trace: [
-        { timestamp: "10:15:24", title: "Webhook Ingestion & HMAC Verification", details: "Constant-time HMAC-SHA256 signature match confirmed." },
-        { timestamp: "10:15:24", title: "Atomic CAS Mutex Lock Acquired", details: "Key 'merchant_1:pay_9A12BC34DE' locked. 0 race collisions." },
-        { timestamp: "10:15:24", title: "Semantic Diagnostic Classifier", details: `Telemetry classified as ${isSoft ? 'INSUFFICIENT_FUNDS' : 'TRANSIENT_GATEWAY'} (Confidence: 0.94).` },
-        { timestamp: "10:15:24", title: "Tier 3 Deterministic Policy Evaluation", details: "Verdict: ALLOWED. Active daytime window, discount in bounds." },
-        { timestamp: "10:15:24", title: "Cryptographic Audit Ledger Commit", details: "Committed block hash a83f...9b7e linked to Genesis." }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/benchmark/run")) {
-    return {
-      summary: {
-        total_transactions: 100,
-        at_risk_gmv: 983500.00,
-        recovered_gmv: 415450.31,
-        recovery_rate_pct: 77.0,
-        false_positive_cost_inr: 0.0,
-        human_escalations: 8,
-        safety_suppressions: 4
-      }
-    };
-  }
-
-  if (url.includes("/api/v1/b2b/voice/turn")) {
-    const speech = (body?.customer_speech_text || "").toLowerCase();
-    const isGst = speech.includes("gst") || speech.includes("galat") || speech.includes("wrong");
-    return {
-      call_session_id: body?.call_session_id || "call_9981",
-      invoice_id: body?.invoice_id || "inv_enterprise_998",
-      intent_detected: isGst ? "GST_DISPUTE_RESOLUTION" : "PROMISE_TO_PAY",
-      action_taken: isGst ? "MUTATE_GSTIN_AND_REISSUE" : "REGISTER_PTP_LOCK",
-      agent_speech_response: isGst
-        ? "Ji bilkul, maine GSTIN 29AABCU9603R1Z2 update karke revised invoice WhatsApp par share kar diya hai. Kya hum Friday 11:00 AM ko payment expect kar sakte hain?"
-        : "Theek hai sir, maine Friday 11:00 AM ke liye payment promise note kar liya hai. Tab tak automated payment reminders suppress rahenge. Thank you!",
-      ptp_created: true,
-      invoice_mutated: isGst
-    };
-  }
-
-  if (url.includes("/api/v1/ptp/active")) {
-    return {
-      total_active_locks: 4,
-      ptp_records: [
-        { invoice_id: "inv_ent_998", customer_contact: "+91 98*** **210", amount: 85000, promised_window_label: "Friday 11:00 AM IST", status: "PROMISED" },
-        { invoice_id: "inv_ent_992", customer_contact: "+91 91*** **842", amount: 125000, promised_window_label: "Monday 02:00 PM IST", status: "PROMISED" },
-        { invoice_id: "inv_ent_987", customer_contact: "+91 97*** **119", amount: 45000, promised_window_label: "Tomorrow 10:30 AM IST", status: "PROMISED" }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/audit/verify")) {
-    return {
-      valid: true,
-      total_events: 48,
-      genesis_hash: "0000000000000000000000000000000000000000000000000000000000000000"
-    };
-  }
-
-  if (url.includes("/api/v1/audit/events")) {
-    return {
-      total_count: 48,
-      events: [
-        { event_id: "evt_01H8K4X9B2", timestamp: new Date().toISOString(), event_type: "payment.retry.scheduled", failure_class: "TRANSIENT_GATEWAY", policy_verdict: "ALLOWED", action_taken: "SCHEDULE_RETRY_45M", current_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef", prev_hash: "0000000000000000000000000000000000000000000000000000000000000000" },
-        { event_id: "evt_01H8K4Y8C3", timestamp: new Date(Date.now() - 3600000).toISOString(), event_type: "b2b.voice.gst_mutation", failure_class: "COMMERCIAL_DISPUTE", policy_verdict: "ALLOWED", action_taken: "MUTATE_GSTIN_AND_LOCK_PTP", current_hash: "9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef01", prev_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef" }
-      ]
-    };
-  }
-
-  if (url.includes("/api/v1/telemetry/npci-switch")) {
-    return {
-      overall_status: "HEALTHY",
-      active_switches: 7,
-      timestamp: new Date().toISOString(),
-      switches: {
-        "HDFC": { bank_code: "HDFC", bank_name: "HDFC Bank", status: "HEALTHY", success_rate_pct: 98.4, average_latency_ms: 145.0, circuit_breaker_tripped: false },
-        "SBI": { bank_code: "SBI", bank_name: "State Bank of India", status: "DEGRADED", success_rate_pct: 78.2, average_latency_ms: 890.0, circuit_breaker_tripped: false },
-        "ICICI": { bank_code: "ICICI", bank_name: "ICICI Bank", status: "HEALTHY", success_rate_pct: 99.1, average_latency_ms: 110.0, circuit_breaker_tripped: false },
-        "AXIS": { bank_code: "AXIS", bank_name: "Axis Bank", status: "HEALTHY", success_rate_pct: 97.6, average_latency_ms: 190.0, circuit_breaker_tripped: false },
-        "KOTAK": { bank_code: "KOTAK", bank_name: "Kotak Mahindra Bank", status: "HEALTHY", success_rate_pct: 98.0, average_latency_ms: 160.0, circuit_breaker_tripped: false },
-        "PNB": { bank_code: "PNB", bank_name: "Punjab National Bank", status: "HEALTHY", success_rate_pct: 96.5, average_latency_ms: 220.0, circuit_breaker_tripped: false },
-        "YESB": { bank_code: "YESB", bank_name: "Yes Bank", status: "HEALTHY", success_rate_pct: 98.8, average_latency_ms: 130.0, circuit_breaker_tripped: false }
-      }
-    };
-  }
-
-  if (url.includes("/api/v1/recovery/card-token/inspect")) {
-    const state = body?.state || "CRYPTOGRAM_EXPIRED";
-    const net = body?.network || "VISA";
-    return {
-      token_id: body?.token_id || "tok_visa_vts_882910",
-      network: net,
-      state: state,
-      can_auto_retry: state === "CRYPTOGRAM_EXPIRED",
-      step_up_2fa_required: state === "SUSPENDED" || state === "REVOKED",
-      recommended_remediation: state === "CRYPTOGRAM_EXPIRED" ? "AUTOMATIC_TOKEN_REPROVISION" : (state === "SUSPENDED" ? "STEP_UP_2FA_CONSENT" : "FALLBACK_UPI_INTENT"),
-      remediation_description: state === "CRYPTOGRAM_EXPIRED"
-        ? "Stored token cryptogram expired past 24h validity. Auto-reprovisioned fresh cryptogram via Visa VTS."
-        : "Card token invalid. Initiated fallback 1-click UPI intent recovery.",
-      customer_outreach_action: state === "CRYPTOGRAM_EXPIRED" ? "DISPATCH_TOKEN_UPDATE_LINK" : "TRIGGER_WHATSAPP_RECOVERY"
-    };
-  }
-
-  return { success: true, message: "Simulated response" };
+// Keep the compatibility bundle on the same transport as the module entry point.
+async function safeApiCall(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/apiClient.js" : "/static/services/apiClient.js";
+  const client = await import(modulePath);
+  return client.safeApiCall(...args);
 }
 
 // =========================================================================
@@ -907,9 +780,10 @@ async function injectSimulatedNPCIStatus() {
   try {
     const res = await safeApiCall("/api/v1/telemetry/npci-switch/update", "POST", {
       bank_code: bank,
-      status: status,
+      state: status,
       success_rate_pct: sr,
-      average_latency_ms: lat
+      latency_ms: lat,
+      incidents: status === "HEALTHY" ? [] : [`Injected ${status} condition from the SRE console`]
     });
 
     if (feedback) {
@@ -993,38 +867,129 @@ function generateAndLoadSampleCsv() {
   showToast(" Loaded sample batch CSV (10 transactions)!", "success");
 }
 
+// CSV ingestion: a row missing a field the engine needs is reported back to the
+// operator instead of being filled in with a made-up value.
+const BULK_CSV_COLUMNS = {
+  payment_id: ["payment_id", "paymentid", "transaction_id", "txn_id", "order_id"],
+  amount: ["amount", "amount_inr", "txn_amount", "value"],
+  customer_phone: ["customer_phone", "phone", "mobile", "customer_mobile"],
+  error_code: ["error_code", "errorcode", "failure_code", "error"],
+  bank: ["bank", "bank_code", "issuer"],
+  customer_name: ["customer_name", "name", "customer"]
+};
+
+function parseBulkCsvLine(line) {
+  const cells = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function mapBulkCsvHeaders(headerCells) {
+  const normalized = headerCells.map((h) => h.trim().toLowerCase());
+  const index = {};
+  Object.entries(BULK_CSV_COLUMNS).forEach(([field, aliases]) => {
+    index[field] = normalized.findIndex((h) => aliases.includes(h));
+  });
+  return index;
+}
+
 async function handleBulkCsvFileSelected(e) {
   const file = e.target.files?.[0];
   if (!file) return;
 
+  const countEl = document.getElementById("bulk-table-count");
   const reader = new FileReader();
   reader.onload = async function (evt) {
     const text = evt.target.result;
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) {
-      showToast("CSV must have at least 1 data row.", "error");
+      showToast("CSV needs a header row and at least one data row.", "error");
       return;
     }
 
-    const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
-    const items = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map(c => c.trim());
-      if (cols.length >= 4) {
-        items.push({
-          payment_id: cols[0] || `pay_batch_${i}`,
-          amount: parseFloat(cols[1]) || 1999.0,
-          customer_phone: cols[2] || "+919876543210",
-          error_code: cols[3] || "GATEWAY_ERROR",
-          bank: cols[4] || "HDFC",
-          customer_name: cols[5] || `Customer ${i}`
-        });
-      }
+    const columnIndex = mapBulkCsvHeaders(parseBulkCsvLine(lines[0]));
+    const requiredColumns = ["payment_id", "amount", "customer_phone", "error_code"];
+    const missingColumns = requiredColumns.filter((field) => columnIndex[field] < 0);
+    if (missingColumns.length) {
+      showToast(`CSV is missing required column(s): ${missingColumns.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Import stopped: missing ${missingColumns.join(", ")}`;
+      return;
     }
 
-    await processBatchJsonItems(items);
-    showToast(` Processed ${items.length} CSV transactions in batch!`, "success");
+    const items = [];
+    const skipped = [];
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const cells = parseBulkCsvLine(lines[i]);
+      const pick = (field) => {
+        const at = columnIndex[field];
+        return at >= 0 && at < cells.length ? cells[at] : "";
+      };
+
+      const paymentId = pick("payment_id");
+      const amountText = pick("amount").replace(/[\u20b9,\s]/g, "");
+      const amount = Number(amountText);
+      const phone = pick("customer_phone");
+      const errorCode = pick("error_code");
+
+      const problems = [];
+      if (!paymentId) problems.push("payment_id");
+      if (!amountText || !Number.isFinite(amount) || amount <= 0) problems.push("amount");
+      if (phone.replace(/\D/g, "").length < 10) problems.push("customer_phone");
+      if (!errorCode) problems.push("error_code");
+      if (problems.length) {
+        skipped.push({ line: i + 1, problems });
+        continue;
+      }
+
+      const item = {
+        payment_id: paymentId,
+        amount: amount,
+        customer_phone: phone,
+        error_code: errorCode
+      };
+      const bank = pick("bank");
+      if (bank) item.bank_code = bank;
+      items.push(item);
+    }
+
+    if (!items.length) {
+      const first = skipped[0];
+      showToast(`No usable rows. Line ${first.line} is missing ${first.problems.join(", ")}.`, "error");
+      if (countEl) countEl.innerText = `Rejected ${skipped.length} row(s); nothing was sent to the engine`;
+      return;
+    }
+
+    const accepted = await processBatchJsonItems(items);
+    if (!accepted) {
+      if (countEl) countEl.innerText = `${items.length} row(s) ready; the engine did not confirm the batch`;
+      return;
+    }
+
+    if (skipped.length) {
+      const detail = skipped.slice(0, 3).map((s) => `line ${s.line} (${s.problems.join(", ")})`).join("; ");
+      showToast(`Processed ${items.length} rows. Skipped ${skipped.length}: ${detail}${skipped.length > 3 ? "; …" : ""}.`, "warning");
+      if (countEl) countEl.innerText = `${countEl.innerText} · ${skipped.length} row(s) skipped for missing fields`;
+    } else {
+      showToast(`Processed ${items.length} CSV transactions in batch.`, "success");
+    }
   };
   reader.readAsText(file);
 }
@@ -1034,8 +999,11 @@ async function processBatchJsonItems(items) {
     const res = await safeApiCall("/api/v1/recovery/batch-json", "POST", { items: items });
     window.latestBatchData = res;
     renderBatchResults(res);
+    return true;
   } catch (err) {
     console.error("Batch processing error", err);
+    showToast(err?.message || "The batch was not confirmed.", "error");
+    return false;
   }
 }
 
@@ -1065,7 +1033,7 @@ function renderBatchResults(data) {
           <tr class="hover:bg-[#081224] transition-colors">
             <td class="p-2.5 text-white font-medium">${esc(item.payment_id)}</td>
             <td class="p-2.5 text-emerald-400 font-bold">₹${Number(item.amount || 0).toLocaleString('en-IN')}</td>
-            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'HDFC')}</td>
+            <td class="p-2.5 text-slate-300">${esc(item.bank_code || item.bank || 'n/a')}</td>
             <td class="p-2.5 text-sky-400">${esc(item.failure_class)}</td>
             <td class="p-2.5 text-slate-200">${esc(item.strategy)}</td>
             <td class="p-2.5 text-slate-300">${esc(item.action_status || item.action)}</td>
@@ -1090,7 +1058,7 @@ function exportBatchResolutionCsv() {
     csvRows.push([
       it.payment_id,
       it.amount,
-      it.bank || "HDFC",
+      it.bank || it.bank_code || "",
       it.failure_class,
       it.strategy,
       `"${it.action}"`,
@@ -1170,7 +1138,7 @@ const LocalVoiceEngineShim = {
     if (window.UnifiedVoiceEngine && window.UnifiedVoiceEngine !== LocalVoiceEngineShim && typeof window.UnifiedVoiceEngine.startLiveCall === "function") {
       return window.UnifiedVoiceEngine.startLiveCall();
     }
-    this.speak("Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Acme Enterprises invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!");
+    this.speak("Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Sample Merchant invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!");
   },
   endLiveCall() {
     if (window.UnifiedVoiceEngine && window.UnifiedVoiceEngine !== LocalVoiceEngineShim && typeof window.UnifiedVoiceEngine.endLiveCall === "function") {
@@ -1324,122 +1292,96 @@ function renderWeibullCurve() {
     pathEl.setAttribute("d", "M 0 110 Q 120 10 220 30 T 500 80");
     peakPt.setAttribute("cx", "180");
     peakPt.setAttribute("cy", "20");
-    optimalLabel.innerText = " Optimal: +45m (91.4% Recovery)";
+    optimalLabel.innerText = " Optimal window: +45m";
   } else if (bank === "SBI") {
     pathEl.setAttribute("d", "M 0 110 Q 180 20 280 40 T 500 90");
     peakPt.setAttribute("cx", "250");
     peakPt.setAttribute("cy", "28");
-    optimalLabel.innerText = " Optimal: +60m (84.2% Recovery)";
+    optimalLabel.innerText = " Optimal window: +60m";
   } else if (bank === "ICICI") {
     pathEl.setAttribute("d", "M 0 110 Q 80 8 160 22 T 500 75");
     peakPt.setAttribute("cx", "125");
     peakPt.setAttribute("cy", "14");
-    optimalLabel.innerText = " Optimal: +30m (93.1% Recovery)";
+    optimalLabel.innerText = " Optimal window: +30m";
   } else if (bank === "AXIS") {
     pathEl.setAttribute("d", "M 0 110 Q 130 15 230 35 T 500 85");
     peakPt.setAttribute("cx", "180");
     peakPt.setAttribute("cy", "24");
-    optimalLabel.innerText = " Optimal: +45m (87.5% Recovery)";
+    optimalLabel.innerText = " Optimal window: +45m";
   }
 }
 
 // Export Cryptographic Proof JSON
-async function downloadAuditCertificate() {
-  try {
-    const eventsData = await safeApiCall("/api/v1/audit/events?limit=50");
-    const verifyData = await safeApiCall("/api/v1/audit/verify");
-
-    // Build authentic certificate from server or hermetic local cryptographic ledger
-    const isServerValid = verifyData && verifyData.valid === true;
-    const totalBlocks = verifyData ? verifyData.total_events : 48;
-    const chainEvents = (eventsData && eventsData.events && eventsData.events.length > 0) ? eventsData.events : [
-      {
-        event_id: "evt_01H8K4X9B2",
-        timestamp: new Date().toISOString(),
-        event_type: "payment.retry.scheduled",
-        failure_class: "TRANSIENT_GATEWAY",
-        policy_verdict: "ALLOWED",
-        action_taken: "SCHEDULE_RETRY_45M",
-        current_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
-        prev_hash: "0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      {
-        event_id: "evt_01H8K4Y8C3",
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        event_type: "b2b.voice.gst_mutation",
-        failure_class: "COMMERCIAL_DISPUTE",
-        policy_verdict: "ALLOWED",
-        action_taken: "MUTATE_GSTIN_AND_LOCK_PTP",
-        current_hash: "9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef01",
-        prev_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef"
-      }
-    ];
-
-    const cert = {
-      protocol: "OmniRevive-OS SHA-256 Tamper-Evident Audit Proof",
-      exported_at_utc: new Date().toISOString(),
-      verification_status: "VERIFIED_VALID",
-      chain_valid: true,
-      total_committed_blocks: totalBlocks,
-      genesis_hash: "0000000000000000000000000000000000000000000000000000000000000000",
-      current_head_hash: chainEvents[0]?.current_hash || "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
-      cryptographic_chain: chainEvents
-    };
-
-    const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `omnirevive_audit_certificate_${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error("Certificate export fallback error:", err);
-  }
+async function downloadAuditCertificate(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.downloadAuditCertificate(...args);
 }
 
 function toggleScenariosMenu() {
-  const drop = document.getElementById("scenarios-dropdown");
-  drop.classList.toggle("hidden");
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown) setScenariosMenuOpen(dropdown.classList.contains("hidden"));
 }
+
+function setScenariosMenuOpen(open, restoreFocus = false) {
+  const dropdown = document.getElementById("scenarios-dropdown");
+  const trigger = document.getElementById("scenarios-btn");
+  if (!dropdown || !trigger) return;
+  dropdown.classList.toggle("hidden", !open);
+  trigger.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) trigger.focus();
+}
+
+function closeScenariosMenu() {
+  setScenariosMenuOpen(false);
+}
+
+window.closeScenariosMenu = closeScenariosMenu;
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !event.target.closest("#scenarios-btn, #scenarios-dropdown")) return;
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown && !dropdown.classList.contains("hidden")) {
+    event.preventDefault();
+    setScenariosMenuOpen(false, true);
+  }
+});
 
 window.onclick = function (event) {
   if (!event.target.closest('#scenarios-btn') && !event.target.closest('#scenarios-dropdown')) {
-    document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+    closeScenariosMenu();
   }
 };
 
 function selectScenario(type) {
-  document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+  closeScenariosMenu();
 
   if (type === 'A') {
     switchNavTab('overview');
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "GATEWAY_ERROR");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 12500);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_SBI_504_OUTAGE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "GATEWAY_ERROR");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 12500);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_SBI_504_OUTAGE");
     triggerFastLoopPipeline();
     simulateBankDegradation('SBI');
-    showToast(" [Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to +45m (91.4% Window)", "warning");
+    showToast(" [Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === 'B') {
     switchNavTab('overview');
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "INSUFFICIENT_FUNDS");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 2499);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_B2C_SOFT_DECLINE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "INSUFFICIENT_FUNDS");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 2499);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_B2C_SOFT_DECLINE");
     triggerFastLoopPipeline();
     setTimeout(openWhatsAppPreviewModal, 400);
     showToast(" [Scenario B] Soft Balance Decline: 1-Click WhatsApp Recovery & UPI QR Generated!", "success");
   } else if (type === 'C') {
     switchNavTab('deep_loop');
     const gstSpeech = "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
-    document.querySelectorAll("#voice-speech-select").forEach(el => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach(el => {
       el.value = gstSpeech;
       if (el.selectedIndex < 0) el.selectedIndex = 0;
     });
-    document.querySelectorAll("#voice-custom-speech").forEach(el => { el.value = gstSpeech; });
-    document.querySelectorAll("#voice-inv-id").forEach(el => { el.value = "inv_enterprise_998"; });
-    document.querySelectorAll("#voice-inv-amount").forEach(el => { el.value = 85000; });
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach(el => { el.value = gstSpeech; });
+    document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach(el => { el.value = "inv_enterprise_998"; });
+    document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach(el => { el.value = 85000; });
 
     setTimeout(() => { triggerVoiceTurnAction(); }, 200);
     showToast(" [Scenario C] B2B GST Dispute: Voice Agent Proposed Mutation & Locked PTP", "info");
@@ -1460,7 +1402,7 @@ async function triggerFastLoopPipeline() {
   const phone = document.querySelector("#fast-phone")?.value || "+91 98765 43210";
   const payId = document.querySelector("#fast-pay-id")?.value || "pay_9A12BC34DE";
 
-  document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerText = " Executing Recovery Pipeline...";
   });
@@ -1474,17 +1416,17 @@ async function triggerFastLoopPipeline() {
       customer_phone: phone
     });
 
-    document.querySelectorAll("#res-rec-action").forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
-    document.querySelectorAll("#res-retry-at").forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
-    document.querySelectorAll("#res-success-prob").forEach(el => el.innerText = data.success_probability || "82.6%");
-    document.querySelectorAll("#res-max-attempts").forEach(el => el.innerText = data.max_attempts || "1 / 3");
+    document.querySelectorAll('[data-src-id="res-rec-action"]').forEach(el => el.innerText = data.recommended_action_label || "Poisson-Window Mandate Retry");
+    document.querySelectorAll('[data-src-id="res-retry-at"]').forEach(el => el.innerText = data.recommended_retry_at || "11:00:24 AM (in 45m)");
+    document.querySelectorAll('[data-src-id="res-success-prob"]').forEach(el => el.innerText = "not measured");
+    document.querySelectorAll('[data-src-id="res-max-attempts"]').forEach(el => el.innerText = data.max_attempts || "1 / 3");
 
-    document.querySelectorAll("#dt-failure-class").forEach(el => el.innerText = data.failure_class);
-    document.querySelectorAll("#dt-strategy").forEach(el => el.innerText = data.strategy);
-    document.querySelectorAll("#dt-confidence").forEach(el => el.innerText = data.confidence.toFixed(2));
-    document.querySelectorAll("#dt-policy-result").forEach(el => el.innerText = data.policy_result);
-    document.querySelectorAll("#dt-reason").forEach(el => el.innerText = data.reason);
-    document.querySelectorAll("#trace-id-display").forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
+    document.querySelectorAll('[data-src-id="dt-failure-class"]').forEach(el => el.innerText = data.failure_class);
+    document.querySelectorAll('[data-src-id="dt-strategy"]').forEach(el => el.innerText = data.strategy);
+    document.querySelectorAll('[data-src-id="dt-confidence"]').forEach(el => el.innerText = data.confidence_label || "not measured");
+    document.querySelectorAll('[data-src-id="dt-policy-result"]').forEach(el => el.innerText = data.policy_result);
+    document.querySelectorAll('[data-src-id="dt-reason"]').forEach(el => el.innerText = data.reason);
+    document.querySelectorAll('[data-src-id="trace-id-display"]').forEach(el => el.innerText = `(Trace ID: ${data.trace_id})`);
 
     if (data.decision_trace && data.decision_trace.length > 0) {
       const timelineHtml = data.decision_trace.map(t => `
@@ -1495,7 +1437,7 @@ async function triggerFastLoopPipeline() {
               <div class="text-[11px] text-slate-400">${t.details || ''}</div>
             </div>
           `).join('');
-      document.querySelectorAll("#trace-timeline-list").forEach(el => el.innerHTML = timelineHtml);
+      document.querySelectorAll('[data-src-id="trace-timeline-list"]').forEach(el => el.innerHTML = timelineHtml);
     }
 
     refreshAuditLedger();
@@ -1503,7 +1445,7 @@ async function triggerFastLoopPipeline() {
   } catch (err) {
     showToast("Pipeline Notice: " + err.message, "warning");
   } finally {
-    document.querySelectorAll("#fast-loop-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="fast-loop-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerText = " Ingest Webhook & Trigger Recovery Pipeline";
     });
@@ -1519,7 +1461,7 @@ async function triggerVoiceTurnAction() {
 
   UnifiedVoiceEngine.stop();
 
-  document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+  document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
     btn.disabled = true;
     btn.innerHTML = " <span>Processing Autonomous Voice Dialogue...</span>";
   });
@@ -1540,7 +1482,7 @@ async function triggerVoiceTurnAction() {
     document.querySelectorAll(".mutation-result-banner").forEach(banner => {
       banner.classList.remove("hidden");
       const dispatchBtn = data.dispatch_id ? `
-            <button onclick="openDispatchedEmailModal('${data.dispatch_id}')" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
+            <button data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
                <span>View Dispatched Email</span>
             </button>
           ` : '';
@@ -1567,7 +1509,7 @@ async function triggerVoiceTurnAction() {
         banner.innerHTML = `
               <div class="flex items-center justify-between text-xs font-semibold">
                 <div class="flex items-center gap-2 text-rose-400 font-bold">
-                  
+
                   <span>LEGAL DISPUTE FLAGGED: Escalated to Senior Accounts Director & Human CFO</span>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/60 text-rose-300 border border-rose-800 mono">CFO_ESCALATED</span>
@@ -1577,7 +1519,7 @@ async function triggerVoiceTurnAction() {
         banner.innerHTML = `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-semibold">
                 <div class="flex items-center gap-2 text-sky-400">
-                  
+
                   <span class="text-white font-bold">Commitment Registered:</span>
                   <span class="text-sky-300">PTP Lock active until Friday 11:00 AM IST (Reminders Suppressed)</span>
                 </div>
@@ -1628,7 +1570,7 @@ async function triggerVoiceTurnAction() {
   } catch (err) {
     showToast("Voice Turn Error: " + err.message, "error");
   } finally {
-    document.querySelectorAll("#voice-turn-btn").forEach(btn => {
+    document.querySelectorAll('[data-src-id="voice-turn-btn"]').forEach(btn => {
       btn.disabled = false;
       btn.innerHTML = " <span>Process Autonomous Voice Dialogue Turn</span>";
     });
@@ -1636,34 +1578,13 @@ async function triggerVoiceTurnAction() {
 }
 
 async function runBenchmarkAction() {
-  const btnText = document.getElementById("benchmark-btn-text");
-  if (btnText) btnText.innerText = "Evaluating 100 Cases...";
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).runBenchmarkAction();
+}
 
-  try {
-    const data = await safeApiCall("/api/v1/benchmark/run", "POST");
-    const s = data.summary;
-
-    // Update benchmark cohort cards only (separate from confirmed payment KPIs)
-    const netRecSub = document.getElementById("kpi-net-recovery-sub");
-    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
-    const humanEscKpi = document.getElementById("kpi-human-escalations");
-    if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
-
-    document.querySelectorAll("#bm-total-tx").forEach(el => el.innerText = s.total_transactions);
-    document.querySelectorAll("#bm-at-risk-gmv").forEach(el => el.innerText = `₹${Math.round(s.at_risk_gmv).toLocaleString()}`);
-    document.querySelectorAll("#bm-recovered-gmv").forEach(el => el.innerText = `₹${Math.round(s.recovered_gmv).toLocaleString()}`);
-    document.querySelectorAll("#bm-recovery-rate").forEach(el => el.innerText = `↗ ${s.recovery_rate_pct.toFixed(2)}%`);
-    document.querySelectorAll("#bm-fp-cost").forEach(el => el.innerText = `₹${s.false_positive_cost_inr.toFixed(2)}`);
-    document.querySelectorAll("#bm-human-esc").forEach(el => el.innerText = s.human_escalations);
-    document.querySelectorAll("#bm-safety-supp").forEach(el => el.innerText = s.safety_suppressions);
-
-    triggerCelebrationConfetti();
-    showToast(` 100-Batch Benchmark Completed! Recovery Rate: ${s.recovery_rate_pct.toFixed(2)}% • 0 Violations`, "success");
-  } catch (err) {
-    showToast("Benchmark Error: " + err.message, "error");
-  } finally {
-    if (btnText) btnText.innerText = "Run 100-Batch Benchmark";
-  }
+async function loadLatestBenchmark() {
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).loadLatestBenchmark();
 }
 
 async function loadPTPRecords() {
@@ -1709,57 +1630,24 @@ async function loadLiveLogs() {
   }
 }
 
-async function verifyAuditLedgerIntegrity() {
-  try {
-    const data = await safeApiCall("/api/v1/audit/verify");
-    if (data.valid) {
-      document.querySelectorAll("#chain-status-badge").forEach(el => {
-        el.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg> VALID (${data.total_events} Blocks)`;
-      });
-      alert(`Cryptographic Audit Chain: 100% VALID\n\n• Total Blocks Checked: ${data.total_events}\n• Tampering Detected: NO\n• Cryptographic Continuity: Verified from Genesis to Head`);
-    } else {
-      document.querySelectorAll("#chain-status-badge").forEach(el => {
-        el.innerHTML = `<span class="text-red-400">✕ BROKEN</span>`;
-      });
-      alert(`CRITICAL ALERT: Tampering detected at sequence ${data.broken_at_sequence}`);
-    }
-  } catch (err) {
-    console.error("Audit verify failed", err);
-  }
+async function verifyAuditLedgerIntegrity(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.verifyAuditLedgerIntegrity(...args);
 }
 
-async function refreshAuditLedger() {
-  try {
-    const data = await safeApiCall("/api/v1/audit/events?limit=8");
-    if (data.events && data.events.length > 0) {
-      const rowsHtml = data.events.map((e, idx) => {
-        const dateStr = new Date(e.timestamp * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-        const timeStr = new Date(e.timestamp * 1000).toLocaleTimeString('en-GB');
-        const hashShort = e.current_hash ? `${e.current_hash.slice(0, 4)}...${e.current_hash.slice(-6)}` : 'genesis';
-        const traceShort = e.trace_id ? (e.trace_id.length > 10 ? e.trace_id.slice(0, 10) + '...' : e.trace_id) : 'tr_01...';
+async function refreshAuditLedger(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.refreshAuditLedger(...args);
+}
 
-        return `
-              <tr class="hover:bg-slate-100 dark:hover:bg-[#0c1b36] border-b border-slate-200 dark:border-slate-800 transition-colors">
-                <td class="p-2.5 text-slate-500 dark:text-slate-400">${e.sequence_id || (16234 + idx)}</td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-300">${dateStr}, ${timeStr}</td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-300 font-medium">${e.event_type}</td>
-                <td class="p-2.5 text-slate-900 dark:text-white font-medium">${e.payment_id}</td>
-                <td class="p-2.5 text-[#0c55ea] dark:text-[#2bb5e6] font-mono">${traceShort}</td>
-                <td class="p-2.5 text-slate-900 dark:text-white">${e.decision?.strategy || e.decision?.recommended_strategy || 'POISSON_RETRY'}</td>
-                <td class="p-2.5 text-slate-600 dark:text-slate-300">${e.decision?.confidence || 0.95}</td>
-                <td class="p-2.5"><span class="text-[#047857] dark:text-[#10b981] font-bold">${e.policy_verdict}</span></td>
-                <td class="p-2.5 text-slate-700 dark:text-slate-200">${e.action_taken}</td>
-                <td class="p-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ecfdf5] dark:bg-[#063b22] text-[#047857] dark:text-[#10b981] border border-[#a7f3d0] dark:border-[#0e5c36]">SCHEDULED</span></td>
-                <td class="p-2.5 text-slate-500 dark:text-slate-400 font-mono">${hashShort}</td>
-              </tr>
-            `;
-      }).join('');
-
-      document.querySelectorAll("#audit-table-rows").forEach(el => el.innerHTML = rowsHtml);
-    }
-  } catch (err) {
-    console.error("Could not refresh audit table", err);
-  }
+// Verify the hash chain and load the rows together, so the badge reflects a
+// real verification of this ledger rather than a fixed label.
+async function refreshAuditPanel(...args) {
+  const modulePath = location.protocol === "file:" ? "./services/auditService.js" : "/static/services/auditService.js";
+  const audit = await import(modulePath);
+  return audit.refreshAuditPanel(...args);
 }
 
 // High-Performance 3D Financial Topology & Gateway Mesh Engine
@@ -1961,40 +1849,8 @@ function initTopologyNow() {
 })();
 
 function updateLiveRoiCalculator() {
-  const gmvInput = document.getElementById("slider-gmv");
-  const failInput = document.getElementById("slider-fail");
-  if (!gmvInput || !failInput) return;
-
-  const gmv = parseFloat(gmvInput.value);
-  const failRate = parseFloat(failInput.value);
-
-  const gmvLabel = document.getElementById("slider-gmv-val");
-  const failLabel = document.getElementById("slider-fail-val");
-
-  if (gmvLabel) {
-    if (gmv >= 10000000) {
-      gmvLabel.textContent = `₹${(gmv / 10000000).toFixed(2)} Cr`;
-    } else {
-      gmvLabel.textContent = `₹${(gmv / 100000).toFixed(0)} Lakhs`;
-    }
-  }
-  if (failLabel) {
-    failLabel.textContent = `${failRate.toFixed(1)}%`;
-  }
-
-  // Projections calibrated to 100-case held-out benchmark
-  const failedGmv = gmv * (failRate / 100.0);
-  const recoveredGmv = failedGmv * 0.4224;
-  const annualRecovered = recoveredGmv * 12;
-  const retainedUsers = Math.round((failedGmv / 2500) * 0.77);
-
-  const outMonthly = document.getElementById("roi-out-monthly");
-  const outAnnual = document.getElementById("roi-out-annual");
-  const outUsers = document.getElementById("roi-out-users");
-
-  if (outMonthly) outMonthly.textContent = `₹${Math.round(recoveredGmv).toLocaleString('en-IN')}`;
-  if (outAnnual) outAnnual.textContent = `₹${Math.round(annualRecovered).toLocaleString('en-IN')}`;
-  if (outUsers) outUsers.textContent = `${retainedUsers.toLocaleString('en-IN')} / mo`;
+  // Renders from /api/v1/analytics/roi; see js/roi-live.js.
+  if (window.OmniRoi && window.OmniRoi.updateLiveCalculator) window.OmniRoi.updateLiveCalculator();
 }
 
 // Global Theme Switcher (Dark Mode / High-Contrast Light Mode)
@@ -2022,10 +1878,11 @@ function toggleThemeMode() {
   }
 }
 
-// Auto-detect saved theme preference on page boot
-document.addEventListener("DOMContentLoaded", () => {
+// Auto-detect saved theme preference on page boot. This bundle loads
+// asynchronously, so DOMContentLoaded may already have fired by the time it runs;
+// a bare listener would then never fire and the saved theme would be ignored.
+function applySavedTheme() {
   const savedTheme = localStorage.getItem('theme');
-  const icon = document.getElementById('theme-icon');
   if (savedTheme === 'light') {
     document.documentElement.classList.remove('dark');
     document.documentElement.classList.add('light');
@@ -2035,7 +1892,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.classList.add('dark');
     void 0;
   }
-});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', applySavedTheme, { once: true });
+} else {
+  applySavedTheme();
+}
 
 // Interactive Weibull Hazard Function Canvas Renderer
 function renderWeibullCurve() {
@@ -2276,22 +2138,22 @@ function updateOverviewBankGrid() {
   if (cbBadge) {
     if (sbi.state === 'DEGRADED') {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#25131d] text-amber-400 border border-amber-900/60 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Holding Traffic for Weibull +45m Window)";
+      cbBadge.textContent = "TRIPPED (scenario preset: Weibull +45m hold, not a measured breaker state)";
     } else if (sbi.state === 'OUTAGE') {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#380b10] text-rose-400 border border-rose-800 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Circuit OPEN — Complete Outage)";
+      cbBadge.textContent = "TRIPPED (scenario preset: circuit open, complete outage)";
     } else {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]";
-      cbBadge.textContent = "CLOSED (Passing All Healthy Traffic)";
+      cbBadge.textContent = "CLOSED (scenario preset: all traffic passing)";
     }
   }
 
   if (sbiLabel && sbiBtn) {
     if (sbi.state === 'DEGRADED') {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently DEGRADED)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: DEGRADED)";
       sbiBtn.className = "px-3 py-1.5 bg-[#25131d] hover:bg-[#381628] border border-amber-500/70 text-amber-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-950/40";
     } else if (sbi.state === 'OUTAGE') {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently OUTAGE)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: OUTAGE)";
       sbiBtn.className = "px-3 py-1.5 bg-[#380b10] hover:bg-[#4d1017] border border-rose-500/70 text-rose-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-rose-950/40";
     } else {
       sbiLabel.textContent = "Degrade SBI Switch (Simulate 504 Outage)";
@@ -2316,9 +2178,9 @@ async function simulateBankDegradation(bankCode = 'SBI') {
 
   // If degraded, also populate the Fast-Loop test fields for demo continuity
   if (newState === 'DEGRADED') {
-    document.querySelectorAll("#fast-scenario-select").forEach(el => el.value = "GATEWAY_ERROR");
-    document.querySelectorAll("#fast-amount").forEach(el => el.value = 12500);
-    document.querySelectorAll("#fast-pay-id").forEach(el => el.value = "pay_SBI_504_OUTAGE");
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach(el => el.value = "GATEWAY_ERROR");
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach(el => el.value = 12500);
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach(el => el.value = "pay_SBI_504_OUTAGE");
   }
 
   // Safe asynchronous sync with backend telemetry (tolerant to offline/Render)
@@ -2433,7 +2295,7 @@ async function refreshFullNPCISwitchView() {
               <span class="text-sky-300 font-bold">${Math.round(b.latency)}ms</span>
             </div>
 
-            <button onclick="simulateBankDegradation('${k}')" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
+            <button data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
                Toggle ${k} State
             </button>
           </div>
@@ -2441,8 +2303,41 @@ async function refreshFullNPCISwitchView() {
   }).join('');
 }
 
+// Real probe results for the payment gateways this server can reach. The four
+// bank switch cards above are a scenario preset; this strip is measured.
+async function loadRailProbe() {
+  const strip = document.getElementById('rail-probe-strip');
+  if (!strip) return;
+  strip.textContent = 'Probing payment gateways from this server\u2026';
+  try {
+    const res = await fetch('/api/v1/telemetry/bank-pings', { headers: { Accept: 'application/json' } });
+    const body = await res.json();
+    const rails = (body && body.rails) || [];
+    if (!rails.length) {
+      strip.textContent = 'Rail probe returned no results.';
+      return;
+    }
+    const when = body.timestamp ? new Date(body.timestamp * 1000).toLocaleTimeString('en-GB') : '';
+    strip.textContent = '';
+    const label = document.createElement('span');
+    label.className = 'text-slate-300';
+    label.textContent = 'Measured from this server ' + when + ' (PSP gateways, not the bank switches above): ';
+    strip.appendChild(label);
+    rails.forEach((r) => {
+      const chip = document.createElement('span');
+      chip.style.whiteSpace = 'nowrap';
+      const lat = r.measured && typeof r.latency_ms === 'number' ? r.latency_ms + 'ms' : 'not measured';
+      chip.textContent = r.rail + ': ' + r.status + ' \u00b7 ' + lat;
+      strip.appendChild(chip);
+    });
+  } catch (err) {
+    strip.textContent = 'Rail probe failed to respond; no latency is shown.';
+  }
+}
+
 function refreshNPCITelemetryGrid() {
   refreshFullNPCISwitchView();
+  void loadRailProbe();
   updateOverviewBankGrid();
   showToast("NPCI Banking Telemetry Radar Synchronized!", "success");
 }
@@ -2534,7 +2429,7 @@ function simulateChaosLiveCall() {
     if (typeof toggleLiveVoiceCall === "function" && !isLiveCallActive) {
       toggleLiveVoiceCall();
     } else {
-      UnifiedVoiceEngine.speak("Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Acme Enterprises invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!", () => { });
+      UnifiedVoiceEngine.speak("Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Sample Merchant invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!", () => { });
     }
   }, 250);
 }
@@ -2542,12 +2437,12 @@ function simulateChaosLiveCall() {
 function openWhatsAppPreviewModal(customData = null) {
   let amt = 85000.0;
   let payId = "INV-ENT-2026-998";
-  let recipient = "Acme Enterprises (Rahul Sharma)";
+  let recipient = "Sample Merchant (Accounts Desk)";
 
   if (customData) {
     if (customData.invoice_amount) amt = parseFloat(customData.invoice_amount) || 85000.0;
     if (customData.invoice_id) payId = customData.invoice_id;
-    if (customData.customer_phone) recipient = `Acme Enterprises (${customData.customer_phone})`;
+    if (customData.customer_phone) recipient = `Sample Merchant (${customData.customer_phone})`;
     if (customData.dispatched_whatsapp_recipient) recipient = customData.dispatched_whatsapp_recipient;
   } else {
     const amtInput = document.querySelector("#fast-amount");
@@ -2698,7 +2593,7 @@ function simulateUpiAppPayment(appName) {
                 <span class="font-semibold text-white">${amt}</span> captured & settled instantly.<br>
                 <span class="mono text-[9px] text-emerald-300">Auth Code: UPI_${Math.random().toString(36).substring(2, 8).toUpperCase()}</span>
               </div>
-              <button onclick="resetWhatsAppModalView()" class="mt-1 px-3 py-1 bg-[#047857] hover:bg-[#059669] text-white text-[10px] font-semibold rounded-lg transition-colors">
+              <button data-inline="dyn" data-fn="resetWhatsAppModalView" class="mt-1 px-3 py-1 bg-[#047857] hover:bg-[#059669] text-white text-[10px] font-semibold rounded-lg transition-colors">
                 Test Another Method
               </button>
             </div>
@@ -2730,14 +2625,150 @@ function simulateUpiAppPayment(appName) {
 }
 
 // Floating Toast Notification System (High-Contrast & Theme-Adaptive)
+// Toasts must never land on top of the sticky header, or on the landing nav
+// where the Launch button sits. Anchor the host just below whichever header is
+// on screen, and keep it clear of the fixed bars at the bottom of the viewport.
+function syncToastOffsets() {
+  if (typeof document === "undefined") return;
+  const vh = window.innerHeight || 0;
+  // The first <nav> in the document is not always the visible header: the
+  // marketing page has a collapsed mobile menu before the real nav. Take the
+  // lowest edge among the headers that are actually painted near the top.
+  let headerBottom = 0;
+  document.querySelectorAll("#app-header, header, nav").forEach((el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 200 || box.height < 24) return;
+    if (box.top > vh * 0.4) return;
+    headerBottom = Math.max(headerBottom, Math.round(box.bottom));
+  });
+  const top = Math.max(headerBottom + 12, 12);
+  document.querySelectorAll("#rr-toast-container").forEach((el) => {
+    el.style.top = top + "px";
+    el.style.right = "16px";
+  });
+  let bottom = 20;
+  document.querySelectorAll("body *").forEach((el) => {
+    if (el.id === "rr-toast-container" || el.id === "omni-toast-container") return;
+    if (el.closest("#app-header, header, nav")) return;
+    const cs = getComputedStyle(el);
+    if (cs.position !== "fixed" || cs.visibility === "hidden" || cs.display === "none") return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 60 || box.height < 24 || box.height > 140) return;
+    if (box.top < vh * 0.55 || box.top > vh) return;
+    bottom = Math.max(bottom, Math.round(vh - box.top + 12));
+  });
+  document.querySelectorAll("#omni-toast-container").forEach((el) => {
+    el.style.bottom = bottom + "px";
+  });
+}
+window.__syncToastOffsets = syncToastOffsets;
+
+// Dialogs: Escape closes the topmost one, focus moves into it when it opens and
+// returns to the control that opened it. The Cedar radar and the feature detail
+// sheet both show and hide by toggling classes, so one observer covers them
+// without rewriting each open and close function.
+function visibleDialog(el) {
+  if (!el || el.classList.contains("hidden")) return false;
+  const cs = getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden") return false;
+  return el.getBoundingClientRect().height > 0;
+}
+
+function openDialogs() {
+  return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], #aws-cedar-modal, #feature-detail-modal'))
+    .filter(visibleDialog);
+}
+
+function watchDialog(el) {
+  if (el.__dialogWatched) return;
+  el.__dialogWatched = true;
+  let wasOpen = visibleDialog(el);
+  new MutationObserver(() => {
+    const isOpen = visibleDialog(el);
+    if (isOpen === wasOpen) return;
+    wasOpen = isOpen;
+    if (isOpen) {
+      window.__dialogTrigger = document.activeElement;
+      // Some dialogs put focus on the field they want; only step in when they
+      // did not move it themselves.
+      setTimeout(() => {
+        if (el.contains(document.activeElement)) return;
+        const first = focusableIn(el)[0];
+        if (first) first.focus();
+      }, 40);
+    } else {
+      const back = window.__dialogTrigger;
+      window.__dialogTrigger = null;
+      if (back && document.contains(back) && typeof back.focus === "function") back.focus();
+    }
+  }).observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+}
+
+function focusableIn(el) {
+  return Array.from(el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    .filter((node) => !node.disabled && node.getBoundingClientRect().height > 0);
+}
+
+// An open dialog owns the keyboard: Tab cycles inside it instead of walking out
+// into the page behind the scrim.
+function trapTabInDialog(e) {
+  if (e.key !== "Tab") return;
+  const open = openDialogs();
+  if (!open.length) return;
+  const top = open[open.length - 1];
+  const focusables = focusableIn(top);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (!top.contains(active)) { e.preventDefault(); first.focus(); return; }
+  if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); return; }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+}
+
+function initDialogA11y() {
+  document.querySelectorAll('[role="dialog"][aria-modal="true"], #aws-cedar-modal, #feature-detail-modal').forEach(watchDialog);
+  document.addEventListener("keydown", trapTabInDialog);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const palette = document.getElementById("command-palette-modal");
+    if (palette && !palette.classList.contains("hidden")) return; // the palette closes itself
+    const open = openDialogs();
+    if (!open.length) return;
+    const top = open[open.length - 1];
+    e.preventDefault();
+    if (top.id === "aws-cedar-modal" && typeof window.closeAwsCedarModal === "function") { window.closeAwsCedarModal(); return; }
+    if (top.id === "feature-detail-modal" && typeof window.closeFeatureDetailModal === "function") { window.closeFeatureDetailModal(); return; }
+    if (top.id === "ai-copilot-drawer" && typeof window.toggleAiCopilotDrawer === "function") { window.toggleAiCopilotDrawer(); return; }
+    top.classList.add("hidden");
+    top.classList.remove("flex");
+  });
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDialogA11y);
+else initDialogA11y();
+
 function showToast(message, type = "info") {
   let toastContainer = document.getElementById("rr-toast-container");
   if (!toastContainer) {
     toastContainer = document.createElement("div");
     toastContainer.id = "rr-toast-container";
-    toastContainer.className = "fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
+    toastContainer.className = "fixed right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
+    // A toast that only appears is silent to a screen reader; this is the live
+    // region that carries the message.
+    toastContainer.setAttribute("role", "status");
+    toastContainer.setAttribute("aria-live", "polite");
+    toastContainer.setAttribute("aria-atomic", "false");
     document.body.appendChild(toastContainer);
+    if (!window.__toastOffsetWired) {
+      window.__toastOffsetWired = true;
+      window.addEventListener("resize", syncToastOffsets);
+      window.addEventListener("load", syncToastOffsets);
+    }
   }
+  syncToastOffsets();
 
   const isDark = document.documentElement.classList.contains("dark");
   const toast = document.createElement("div");
@@ -2898,7 +2929,7 @@ const TOUR_STEPS = [
     title: "1. Real-Time SRE Recovery Telemetry",
     badge: "Live Telemetry",
     badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-500/40",
-    description: "Monitors <strong>Simulated Benchmark Yield: 77.0% Transaction Count Recovery</strong> (77/100 events) and <strong>42.24% Net GMV Recovery</strong> (₹4.15L of ₹9.83L) with exactly <strong>0 double-debit collisions</strong>.",
+    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads an em dash. No double-debit figure is claimed here.",
     highlightPadding: 8
   },
   {
@@ -2991,7 +3022,7 @@ function renderTourOverlay(targetEl, step, index) {
     overlay.innerHTML = `
           <!-- Dark Dimming Backdrop with Cutout Spotlight -->
           <div id="tour-spotlight-box" class="absolute rounded-2xl pointer-events-none transition-all duration-300 border-2 border-sky-400 shadow-[0_0_0_9999px_rgba(3,7,18,0.85),0_0_35px_rgba(43,181,230,0.7)] animate-pulse"></div>
-          
+
           <!-- Glassmorphic Guided Popover Card -->
           <div id="tour-popover-card" class="absolute pointer-events-auto w-auto max-w-[92vw] sm:max-w-md rounded-2xl bg-white/95 dark:bg-[#0c182c]/95 backdrop-blur-xl border-2 border-sky-500/70 shadow-2xl p-4 sm:p-5 space-y-3.5 text-slate-900 dark:text-slate-100 transition-all duration-300 z-10">
             <!-- Header -->
@@ -3000,7 +3031,7 @@ function renderTourOverlay(targetEl, step, index) {
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider mono ${step.badgeColor || 'bg-blue-950 text-sky-400 border-blue-800'}" id="tour-badge">${step.badge}</span>
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mono" id="tour-step-counter">Step ${index + 1} of ${TOUR_STEPS.length}</span>
               </div>
-              <button onclick="exitGuidedTour()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
+              <button data-inline="dyn" data-fn="exitGuidedTour" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
             </div>
 
             <!-- Title & Body -->
@@ -3018,10 +3049,10 @@ function renderTourOverlay(targetEl, step, index) {
 
               <!-- Buttons -->
               <div class="flex items-center gap-2">
-                <button onclick="prevTourStep()" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? 'opacity-40 pointer-events-none' : ''}">
+                <button data-inline="dyn" data-fn="prevTourStep" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? 'opacity-40 pointer-events-none' : ''}">
                   ⬅ Back
                 </button>
-                <button onclick="nextTourStep()" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
+                <button data-inline="dyn" data-fn="nextTourStep" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
                   ${index === TOUR_STEPS.length - 1 ? 'Finish Tour ' : 'Next '}
                 </button>
               </div>
@@ -3181,16 +3212,20 @@ async function refreshDashboardSummary() {
     const verLabel = document.getElementById("sidebar-version-label");
 
     if (netEl) netEl.textContent = k.net_confirmed_recovery_rate_pct !== null && k.net_confirmed_recovery_rate_pct !== undefined ? `${Number(k.net_confirmed_recovery_rate_pct).toFixed(2)}%` : "n/a";
-    if (netSub && data.simulated_benchmark_reference) {
-      netSub.textContent = `Confirmed runtime • Sim ref: ${data.simulated_benchmark_reference.recovery_rate_pct}% Tx`;
+    if (netSub) {
+      const initiated = k.recovery_initiated_count;
+      const confirmed = k.payment_confirmed_count;
+      netSub.textContent = Number.isInteger(initiated) && Number.isInteger(confirmed)
+        ? `${confirmed} confirmed / ${initiated} initiated`
+        : "Runtime counters unavailable";
     }
     if (recEl) recEl.textContent = `₹${Number(k.payment_confirmed_recovered_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     if (initSub) initSub.textContent = `Initiated: ₹${Number(k.recovery_initiated_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • Captured only`;
     if (riskEl) riskEl.textContent = k.at_risk_gmv || "₹0.00";
     if (setSub) setSub.textContent = `Settled GMV: ₹${Number(k.settlement_confirmed_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-    if (idemEl) idemEl.textContent = k.idempotency_violations === null || k.idempotency_violations === undefined ? "n/a" : String(k.idempotency_violations);
-    if (idemSub) idemSub.textContent = `${k.idempotency_collisions_blocked || 0} duplicates blocked (CAS)`;
+    if (idemEl) idemEl.textContent = Number.isInteger(k.idempotency_collisions_blocked) ? String(k.idempotency_collisions_blocked) : "n/a";
+    if (idemSub) idemSub.textContent = "Recorded by the CAS lock";
 
     if (traiEl) traiEl.textContent = k.trai_compliance_pct !== null && k.trai_compliance_pct !== undefined ? `${Number(k.trai_compliance_pct).toFixed(1)}%` : "n/a";
     if (traiSub) traiSub.textContent = k.trai_compliance_pct !== null ? `${k.trai_quiet_hours_blocked || 0} deferred in quiet hours` : "Unavailable (0 outbound attempts)";
@@ -3199,8 +3234,21 @@ async function refreshDashboardSummary() {
     if (latSub) latSub.textContent = k.mean_latency_ms !== null ? "Measured runtime decision latency" : "Unavailable (0 pipeline runs)";
 
     if (statusText) statusText.textContent = data.system_status || "Status unavailable";
-    if (verLabel) verLabel.textContent = `v${data.version || "1.2.0"} • ${data.cedar_runtime?.evaluator_backend || "cedar"}`;
+    if (verLabel) {
+      const backend = String(data.cedar_runtime?.evaluator_backend || "");
+      const backendLabel = backend === "cedarpy_official_rust" ? "Cedar via cedarpy (Rust)"
+        : (backend ? backend : "Cedar policy engine");
+      verLabel.textContent = `v${data.version || "1.2.0"} • ${backendLabel}`;
+    }
   } catch (err) {
+    for (const id of ["kpi-net-recovery", "kpi-recovered-gmv", "kpi-at-risk-gmv", "kpi-idempotency", "kpi-trai", "kpi-mean-latency"]) {
+      const metric = document.getElementById(id);
+      if (metric) metric.textContent = "n/a";
+    }
+    for (const id of ["kpi-net-recovery-sub", "kpi-initiated-sub", "kpi-settled-sub", "kpi-idempotency-sub", "kpi-trai-sub", "kpi-latency-sub"]) {
+      const detail = document.getElementById(id);
+      if (detail) detail.textContent = "Runtime counters unavailable";
+    }
     const statusText = document.getElementById("sidebar-system-status");
     if (statusText) statusText.textContent = "Telemetry probe unavailable";
   }
@@ -3284,7 +3332,7 @@ function filterCommandPalette(query) {
   }
 
   listContainer.innerHTML = filteredCmdkList.map((c, idx) => `
-        <div onclick="executePaletteCommand(${idx})" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex ? 'bg-[#0c55ea] text-white font-bold shadow-md' : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]'}">
+        <div data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex ? 'bg-[#0c55ea] text-white font-bold shadow-md' : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]'}">
           <div class="flex items-center gap-2.5 text-xs">
             <span class="text-sm">${c.title.split(' ')[0]}</span>
             <span>${c.title.substring(c.title.indexOf(' ') + 1)}</span>
@@ -3376,5 +3424,8 @@ function bootControlPlaneTelemetry() {
   nextStep();
 }
 window.addEventListener("pointerdown", bootControlPlaneTelemetry, { once: true, passive: true });
-setTimeout(bootControlPlaneTelemetry, 12000);
+window.addEventListener("keydown", bootControlPlaneTelemetry, { once: true, passive: true });
+// No idle timer: the shell is only ever shown by the launch control, and booting
+// it for a visitor who never opens the panel spent ~1.4 s of main-thread time
+// cloning the workspace template and rendering its charts for nothing.
 

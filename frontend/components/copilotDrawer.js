@@ -74,7 +74,7 @@ const COPILOT_MODES_DATA = {
         Select any mathematical derivation or control plane layer to inspect its live operation:
       </div>
       <div class="space-y-1 pl-1 text-[11px] pt-1">
-        <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull Hazard ($h(t)$)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
+        <div>• <strong class="text-cyan-600 dark:text-cyan-300">Weibull hazard h(t)</strong>: Continuous parametric recovery curve vs. bank half-life.</div>
         <div>• <strong class="text-emerald-600 dark:text-emerald-400">CAS Mutex Idempotency</strong>: Atomic compare-and-swap preventing duplicate charges.</div>
         <div>• <strong class="text-amber-600 dark:text-amber-300">Deterministic Clamping</strong>: Hard statutory caps: discount &le; min(10%, ₹500).</div>
       </div>
@@ -101,7 +101,7 @@ const COPILOT_MODES_DATA = {
         Welcome to OmniRevive-OS! Direct access to all live test environments:
       </div>
       <div class="space-y-1 pl-1 text-[11px] pt-1">
-        <div>• <strong class="text-sky-600 dark:text-sky-300">Live Chaos Sandbox</strong>: Real-time bank switch collapses & 5-stage recovery.</div>
+        <div>• <strong class="text-sky-600 dark:text-sky-300">Live Chaos Simulator</strong>: Real-time bank switch collapses & 5-stage recovery.</div>
         <div>• <strong class="text-purple-600 dark:text-purple-300">Voice AI Studio</strong>: Trilingual Hinglish, Telugu & English acoustic negotiation.</div>
         <div>• <strong class="text-emerald-600 dark:text-emerald-300">Decision Trail</strong>: Cryptographic SHA-256 Merkle audit certificates.</div>
       </div>
@@ -111,7 +111,7 @@ const COPILOT_MODES_DATA = {
     suggestedTitle: "Quick Platform Navigation",
     suggestedIcon: "",
     cards: [
-      { id: "start_guided_tour", icon: "", iconColor: "text-sky-600 dark:text-sky-400", title: "Live Chaos Failure Sandbox" },
+      { id: "start_guided_tour", icon: "", iconColor: "text-sky-600 dark:text-sky-400", title: "Live Chaos Failure Simulator" },
       { id: "explore_voice", icon: "", iconColor: "text-purple-600 dark:text-purple-400", title: "Deep Loop Voice AI Studio" },
       { id: "explore_trail", icon: "", iconColor: "text-emerald-600 dark:text-emerald-400", title: "SHA-256 Decision Trail" },
       { id: "explore_roi", icon: "", iconColor: "text-teal-600 dark:text-teal-400", title: "Live ROI Calculator" },
@@ -227,7 +227,7 @@ export function renderCopilotHeroCard(mode) {
   container.innerHTML = `
     <div class="flex gap-2.5 items-start copilot-mode-view">
       <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-        <img src="/copilot_avatar.jpg" onerror="this.onerror=null; this.src='/assets/copilot_avatar.jpg'; this.onerror=function(){this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 40 40\\'%3E%3Cdefs%3E%3ClinearGradient id=\\'cg\\' x1=\\'0%25\\' y1=\\'0%25\\' x2=\\'100%25\\' y2=\\'100%25\\'%3E%3Cstop offset=\\'0%25\\' stop-color=\\'%2310b981\\'/%3E%3Cstop offset=\\'50%25\\' stop-color=\\'%230284c7\\'/%3E%3Cstop offset=\\'100%25\\' stop-color=\\'%230c55ea\\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=\\'20\\' cy=\\'20\\' r=\\'20\\' fill=\\'url(%23cg)\\'/%3E%3Ccircle cx=\\'20\\' cy=\\'15\\' r=\\'6\\' fill=\\'%23ffffff\\'/%3E%3Cpath d=\\'M10 32c0-5.5 4.5-9 10-9s10 3.5 10 9\\' fill=\\'%23ffffff\\' opacity=\\'0.95\\'/%3E%3Ccircle cx=\\'27\\' cy=\\'12\\' r=\\'2.2\\' fill=\\'%2338bdf8\\'/%3E%3C/svg%3E';};" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+        <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-sky-400 rounded-full border border-[var(--assistant-background)]"></span>
       </div>
       <div class="flex-1 copilot-message-bubble p-3.5 rounded-2xl rounded-tl-sm border shadow-sm space-y-2">
@@ -236,7 +236,7 @@ export function renderCopilotHeroCard(mode) {
             <span>OmniRevive SRE Copilot</span>
             <span class="copilot-badge-pill px-1.5 py-0.2 rounded text-[8.5px] font-mono">${data.badge}</span>
           </span>
-          <button onclick="speakLastCopilotMessage(this)" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 flex items-center gap-1.5 font-semibold cursor-pointer active:scale-95 transition-transform" aria-label="Speak Copilot Response">
+          <button data-inline="speakLast" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 flex items-center gap-1.5 font-semibold cursor-pointer active:scale-95 transition-transform" aria-label="Speak Copilot Response">
             <span class="inline-flex items-center gap-0.5 text-sky-500 mr-0.5">
               <span class="copilot-wave-bar" style="height: 5px;"></span>
               <span class="copilot-wave-bar" style="height: 9px;"></span>
@@ -266,7 +266,7 @@ export function renderCopilotSuggestions(mode) {
 
   if (gridEl && Array.isArray(data.cards)) {
     gridEl.innerHTML = data.cards.map((card, idx) => `
-      <button onclick="triggerCopilotSuggestion('${card.id}')" class="copilot-suggest-card copilot-card-stagger w-full px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer flex items-center justify-between group shadow-sm" style="animation-delay: ${idx * 40}ms;">
+      <button data-inline="dyn" data-fn="triggerCopilotSuggestion" data-a1="${card.id}" class="copilot-suggest-card copilot-card-stagger w-full px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer flex items-center justify-between group shadow-sm" style="animation-delay: ${idx * 40}ms;">
         <div class="flex items-center gap-2 truncate">
           <span class="text-base ${card.iconColor} group-hover:scale-110 transition-transform shrink-0">${card.icon}</span>
           <span class="copilot-card-title text-[11px] font-semibold truncate">${card.title}</span>
@@ -285,7 +285,7 @@ export function updateCopilotCurrentPage() {
   let pageName = "Overview";
 
   if (hash.includes("showcase-sandbox") || hash.includes("sandbox")) {
-    pageName = "Chaos Sandbox";
+    pageName = "Chaos Simulator";
   } else if (hash.includes("showcase-voice-studio") || hash.includes("voice")) {
     pageName = "Voice AI Studio";
   } else if (hash.includes("showcase-workspace") || hash.includes("workspace") || hash.includes("roi")) {
@@ -301,7 +301,7 @@ export function updateCopilotCurrentPage() {
   pageLabel.innerText = pageName;
 }
 
-export function triggerCopilotSuggestion(actionKey) {
+export async function triggerCopilotSuggestion(actionKey) {
   const container = document.getElementById("copilot-chat-history");
   if (!container) return;
 
@@ -311,90 +311,36 @@ export function triggerCopilotSuggestion(actionKey) {
   switch (actionKey) {
     case "whats_happening_today":
       queryTitle = " Telemetry: What's happening today?";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-teal-600 dark:text-teal-400 font-bold">Real-Time Control Plane Status (Today's Telemetry)</div>
-          <div>• <strong>Total Volume Processed</strong>: <span class="copilot-title-text font-semibold">₹48,20,000</span> across 1,928 transactions.</div>
-          <div>• <strong>Failures Intercepted</strong>: <span class="text-rose-600 dark:text-rose-400 font-semibold">142</span> (down from 260 unmanaged baseline).</div>
-          <div>• <strong>Autonomously Recovered</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">111 transactions (78.17% Yield)</span>.</div>
-          <div>• <strong>Net Recovered GMV</strong>: <span class="copilot-title-text font-bold">₹4,25,600</span> rescued from terminal drop.</div>
-          <div>• <strong>Active Rail States</strong>: HDFC (<span class="text-amber-600 dark:text-amber-400">Degraded 504</span>), SBI (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>), Axis (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>), PhonePe (<span class="text-emerald-600 dark:text-emerald-400">Operational</span>).</div>
-          <div>• <strong>Idempotency Collisions</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double-debits</span> across 50 concurrent retry threads.</div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("whats_happening_today");
       break;
 
     case "find_failed_payments":
       queryTitle = " Diagnostic: Intercepted Payment Failures";
-      answerHtml = `
-        <div class="space-y-2">
-          <div class="text-sky-600 dark:text-sky-400 font-bold">Recent Intercepted Payment Failures</div>
-          <div class="p-2 rounded-xl copilot-diagnostic-box space-y-0.5">
-            <div class="flex justify-between items-center"><strong class="copilot-title-text">pay_hdfc_99812</strong> <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹85,000</span></div>
-            <div class="text-[10.5px]">Failure: <code class="text-rose-600 dark:text-rose-400 font-mono">504 Gateway Timeout</code> (HDFC CBS)</div>
-            <div class="text-[10px] text-cyan-700 dark:text-cyan-300">Action: Fast-Loop shifted to Weibull peak (+45m). B2B Voice agent dispatched.</div>
-          </div>
-          <div class="p-2 rounded-xl copilot-diagnostic-box space-y-0.5">
-            <div class="flex justify-between items-center"><strong class="copilot-title-text">pay_sbi_44109</strong> <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹3,499</span></div>
-            <div class="text-[10.5px]">Failure: <code class="text-amber-600 dark:text-amber-400 font-mono">SOFT_DECLINE_INSUFFICIENT_FUNDS</code></div>
-            <div class="text-[10px] text-cyan-700 dark:text-cyan-300">Action: 1-Click WhatsApp dynamic UPI QR link dispatched.</div>
-          </div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("find_failed_payments");
       break;
 
     case "show_revenue_at_risk":
       queryTitle = " Financial Risk: Current Volume at Risk";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-amber-600 dark:text-amber-400 font-bold">Revenue at Risk Assessment (Current Cohort)</div>
-          <div>• <strong>Total Volume at Risk</strong>: <span class="text-rose-600 dark:text-rose-400 font-bold">₹12,40,000</span> (12.5% merchant failure rate).</div>
-          <div>• <strong>High-Ticket B2B Invoices (&gt;₹50,000)</strong>: <span class="copilot-title-text font-semibold">₹8,15,000</span> (65.7% of risk).</div>
-          <div>• <strong>Consumer Soft Declines (&lt;₹10,000)</strong>: <span class="copilot-title-text font-semibold">₹4,25,000</span> (34.3% of risk).</div>
-          <div>• <strong>Projected Salvageable GMV</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">₹9,72,000</span> using OmniRevive Multi-Rail.</div>
-          <div>• <strong>Merchant Margin Protected</strong>: <span class="copilot-title-text font-semibold">₹1,94,400</span> (at 200 bps standard take rate).</div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("show_revenue_at_risk");
       break;
 
     case "analyze_recovery_rate":
       queryTitle = " Benchmark: Net Recovery Yield Analysis";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-cyan-600 dark:text-cyan-400 font-bold">100-Case Held-Out Benchmark Analysis (Simulated)</div>
-          <div>• <strong>Transaction Count Recovery</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">77.0%</span> <span class="text-xs text-slate-400">(77 / 100 cases)</span></div>
-          <div>• <strong>Net GMV Recovery Yield</strong>: <span class="text-cyan-700 dark:text-cyan-300 font-bold">42.24%</span> <span class="text-xs text-slate-400">(₹4.15L / ₹9.83L at-risk)</span></div>
-          <div>• <strong>Static Retry Baseline (GMV)</strong>: <span class="copilot-subtitle-text font-semibold">35.00%</span></div>
-          <div>• <strong>Net Recovery Lift</strong>: <span class="text-emerald-600 dark:text-emerald-400 font-bold">+20.69% Relative GMV Gain</span></div>
-          <div class="pt-1 text-[11px] copilot-msg-subtext leading-relaxed">
-            <strong>Key Insight</strong>: Instant retries fail during bank switch outages. Shifting to the Weibull hazard density peak (+45m) avoids queue lock contention and allows bank CBS buffers to drain. High-value suspicious velocity cases (10% of cohort) are safely escalated rather than blindly debited, explaining the 42.24% GMV yield vs 77.0% transaction count recovery.
-          </div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("analyze_recovery_rate");
       break;
 
     case "explain_this_metric":
     case "explain_weibull":
       queryTitle = " Deep Dive: Weibull Hazard Survival Model";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-amber-600 dark:text-yellow-400 font-bold">Weibull Hazard Function h(t)</div>
-          <div class="font-mono text-cyan-700 dark:text-cyan-300 text-[11px] copilot-diagnostic-box p-2 rounded-lg">
-            h(t) = (k / λ) * (t / λ)^(k - 1)
-          </div>
-          <div>• <strong>Shape Parameter (k = 2.14)</strong>: Models wear-in / switch recovery acceleration after bank queue drain.</div>
-          <div>• <strong>Scale Parameter (λ = 45m)</strong>: Empirical half-life peak of Indian banking CBS gateway timeouts.</div>
-          <div>• <strong>Impact</strong>: Lifts recovery yield to 77.0% transaction recovery (42.24% net GMV) without rate-limit triggers.</div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("explain_this_metric");
       break;
 
     case "start_guided_tour":
     case "explore_sandbox":
-      queryTitle = "▶ Tour: Live Chaos Failure Sandbox";
+      queryTitle = "▶ Tour: Live Chaos Failure Simulator";
       answerHtml = `
         <div class="space-y-2">
-          <div class="text-blue-600 dark:text-blue-400 font-bold">Live Chaos Failure Sandbox</div>
+          <div class="text-blue-600 dark:text-blue-400 font-bold">Live Chaos Failure Simulator</div>
           <div class="copilot-msg-content leading-relaxed">
             Simulates real-time bank switch collapses (HDFC 504 timeouts, SBI rate limits) and demonstrates the 5-stage automated recovery:
           </div>
@@ -402,8 +348,8 @@ export function triggerCopilotSuggestion(actionKey) {
             1. Ingestion → 2. Weibull Delay (+45m) → 3. Mutex Lock → 4. Dynamic UPI Fallback → 5. SHA-256 Audit Seal.
           </div>
           <div class="pt-1">
-            <a href="#showcase-sandbox" onclick="toggleAiCopilotDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c66ee] hover:bg-[#0952c2] text-white font-bold text-xs shadow-md transition-all">
-              <span> Jump to Live Chaos Sandbox →</span>
+            <a href="#showcase-sandbox" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c66ee] hover:bg-[#0952c2] text-white font-bold text-xs shadow-md transition-all">
+              <span> Jump to Live Chaos Simulator →</span>
             </a>
           </div>
         </div>
@@ -424,7 +370,7 @@ export function triggerCopilotSuggestion(actionKey) {
             <span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-500/40 font-medium">English (en-IN)</span>
           </div>
           <div class="pt-1">
-            <a href="#showcase-voice-studio" onclick="toggleAiCopilotDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition-all">
+            <a href="#showcase-voice-studio" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition-all">
               <span> Open Voice AI Studio →</span>
             </a>
           </div>
@@ -445,7 +391,7 @@ export function triggerCopilotSuggestion(actionKey) {
             Hash_n = SHA-256(Hash_{n-1} + EventData)
           </div>
           <div class="pt-1">
-            <a href="#showcase-decision-trail" onclick="toggleAiCopilotDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all">
+            <a href="#showcase-decision-trail" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all">
               <span> Inspect SHA-256 Audit Trail →</span>
             </a>
           </div>
@@ -462,7 +408,7 @@ export function triggerCopilotSuggestion(actionKey) {
             Drag the interactive GMV slider to project net recovered capital and margin protection for your enterprise volume.
           </div>
           <div class="pt-1">
-            <a href="#showcase-workspace" onclick="toggleAiCopilotDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all">
+            <a href="#showcase-workspace" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all">
               <span> Open ROI Calculator →</span>
             </a>
           </div>
@@ -472,27 +418,12 @@ export function triggerCopilotSuggestion(actionKey) {
 
     case "inspect_cas_mutex":
       queryTitle = " Safety: Distributed Atomic CAS Mutex";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-emerald-600 dark:text-emerald-400 font-bold">Concurrency protection (50-thread test)</div>
-          <div>• <strong>Compare-And-Swap (CAS)</strong>: Acquired on <code>merchant_id:payment_id</code>.</div>
-          <div>• <strong>Webhook Storm Resilience</strong>: Tested under 50 simultaneous retry threads; secondary threads rejected with <code>HTTP 409 Conflict</code>.</div>
-          <div>• <strong>Result</strong>: Exactly <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 double debits</span> and 0 idempotency violations.</div>
-        </div>
-      `;
+      answerHtml = await window.OmniCopilotAnswer("inspect_cas_mutex");
       break;
 
     case "trace_pay_hdfc":
-      queryTitle = " Trace Audit: pay_hdfc_99812";
-      answerHtml = `
-        <div class="space-y-1.5">
-          <div class="text-sky-600 dark:text-sky-400 font-bold">Transaction Trace: pay_hdfc_99812 (₹85,000)</div>
-          <div>• <strong>Merchant</strong>: Acme Enterprise Solutions</div>
-          <div>• <strong>Original Error</strong>: <code>504 Gateway Timeout (CBS contention)</code></div>
-          <div>• <strong>Weibull Shift</strong>: Scheduled for <strong>T+45m</strong> peak window.</div>
-          <div>• <strong>Status</strong>: <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-emerald-500/40">MUTEX_LOCKED</span></div>
-        </div>
-      `;
+      queryTitle = " Trace Audit";
+      answerHtml = await window.OmniCopilotAnswer("trace_pay_hdfc");
       break;
 
     default:
@@ -515,7 +446,7 @@ export function renderFocusedHeroCard(title, bodyHtml) {
   container.innerHTML = `
     <div class="flex gap-2.5 items-start copilot-msg-enter">
       <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-        <img src="/copilot_avatar.jpg" onerror="this.onerror=null; this.src='/assets/copilot_avatar.jpg'; this.onerror=function(){this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 40 40\\'%3E%3Cdefs%3E%3ClinearGradient id=\\'cg\\' x1=\\'0%25\\' y1=\\'0%25\\' x2=\\'100%25\\' y2=\\'100%25\\'%3E%3Cstop offset=\\'0%25\\' stop-color=\\'%2310b981\\'/%3E%3Cstop offset=\\'50%25\\' stop-color=\\'%230284c7\\'/%3E%3Cstop offset=\\'100%25\\' stop-color=\\'%230c55ea\\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=\\'20\\' cy=\\'20\\' r=\\'20\\' fill=\\'url(%23cg)\\'/%3E%3Ccircle cx=\\'20\\' cy=\\'15\\' r=\\'6\\' fill=\\'%23ffffff\\'/%3E%3Cpath d=\\'M10 32c0-5.5 4.5-9 10-9s10 3.5 10 9\\' fill=\\'%23ffffff\\' opacity=\\'0.95\\'/%3E%3Ccircle cx=\\'27\\' cy=\\'12\\' r=\\'2.2\\' fill=\\'%2338bdf8\\'/%3E%3C/svg%3E';};" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+        <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-[var(--assistant-background)]"></span>
       </div>
       <div class="flex-1 copilot-message-bubble p-3.5 rounded-2xl rounded-tl-sm border shadow-sm space-y-2.5">
@@ -524,10 +455,10 @@ export function renderFocusedHeroCard(title, bodyHtml) {
             ${title}
           </span>
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="speakLastCopilotMessage(this)" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 font-semibold cursor-pointer">
+            <button data-inline="speakLast" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 font-semibold cursor-pointer">
                Speak
             </button>
-            <button onclick="resetCopilotHeroCard()" class="copilot-back-btn px-2 py-0.5 rounded-md font-semibold transition cursor-pointer">
+            <button data-inline="dyn" data-fn="resetCopilotHeroCard" class="copilot-back-btn px-2 py-0.5 rounded-md font-semibold transition cursor-pointer">
               ↩ Back
             </button>
           </div>
@@ -592,7 +523,7 @@ export async function handleCopilotCustomQuery(e) {
   container.innerHTML = `
     <div class="flex gap-2.5 items-start">
       <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-        <img src="/copilot_avatar.jpg" onerror="this.onerror=null; this.src='/assets/copilot_avatar.jpg'; this.onerror=function(){this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 40 40\\'%3E%3Cdefs%3E%3ClinearGradient id=\\'cg\\' x1=\\'0%25\\' y1=\\'0%25\\' x2=\\'100%25\\' y2=\\'100%25\\'%3E%3Cstop offset=\\'0%25\\' stop-color=\\'%2310b981\\'/%3E%3Cstop offset=\\'50%25\\' stop-color=\\'%230284c7\\'/%3E%3Cstop offset=\\'100%25\\' stop-color=\\'%230c55ea\\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=\\'20\\' cy=\\'20\\' r=\\'20\\' fill=\\'url(%23cg)\\'/%3E%3Ccircle cx=\\'20\\' cy=\\'15\\' r=\\'6\\' fill=\\'%23ffffff\\'/%3E%3Cpath d=\\'M10 32c0-5.5 4.5-9 10-9s10 3.5 10 9\\' fill=\\'%23ffffff\\' opacity=\\'0.95\\'/%3E%3Ccircle cx=\\'27\\' cy=\\'12\\' r=\\'2.2\\' fill=\\'%2338bdf8\\'/%3E%3C/svg%3E';};" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+        <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
       </div>
       <div class="copilot-message-bubble p-3 px-4 rounded-2xl rounded-tl-sm border text-[11px] text-sky-600 dark:text-sky-400 font-medium animate-pulse flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
@@ -640,7 +571,7 @@ function getLocalCopilotFallback(queryText) {
            "OmniRevive-OS uses a **SciPy-fitted Weibull Hazard Survival Model**:\n" +
            "1. Calculates recovery half-life dynamics from live NPCI switch signals.\n" +
            "2. Shifts the retry window to the mathematical peak at **+45 minutes**.\n" +
-           "3. Lifts recovery yield to 77.0% transaction count recovery (42.24% net GMV yield) in held-out benchmark.";
+           "3. The recovery figures the retries produce are reported by the newest benchmark run; no percentage is quoted here.";
   } else if (text.includes("whatsapp") || text.includes("qr") || text.includes("upi") || text.includes("soft") || text.includes("balance")) {
     return " **1-Click WhatsApp Recovery & Dynamic Dense UPI QR**:\n\n" +
            "For consumer soft declines (e.g., card insufficient balance):\n" +
@@ -652,7 +583,7 @@ function getLocalCopilotFallback(queryText) {
            "During concurrent webhook storms:\n" +
            "1. Thread 1 acquires in-memory atomic CAS lock atomically.\n" +
            "2. Threads 2 through 50 are instantly rejected with **HTTP 409 Conflict**.\n" +
-           "3. 0 double-debit collisions in the 50-thread concurrency test.";
+           "3. This deployment publishes no concurrency test result, so none is quoted here.";
   } else {
     return ` **OmniRevive Copilot Architectural Intelligence**:\n\n` +
            "OmniRevive-OS is actively operating as a **3-Tier Deterministic Control Plane**:\n" +

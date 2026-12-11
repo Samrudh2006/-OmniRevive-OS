@@ -144,34 +144,15 @@ export const UnifiedVoiceEngine = {
     showToast(` Voice Engine: ${this.getVoiceDisplayName(voiceId)}`, "info");
   },
 
-  updateVoiceBadge(voiceId, type = "Neural") {
+  updateVoiceBadge(voiceId, state = "Selected", timing = "") {
     const badge = document.getElementById("active-voice-badge");
-    if (badge) {
-      const displayName = this.getVoiceDisplayName(voiceId);
-      const isTelugu = voiceId && (voiceId.includes("Shruti") || voiceId.includes("te-IN"));
-      const isHindi = voiceId && (voiceId.includes("Swara") || voiceId.includes("hi-IN"));
-      const isKokoro = voiceId && voiceId.includes("Kokoro");
-      const isIndic = voiceId && voiceId.includes("indic");
-      const langFlag = isTelugu ? "🇮🇳 TELUGU" : (isHindi ? "🇮🇳 HINDI" : (isKokoro ? " SUB-45MS" : (isIndic ? "🇮🇳 22 LANGS" : " NEURAL")));
-      badge.innerHTML = `<span> Voice: ${displayName}</span> <span class="px-1 py-0.2 text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold uppercase tracking-wider">${langFlag}</span>`;
-    }
-
-    const telemEl = document.getElementById("acoustic-pipeline-label");
-    if (telemEl) {
-      if (voiceId && voiceId.includes("Kokoro")) {
-        telemEl.innerText = "ASR: Distil-Whisper-v3 (65ms) | TTS: Kokoro-82M (45ms) • 24kHz";
-      } else if (voiceId && voiceId.includes("OmniVoice")) {
-        telemEl.innerText = "ASR: Whisper-v3-Turbo (95ms) | TTS: OmniVoice (50ms) • 24kHz";
-      } else if (voiceId && (voiceId.includes("indic") || voiceId.includes("Shruti"))) {
-        telemEl.innerText = "ASR: Indic-Conformer-600M (110ms) | TTS: Indic-Parler (120ms) • 24kHz";
-      } else if (voiceId && voiceId.includes("XTTS")) {
-        telemEl.innerText = "ASR: Whisper-v3-Turbo (95ms) | TTS: XTTS-v2 Cloned (130ms) • 24kHz";
-      } else if (voiceId && voiceId.includes("Qwen")) {
-        telemEl.innerText = "ASR: Whisper-Large-v3 (140ms) | TTS: Qwen3-TTS 12Hz (115ms) • 24kHz";
-      } else {
-        telemEl.innerText = "ASR: Conformer-600M | TTS: Indic-Parler & Neerja <65ms • 24kHz";
-      }
-    }
+    const pipeline = document.getElementById("acoustic-pipeline-label");
+    const chip = document.getElementById("voice-audio-state");
+    if (badge) badge.textContent = state === "Local" ? `Local voice: ${voiceId}` :
+      state === "Browser" ? `Device voice: ${voiceId}` : "Voice ready";
+    if (pipeline) pipeline.textContent = timing || (state === "Browser" ? "Device speech engine" : "Awaiting audio");
+    if (chip) chip.textContent = state === "Local" ? "Playing local audio" :
+      state === "Browser" ? "Playing device audio" : "Audio idle";
   },
 
   cleanTextForHumanSpeech(text) {
@@ -189,6 +170,12 @@ export const UnifiedVoiceEngine = {
    */
   stop() {
     this.playbackTicket++;
+    this.synthesisController?.abort();
+    this.synthesisController = null;
+    if (this.audioObjectUrl) URL.revokeObjectURL(this.audioObjectUrl);
+    this.audioObjectUrl = null;
+    const chip = document.getElementById("voice-audio-state");
+    if (chip) chip.textContent = "Audio idle";
 
     // 1. Detach all listeners before resetting audio element
     if (this.activeAudio) {
@@ -221,7 +208,7 @@ export const UnifiedVoiceEngine = {
   /**
    * Single-Voice Master Playback
    */
-  speak(text, onComplete = null, voiceOverride = null) {
+  async speak(text, onComplete = null, voiceOverride = null) {
     // Step 1: Immediately cancel any existing playback (prevents dual-voice overlap)
     this.stop();
 
@@ -257,14 +244,31 @@ export const UnifiedVoiceEngine = {
     const transcriptEl = document.getElementById("voice-agent-speech-transcript");
     if (transcriptEl) {
       const agentName = this.getAgentDisplayName(chosenVoice);
-      transcriptEl.innerHTML = `<span class="text-sky-400 font-bold">${agentName}:</span> "${clean}"`;
+      transcriptEl.textContent = `${agentName}: "${clean}"`;
     }
 
     const currentTicket = ++this.playbackTicket;
-    const audioUrl = `/api/v1/b2b/voice/synthesize?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(chosenVoice)}`;
-
+    const controller = new AbortController();
+    this.synthesisController = controller;
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const audio = new Audio(audioUrl);
+      const response = await fetch("/api/v1/b2b/voice/synthesize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, voice: chosenVoice }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Local speech engine unavailable");
+      const blob = await response.blob();
+      if (this.playbackTicket !== currentTicket) return;
+      const labels = { en: "English", hi: "Hindi", te: "Telugu" };
+      const language = labels[response.headers.get("X-Voice-Language")] || "Voice";
+      const ms = response.headers.get("X-Synthesis-Latency-Ms");
+      const measured = ms === null ? "" : ` · ${ms} ms measured`;
+      const cached = response.headers.get("X-Cache") === "HIT";
+      const timing = `eSpeak NG · ${cached ? "Cached audio" : "1 render"}${measured}`;
+      this.audioObjectUrl = URL.createObjectURL(blob);
+      const audio = new Audio(this.audioObjectUrl);
       this.activeAudio = audio;
 
       audio.onplay = () => {
@@ -272,7 +276,7 @@ export const UnifiedVoiceEngine = {
         this.isSpeaking = true;
         this.isAiSpeakingOrLoading = true;
         this.startWaveform();
-        this.updateVoiceBadge(chosenVoice, "Neural");
+        this.updateVoiceBadge(language, "Local", timing);
       };
 
       audio.onended = () => {
@@ -305,13 +309,20 @@ export const UnifiedVoiceEngine = {
         });
       }
     } catch (e) {
-      console.warn("[UnifiedVoiceEngine] Audio constructor failed, falling back:", e);
+      if (this.playbackTicket !== currentTicket) return;
       this.activeAudio = null;
       this.fallbackBrowserSpeech(clean, onComplete, currentTicket);
+    } finally {
+      clearTimeout(timeout);
+      if (this.synthesisController === controller) this.synthesisController = null;
     }
   },
 
   cleanupAfterPlayback(onComplete) {
+    if (this.audioObjectUrl) URL.revokeObjectURL(this.audioObjectUrl);
+    this.audioObjectUrl = null;
+    const chip = document.getElementById("voice-audio-state");
+    if (chip) chip.textContent = "Audio idle";
     this.isSpeaking = false;
     this.isAiSpeakingOrLoading = false;
     this.activeAudio = null;
@@ -423,7 +434,7 @@ export const UnifiedVoiceEngine = {
     this.updateLiveCallUI(true);
     showToast(" Connected to Live AI Voice Call (Multilingual Dialects)", "success");
 
-    const greeting = "Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Acme Enterprises invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!";
+    const greeting = "Namaste sir! Main Razorpay Accounts Desk se Neerja bol rahi hoon Sample Merchant invoice ke silsile mein. Meeru Telugu lo aina matladavachu, Hindi ya English kisi mein bhi!";
     this.speak(greeting, () => {
       if (this.isLiveCallActive) {
         this.startLiveCallListening();
@@ -724,10 +735,10 @@ export function toggleMicrophoneSTT() {
     let nextIdx = (samples.indexOf(currentVal) + 1) % samples.length;
     const selectedSample = samples[nextIdx];
 
-    document.querySelectorAll("#voice-custom-speech").forEach((input) => {
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((input) => {
       input.value = selectedSample;
     });
-    document.querySelectorAll("#voice-speech-select").forEach((sel) => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((sel) => {
       sel.value = selectedSample;
     });
     showToast(" Speak (STT) not supported — loaded sample objection. Click 'Execute' to hear AI response!", "info");
@@ -783,10 +794,10 @@ export function toggleMicrophoneSTT() {
     }
     if (transcript) {
       capturedTranscript = transcript;
-      document.querySelectorAll("#voice-custom-speech").forEach((input) => {
+      document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((input) => {
         input.value = transcript;
       });
-      document.querySelectorAll("#voice-speech-select").forEach((sel) => {
+      document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((sel) => {
         sel.value = transcript;
       });
       // Show interim transcript in the UI so user sees what was heard

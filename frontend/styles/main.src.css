@@ -830,14 +830,6 @@ html.light .text-slate-300 {
   color: #35445a !important;
   font-weight: 500 !important;
 }
-html.light .text-slate-400 {
-  color: #1f2c40 !important;
-  font-weight: 600 !important;
-}
-html.light .text-slate-500 {
-  color: #4b5d72 !important;
-  font-weight: 600 !important;
-}
 html.light .text-slate-600 {
   color: #35445a !important;
 }
@@ -1760,6 +1752,13 @@ html:not(.dark) #ai-copilot-drawer .copilot-back-btn:hover {
   border-color: #93c5fd !important;
 }
 
+/* Colour for these two classes is decided in contrast.css, which can see the
+   surface behind the text; the weight is a typographic choice and stays. */
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  font-weight: 600 !important;
+}
+
 /* Light Theme overrides for any nested hardcoded Tailwind classes inside drawer */
 html.light #ai-copilot-drawer [class*="text-slate-200"],
 html.light #ai-copilot-drawer [class*="text-slate-300"],
@@ -2480,7 +2479,7 @@ html.light #landing-gateway-container footer .text-slate-400 {
 }
 
 html.light #landing-gateway-container footer .text-slate-500 {
-  color: #8a9fb4 !important;
+  color: #33465c !important;
 }
 
 html.light #landing-gateway-container footer .border-slate-800 {
@@ -3442,13 +3441,13 @@ html.light #ai-eval-modal .text-slate-400 {
 
 /* 1. LIGHT THEME HIGH-CONTRAST OVERRIDES */
 html.light #aws-cedar-modal,
-body:not(.dark) #aws-cedar-modal {
+html:not(.dark) #aws-cedar-modal {
   background-color: rgba(15, 23, 42, 0.6) !important;
   backdrop-filter: blur(14px) !important;
 }
 
 html.light #aws-cedar-modal .mac-glass-hud,
-body:not(.dark) #aws-cedar-modal .mac-glass-hud {
+html:not(.dark) #aws-cedar-modal .mac-glass-hud {
   background: #ffffff !important;
   border: 1px solid #b3c4d4 !important;
   color: #111b2d !important;
@@ -3457,23 +3456,23 @@ body:not(.dark) #aws-cedar-modal .mac-glass-hud {
 
 /* Light Theme Header */
 html.light #aws-cedar-modal .border-b,
-body:not(.dark) #aws-cedar-modal .border-b {
+html:not(.dark) #aws-cedar-modal .border-b {
   background: #f1f6fa !important;
   border-color: #cfdbe6 !important;
 }
 
 html.light #aws-cedar-modal h3,
-body:not(.dark) #aws-cedar-modal h3 {
+html:not(.dark) #aws-cedar-modal h3 {
   color: #111b2d !important;
 }
 
 html.light #aws-cedar-modal p,
-body:not(.dark) #aws-cedar-modal p {
+html:not(.dark) #aws-cedar-modal p {
   color: #4b5d72 !important;
 }
 
 html.light #aws-cedar-modal .mac-kbd,
-body:not(.dark) #aws-cedar-modal .mac-kbd {
+html:not(.dark) #aws-cedar-modal .mac-kbd {
   background: #e4edf5 !important;
   border: 1px solid #b3c4d4 !important;
   color: #35445a !important;
@@ -3481,14 +3480,14 @@ body:not(.dark) #aws-cedar-modal .mac-kbd {
 
 /* Light Theme Badges */
 html.light #aws-cedar-modal span.bg-indigo-950\/80,
-body:not(.dark) #aws-cedar-modal span.bg-indigo-950\/80 {
+html:not(.dark) #aws-cedar-modal span.bg-indigo-950\/80 {
   background: #eef2ff !important;
   color: #4338ca !important;
   border-color: #c7d2fe !important;
 }
 
 html.light #aws-cedar-modal span.bg-emerald-950\/80,
-body:not(.dark) #aws-cedar-modal span.bg-emerald-950\/80 {
+html:not(.dark) #aws-cedar-modal span.bg-emerald-950\/80 {
   background: #ecfdf5 !important;
   color: #047857 !important;
   border-color: #a7f3d0 !important;
@@ -3496,56 +3495,56 @@ body:not(.dark) #aws-cedar-modal span.bg-emerald-950\/80 {
 
 /* Light Theme Metric Cards */
 html.light #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 > div,
-body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 > div {
+html:not(.dark) #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 > div {
   background: #f1f6fa !important;
   border: 1px solid #cfdbe6 !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
 }
 
 html.light #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 .text-\[10\.5px\],
-body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 .text-\[10\.5px\] {
-  color: #66798f !important;
+html:not(.dark) #aws-cedar-modal .grid.grid-cols-1.sm\:grid-cols-3 .text-\[10\.5px\] {
+  color: #33465c !important;
   font-weight: 600 !important;
 }
 
 html.light #aws-cedar-modal #aws-modal-model,
-body:not(.dark) #aws-cedar-modal #aws-modal-model {
+html:not(.dark) #aws-cedar-modal #aws-modal-model {
   color: #111b2d !important;
   font-weight: 700 !important;
 }
 
 html.light #aws-cedar-modal .text-indigo-300,
-body:not(.dark) #aws-cedar-modal .text-indigo-300 {
+html:not(.dark) #aws-cedar-modal .text-indigo-300 {
   color: #4338ca !important;
   font-weight: 700 !important;
 }
 
 html.light #aws-cedar-modal .text-rose-300,
-body:not(.dark) #aws-cedar-modal .text-rose-300 {
+html:not(.dark) #aws-cedar-modal .text-rose-300 {
   color: #be123c !important;
   font-weight: 700 !important;
 }
 
 html.light #aws-cedar-modal #aws-modal-hash,
-body:not(.dark) #aws-cedar-modal #aws-modal-hash {
-  color: #66798f !important;
+html:not(.dark) #aws-cedar-modal #aws-modal-hash {
+  color: #33465c !important;
 }
 
 /* Light Theme Code Container & Playground Box */
 html.light #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 > div,
-body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 > div {
+html:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 > div {
   background: #f1f6fa !important;
   border: 1px solid #cfdbe6 !important;
 }
 
 html.light #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .text-slate-200,
-body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .text-slate-200 {
+html:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .text-slate-200 {
   color: #111b2d !important;
   font-weight: 700 !important;
 }
 
 html.light #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .bg-indigo-950,
-body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .bg-indigo-950 {
+html:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .bg-indigo-950 {
   background: #eef2ff !important;
   color: #4338ca !important;
   border-color: #c7d2fe !important;
@@ -3566,15 +3565,15 @@ body:not(.dark) #aws-cedar-modal .grid.grid-cols-1.lg\:grid-cols-2 .bg-indigo-95
 
 /* Light Theme Form Controls */
 html.light #aws-cedar-modal label,
-body:not(.dark) #aws-cedar-modal label {
+html:not(.dark) #aws-cedar-modal label {
   color: #35445a !important;
   font-weight: 600 !important;
 }
 
 html.light #aws-cedar-modal select,
 html.light #aws-cedar-modal input,
-body:not(.dark) #aws-cedar-modal select,
-body:not(.dark) #aws-cedar-modal input {
+html:not(.dark) #aws-cedar-modal select,
+html:not(.dark) #aws-cedar-modal input {
   background: #ffffff !important;
   border: 1px solid #b3c4d4 !important;
   color: #111b2d !important;
@@ -3584,15 +3583,15 @@ body:not(.dark) #aws-cedar-modal input {
 
 html.light #aws-cedar-modal select:focus,
 html.light #aws-cedar-modal input:focus,
-body:not(.dark) #aws-cedar-modal select:focus,
-body:not(.dark) #aws-cedar-modal input:focus {
+html:not(.dark) #aws-cedar-modal select:focus,
+html:not(.dark) #aws-cedar-modal input:focus {
   border-color: #0c6cf2 !important;
   outline: 2px solid rgba(12, 108, 242, 0.2) !important;
 }
 
 /* Light Theme Result Box */
 html.light #aws-cedar-modal #cedar-test-result-box,
-body:not(.dark) #aws-cedar-modal #cedar-test-result-box {
+html:not(.dark) #aws-cedar-modal #cedar-test-result-box {
   background: #ffffff !important;
   border: 1px solid #b3c4d4 !important;
   color: #111b2d !important;
@@ -3600,27 +3599,27 @@ body:not(.dark) #aws-cedar-modal #cedar-test-result-box {
 }
 
 html.light #aws-cedar-modal #cedar-result-details,
-body:not(.dark) #aws-cedar-modal #cedar-result-details {
+html:not(.dark) #aws-cedar-modal #cedar-result-details {
   color: #35445a !important;
   font-weight: 500 !important;
 }
 
 /* Light Theme Footer */
 html.light #aws-cedar-modal .border-t,
-body:not(.dark) #aws-cedar-modal .border-t {
+html:not(.dark) #aws-cedar-modal .border-t {
   background: #f1f6fa !important;
   border-color: #cfdbe6 !important;
-  color: #66798f !important;
+  color: #33465c !important;
 }
 
 html.light #aws-cedar-modal .border-t button,
-body:not(.dark) #aws-cedar-modal .border-t button {
+html:not(.dark) #aws-cedar-modal .border-t button {
   background: #cfdbe6 !important;
   color: #1f2c40 !important;
 }
 
 html.light #aws-cedar-modal .border-t button:hover,
-body:not(.dark) #aws-cedar-modal .border-t button:hover {
+html:not(.dark) #aws-cedar-modal .border-t button:hover {
   background: #b3c4d4 !important;
   color: #111b2d !important;
 }
@@ -3698,7 +3697,7 @@ html.dark #aws-cedar-modal .border-t {
 
 html.light #rr-toast-container > div,
 html:not(.dark) #rr-toast-container > div,
-body:not(.dark) #rr-toast-container > div {
+html:not(.dark) #rr-toast-container > div {
   background: #ffffff !important;
   color: #111b2d !important;
   border-width: 1.5px !important;
@@ -3707,14 +3706,14 @@ body:not(.dark) #rr-toast-container > div {
 
 html.light #rr-toast-container > div span,
 html:not(.dark) #rr-toast-container > div span,
-body:not(.dark) #rr-toast-container > div span {
+html:not(.dark) #rr-toast-container > div span {
   color: #111b2d !important;
   font-weight: 700 !important;
 }
 
 html.light #rr-toast-container > div span:first-child,
 html:not(.dark) #rr-toast-container > div span:first-child,
-body:not(.dark) #rr-toast-container > div span:first-child {
+html:not(.dark) #rr-toast-container > div span:first-child {
   color: #ffffff !important;
 }
 
@@ -3772,3 +3771,10 @@ html:not(.light) .dark\:border-\[\#1f2c40\] {
 .eyebrow{color:#075985!important;transition:none!important}
 html.dark .eyebrow,html:not(.light) .eyebrow{color:#7dd3fc!important}
 html.light .eyebrow{color:#075985!important}
+
+/* Keyboard focus has to be visible on light panels too. The compiled rule left
+   a 20% alpha outline on form fields, which reads as a hairline on white. */
+html.light input:focus, html.light select:focus, html.light textarea:focus {
+  outline: 2px solid #0c55ea !important;
+  box-shadow: 0 0 0 3px rgba(12, 85, 234, 0.28) !important;
+}

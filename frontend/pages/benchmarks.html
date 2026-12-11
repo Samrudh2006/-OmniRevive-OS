@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Empirical Benchmarks & Recovery Metrics (100-Case Suite) | OmniRevive-OS</title>
-  <meta name="description" content="Transparent, empirical benchmarks for OmniRevive-OS: 100-case held-out financial evaluation, ₹4.15L GMV recovered (42.24%), 0 double debits in the 50-thread test, and 600+ automated tests.">
+  <meta name="description" content="Transparent benchmarks for OmniRevive-OS: the 100-case held-out evaluation, how transaction-count and net-GMV recovery are measured, and how to reproduce each run yourself.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://omnirevive-os.antideploy.com/benchmarks">
+  <link rel="canonical" href="https://razorrevive-os.onrender.com/benchmarks">
   <meta property="og:title" content="Empirical Benchmarks & Recovery Metrics | OmniRevive-OS">
-  <meta property="og:description" content="100-case held-out production benchmark evaluation: 42.24% net recovery rate, 0 double debits in the 50-thread test, 600+ tests passing.">
-  <meta property="og:url" content="https://omnirevive-os.antideploy.com/benchmarks">
+  <meta property="og:description" content="100-case held-out benchmark evaluation for OmniRevive-OS: methodology, the live figures from the newest run, and reproduction commands.">
+  <meta property="og:url" content="https://razorrevive-os.onrender.com/benchmarks">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OmniRevive-OS">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,8 +22,8 @@
     "headline": "Empirical Benchmarks & Recovery Metrics (100-Case Suite)",
     "description": "Evaluation methodology, financial recovery metrics, and test coverage statistics for the OmniRevive-OS fintech control plane.",
     "author": { "@type": "Person", "name": "Samrudh Dwivedula", "url": "https://github.com/Samrudh2006" },
-    "publisher": { "@type": "Organization", "name": "OmniRevive-OS", "url": "https://omnirevive-os.antideploy.com/" },
-    "mainEntityOfPage": "https://omnirevive-os.antideploy.com/benchmarks"
+    "publisher": { "@type": "Organization", "name": "OmniRevive-OS", "url": "https://razorrevive-os.onrender.com/" },
+    "mainEntityOfPage": "https://razorrevive-os.onrender.com/benchmarks"
   }
   </script>
   <script type="application/ld+json">
@@ -31,8 +31,8 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://omnirevive-os.antideploy.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Benchmarks", "item": "https://omnirevive-os.antideploy.com/benchmarks" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://razorrevive-os.onrender.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Benchmarks", "item": "https://razorrevive-os.onrender.com/benchmarks" }
     ]
   }
   </script>
@@ -56,8 +56,8 @@
     a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
-    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
+    .brand-badge { background: #0c6cf2; color: #ffffff; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
+    nav a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
     nav a:hover { color: #fff; }
     .btn-launch { background: var(--primary); color: #fff !important; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; }
     main { max-width: 900px; margin: 2.5rem auto 5rem; }
@@ -100,32 +100,33 @@
     <h1>Empirical Benchmarks &amp; Recovery Metrics (Simulated 100-Case Suite)</h1>
     <div class="meta-bar">
       <span>Dataset: 100 Held-Out Simulated Scenarios (Seed=42)</span>
-      <span>Automated Tests: 635+ Passing</span>
-      <span>Environment: SAFE_DEMO_MODE Simulation</span>
+      <span>Automated Tests: see the CI run for this build</span>
+      <span>Environment: simulated rail signals</span>
     </div>
 
-    <p>All metrics below come from reproducible offline simulations (NOT live merchant financial volume). We explicitly distinguish <strong>Transaction Count Recovery (77.0%)</strong> from <strong>Net GMV Recovery Yield (42.24%)</strong>, since high-ticket suspicious velocity transactions (₹15k–₹85k) are intentionally quarantined for fraud safety.</p>
+    <p>All metrics below come from reproducible offline simulations (NOT live merchant financial volume). We explicitly distinguish <strong>Transaction Count Recovery</strong> from <strong>Net GMV Recovery Yield</strong>, since high-ticket suspicious velocity transactions (₹15k–₹85k) are intentionally quarantined for fraud safety. The figures on this page are read from this deployment's newest benchmark run; with no run they read an em dash.</p>
 
     <div class="stat-grid">
       <div class="stat-box">
-        <div class="stat-num">42.24%</div>
-        <div class="stat-label">Net GMV Yield (77.0% Tx Count)</div>
+        <div class="stat-num" id="bench-gmv">&mdash;</div>
+        <div class="stat-label">Net GMV Yield (<span id="bench-tx">&mdash;</span> Tx Count)</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">₹4,15,450</div>
+        <div class="stat-num" id="bench-recovered">&mdash;</div>
         <div class="stat-label">Simulated GMV Recovered</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">0</div>
-        <div class="stat-label">Double Debits (100-Thread Race)</div>
+        <div class="stat-num">&mdash;</div>
+        <div class="stat-label">Double-Debit Race Test (not run here; see <code>python cli.py concurrency-benchmark</code>)</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">635+</div>
-        <div class="stat-label">Automated Pytest Cases Passing</div>
+        <div class="stat-num">&mdash;</div>
+        <div class="stat-label">Automated Pytest Cases Passing (see the CI run for this build)</div>
       </div>
     </div>
 
     <h2>4-Strategy Discrete-Event Comparison (Identical Dataset, Seed=42)</h2>
+    <p>Recorded output from a seed-42 ablation run of <code>python cli.py strategy-benchmark</code>, kept for reference. It is not re-executed on this page, and its cohort is the generated seed-42 set, not real merchant traffic.</p>
     <pre>
 Strategy                     | Tx Rec% | GMV Rec% | Calls | Mean Lat   | Cost/Rec  | Cls Acc%
 -----------------------------------------------------------------------------------------------
@@ -151,7 +152,7 @@ pytest -v
     </pre>
 
     <h2>Stress Test Verification: 50-Thread Concurrent Storm</h2>
-    <p>In addition to the 100-case scenario evaluation, the system was subjected to a 50-thread concurrent webhook storm simulating an issuing bank switch outage. The Redis CAS distributed mutex and SQLite WAL database handled all concurrent requests in that test without deadlocks or double-debit mutations.</p>
+    <p>The repo ships a 50-worker concurrent webhook-storm benchmark (<code>python cli.py concurrency-benchmark</code>) that drives the CAS mutex and the SQLite WAL path under a simulated issuing-bank outage. This deployment does not run it and publishes no result from it, so no double-debit count is claimed on this page.</p>
 
     <h2>Related Technical Guides</h2>
     <ul>
@@ -161,6 +162,8 @@ pytest -v
     </ul>
   </main>
 
+  <p id="bench-note" style="max-width:960px;margin:0 auto 24px;padding:0 24px;color:#94a3b8;font-size:13px;">Figures load from this deployment's newest benchmark run.</p>
+
   <footer>
     <div>&copy; 2026 OmniRevive-OS &bull; Autonomous Revenue Recovery Control Plane</div>
     <div>
@@ -168,5 +171,6 @@ pytest -v
       <a href="/sitemap.xml">Sitemap</a>
     </div>
   </footer>
+  <script src="/static/js/inline-benchmarks-1.js?v=1"></script>
 </body>
 </html>

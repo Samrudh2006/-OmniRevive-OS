@@ -6,9 +6,18 @@ import { safeApiCall, showToast } from "./apiClient.js";
 import { formatINR, formatDateIST } from "../utils/formatters.js";
 import { escapeHtml } from "../utils/escapeHtml.js";
 
+let cfoAccessKey = "";
+
+export function setCfoAccessKey(key) { cfoAccessKey = key; }
+export function hasCfoAccessKey() { return Boolean(cfoAccessKey); }
+function cfoHeaders() {
+  if (!cfoAccessKey) throw new Error("Enter your CFO key to view the queue.");
+  return { "X-API-Key": cfoAccessKey };
+}
+
 export async function fetchCFOQueue(status = null) {
   const url = status ? `/api/v1/cfo/queue?status=${status}` : "/api/v1/cfo/queue";
-  const res = await safeApiCall(url);
+  const res = await safeApiCall(url, "GET", null, cfoHeaders());
   if (Array.isArray(res)) return res;
   if (res && Array.isArray(res.queue)) return res.queue;
   return [];
@@ -19,7 +28,7 @@ export async function approveCFOItem(approvalId, notes = "Approved after executi
     const res = await safeApiCall("/api/v1/cfo/approve", "POST", {
       approval_id: approvalId,
       notes: notes
-    });
+    }, cfoHeaders());
     showToast(`✓ Executive Approval Granted for ${approvalId}. Status: EXECUTED`, "success");
     return res;
   } catch (err) {
@@ -33,7 +42,7 @@ export async function rejectCFOItem(approvalId, notes = "Rejected by executive r
     const res = await safeApiCall("/api/v1/cfo/reject", "POST", {
       approval_id: approvalId,
       notes: notes
-    });
+    }, cfoHeaders());
     showToast(`✕ Approval ${approvalId} Rejected. Action Suppressed.`, "info");
     return res;
   } catch (err) {
@@ -81,8 +90,8 @@ export async function refreshCFOQueueUI() {
           </td>
           <td class="p-3 text-right space-x-1.5">
             ${isPending ? `
-              <button onclick="window.handleCFOApprove('${escapeHtml(item.approval_id)}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition shadow-sm cursor-pointer">Approve</button>
-              <button onclick="window.handleCFOReject('${escapeHtml(item.approval_id)}')" class="px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white font-semibold text-[11px] transition cursor-pointer">Reject</button>
+              <button data-inline="dyn" data-fn="handleCFOApprove" data-a1="${escapeHtml(item.approval_id)}" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition shadow-sm cursor-pointer">Approve</button>
+              <button data-inline="dyn" data-fn="handleCFOReject" data-a1="${escapeHtml(item.approval_id)}" class="px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white font-semibold text-[11px] transition cursor-pointer">Reject</button>
             ` : `<span class="text-slate-500 italic text-[11px]">Decided</span>`}
           </td>
         </tr>

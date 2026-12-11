@@ -3,7 +3,7 @@
  * Provides UI rendering, approval/rejection actions, and pending badge updates.
  */
 
-import { fetchCFOQueue, approveCFOItem, rejectCFOItem } from "../services/cfoService.js";
+import { fetchCFOQueue, approveCFOItem, rejectCFOItem, hasCfoAccessKey, setCfoAccessKey } from "../services/cfoService.js";
 const fetchCfoQueue = fetchCFOQueue;
 const approveEscalation = approveCFOItem;
 const rejectEscalation = rejectCFOItem;
@@ -11,13 +11,46 @@ import { formatINR } from "../utils/formatters.js";
 import { showToast } from "../utils/toast.js";
 import { escapeHtml } from "../utils/escapeHtml.js";
 
+let queueRequestVersion = 0;
+export function initCfoAccessForm() {
+  const form = document.getElementById("cfo-access-form");
+  if (!form || form.dataset.connected) return;
+  form.dataset.connected = "true";
+  const field = document.getElementById("cfo-access-key");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    setCfoAccessKey(field.value.trim());
+    field.value = "";
+    void refreshCfoQueueUI();
+  });
+  document.getElementById("cfo-lock-btn").addEventListener("click", () => {
+    setCfoAccessKey("");
+    void refreshCfoQueueUI();
+    field.focus();
+  });
+}
+
 export async function refreshCfoQueueUI() {
   const container = document.getElementById("cfo-queue-tbody");
   const badgeEl = document.getElementById("cfo-pending-badge");
   const countEl = document.getElementById("cfo-pending-count");
 
+  const state = document.getElementById("cfo-access-status");
+  const currentVersion = ++queueRequestVersion;
+  if (!container) return;
+  if (!hasCfoAccessKey()) {
+    container.replaceChildren();
+    if (state) state.textContent = "Enter your CFO key to view the queue.";
+    if (badgeEl) badgeEl.classList.add("hidden");
+    if (countEl) countEl.textContent = "—";
+    return;
+  }
+  container.replaceChildren();
+  if (state) state.textContent = "Checking CFO access…";
   try {
     const rawQueue = await fetchCfoQueue("PENDING_APPROVAL");
+    if (currentVersion !== queueRequestVersion) return;
+    if (state) state.textContent = "CFO queue unlocked.";
     const queue = Array.isArray(rawQueue) ? rawQueue : (rawQueue && Array.isArray(rawQueue.queue) ? rawQueue.queue : []);
     
     if (badgeEl) {
@@ -38,7 +71,7 @@ export async function refreshCfoQueueUI() {
       container.innerHTML = `
         <tr>
           <td colspan="7" class="py-8 text-center text-slate-500 font-mono text-xs">
-            ✓ No pending CFO escalations in queue. Zero-trust ledger intact.
+            No pending CFO escalations in queue.
           </td>
         </tr>
       `;
@@ -69,12 +102,10 @@ export async function refreshCfoQueueUI() {
           </span>
         </td>
         <td class="py-3 px-3 flex items-center gap-2">
-          <button onclick="handleCfoApprove('${safeId}')" 
-                  class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-sans font-semibold transition flex items-center gap-1 shadow-sm">
+          <button data-inline="dyn" data-fn="handleCfoApprove" data-a1="${safeId}" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-sans font-semibold transition flex items-center gap-1 shadow-sm">
             <span>✓</span> Approve
           </button>
-          <button onclick="handleCfoReject('${safeId}')" 
-                  class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-sans font-semibold transition flex items-center gap-1 border border-rose-700/60">
+          <button data-inline="dyn" data-fn="handleCfoReject" data-a1="${safeId}" class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-sans font-semibold transition flex items-center gap-1 border border-rose-700/60">
             <span>✕</span> Reject
           </button>
         </td>
@@ -82,12 +113,14 @@ export async function refreshCfoQueueUI() {
     `;
     }).join("");
   } catch (err) {
-    console.error("Failed to render CFO queue", err);
+    if (currentVersion !== queueRequestVersion) return;
+    setCfoAccessKey("");
+    if (state) state.textContent = err.message;
     if (container) {
       container.innerHTML = `
         <tr>
           <td colspan="7" class="py-4 text-center text-rose-400 font-mono text-xs">
-            Failed to load CFO queue: ${err.message}
+            Failed to load CFO queue: ${escapeHtml(err.message)}
           </td>
         </tr>
       `;

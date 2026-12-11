@@ -1,43 +1,43 @@
-# OmniRevive-OS — Comprehensive Technical Specification (llms-full.txt)
+# OmniRevive-OS — Technical Specification (llms-full.txt)
 
-> OmniRevive-OS is an autonomous, deterministic AI revenue recovery control plane designed for high-volume payment processing environments (UPI, Cards, Mandates, NetBanking) and enterprise B2B dispute reconciliation.
+> OmniRevive-OS is a revenue recovery control plane for high-volume payment failures (UPI, cards, mandates, netbanking) and B2B invoice disputes. This deployment runs on simulated rail signals: it is not connected to a bank, NPCI or gateway feed, and it captures, refunds or messages nothing.
 
 ## System Architecture
 
-### 1. Dual-Speed Control Plane Architecture
-1. **Fast-Loop Recovery Engine**:
-   - **Latency**: not benchmarked.
-   - **Autonomous Gateway Failover**: Real-time health scoring across banking switches (HDFC, ICICI, Axis, SBI).
-   - **Dynamic UPI Intent Deep-Linking**: Instant fallback to alternate customer PSPs (GPay, PhonePe, Paytm, CRED).
-   - **Weibull Hazard Survival Modeling**: Calibrated hazard curves scheduling smart retries at the empirical peak clearance interval (+45 minutes for network congestion).
+### 1. Dual-Speed Control Plane
+1. **Fast-Loop Recovery Engine**
+   - **Latency**: not benchmarked on this deployment.
+   - **Switch telemetry**: health, success rate and latency for seven monitored bank switches, maintained by the service rather than read from a bank feed.
+   - **UPI fallback links**: the gateway adapters build `upi://` intent links and QR payloads for the alternate rail, which the customer would pay through their own PSP.
+   - **Retry timing**: a hazard-shaped window derived from the failure class, the attempt count and the rail's telemetry; retries stop at 3 attempts. The window is a heuristic, not a model calibrated on labelled outcomes.
 
-2. **Deep-Loop Neural Voice & B2B Settlement Engine**:
-   - **Deterministic Finite State Machine (FSM)**: Enforces strict state boundaries across 6 states (`GREETING`, `COLLECT_REASON`, `OFFER_TERMS`, `COLLECT_PTP`, `CONFIRMATION`, `TERMINATED`).
-   - **Trilingual Speech Pipeline**: Real-time neural voice generation and speech-to-text in Telugu, Hindi, and Indian English.
-   - **Semantic Qdrant Vector Memory**: Embeds and retrieves past dispute context, merchant transaction histories, and customer dispute dispositions.
+2. **Deep-Loop Receivables Engine**
+   - **Finite state machine**: `OVERDUE`, `CONTACT_PENDING`, `CONTACTED`, `DISPUTE_DETECTED`, `DISPUTE_REVIEW`, `RESOLUTION_PROPOSED`, `PTP_REGISTERED`, `PAYMENT_PENDING`, `RECOVERED`, `ESCALATED`, `SUPPRESSED`, `FAILED`, `CLOSED`. Every transition is validated against a fixed table, so an arbitrary state jump is rejected.
+   - **Conversation turns**: `POST /api/v1/b2b/voice/turn` runs one dialogue turn against that state machine in Telugu, Hindi or Indian English and returns text.
+   - **Speech**: `POST /api/v1/b2b/voice/synthesize` returns a WAV file synthesized locally with eSpeak NG, a formant synthesizer. `GET /api/v1/b2b/voice/models` lists only the engine that runs here (eSpeak NG, integrated) and states that no ASR is integrated; it publishes no download or latency figures, because none is measured for an unintegrated model.
+   - **Precedent lookup**: past disputes are compared by semantic similarity through a vector store that runs in memory here, with a NumPy fallback.
 
-### 2. Safety Invariants & Zero-Trust Governance
-- **Atomic Idempotency Mutex**: Redis Compare-And-Swap (`SET key value NX PX ttl`) with HMAC-SHA256 signature verification is intended to give exactly-once execution.
-- **AWS Cedar Policy Engine**: Formal logic evaluation enforcing zero-trust boundaries on high-value interventions (> ₹50,000 INR), discount caps (< 10%), and role permissions.
-- **TRAI Quiet-Hours Compliance**: Built-in statutory quiet hours enforcement (9:00 PM to 9:00 AM IST) deferring automated customer outreach to 9:05 AM IST next business day.
-- **Sequential SHA-256 Merkle Audit Ledger**: Every transaction failure, diagnosis, intervention, and state mutation is cryptographically signed and chained in an immutable audit ledger.
+### 2. Safety Invariants & Governance
+- **Idempotency mutex**: a compare-and-swap lock keyed on merchant and payment, backed by SQLite WAL in this deployment (Redis is optional and not configured), with HMAC-SHA256 webhook signatures.
+- **Cedar policy engine**: policies evaluated through `cedarpy`, the Rust bindings for Cedar. Interventions at or above INR 50,000 need CFO sign-off, discounts are capped at 10%, and retries stop at 3 attempts.
+- **TRAI quiet hours**: automated outreach is deferred between 21:00 and 09:00 IST.
+- **Audit ledger**: every failure, diagnosis, decision and state change is appended to a sequential SHA-256 hash chain, with chain verification and RFC 6962 style Merkle inclusion proofs.
 
-### 3. Empirical Recovery Benchmarks
-- **Test Suite**: 100-case held-out production test bench covering 7 major failure categories (Insufficient Funds, Gateway Outages, Bank Throttling, Expired VPA, 2FA Timeout, Network Glitch, Dispute Mismatch).
-- **Held-out 100-case transaction recovery rate (simulated benchmark)**: **77.0%** (77/100 transactions).
-- **Held-out 100-case net GMV yield (simulated benchmark)**: **42.24%** (₹4,15,450 / ₹9,83,604 vs 35.0% baseline).
-- **Double-Debit / Idempotency Violations in the 50-thread test**: **0**.
-- **TRAI quiet-hour violations in the simulated benchmark**: **0** (not a compliance certification).
+### 3. Benchmarks
+- **Cohort**: `benchmarks/test_dataset_100.json`, 100 cases across five failure classes (TRANSIENT_GATEWAY, INSUFFICIENT_FUNDS, EXPIRED_MANDATE, ABANDONED_AUTH, SUSPICIOUS_VELOCITY).
+- **Where the numbers come from**: `POST /api/v1/benchmark/run` executes the cohort in the deployment and `GET /api/v1/benchmark/latest` returns that run's metrics, including the per-class breakdown. No recovery figure is published here or on the site before a run exists; with no run the response carries `run_count: 0` and no figures.
+- **Determinism**: the cohort is fixed and the outcome generator is seeded, so the same run produces the same numbers every time. A reader who runs it can reproduce them exactly.
+- **Test suite**: the repository's own pytest suite runs in the repo; its collected size is published on the landing page and read from the repository, and no coverage figure is published.
 
 ## Key API Endpoints
-- `POST /api/v1/recovery/simulate`: Ingests and executes the 6-stage autonomous recovery pipeline on failed transactions.
-- `POST /api/v1/voice/generate`: Real-time multilingual neural speech synthesis.
-- `GET /api/v1/benchmarks/run`: Executes the 100-case empirical benchmark test suite.
-- `GET /api/v1/audit/ledger`: Retrieves and verifies the sequential Merkle audit chain integrity.
-- `POST /aws/cedar/evaluate`: Formal AWS Cedar security policy verification.
-- `GET /api/v1/analytics/roi`: Computes merchant recovery yield, payback duration, and saved GMV margins.
+- `POST /api/v1/simulate/failure`: runs one failed payment through diagnosis, strategy and the policy gate.
+- `POST /api/v1/b2b/voice/turn`: one Deep-Loop dialogue turn against the receivables state machine.
+- `POST /api/v1/benchmark/run`: executes the held-out cohort; `GET /api/v1/benchmark/latest` returns the newest run.
+- `GET /api/v1/audit/verify` and `GET /api/v1/audit/events`: chain verification and the sequenced ledger events.
+- `POST /aws/cedar/evaluate`: evaluate a Cedar authorization request.
+- `GET /api/v1/analytics/roi`: projection built from the newest run's rate; returns no rate without a run.
 
 ## Project Details
 - **Repository**: https://github.com/Samrudh2006/-OmniRevive-OS
 - **Author**: Samrudh Dwivedula
-- **Submission**: Razorpay AI Buildathon 2026 (Track 03)
+- **Built for**: Razorpay AI Buildathon 2026 (Track 03)

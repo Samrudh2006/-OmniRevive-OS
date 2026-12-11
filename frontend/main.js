@@ -37,6 +37,7 @@ import {
   fetchAuditEvents,
   verifyAuditLedgerIntegrity,
   refreshAuditLedger,
+  refreshAuditPanel,
   downloadAuditCertificate
 } from "./services/auditService.js?v=2.1.0";
 
@@ -56,6 +57,7 @@ const rejectEscalation = rejectCFOItem;
 
 import {
   refreshCfoQueueUI,
+  initCfoAccessForm,
   handleCfoApprove,
   handleCfoReject
 } from "./components/cfoApprovalModal.js?v=2.1.0";
@@ -106,6 +108,19 @@ if (typeof window !== "undefined") {
   window.godlyMotion = godlyMotion;
 }
 
+// A template's innerHTML is mounted twice: once in the landing preview and once
+// in the control plane. Only the control-plane copy keeps the element ids, so an
+// id stays unique; both copies carry data-src-id, which is what the update code
+// selects on. Without this the page had two of every id and getElementById only
+// ever reached the first.
+function injectTemplate(target, tmpl, keepIds) {
+  target.innerHTML = tmpl.innerHTML;
+  target.querySelectorAll("[id]").forEach((el) => {
+    el.setAttribute("data-src-id", el.id);
+    if (!keepIds) el.removeAttribute("id");
+  });
+}
+
 // =========================================================================
 // Component Mount Helper
 // =========================================================================
@@ -122,11 +137,11 @@ export function mountComponents() {
   const tmplBm = document.getElementById("tmpl-benchmark-summary");
   const tmplAl = document.getElementById("tmpl-audit-ledger");
 
-  if (fastLoopSlot && tmplFl) fastLoopSlot.innerHTML = tmplFl.innerHTML;
-  if (deepLoopSlot && tmplDl) deepLoopSlot.innerHTML = tmplDl.innerHTML;
-  if (traceSlot && tmplDt) traceSlot.innerHTML = tmplDt.innerHTML;
-  if (benchmarkSlot && tmplBm) benchmarkSlot.innerHTML = tmplBm.innerHTML;
-  if (auditSlot && tmplAl) auditSlot.innerHTML = tmplAl.innerHTML;
+  if (fastLoopSlot && tmplFl) injectTemplate(fastLoopSlot, tmplFl, false);
+  if (deepLoopSlot && tmplDl) injectTemplate(deepLoopSlot, tmplDl, false);
+  if (traceSlot && tmplDt) injectTemplate(traceSlot, tmplDt, false);
+  if (benchmarkSlot && tmplBm) injectTemplate(benchmarkSlot, tmplBm, false);
+  if (auditSlot && tmplAl) injectTemplate(auditSlot, tmplAl, false);
 
   const flDedicated = document.getElementById("fast-loop-dedicated-mount");
   const dtDedicated = document.getElementById("decision-trace-dedicated-mount");
@@ -134,11 +149,11 @@ export function mountComponents() {
   const bmDedicated = document.getElementById("benchmark-dedicated-mount");
   const alDedicated = document.getElementById("audit-ledger-dedicated-mount");
 
-  if (flDedicated && tmplFl) flDedicated.innerHTML = tmplFl.innerHTML;
-  if (dtDedicated && tmplDt) dtDedicated.innerHTML = tmplDt.innerHTML;
-  if (dlDedicated && tmplDl) dlDedicated.innerHTML = tmplDl.innerHTML;
-  if (bmDedicated && tmplBm) bmDedicated.innerHTML = tmplBm.innerHTML;
-  if (alDedicated && tmplAl) alDedicated.innerHTML = tmplAl.innerHTML;
+  if (flDedicated && tmplFl) injectTemplate(flDedicated, tmplFl, true);
+  if (dtDedicated && tmplDt) injectTemplate(dtDedicated, tmplDt, true);
+  if (dlDedicated && tmplDl) injectTemplate(dlDedicated, tmplDl, true);
+  if (bmDedicated && tmplBm) injectTemplate(bmDedicated, tmplBm, true);
+  if (alDedicated && tmplAl) injectTemplate(alDedicated, tmplAl, true);
 }
 
 // =========================================================================
@@ -190,7 +205,8 @@ export function switchNavTab(tabName) {
     "overview", "fast_loop", "npci_switch", "bulk_recovery", "card_tokens",
     "deep_loop", "financial_yield", "red_team", "ptp_calendar",
     "audit_ledger", "benchmark", "policy_engine", "analytics",
-    "configuration", "logs", "alerts", "docs", "cfo_approvals", "evaluation"
+    "configuration", "logs", "alerts", "docs", "cfo_approvals", "evaluation",
+    "analytics_density"
   ];
 
   views.forEach((v) => {
@@ -204,17 +220,30 @@ export function switchNavTab(tabName) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // The density panel is a section of the Analytics tab, not a tab of its own.
+  // It used to share the id view-analytics, so getElementById only ever found
+  // the first panel and this one never appeared.
+  const densityPanel = document.getElementById("view-analytics_density");
+  if (densityPanel) densityPanel.classList.toggle("hidden", tabName !== "analytics");
+
+
   if (tabName === "evaluation") evalDashboard.refreshMetrics();
-  if (tabName === "cfo_approvals") refreshCfoQueueUI();
+  if (tabName === "cfo_approvals") {
+    initCfoAccessForm();
+    void refreshCfoQueueUI();
+  }
   if (tabName === "ptp_calendar") loadPTPRecords();
   if (tabName === "logs") loadLiveLogs();
-  if (tabName === "audit_ledger" || tabName === "overview") refreshAuditLedger();
-  if (tabName === "overview" || tabName === "npci_switch") refreshFullNPCISwitchView();
+  if (tabName === "audit_ledger" || tabName === "overview") void refreshAuditPanel();
+  if (tabName === "overview" || tabName === "npci_switch") {
+    refreshFullNPCISwitchView();
+    void loadRailProbe();
+  }
   if (tabName === "analytics") renderWeibullCurve();
-  if (tabName === "bulk_recovery" && !window.latestBatchData) generateAndLoadSampleCsv();
+
   if (tabName === "card_tokens") inspectCardTokenAction();
   if (tabName === "financial_yield") updateLiveRoiCalculator();
-  if (tabName === "benchmark") runBenchmarkAction();
+  if (tabName === "benchmark" || tabName === "overview") loadLatestBenchmark();
 }
 
 export function toggleDesktopSidebar() {
@@ -229,8 +258,6 @@ window.toggleDesktopSidebar = toggleDesktopSidebar;
 
 export function openDetailedBenchmarkSuite() {
   switchNavTab("benchmark");
-  runBenchmarkAction();
-  showToast("100-Case Benchmark Suite Activated!", "info");
 }
 
 export function toggleMobileMenu() {
@@ -304,44 +331,58 @@ export function applyThemePalette(paletteName, silent = false) {
 // Demo Scenarios Selector
 // =========================================================================
 export function toggleScenariosMenu() {
-  const drop = document.getElementById("scenarios-dropdown");
-  if (drop) drop.classList.toggle("hidden");
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown) setScenariosMenuOpen(dropdown.classList.contains("hidden"));
 }
 
+function setScenariosMenuOpen(open, restoreFocus = false) {
+  const dropdown = document.getElementById("scenarios-dropdown");
+  const trigger = document.getElementById("scenarios-btn");
+  if (!dropdown || !trigger) return;
+  dropdown.classList.toggle("hidden", !open);
+  trigger.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) trigger.focus();
+}
+
+function closeScenariosMenu() {
+  setScenariosMenuOpen(false);
+}
+
+window.closeScenariosMenu = closeScenariosMenu;
+
 export function selectScenario(type) {
-  const drop = document.getElementById("scenarios-dropdown");
-  if (drop) drop.classList.add("hidden");
+  closeScenariosMenu();
 
   if (type === "A") {
     switchNavTab("overview");
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "GATEWAY_ERROR"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 12500));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "GATEWAY_ERROR"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 12500));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
     triggerFastLoopPipeline();
     simulateBankDegradation("SBI");
-    showToast("[Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to +45m (91.4% Window)", "warning");
+    showToast("[Scenario A] SBI Switch Outage Ingested: Shifted Weibull Retry to the +45m hazard window", "warning");
   } else if (type === "B") {
     switchNavTab("overview");
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "INSUFFICIENT_FUNDS"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 2499));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_B2C_SOFT_DECLINE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "INSUFFICIENT_FUNDS"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 2499));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_B2C_SOFT_DECLINE"));
     triggerFastLoopPipeline();
     setTimeout(openWhatsAppPreviewModal, 400);
     showToast("[Scenario B] Soft Balance Decline: 1-Click WhatsApp Recovery & UPI QR Generated!", "success");
   } else if (type === "C") {
     switchNavTab("deep_loop");
     const gstSpeech = "Invoice mein hamara GST galat hai, correct GSTIN 29AABCU9603R1Z2 daal kar bhejo";
-    document.querySelectorAll("#voice-speech-select").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-speech-select"]').forEach((el) => {
       el.value = gstSpeech;
       if (el.selectedIndex < 0) el.selectedIndex = 0;
     });
-    document.querySelectorAll("#voice-custom-speech").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-custom-speech"]').forEach((el) => {
       el.value = gstSpeech;
     });
-    document.querySelectorAll("#voice-inv-id").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-inv-id"]').forEach((el) => {
       el.value = "inv_enterprise_998";
     });
-    document.querySelectorAll("#voice-inv-amount").forEach((el) => {
+    document.querySelectorAll('[data-src-id="voice-inv-amount"]').forEach((el) => {
       el.value = 85000;
     });
 
@@ -407,33 +448,13 @@ export async function runLiveAttack(vectorId) {
 // 100-Batch Benchmark Runner
 // =========================================================================
 export async function runBenchmarkAction() {
-  const btnText = document.getElementById("benchmark-btn-text");
-  if (btnText) btnText.innerText = "Evaluating 100 Cases...";
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).runBenchmarkAction();
+}
 
-  try {
-    const data = await safeApiCall("/api/v1/benchmark/run", "POST");
-    const s = data.summary;
-
-    const netRecSub = document.getElementById("kpi-net-recovery-sub");
-    if (netRecSub) netRecSub.innerText = `Sim. Cohort: ${s.recovery_rate_pct.toFixed(1)}% Tx (${s.gmv_recovery_rate_pct?.toFixed(2) || "42.24"}% GMV)`;
-    const humanEscKpi = document.getElementById("kpi-human-escalations");
-    if (humanEscKpi) humanEscKpi.innerText = s.human_escalations;
-
-    document.querySelectorAll("#bm-total-tx").forEach((el) => (el.innerText = s.total_transactions));
-    document.querySelectorAll("#bm-at-risk-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.at_risk_gmv).toLocaleString()}`));
-    document.querySelectorAll("#bm-recovered-gmv").forEach((el) => (el.innerText = `₹${Math.round(s.recovered_gmv).toLocaleString()}`));
-    document.querySelectorAll("#bm-recovery-rate").forEach((el) => (el.innerText = `↗ ${s.recovery_rate_pct.toFixed(2)}%`));
-    document.querySelectorAll("#bm-fp-cost").forEach((el) => (el.innerText = `₹${s.false_positive_cost_inr.toFixed(2)}`));
-    document.querySelectorAll("#bm-human-esc").forEach((el) => (el.innerText = s.human_escalations));
-    document.querySelectorAll("#bm-safety-supp").forEach((el) => (el.innerText = s.safety_suppressions));
-
-    triggerCelebrationConfetti();
-    showToast(` 100-Batch Benchmark Completed! Recovery Rate: ${s.recovery_rate_pct.toFixed(2)}% • 0 Violations`, "success");
-  } catch (err) {
-    showToast("Benchmark Notice: " + err.message, "warning");
-  } finally {
-    if (btnText) btnText.innerText = "Run 100-Batch Benchmark";
-  }
+async function loadLatestBenchmark() {
+  const modulePath = location.protocol === "file:" ? "./services/benchmarkService.js" : "/static/services/benchmarkService.js";
+  return (await import(modulePath)).loadLatestBenchmark();
 }
 
 // =========================================================================
@@ -474,6 +495,7 @@ export function updateOverviewBankGrid() {
               <div><span class="text-slate-400">SR:</span> <span class="${valColor} font-bold">${b.sr.toFixed(1)}%</span></div>
               <div><span class="text-slate-400">Latency:</span> <span class="${latColor}">${Math.round(b.latency)}ms</span></div>
             </div>
+            <div class="text-[10px] text-slate-500">Scenario preset, not a measured probe</div>
           </div>
         `;
       })
@@ -488,22 +510,22 @@ export function updateOverviewBankGrid() {
   if (cbBadge) {
     if (sbi.state === "DEGRADED") {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#25131d] text-amber-400 border border-amber-900/60 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Holding Traffic for Weibull +45m Window)";
+      cbBadge.textContent = "TRIPPED (scenario preset: Weibull +45m hold, not a measured breaker state)";
     } else if (sbi.state === "OUTAGE") {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#380b10] text-rose-400 border border-rose-800 animate-pulse";
-      cbBadge.textContent = "TRIPPED (Circuit OPEN — Complete Outage)";
+      cbBadge.textContent = "TRIPPED (scenario preset: circuit open, complete outage)";
     } else {
       cbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#063b22] text-[#10b981] border border-[#0e5c36]";
-      cbBadge.textContent = "CLOSED (Passing All Healthy Traffic)";
+      cbBadge.textContent = "CLOSED (scenario preset: all traffic passing)";
     }
   }
 
   if (sbiLabel && sbiBtn) {
     if (sbi.state === "DEGRADED") {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently DEGRADED)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: DEGRADED)";
       sbiBtn.className = "px-3 py-1.5 bg-[#25131d] hover:bg-[#381628] border border-amber-500/70 text-amber-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-950/40";
     } else if (sbi.state === "OUTAGE") {
-      sbiLabel.textContent = "Restore SBI to HEALTHY (Currently OUTAGE)";
+      sbiLabel.textContent = "Restore SBI to HEALTHY (preset state: OUTAGE)";
       sbiBtn.className = "px-3 py-1.5 bg-[#380b10] hover:bg-[#4d1017] border border-rose-500/70 text-rose-300 rounded-lg mono transition font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-rose-950/40";
     } else {
       sbiLabel.textContent = "Degrade SBI Switch (Simulate 504 Outage)";
@@ -526,9 +548,9 @@ export async function simulateBankDegradation(bankCode = "SBI") {
   refreshFullNPCISwitchView();
 
   if (newState === "DEGRADED") {
-    document.querySelectorAll("#fast-scenario-select").forEach((el) => (el.value = "GATEWAY_ERROR"));
-    document.querySelectorAll("#fast-amount").forEach((el) => (el.value = 12500));
-    document.querySelectorAll("#fast-pay-id").forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
+    document.querySelectorAll('[data-src-id="fast-scenario-select"]').forEach((el) => (el.value = "GATEWAY_ERROR"));
+    document.querySelectorAll('[data-src-id="fast-amount"]').forEach((el) => (el.value = 12500));
+    document.querySelectorAll('[data-src-id="fast-pay-id"]').forEach((el) => (el.value = "pay_SBI_504_OUTAGE"));
   }
 
   safeApiCall("/api/v1/telemetry/npci-switch/update", "POST", {
@@ -656,7 +678,7 @@ export async function refreshFullNPCISwitchView() {
             <span class="text-sky-300 font-bold">${Math.round(b.latency)}ms</span>
           </div>
 
-          <button onclick="simulateBankDegradation('${k}')" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
+          <button data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
              Toggle ${k} State
           </button>
         </div>
@@ -665,9 +687,42 @@ export async function refreshFullNPCISwitchView() {
     .join("");
 }
 
+// Real probe results for the payment gateways this server can reach. The four
+// bank switch cards above are a scenario preset; this strip is measured.
+async function loadRailProbe() {
+  const strip = document.getElementById("rail-probe-strip");
+  if (!strip) return;
+  strip.textContent = "Probing payment gateways from this server\u2026";
+  try {
+    const res = await fetch("/api/v1/telemetry/bank-pings", { headers: { Accept: "application/json" } });
+    const body = await res.json();
+    const rails = (body && body.rails) || [];
+    if (!rails.length) {
+      strip.textContent = "Rail probe returned no results.";
+      return;
+    }
+    const when = body.timestamp ? new Date(body.timestamp * 1000).toLocaleTimeString("en-GB") : "";
+    strip.textContent = "";
+    const label = document.createElement("span");
+    label.className = "text-slate-300";
+    label.textContent = "Measured from this server " + when + " (PSP gateways, not the bank switches above): ";
+    strip.appendChild(label);
+    rails.forEach((r) => {
+      const chip = document.createElement("span");
+      chip.style.whiteSpace = "nowrap";
+      const lat = r.measured && typeof r.latency_ms === "number" ? r.latency_ms + "ms" : "not measured";
+      chip.textContent = r.rail + ": " + r.status + " \u00b7 " + lat;
+      strip.appendChild(chip);
+    });
+  } catch (err) {
+    strip.textContent = "Rail probe failed to respond; no latency is shown.";
+  }
+}
+
 export function refreshNPCITelemetryGrid() {
   refreshFullNPCISwitchView();
   updateOverviewBankGrid();
+  void loadRailProbe();
   showToast("NPCI Banking Telemetry Radar Synchronized!", "success");
 }
 
@@ -769,7 +824,7 @@ export function simulateUpiAppPayment(appName) {
           <div class="text-[10px] text-emerald-200">
             Receipt: REC_${Math.floor(Math.random() * 89999 + 10000)} • Mutex Released • Audit Chained
           </div>
-          <button onclick="resetWhatsAppModalView()" class="mt-1 px-3 py-1 bg-[#10b981] hover:bg-[#059669] text-white text-[10px] font-bold rounded-lg shadow">
+          <button data-inline="dyn" data-fn="resetWhatsAppModalView" class="mt-1 px-3 py-1 bg-[#10b981] hover:bg-[#059669] text-white text-[10px] font-bold rounded-lg shadow">
             Simulate Another Test
           </button>
         </div>
@@ -886,7 +941,7 @@ export async function openDispatchedEmailModal(dispatchId) {
             <table style="width: 100%; font-size: 12px; margin-bottom: 16px; border-collapse: collapse;">
               <tr>
                 <td style="color: #64748b; padding: 4px 0;"><strong>Invoice Ref:</strong></td><td style="padding: 4px 0;">INV-ENT-2026-998</td>
-                <td style="color: #64748b; padding: 4px 0;"><strong>Billed To:</strong></td><td style="padding: 4px 0;">Acme Pvt Ltd</td>
+                <td style="color: #64748b; padding: 4px 0;"><strong>Billed To:</strong></td><td style="padding: 4px 0;">Sample Merchant Pvt Ltd</td>
               </tr>
               <tr>
                 <td style="color: #64748b; padding: 4px 0;"><strong>Buyer GSTIN:</strong></td><td style="padding: 4px 0; font-weight: bold; color: #0c55ea;">29AABCU9603R1Z2</td>
@@ -1123,7 +1178,7 @@ function renderTourOverlay(targetEl, step, index) {
             <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider mono bg-blue-950 text-sky-400 border border-blue-800" id="tour-badge">SRE Tour</span>
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mono" id="tour-step-counter">Step ${index + 1} of ${TOUR_STEPS.length}</span>
           </div>
-          <button onclick="exitGuidedTour()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
+          <button data-inline="dyn" data-fn="exitGuidedTour" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
         </div>
         <div class="space-y-1.5">
           <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white" id="tour-title">${step.title}</h4>
@@ -1134,10 +1189,10 @@ function renderTourOverlay(targetEl, step, index) {
             ${TOUR_STEPS.map((_, i) => `<span class="w-2 h-2 rounded-full transition-all ${i === index ? "w-5 bg-sky-400" : "bg-slate-300 dark:bg-slate-700"}"></span>`).join("")}
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="prevTourStep()" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? "opacity-40 pointer-events-none" : ""}">
+            <button data-inline="dyn" data-fn="prevTourStep" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? "opacity-40 pointer-events-none" : ""}">
               ⬅ Back
             </button>
-            <button onclick="nextTourStep()" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
+            <button data-inline="dyn" data-fn="nextTourStep" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
               ${index === TOUR_STEPS.length - 1 ? "Finish Tour " : "Next "}
             </button>
           </div>
@@ -1274,7 +1329,7 @@ export function filterCommandPalette(query) {
   listContainer.innerHTML = filteredCmdkList
     .map(
       (c, idx) => `
-      <div onclick="executePaletteCommand(${idx})" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex
+      <div data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex
           ? "bg-[#0c55ea] text-white font-bold shadow-md"
           : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]"
         }">
@@ -1401,6 +1456,7 @@ window.loadPTPRecords = loadPTPRecords;
 window.fetchAuditEvents = fetchAuditEvents;
 window.verifyAuditLedgerIntegrity = verifyAuditLedgerIntegrity;
 window.refreshAuditLedger = refreshAuditLedger;
+window.refreshAuditPanel = refreshAuditPanel;
 window.downloadAuditCertificate = downloadAuditCertificate;
 
 window.refreshCfoQueueUI = refreshCfoQueueUI;
@@ -1423,16 +1479,11 @@ window.runCedarTestEvaluation = runCedarTestEvaluation;
 
 // Global Event Listeners (Keyboard shortcuts: Cmd+K, Esc, Arrow Keys)
 window.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    const modal = document.getElementById("command-palette-modal");
-    if (modal && !modal.classList.contains("hidden")) {
-      closeCommandPalette();
-    } else {
-      openCommandPalette();
-    }
-    return;
-  }
+  // Ctrl/Cmd+K is owned by app-inline-1.js. This file had a second listener for
+  // it, so both handlers ran on one keypress: the first opened the palette and
+  // the second closed what the first had just opened. The palette worked on the
+  // first press of a page load and then never opened again. Do not re-add it
+  // here; the arrow keys and Escape below are idempotent and stay.
 
   const modal = document.getElementById("command-palette-modal");
   if (modal && !modal.classList.contains("hidden")) {
@@ -1466,10 +1517,19 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !event.target.closest("#scenarios-btn, #scenarios-dropdown")) return;
+  const dropdown = document.getElementById("scenarios-dropdown");
+  if (dropdown && !dropdown.classList.contains("hidden")) {
+    event.preventDefault();
+    setScenariosMenuOpen(false, true);
+  }
+});
+
 // Click outside to dismiss dropdowns
 window.onclick = function (event) {
   if (!event.target.closest("#scenarios-btn") && !event.target.closest("#scenarios-dropdown")) {
-    document.getElementById("scenarios-dropdown")?.classList.add("hidden");
+    closeScenariosMenu();
   }
   if (!event.target.closest("#theme-palette-btn") && !event.target.closest("#theme-palette-dropdown")) {
     document.getElementById("theme-palette-dropdown")?.classList.add("hidden");
@@ -1538,7 +1598,7 @@ function bootDeferredControlPlane() {
     () => initFintech3DTopology(),
     () => updateLiveRoiCalculator(),
     () => animateAllKpis(),
-    () => refreshCfoQueueUI(),
+    () => initCfoAccessForm(),
     () => { try { initLiveTelemetryStream(); } catch (e) { console.warn("Live telemetry init error:", e); } },
   ];
   let idx = 0;
@@ -1549,7 +1609,6 @@ function bootDeferredControlPlane() {
     } else {
       setInterval(refreshAuditLedger, 5000);
       setInterval(refreshFullNPCISwitchView, 10000);
-      setInterval(refreshCfoQueueUI, 15000);
     }
   }
   runNext();
@@ -1636,7 +1695,7 @@ window.triggerOmniBotSpeech = function () {
   const quotes = [
     "\"Steady. Smart. Systematic. 0.1% recovered every day! \"",
     "\"All 18 payment switch rails verified & healthy.\"",
-    "\"Weibull Hazard optimal: Retry window shifted +45m for 91.4% yield. \"",
+    "\"Weibull Hazard optimal: Retry window shifted to the +45m hazard peak. \"",
     "\"AWS Cedar policy active: Every discount and token capped safely! \"",
     "\"Autonomous FSM: Listening, negotiating, and resolving payments 24/7! \""
   ];
