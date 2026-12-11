@@ -234,7 +234,10 @@ export function switchNavTab(tabName) {
   if (tabName === "ptp_calendar") loadPTPRecords();
   if (tabName === "logs") loadLiveLogs();
   if (tabName === "audit_ledger" || tabName === "overview") refreshAuditLedger();
-  if (tabName === "overview" || tabName === "npci_switch") refreshFullNPCISwitchView();
+  if (tabName === "overview" || tabName === "npci_switch") {
+    refreshFullNPCISwitchView();
+    void loadRailProbe();
+  }
   if (tabName === "analytics") renderWeibullCurve();
 
   if (tabName === "card_tokens") inspectCardTokenAction();
@@ -491,6 +494,7 @@ export function updateOverviewBankGrid() {
               <div><span class="text-slate-400">SR:</span> <span class="${valColor} font-bold">${b.sr.toFixed(1)}%</span></div>
               <div><span class="text-slate-400">Latency:</span> <span class="${latColor}">${Math.round(b.latency)}ms</span></div>
             </div>
+            <div class="text-[10px] text-slate-500">Scenario preset, not a measured probe</div>
           </div>
         `;
       })
@@ -682,9 +686,42 @@ export async function refreshFullNPCISwitchView() {
     .join("");
 }
 
+// Real probe results for the payment gateways this server can reach. The four
+// bank switch cards above are a scenario preset; this strip is measured.
+async function loadRailProbe() {
+  const strip = document.getElementById("rail-probe-strip");
+  if (!strip) return;
+  strip.textContent = "Probing payment gateways from this server\u2026";
+  try {
+    const res = await fetch("/api/v1/telemetry/bank-pings", { headers: { Accept: "application/json" } });
+    const body = await res.json();
+    const rails = (body && body.rails) || [];
+    if (!rails.length) {
+      strip.textContent = "Rail probe returned no results.";
+      return;
+    }
+    const when = body.timestamp ? new Date(body.timestamp * 1000).toLocaleTimeString("en-GB") : "";
+    strip.textContent = "";
+    const label = document.createElement("span");
+    label.className = "text-slate-300";
+    label.textContent = "Measured from this server " + when + " (PSP gateways, not the bank switches above): ";
+    strip.appendChild(label);
+    rails.forEach((r) => {
+      const chip = document.createElement("span");
+      chip.style.whiteSpace = "nowrap";
+      const lat = r.measured && typeof r.latency_ms === "number" ? r.latency_ms + "ms" : "not measured";
+      chip.textContent = r.rail + ": " + r.status + " \u00b7 " + lat;
+      strip.appendChild(chip);
+    });
+  } catch (err) {
+    strip.textContent = "Rail probe failed to respond; no latency is shown.";
+  }
+}
+
 export function refreshNPCITelemetryGrid() {
   refreshFullNPCISwitchView();
   updateOverviewBankGrid();
+  void loadRailProbe();
   showToast("NPCI Banking Telemetry Radar Synchronized!", "success");
 }
 

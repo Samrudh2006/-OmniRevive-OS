@@ -3604,13 +3604,14 @@ forbid (
                   <div class="text-sm font-bold text-white flex items-center gap-2">
                     <span>Payment Rail Health Simulator & Signal Ingestion Layer</span>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Pluggable rail health signal layer designed to ingest
-                    authorized NPCI & Bank gateway webhooks to modulate Weibull hazard curves</p>
+                  <p class="text-xs text-slate-400 mt-0.5">No NPCI or bank webhook feed is configured on this
+                    deployment, so the four switch cards below are a scenario preset, not measured rail health. The
+                    probe strip underneath is measured from this server's network.</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <span
-                    class="px-2.5 py-1 rounded-full text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 mono flex items-center gap-1.5">
-                    <span>Signal Ingestion: ACTIVE</span>
+                    class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-300 bg-slate-800/60 border border-slate-600/60 mono flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Ingestion: off</span>
                   </span>
                   <button onclick="refreshNPCITelemetryGrid()"
                     class="px-2.5 py-1 bg-[#081224] hover:bg-[#0c1b36] border border-[#142442] text-xs font-semibold text-sky-400 rounded-lg mono transition">
@@ -3619,7 +3620,13 @@ forbid (
                 </div>
               </div>
 
-              <!-- Live Bank Switch Grid -->
+              <!-- Probe results, measured from this server -->
+              <div id="rail-probe-strip"
+                class="rounded-xl border border-[#142442] bg-[#050c1b] px-3 py-2 text-[11px] mono text-slate-400" style="display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px">
+                <span>Rail probe not run yet.</span>
+              </div>
+
+              <!-- Bank switch scenario presets -->
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5" id="overview-npci-grid">
                 <!-- Bank Cards with Authentic Bank Logos -->
                 <div
