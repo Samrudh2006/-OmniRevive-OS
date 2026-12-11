@@ -162,3 +162,17 @@ html.light #landing-gateway-container [class*="bg-[#030712]"] .text-slate-400,
 html.light #landing-gateway-container [class*="bg-[#030712]"] .text-slate-500,
 html.light #landing-gateway-container #landing-sandbox-terminal .text-slate-400,
 html.light #landing-gateway-container #landing-sandbox-terminal .text-slate-500 { color: #a9b8c9 !important; }
+
+/* Control-plane views: one step up the muted palette.
+   text-slate-500 on the view surfaces measured 4.1-4.18:1 at 10px, under the
+   4.5:1 floor. Muted text steps to slate-400 on the dark theme and slate-600 on
+   the light theme, where slate-400 would fail the other way round.
+   White text on the emerald action chips measured 3.77:1, so the fill steps from
+   emerald-600 / #059669 to #047857 (4.83:1) and its hover to #065f46. */
+[id^="view-"] .text-slate-500 { color: #94a3b8 !important; }
+html.light [id^="view-"] .text-slate-500 { color: #475569 !important; }
+
+[id^="view-"] .bg-emerald-600,
+[id^="view-"] .bg-\[\#059669\] { background-color: #047857 !important; }
+[id^="view-"] .bg-emerald-600:hover,
+[id^="view-"] .bg-\[\#059669\]:hover { background-color: #065f46 !important; }
