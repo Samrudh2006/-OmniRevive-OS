@@ -148,6 +148,14 @@
   <link rel="stylesheet" href="/static/styles/refresh.css?v=4.2" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/static/styles/spacing-scale.css?v=1">
   <noscript>
+    <style>
+      /* Reveal elements start at opacity 0 for the scroll animation. With no
+         JavaScript nothing adds .rd-in, so show them plainly instead of leaving
+         the page blank. */
+      .rd-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    </style>
+  </noscript>
+  <noscript>
     <link rel="stylesheet" href="/static/styles/refresh.css?v=4.2">
   </noscript>
   <!-- Last stylesheet on purpose: it must win over earlier !important contrast rules. -->
@@ -1640,7 +1648,7 @@
             bmLoad();
             if(reduce||!('IntersectionObserver' in window)){final();sec.querySelectorAll('.rd-reveal').forEach(function(e){e.classList.add('rd-in')});return;}
             final();
-            var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.12});
+            var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('rd-in')})},{threshold:0.01,rootMargin:'0px 0px -32px 0px'});
             sec.querySelectorAll('.rd-reveal').forEach(function(e){io.observe(e)});
             new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():pause()})},{threshold:0.1}).observe(cp);
           })();
