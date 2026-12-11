@@ -6707,6 +6707,34 @@ forbid (
       target.click();
     });
 
+
+    // Keep the palette list's bottom fade honest: it is only there while there
+    // is more to scroll to.
+    (function () {
+      var syncPaletteEdge = function () {
+        var list = document.getElementById("cmdk-results-list");
+        if (!list) { return; }
+        var atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+        list.classList.toggle("at-scroll-end", atEnd);
+        list.classList.toggle("at-scroll-start", list.scrollTop <= 1);
+      };
+      var wire = function () {
+        var list = document.getElementById("cmdk-results-list");
+        if (!list || list.dataset.edgeWired === "1") { return; }
+        list.dataset.edgeWired = "1";
+        list.addEventListener("scroll", syncPaletteEdge, { passive: true });
+        // The rows are rendered after the palette opens, so the first check runs
+        // against an empty list; re-check whenever the rows change.
+        new MutationObserver(syncPaletteEdge).observe(list, { childList: true });
+        syncPaletteEdge();
+      };
+      wire();
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", wire); }
+      window.addEventListener("load", wire);
+      document.addEventListener("input", function (event) {
+        if (event.target && event.target.id === "cmdk-search-input") { setTimeout(syncPaletteEdge, 0); }
+      });
+    })();
     // Dialogs: the four overlays open with no role, no aria-modal and no focus
     // move, so a keyboard or screen-reader user stayed on the page behind them.
     // One observer covers the whole group: it tags each dialog, moves focus in
@@ -8446,6 +8474,28 @@ forbid (
   @media (min-width: 1280px) {
     #landing-nav-toggle { display: none !important; }
     #landing-mobile-menu { display: none !important; }
+  }
+
+  /* The command palette list is a fixed-height scroller, so a row could sit
+     half cut at its bottom edge. A short fade marks the boundary as "more
+     below" instead of chopping a line of text in half, and it clears once the
+     list is scrolled to the end. */
+  #cmdk-results-list {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%);
+    scroll-padding: 8px 0 14px;
+  }
+  #cmdk-results-list.at-scroll-start {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), transparent 100%);
+  }
+  #cmdk-results-list.at-scroll-end {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  }
+  #cmdk-results-list.at-scroll-start.at-scroll-end {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 </style>
 <script>
