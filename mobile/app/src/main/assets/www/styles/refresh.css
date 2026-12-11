@@ -331,3 +331,27 @@ html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\]:not(#_light) {
   background-color: #060a12 !important;
   border-color: #1f2c40 !important;
 }
+
+/* The copilot pill floats fixed at the bottom right, so the last row of a view
+   scrolled to its end used to run underneath it. The content column reserves the
+   pill's height plus a gap, measured: pill top sits 86px from the bottom at 1440
+   (bottom-6 + 62px tall) and 134px at 390 (bottom-20 + 54px tall). */
+#main-content-view { padding-bottom: 9.5rem; }
+@media (min-width: 1024px) { #main-content-view { padding-bottom: 6.5rem; } }
+
+/* The shell was min-h-screen, so the content column grew with its content and the
+   document scrolled instead: the column's own overflow-y-auto never engaged, its
+   bottom padding never reached the last row, and the fixed copilot pill sat on top
+   of the final card with no way to scroll clear. The shell now takes the viewport
+   height so the column is the scroller, which is what its classes already assume. */
+#app-workspace-shell { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+#main-content-view { min-height: 0; }
+#app-sidebar { min-height: 0; overflow-y: auto; }
+
+/* Phone width: the two-column mono label grids in the token view hold values like
+   DISPATCH_TOKEN_UPDATE, which overran their cell and collided with the column to
+   the right. They stack instead of splitting the 326px content width in two. */
+@media (max-width: 639px) {
+  #view-card_tokens .grid-cols-2 { grid-template-columns: 1fr; }
+  #view-card_tokens .mono { overflow-wrap: anywhere; }
+}
