@@ -3,7 +3,7 @@ FastAPI Routes for OmniRevive-OS Continuous Specialized Agency Swarm
 Powered by msitarzewski/agency-agents
 """
 
-from fastapi import APIRouter, Query, HTTPException, Request
+from fastapi import APIRouter, Query, HTTPException, Request, Depends
 from backend.app.services.auth_service import AuthenticationService as auth_service
 from typing import Dict, Any, Optional
 from backend.app.agency_swarm import (
@@ -70,8 +70,9 @@ def list_divisions():
 from backend.app.services.email_report_service import send_daily_email_report
 from backend.app.services.autonomous_bug_repair import get_welcome_back_briefing
 from backend.app.services.ai_enterprise_suite import generate_ai_executive_board_meeting
+from backend.app.services.demo_session import require_demo_session
 
-@router.post("/run_cycle")
+@router.post("/run_cycle", dependencies=[Depends(require_demo_session)])
 def trigger_manual_cycle(request: Request):
     """Manually trigger an immediate execution pass across all specialized agents."""
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
@@ -81,7 +82,7 @@ def trigger_manual_cycle(request: Request):
         "cycle_result": result
     }
 
-@router.post("/send_daily_report")
+@router.post("/send_daily_report", dependencies=[Depends(require_demo_session)])
 def send_daily_report(
     request: Request,
     email: str = Query(..., max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", description="Target email address to receive the daily project digest report")

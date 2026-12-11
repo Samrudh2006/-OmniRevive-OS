@@ -2,10 +2,11 @@ import time
 import uuid
 from typing import Optional, List
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response, Depends
 
 from backend.app.config import settings
 from backend.app.telemetry_npci import npci_telemetry
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 from backend.app.streaming.wasm_pos_kernel import wasm_pos_kernel
@@ -36,7 +37,7 @@ async def get_npci_switch_telemetry(request: Request):
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/telemetry/npci-switch/update", tags=["System & Telemetry"], summary="Ingest/Simulate Switch Telemetry Event")
+@router.post("/api/v1/telemetry/npci-switch/update", dependencies=[Depends(require_demo_session)], tags=["System & Telemetry"], summary="Ingest/Simulate Switch Telemetry Event")
 async def update_npci_switch_telemetry(req: UpdateSwitchTelemetryRequest, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")

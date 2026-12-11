@@ -5,13 +5,14 @@ import time
 import uuid
 from pathlib import Path
 from typing import Dict, Any, Optional
-from fastapi import Query, APIRouter, HTTPException, Request, Response
+from fastapi import Query, APIRouter, HTTPException, Request, Response, Depends
 from fastapi.responses import JSONResponse
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 from backend.app.config import settings
 from backend.app.audit_store import audit_store
 from backend.app.security import get_db_connection
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import AuthenticationService as auth_service
 from backend.app.services.demo_session import (
     ACTOR_DEMO_SESSION,
@@ -712,7 +713,7 @@ async def get_server_reach(request: Request):
         _node.pop("warning", None)
     return response
 
-@router.post("/api/v1/system/rebalance-traffic", tags=["System & Telemetry"], summary="Dynamically Rebalance Switch Traffic Weights")
+@router.post("/api/v1/system/rebalance-traffic", dependencies=[Depends(require_demo_session)], tags=["System & Telemetry"], summary="Dynamically Rebalance Switch Traffic Weights")
 async def rebalance_traffic(request: Request):
     """
     Dynamically shifts traffic weights across bank switches to eliminate degradation.

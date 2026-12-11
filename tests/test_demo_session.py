@@ -19,9 +19,14 @@ def _client() -> TestClient:
 
 
 def _error_detail(response):
-    """The app's error handler nests an HTTPException detail under error.message."""
+    """Gate errors are flat at the top level; other HTTPException details stay nested."""
     body = response.json()
-    return body.get("error", {}).get("message") or body.get("detail") or body
+    if isinstance(body.get("error"), str):
+        return body
+    if isinstance(body.get("detail"), dict):
+        return body["detail"]
+    nested = body.get("error", {})
+    return nested.get("message") if isinstance(nested, dict) else body
 
 
 def test_issued_token_verifies_and_carries_expiry():
@@ -79,7 +84,10 @@ def test_session_endpoint_refuses_scripted_clients():
     assert demo_session.COOKIE_NAME not in response.cookies
 
 
-def test_gated_dependency_rejects_without_credentials():
+def test_gated_dependency_rejects_without_credentials(monkeypatch):
+    from backend.app.config import settings
+
+    monkeypatch.setattr(settings, "REQUIRE_DEMO_SESSION", True, raising=False)
     probe = FastAPI()
 
     @probe.get("/probe")
@@ -93,6 +101,9 @@ def test_gated_dependency_rejects_without_credentials():
 
 def test_gated_dependency_accepts_session_cookie_and_api_key(monkeypatch):
     from fastapi import Depends
+    from backend.app.config import settings
+
+    monkeypatch.setattr(settings, "REQUIRE_DEMO_SESSION", True, raising=False)
 
     probe = FastAPI()
 

@@ -28,10 +28,13 @@ from typing import Any, Dict, Optional
 
 from fastapi import HTTPException, Request
 
+from backend.app.config import settings
+
 COOKIE_NAME = "omnirevive_demo_session"
 SESSION_TTL_SECONDS = int(os.getenv("DEMO_SESSION_TTL_SECONDS", "7200"))
 ACTOR_DEMO_SESSION = "demo_session"
 ACTOR_API_KEY = "api_key"
+ACTOR_GATE_DISABLED = "gate_disabled"
 
 # Accepted browser navigation contexts for issuing a session.  "none" is a
 # direct address-bar load; "same-origin" is a fetch from a page we served.
@@ -125,6 +128,8 @@ def actor_for_request(request: Request) -> Optional[str]:
 
 def require_demo_session(request: Request) -> str:
     """FastAPI dependency: authorize a gated route and return its actor stamp."""
+    if not settings.REQUIRE_DEMO_SESSION:
+        return ACTOR_GATE_DISABLED
     actor = actor_for_request(request)
     if actor is None:
         raise HTTPException(

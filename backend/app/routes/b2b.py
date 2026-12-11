@@ -7,7 +7,7 @@ import sys
 from collections import OrderedDict
 from typing import Optional, Any, Dict
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Request, HTTPException, status, Response
+from fastapi import APIRouter, Depends, Request, HTTPException, status, Response
 
 logger = logging.getLogger("OmniRevive.B2B.VoiceRoute")
 
@@ -26,6 +26,7 @@ from backend.app.b2b.invoice_store import invoice_store
 from backend.app.b2b.ptp_engine import ptp_store
 from backend.app.b2b.state_machine import b2b_fsm
 from backend.app.audit_store import audit_store
+from backend.app.services.demo_session import require_demo_session
 from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 
@@ -110,7 +111,7 @@ async def get_invoice_details(invoice_id: str, request: Request):
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/invoices/{invoice_id}/mutate", tags=["Enterprise Invoices"], summary="Mutate Invoice Field On-Demand")
+@router.post("/api/v1/invoices/{invoice_id}/mutate", dependencies=[Depends(require_demo_session)], tags=["Enterprise Invoices"], summary="Mutate Invoice Field On-Demand")
 async def mutate_invoice_endpoint(invoice_id: str, req: InvoiceMutationRequest, request: Request):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     _, actor, _ = auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
@@ -375,7 +376,7 @@ class WhatsAppFlowRequest(BaseModel):
     proposed_discount_pct: float = Field(default=0.0, ge=0.0, le=50.0)
 
 
-@router.post("/api/v1/b2b/whatsapp-flow", tags=["Deep-Loop B2B Voice & PTP"], summary="Generate WhatsApp Flow 2.0 UPI Recovery Payload")
+@router.post("/api/v1/b2b/whatsapp-flow", dependencies=[Depends(require_demo_session)], tags=["Deep-Loop B2B Voice & PTP"], summary="Generate WhatsApp Flow 2.0 UPI Recovery Payload")
 async def generate_whatsapp_flow_payload(req: WhatsAppFlowRequest, request: Request):
     """Builds a WhatsApp Flow 2.0 interactive UPI payment payload with Cedar discount clamping."""
     auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")

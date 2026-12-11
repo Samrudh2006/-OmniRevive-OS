@@ -35,6 +35,10 @@ class Settings(BaseSettings):
 
     # Security & Execution Modes
     SAFE_DEMO_MODE: bool = True
+    # Gate for the routes that dispatch, approve or move money. True keeps them
+    # behind a browser demo session or an API key; set false to switch the gate
+    # off entirely, which is the single reversal switch for that change.
+    REQUIRE_DEMO_SESSION: bool = True
     # Controls exposure of experimental research & streaming showcase routers/routes.
     # None defaults to enabled when SAFE_DEMO_MODE=True and disabled when SAFE_DEMO_MODE=False.
     EXPOSE_EXPERIMENTAL_RESEARCH_ROUTES: Optional[bool] = None

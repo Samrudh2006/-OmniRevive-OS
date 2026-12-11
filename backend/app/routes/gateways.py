@@ -3,13 +3,14 @@ import time
 import uuid
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
 from backend.app.services.auth_service import AuthenticationService as auth_service
 from backend.app.config import settings
 from backend.app.audit_store import audit_store
 from backend.app.security import idempotency_store
 
 from backend.app.gateways import multi_rail_router
+from backend.app.services.demo_session import require_demo_session
 
 router = APIRouter(prefix="/api/v1/gateways", tags=["Multi-Rail Gateways"])
 
@@ -39,7 +40,7 @@ def get_supported_rails():
         "timestamp": time.time()
     }
 
-@router.post("/select")
+@router.post("/select", dependencies=[Depends(require_demo_session)])
 def select_active_rail(req: SelectRailRequest, request: Request):
     """
     Switches the active payment rail or sets to 'universal_auto' for autonomous routing.

@@ -253,6 +253,10 @@ def _sitemap_with_real_lastmod(body: str, frontend_dir: str) -> str:
     return _SITEMAP_URL_BLOCK.sub(_rewrite_block, body)
 
 
+# Error codes the demo UI reads directly from a gated response.
+_GATE_ERROR_CODES = frozenset({"AUTH_REQUIRED", "BROWSER_SESSION_ONLY"})
+
+
 def _public_base_url(request: Request) -> str:
     """The scheme and host the page is actually being served from.
 
@@ -574,6 +578,21 @@ def create_app(app_settings: Optional[Settings] = None) -> FastAPI:
             _nf = os.path.join(frontend_dir, "404.html")
             if os.path.exists(_nf):
                 return FileResponse(_nf, status_code=404, media_type="text/html; charset=utf-8", headers={"X-Trace-ID": trace_id})
+        # Gate errors are read by visitor-facing JS, so their code and message sit
+        # at the top level instead of nested one level down under error.message.
+        if isinstance(exc.detail, dict) and exc.detail.get("error") in _GATE_ERROR_CODES:
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={
+                    "success": False,
+                    "error": exc.detail["error"],
+                    "message": exc.detail.get("message", ""),
+                    "code": f"HTTP_{exc.status_code}",
+                    "trace_id": trace_id,
+                    "timestamp": time.time(),
+                },
+                headers={"X-Trace-ID": trace_id},
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={
