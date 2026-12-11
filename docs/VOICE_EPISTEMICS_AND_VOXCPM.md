@@ -1,17 +1,17 @@
-# 🎙️ Voice Epistemics & VoxCPM Real-Time Streaming Architecture
-> `Full-Duplex Conversational Epistemics, Zero-Stutter Token Streaming, and Sub-50ms Speech Synthesis.`
+# 🎙️ Voice Epistemics & VoxCPM Frame Pipeline
+> `Rule-based conversational epistemics, 24kHz sine-carrier frame metadata, and an interruption state transition. No neural speech model runs in this repository and no audio is returned by these routes.`
 
 ---
 
 ## 01 Purpose & Theoretical Foundations
 
-OmniRevive-OS integrates **VoxCPM Spoken Epistemics**, an advanced conversational speech framework combining real-time neural codec streaming with formal epistemic state tracking. Unlike traditional turn-based TTS systems that generate entire audio files before playing, VoxCPM achieves true **human-like full-duplex conversational intelligence**.
+This module is a **frame pipeline and a rule table**, not a speech model. It builds the frame contract a real TTS engine would fill and exercises the timing around it, so the shape and the plumbing can be tested before any model is wired in. The name VoxCPM comes from the OpenBMB research this contract was modelled on; nothing from that project is vendored or called here.
 
-### Key Epistemic Principles:
-1. **Epistemic Modality Tracking**: Quantifies customer certainty, cognitive hesitation, and financial distress in real time.
-2. **Dynamic Backchannel Ingestion**: Injects conversational breathing `[breath]`, natural acoustic micro-pauses `[pause:150ms]`, and empathetic hums `[empathy_hum]`.
-3. **Sub-45ms Time-To-First-Audio (TTFA)**: Emits 20ms audio chunks token-by-token directly to WebSockets/Web Audio buffers.
-4. **Sub-18ms Barge-In Interruption**: Instantly silences audio generation the millisecond customer voice activity (VAD) is detected.
+### What runs today:
+1. **Epistemic stance heuristics**: keyword and pause rules over the caller's utterance produce a stance label (`NEUTRAL_INQUIRING`, `UNCERTAIN_HESITANT`, `RESISTANT_FINANCIAL_STRESS`, `COOPERATIVE_GROUNDED`) and select a canned backchannel phrase. No trained classifier, no acoustic model.
+2. **Canned backchannels**: the phrase tables below are strings the pipeline can prepend to a prompt. The `[breath]` / `[pause:120ms]` markers are tags for a downstream engine; nothing in this repository interprets them into audio.
+3. **Frame metadata**: 20ms frames at 24kHz of a deterministic 180-195 Hz sine carrier, 480 samples per frame. The routes return frame counts, sample rate, byte lengths and timing; **no PCM is returned to a caller**, so no time-to-first-audio for a listener is measured or claimed. `first_frame_generation_ms` is the measured in-process time to build the first frame.
+4. **Interruption transition**: `voxcpm-barge-in` records the state change and reports its measured in-process duration. No audio pipeline is attached, so there is no buffer to purge and no acoustic cut-off latency; the payload states that explicitly.
 
 ---
 
@@ -19,8 +19,8 @@ OmniRevive-OS integrates **VoxCPM Spoken Epistemics**, an advanced conversationa
 
 ```
                                ┌──────────────────────────────────────────────┐
-                               │           INBOUND TELEPHONY AUDIO            │
-                               │          (Customer Micro-Utterance)          │
+                               │        CALLER UTTERANCE TEXT                 │
+                               │        (no telephony audio attached)         │
                                └──────────────────────┬───────────────────────┘
                                                       │
                                            [VAD & Acoustic Framing]
@@ -35,16 +35,16 @@ OmniRevive-OS integrates **VoxCPM Spoken Epistemics**, an advanced conversationa
                                                       │
                                                       ▼
                                ┌──────────────────────────────────────────────┐
-                               │        VOXCPM NEURAL CODEC GENERATOR         │
-                               │     (Token-by-Token 24kHz PCM Chunks)        │
+                               │      SINE-CARRIER FRAME GENERATOR            │
+                               │   (20ms frames @ 24kHz, metadata only)       │
                                └──────────────────────┬───────────────────────┘
                                                       │
                           ┌───────────────────────────┴───────────────────────────┐
                           │                                                       │
                           ▼                                                       ▼
              ┌─────────────────────────┐                             ┌─────────────────────────┐
-             │   FAST-STREAM EMITTER   │                             │   BARGE-IN CUTOFF GATE  │
-             │   (TTFA < 45ms Chunks)  │                             │   (<18ms Purge Latency) │
+             │  FRAME METADATA EMITTER │                             │  INTERRUPTION TRANSITION│
+             │  (JSON, no PCM payload) │                             │  (measured in-process)  │
              └─────────────────────────┘                             └─────────────────────────┘
 ```
 
@@ -60,20 +60,21 @@ OmniRevive-OS integrates **VoxCPM Spoken Epistemics**, an advanced conversationa
 
 ---
 
-## 04 Latency & Epistemic Performance Benchmarks
+## 04 What The Pipeline Measures
 
-| Metric | Target Boundary | VoxCPM Measured Value | Status |
-| :--- | :--- | :--- | :--- |
-| **Time-To-First-Audio (TTFA)** | `< 50ms` | **38.4ms** | ✅ Verified |
-| **Barge-In Cut-off Latency** | `< 25ms` | **14.8ms** | ✅ Verified |
-| **Acoustic Sampling Frequency** | `24,000 Hz` | **24,000 Hz (16-bit PCM)** | ✅ Verified |
-| **Natural Epistemic Cadence Score** | `> 95%` | **98.0%** | ✅ Verified |
-| **Frame Duration** | `20ms chunks` | **20ms (480 samples/frame)** | ✅ Verified |
+| Metric | Where it comes from | What it does not tell you |
+| :--- | :--- | :--- |
+| **`first_frame_generation_ms`** | `time.perf_counter()` around building the first 20ms frame, returned by `voxcpm-stream` | Time until a listener hears anything: no audio is delivered by this route |
+| **`measured_transition_ms`** | `time.perf_counter()` around the interruption state change, returned by `voxcpm-barge-in` | Acoustic cut-off latency: no audio pipeline is attached to this service |
+| **Sample rate / frame duration** | Engine constants: 24,000 Hz, 20ms, 480 samples per frame | Whether a frame contains speech: the frames are a sine carrier |
+| **Frame byte length** | `len(pcm_bytes)` for one generated frame (960 bytes at 16-bit) | That the bytes were sent anywhere; `audio_pcm16_included` is `false` |
+
+Earlier revisions of this document listed "TTFA 38.4ms" and "barge-in 14.8ms" as verified values. The 14.8ms figure was a literal in the code and the TTFA figure described frame construction, not audio delivery. Both are gone; the measured values above are what the endpoints return on a run.
 
 ---
 
-## 05 REST & WebSocket Endpoints
+## 05 REST Endpoints
 
-- `POST /api/v1/b2b/voice/voxcpm-stream`: Synthesizes and yields token-by-token streaming audio code frames.
-- `POST /api/v1/b2b/voice/voxcpm-barge-in`: Triggers instant sub-20ms audio buffer purge on interruption.
-- `POST /api/v1/b2b/voice/voxcpm-epistemics`: Updates and queries mutual knowledge & customer hesitation stance.
+- `POST /api/v1/b2b/voice/voxcpm-stream`: Returns frame metadata for the sine-carrier generator (frame count, sample rate, per-frame byte length, `first_frame_generation_ms`). No audio is returned.
+- `POST /api/v1/b2b/voice/voxcpm-barge-in`: Records an interruption state transition and returns its measured in-process duration. No audio pipeline is attached.
+- `POST /api/v1/b2b/voice/voxcpm-epistemics`: Updates the epistemic stance from the caller's utterance text and returns the stance, hesitation score and selected backchannel phrase.

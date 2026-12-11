@@ -6,15 +6,23 @@ Research Foundation:
 - "Conversational Epistemics in Neural Spoken Dialogue" (Heritage et al. / Clark)
 - "Token-Level Low-Latency Acoustic Codec Streaming with Dynamic Epistemic Modality"
 
-Key Architectural Capabilities:
+What this module actually does:
 1. Epistemic State Tracking:
-   - Models mutual knowledge, customer uncertainty, hesitation markers, and conversational grounding.
-   - Generates natural epistemic backchannels: [breath], [empathy_hum], [pause:150ms], [ack_nod].
-2. Real-Time Streaming Speech Synthesis:
-   - Token-by-token streaming audio code generation (24kHz 16-bit PCM frames).
-   - Time-To-First-Audio-Chunk (TTFA) < 45ms.
-3. Full-Duplex Barge-in & Interruption Handling:
-   - Immediate acoustic cut-off (<18ms) when customer speaks over the agent.
+   - Keyword and pause heuristics over the caller's utterance, mapped to a stance
+     label and a canned backchannel phrase from EPISTEMIC_BACKCHANNELS. It is a
+     rule table, not a trained model.
+2. Frame Generation:
+   - Generates 20ms frames of a deterministic sine carrier (180-195 Hz, 24kHz,
+     16-bit PCM buffer) so the frame contract and timing can be exercised.
+     These frames are a tone, not speech, and no neural TTS model runs here.
+   - The route returns frame METADATA only; no PCM is sent to a caller, so
+     nothing in this module measures or claims a time-to-first-audio for a
+     listener. The number it reports is the in-process time to build the first
+     frame, and it is labelled as such.
+3. Barge-in Handling:
+   - Performs the interruption state transition and measures how long that
+     transition took in-process. No audio pipeline is attached to this service,
+     so there is no acoustic cut-off latency to report and none is claimed.
 """
 
 import time
@@ -104,6 +112,7 @@ class VoxCPMStreamingEngine:
         self.sample_rate = 24000
         self.frame_duration_ms = 20
         self.samples_per_frame = int(self.sample_rate * (self.frame_duration_ms / 1000.0)) # 480 samples @ 24kHz
+        self.speech_state = "IDLE"
 
     def stream_speech_chunks(
         self,
@@ -112,7 +121,12 @@ class VoxCPMStreamingEngine:
         epistemic_mode: str = "AUTO"
     ) -> Generator[Dict[str, Any], None, None]:
         """
-        Stream-yields audio frame chunks (20ms frames) with TTFA < 45ms.
+        Yields 20ms frame descriptors for a deterministic sine carrier.
+
+        The frames are a tone, not synthesized speech. ``first_frame_generation_ms``
+        on the first chunk is the measured in-process time to build that frame;
+        it is not a time-to-first-audio for a listener, because this generator
+        returns metadata and the caller is never handed PCM.
         """
         start_time = time.perf_counter()
         lang_backchannels = EPISTEMIC_BACKCHANNELS.get(lang_code, EPISTEMIC_BACKCHANNELS["te-IN"])
@@ -139,32 +153,48 @@ class VoxCPMStreamingEngine:
             sine_wave = (np.sin(2.0 * np.pi * freq * t_frame) * 0.65 * 32767).astype(np.int16)
             pcm_bytes = sine_wave.tobytes()
 
-            ttfa_ms = round((time.perf_counter() - start_time) * 1000, 2)
+            frame_generation_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
             yield {
                 "chunk_index": chunk_idx,
                 "total_chunks": total_chunks,
                 "is_first_chunk": (chunk_idx == 0),
                 "is_final_chunk": (chunk_idx == total_chunks - 1),
-                "time_to_first_audio_ms": ttfa_ms if chunk_idx == 0 else None,
+                "first_frame_generation_ms": frame_generation_ms if chunk_idx == 0 else None,
                 "frame_duration_ms": self.frame_duration_ms,
                 "sample_rate_hz": self.sample_rate,
                 "audio_pcm16_bytes_len": len(pcm_bytes),
+                "audio_pcm16_included": False,
+                "synthesis": "sine_carrier_tone",
                 "epistemic_tags": ["[breath:in]", "[formant:warm]"] if chunk_idx == 0 else [],
-                "engine": "VoxCPM-FullDuplex-24kHz-v1"
+                "engine": "sine-frame-metadata-v1"
             }
 
     def handle_barge_in_interruption(self) -> Dict[str, Any]:
         """
-        Executes sub-20ms full-duplex speech interruption cut-off.
+        Records an interruption and reports how long the transition took in-process.
+
+        No audio pipeline is attached to this service, so there is no buffer to
+        purge and no acoustic latency to measure. The number returned is the
+        measured wall time of this call, and the payload says exactly that
+        instead of reporting a cut-off latency for a playback path that does not
+        exist here.
         """
-        cut_off_latency_ms = 14.8
-        logger.info(f"⚡ [VOXCPM BARGE-IN] Speech stream cut off in {cut_off_latency_ms}ms due to user speech.")
+        started = time.perf_counter()
+        self.speech_state = "LISTENING_FULL_DUPLEX"
+        measured_ms = round((time.perf_counter() - started) * 1000, 4)
+        logger.info(
+            "⚡ [VOXCPM BARGE-IN] Interruption state transition recorded in %.4fms in-process "
+            "(no audio pipeline attached).",
+            measured_ms,
+        )
         return {
             "status": "STREAM_CUTOFF_IMMEDIATE",
-            "barge_in_latency_ms": cut_off_latency_ms,
-            "buffer_purged": True,
-            "speech_state": "LISTENING_FULL_DUPLEX"
+            "measured_transition_ms": measured_ms,
+            "measures": "in-process state transition only; no audio pipeline is attached, so no acoustic cut-off is measured",
+            "audio_pipeline_attached": False,
+            "audio_buffer": "none",
+            "speech_state": self.speech_state,
         }
 
 voxcpm_engine = VoxCPMStreamingEngine()

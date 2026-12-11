@@ -138,7 +138,7 @@ class Master15PhaseResearchOrchestrator:
                 "phase_12_gnn_cascade": {"affected_downstream_nodes": len(gnn_res["affected_downstream_nodes"])},
                 "phase_13_cbdc_escrow": {"token_id": cbdc_res["token_id"], "offline_state": cbdc_res["offline_state"]},
                 "phase_14_vdf_delay": {"anti_front_running": vdf_res["anti_front_running_guarantee"]},
-                "phase_15_voxcpm_wasm": {"ttfa_ms": vox_chunks[0]["time_to_first_audio_ms"], "wasm_kb": wasm_meta["binary_size_kb"]}
+                "phase_15_voxcpm_wasm": {"first_frame_generation_ms": vox_chunks[0]["first_frame_generation_ms"], "wasm_kb": wasm_meta["binary_size_kb"]}
             },
             "overall_status": "ALL_15_PHASES_VERIFIED_OPTIMAL"
         }

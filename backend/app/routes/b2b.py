@@ -306,9 +306,14 @@ class EpistemicUpdateRequest(BaseModel):
     user_utterance: str = Field(..., max_length=2000)
     acoustic_pause_ms: Optional[float] = 0.0
 
-@router.post("/api/v1/b2b/voice/voxcpm-stream", tags=["VoxCPM Spoken Epistemics"], summary="Stream 24kHz VoxCPM Audio Chunks")
+@router.post("/api/v1/b2b/voice/voxcpm-stream", tags=["VoxCPM Spoken Epistemics"], summary="Generate VoxCPM Frame Metadata (No Audio Returned)")
 async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request):
-    """Yields token-level 20ms audio frame chunks with TTFA < 45ms and epistemic modulation."""
+    """
+    Returns frame metadata for a deterministic sine carrier: frame count, sample
+    rate, per-frame byte length, and the measured in-process time to build the
+    first frame. No PCM is returned and no speech is synthesized, so the payload
+    says so rather than implying audio was delivered.
+    """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     chunks = list(voxcpm_engine.stream_speech_chunks(
         text_prompt=req.text_prompt,
@@ -321,7 +326,10 @@ async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request)
             "prompt": req.text_prompt,
             "lang_code": req.lang_code,
             "total_chunks_streamed": len(chunks),
-            "time_to_first_audio_ms": chunks[0]["time_to_first_audio_ms"] if chunks else None,
+            "first_frame_generation_ms": chunks[0]["first_frame_generation_ms"] if chunks else None,
+            "first_frame_generation_measures": "in-process time to build the first frame; no audio is delivered to a listener",
+            "audio_pcm16_included": False,
+            "synthesis": "sine_carrier_tone",
             "sample_rate_hz": voxcpm_engine.sample_rate,
             "chunks_sample": chunks[:3]
         },
@@ -329,9 +337,12 @@ async def voxcpm_stream_audio_chunks(req: VoxCPMStreamRequest, request: Request)
         "timestamp": time.time()
     }
 
-@router.post("/api/v1/b2b/voice/voxcpm-barge-in", tags=["VoxCPM Spoken Epistemics"], summary="Execute Sub-18ms Interruption Cut-Off")
+@router.post("/api/v1/b2b/voice/voxcpm-barge-in", tags=["VoxCPM Spoken Epistemics"], summary="Execute Interruption Cut-Off (In-Process Transition)")
 async def voxcpm_barge_in(request: Request):
-    """Cuts off active speech playback when user interrupts with sub-18ms cut-off latency."""
+    """
+    Records an interruption state transition and reports its measured in-process
+    duration. No audio pipeline is attached to this service, so the payload
+    states that instead of publishing a cut-off latency for playback."""
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     result = voxcpm_engine.handle_barge_in_interruption()
     return {
