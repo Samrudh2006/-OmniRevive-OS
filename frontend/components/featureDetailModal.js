@@ -435,7 +435,7 @@ export default {
     badge: "RESTful · WebSocket · Flutter & React Native",
     icon: "📐",
     metrics: [
-      { label: "Endpoints", value: "48 APIs", sub: "Fully Documented" },
+      { label: "Endpoints", value: "161 APIs", sub: "Fully Documented" },
       { label: "Contract Version", value: "v1.1.0", sub: "Strict Semantic Versioning" },
       { label: "Client SDKs", value: "Python/Dart", sub: "Auto-Generated Typed" },
       { label: "OpenAPI Schema", value: "3.1.0", sub: "Interactive Swagger UI" }
@@ -623,12 +623,12 @@ res = b2b_voice_engine.process_customer_turn(req)
     badge: "3-Tier Microservices · Redis · Qdrant · FastAPI",
     icon: "🏛️",
     metrics: [
-      { label: "API Endpoints", value: "48 APIs", sub: "OpenAPI 3.1.0 Contract" },
+      { label: "API Endpoints", value: "161 APIs", sub: "OpenAPI 3.1.0 Contract" },
       { label: "Test Coverage", value: "see CI", sub: "this build publishes no count" },
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
       { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Qdrant · R2" }
     ],
-    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 48 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, Qdrant for semantic memory, and Cloudflare R2 for immutable audit lake storage.",
+    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, Qdrant for semantic memory, and Cloudflare R2 for immutable audit lake storage.",
     mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Qdrant + R2]",
     architecture: [
       "Edge Tier: Cloudflare Workers (330+ PoPs) + Turnstile bot protection + WAF OWASP",
@@ -666,7 +666,7 @@ async def trigger_fast_loop(req: RecoveryRequest):
     mathFormula: null,
     architecture: [
       "Q: How does OmniRevive-OS connect to my payment gateway? → REST webhook: POST /api/v1/webhook with HMAC SHA-256 signature",
-      "Q: Does it work with UPI, ENACH, and cards? → Yes. 18 bank rails: HDFC, SBI, ICICI, Axis, Kotak, RBL + UPI/ENACH/NACH/Card",
+      "Q: Does it work with UPI, ENACH, and cards? → Yes. Bank rails for HDFC, SBI, ICICI, Axis, Kotak and RBL, plus UPI, eNACH, NACH and cards",
       "Q: Is it RBI compliant? → 100%. No raw PAN storage, TRAI quiet hours enforced, zero coercive outreach",
       "Q: What's the recovery rate vs standard gateways? → 49.2% vs 35%. +14.2% ARR uplift for enterprise merchants",
       "Q: Does it work for B2B invoices > ₹1 Lakh? → Yes. CFO dual-key Ed25519 quorum approval for high-value transactions",
@@ -684,15 +684,15 @@ curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
   docs_hub: {
     category: "DISCOVER · DEVELOPER DOCS",
     title: "Developer Documentation & API Quickstart",
-    badge: "48 Endpoints · OpenAPI 3.1.0 · Swagger UI",
+    badge: "161 Endpoints · OpenAPI 3.1.0 · Swagger UI",
     icon: "🔌",
     metrics: [
-      { label: "REST Endpoints", value: "48 APIs", sub: "Fully Documented" },
+      { label: "REST Endpoints", value: "161 APIs", sub: "Fully Documented" },
       { label: "SDKs", value: "Python + Dart", sub: "Auto-Generated Types" },
       { label: "Auth Schemes", value: "HMAC + JWT", sub: "Bearer & API Key" },
       { label: "Live Streaming", value: "SSE", sub: "/api/v1/stream/live" }
     ],
-    overview: "OmniRevive-OS provides a contract-first OpenAPI 3.1.0 specification with 48 fully documented REST endpoints. Developers can trigger real-time payment recoveries, stream live failure telemetry via Server-Sent Events, query cryptographic Merkle audit proofs, and manage multi-rail gateway selections. Interactive Swagger UI is available at /docs, ReDoc at /redoc.",
+    overview: "OmniRevive-OS provides a contract-first OpenAPI 3.1.0 specification with 161 fully documented REST endpoints. Developers can trigger real-time payment recoveries, stream live failure telemetry via Server-Sent Events, query cryptographic Merkle audit proofs, and manage multi-rail gateway selections. Interactive Swagger UI is available at /docs, ReDoc at /redoc.",
     mathFormula: "API Version = v1.1.0,   Backward Compatible: ΔMinor = True",
     architecture: [
       "POST /api/v1/recovery/fast-loop: Trigger Weibull-optimized B2C retry",
@@ -816,7 +816,7 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
     badge: "Health endpoint · Merkle verification",
     icon: "🚨",
     metrics: [
-      { label: "API Status", value: "Healthy", sub: "All 48 Endpoints Alive" },
+      { label: "API Status", value: "Healthy", sub: "All 161 Routes Registered" },
       { label: "Recovery Engine", value: "Active", sub: "Weibull Pipeline Running" },
       { label: "Merkle Ledger", value: "Verified", sub: "Verified by /audit/verify" },
       { label: "CF Edge", value: "Cloudflare", sub: "Edge network" }
@@ -826,7 +826,7 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
     architecture: [
       "GET /health: Full system health check with subsystem status breakdown",
       "GET /api/v1/audit/verify: Cryptographic Merkle chain integrity verification",
-      "GET /api/v1/stream/live: Real-time SSE telemetry stream (18 bank rails)",
+      "GET /api/v1/stream/live: Real-time SSE telemetry stream across every gateway rail",
       "Cloudflare Health Checks: External probes every 60 seconds from 5 PoPs",
       "Automated Alerting: Circuit breaker trips when error rate exceeds 15% in 30s window",
       "No uptime SLA (this deployment)"
@@ -870,7 +870,7 @@ curl https://razorrevive-os.onrender.com/health
       "/audit-ledger: SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
       "/benchmarks: Production Benchmark Suite & Ragas Evaluation",
       "/faq: Integration, Compliance & Performance FAQs",
-      "/documentation. 48 REST API Endpoints & Developer Quickstart",
+      "/documentation. 161 REST API Endpoints & Developer Quickstart",
       "/about: Builder Profile & Razorpay AI Buildathon 2026 Context"
     ],
     codeSnippet: `# robots.txt
