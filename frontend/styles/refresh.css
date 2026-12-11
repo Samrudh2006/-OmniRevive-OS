@@ -221,3 +221,113 @@ html.light :is(main, #app-workspace-shell) :is(
 html.light :is(main, #app-workspace-shell) :is(
   .text-purple-300, .text-purple-400, [class*="text-[#8b5cf6]"], [class*="text-[#a78bfa]"]
 ) { color: #6d28d9 !important; }
+
+/* Light theme, part three: the five colour groups the surface flip exposed.
+   Every rule here carries :not(#_light) so it outranks the older light engine,
+   which is an inline <style> that loads after this sheet.
+   1. Accent text chosen against dark surfaces steps to its 700 shade so it clears
+      4.5:1 on white: #10b981/#059669 2.5-3.8:1, #0284c7 4.1:1, #d97706 3.1-3.2:1,
+      #06b6d4 2.4:1, #e11d48 4.3:1.
+   2. Action buttons keep white text on their coloured fill, which is the design;
+      the fill darkens instead when it has to. */
+html.light :is(main, #app-workspace-shell) :is(
+  .text-emerald-300, .text-emerald-400, .text-emerald-500,
+  [class*="text-[#10b981]"], [class*="text-[#059669]"], [class*="text-[#34d399]"]
+):not(#_light) { color: #047857 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-sky-300, .text-sky-400, .text-sky-500,
+  [class*="text-[#38bdf8]"], [class*="text-[#2bb5e6]"], [class*="text-[#0ea5e9]"]
+):not(#_light) { color: #075985 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-amber-300, .text-amber-400, .text-amber-500,
+  [class*="text-[#d97706]"], [class*="text-[#f59e0b]"], [class*="text-[#fbbf24]"]
+):not(#_light) { color: #b45309 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  [class*="text-[#06b6d4]"], [class*="text-[#22d3ee]"], .text-cyan-300, .text-cyan-400
+):not(#_light) { color: #155e75 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-indigo-300, .text-indigo-400, [class*="text-[#4f46e5]"], [class*="text-[#818cf8]"]
+):not(#_light) { color: #4338ca !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-rose-300, .text-rose-400, .text-rose-500,
+  [class*="text-[#ef4444]"], [class*="text-[#f43f5e]"], [class*="text-[#fb7185]"]
+):not(#_light) { color: #be123c !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-purple-300, .text-purple-400, [class*="text-[#8b5cf6]"], [class*="text-[#a78bfa]"]
+):not(#_light) { color: #6d28d9 !important; }
+
+/* Coloured action fills keep white text, and anything inside them that carries no
+   colour class of its own inherits white instead of the flipped navy. */
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#0c55ea\], .bg-\[\#047857\], .bg-\[\#065f46\], .bg-\[\#064e3b\],
+  .bg-emerald-600, .bg-emerald-700, .bg-\[\#059669\], .bg-\[\#0c6cf2\], .bg-\[\#2563eb\]
+):not(#_light) { color: #ffffff !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#0c55ea\], .bg-\[\#047857\], .bg-\[\#065f46\], .bg-\[\#064e3b\],
+  .bg-emerald-600, .bg-emerald-700, .bg-\[\#059669\], .bg-\[\#0c6cf2\], .bg-\[\#2563eb\]
+) :is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300, span, b, strong):not(#_light) {
+  color: #ffffff !important;
+}
+
+/* Light theme, part four: the surfaces that stayed dark after the flip. Text that
+   was chosen to sit on a dark card (#0e7490, #047857, slate-300) cannot pass on a
+   black card, so in light theme those cards become white surfaces like every other
+   panel, and the accents keep their white-surface shades. One rule for the group. */
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#1f2c40\], .bg-\[\#161e2d\], .bg-\[\#212836\], .bg-\[\#1b2b3f\],
+  .bg-\[\#140608\], .bg-\[\#190d02\], .bg-\[\#0b1220\], .bg-black
+):not(#_light) {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Action buttons take their fill from a class, not a utility, so the white text
+   has to be set on the class itself. The fill darkens where white needs it. */
+html.light :is(main, #app-workspace-shell) :is(.btn-primary, .shimmer-btn):not(#_light) {
+  color: #ffffff !important;
+  background-color: #0b47c4 !important;
+}
+html.light :is(main, #app-workspace-shell) :is(.btn-primary, .shimmer-btn) :is(span, b, strong, .text-white):not(#_light) {
+  color: #ffffff !important;
+}
+
+/* A translucent white chip inside a coloured fill washes the fill out under the
+   text; it darkens instead, which keeps white legible on the same fill. */
+html.light :is(main, #app-workspace-shell) .bg-white\/20:not(#_light) {
+  background-color: rgba(3, 16, 48, 0.42) !important;
+}
+
+/* Slate-tinted chips in light theme read on white but not on their own tint. */
+html.light :is(main, #app-workspace-shell) :is(.bg-slate-800\/80, .bg-slate-700\/80):not(#_light) {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* The 3D topology panel paints its own dark canvas, so it keeps a dark surface in
+   light theme; the muted labels on it stay light instead of flipping to slate. */
+html.light :is(main, #app-workspace-shell) [class*="bg-[#0b1120]/90"]:not(#_light) {
+  background-color: #0b1120 !important;
+  color: #cbd5e1 !important;
+}
+
+/* A white chip over a coloured fill washes out to a grey the white label cannot
+   sit on; inside a coloured button it takes a solid dark fill instead. */
+html.light :is(main, #app-workspace-shell) :is(.shimmer-btn, .btn-primary) .bg-white\/20:not(#_light) {
+  background-color: #0a3f9e !important;
+  color: #ffffff !important;
+}
+
+/* The topology panel is a canvas: its node labels are drawn in pale greens and
+   cyans that only read on a dark inset. In light theme the card stays white and
+   the canvas keeps its dark surface, so the drawing stays legible. */
+html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\]:not(#_light) {
+  background-color: #060a12 !important;
+  border-color: #1f2c40 !important;
+}
