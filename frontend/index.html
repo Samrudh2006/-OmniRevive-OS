@@ -6735,6 +6735,24 @@ forbid (
         if (event.target && event.target.id === "cmdk-search-input") { setTimeout(syncPaletteEdge, 0); }
       });
     })();
+
+    // The palette placeholder is written for a desktop field. Below 640px it was
+    // clipped mid-word with no ellipsis, so the narrow widths get a short one and
+    // the full string comes back as soon as there is room for it.
+    (function () {
+      var FULL = "Type a command or search (e.g. 'benchmark', 'whatsapp')...";
+      var SHORT = "Search commands";
+      var sync = function () {
+        var input = document.getElementById("cmdk-search-input");
+        if (!input) { return; }
+        var narrow = window.matchMedia("(max-width: 640px)").matches;
+        input.placeholder = narrow ? SHORT : FULL;
+      };
+      sync();
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", sync); }
+      window.addEventListener("load", sync);
+      window.addEventListener("resize", sync, { passive: true });
+    })();
     // Dialogs: the four overlays open with no role, no aria-modal and no focus
     // move, so a keyboard or screen-reader user stayed on the page behind them.
     // One observer covers the whole group: it tags each dialog, moves focus in
@@ -8497,6 +8515,10 @@ forbid (
     -webkit-mask-image: none;
     mask-image: none;
   }
+
+  /* A long placeholder in a narrow field used to be cut mid-word with no
+     ellipsis, which reads as broken rather than truncated. */
+  #cmdk-search-input { text-overflow: ellipsis; }
 </style>
 <script>
 (function(){
