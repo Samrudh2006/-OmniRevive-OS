@@ -2630,6 +2630,11 @@ function showToast(message, type = "info") {
     toastContainer = document.createElement("div");
     toastContainer.id = "rr-toast-container";
     toastContainer.className = "fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none";
+    // A toast that only appears is silent to a screen reader; this is the live
+    // region that carries the message.
+    toastContainer.setAttribute("role", "status");
+    toastContainer.setAttribute("aria-live", "polite");
+    toastContainer.setAttribute("aria-atomic", "false");
     document.body.appendChild(toastContainer);
   }
 

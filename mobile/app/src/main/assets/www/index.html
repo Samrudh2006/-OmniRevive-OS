@@ -8035,7 +8035,7 @@ forbid (
 
 
   <!-- OMNI-RAIL TOAST NOTIFICATION CONTAINER -->
-  <div id="omni-toast-container"
+  <div id="omni-toast-container" role="status" aria-live="polite" aria-atomic="false"
     class="fixed bottom-5 right-5 z-[10000] flex flex-col gap-2.5 max-w-md w-full pointer-events-none px-4 sm:px-0">
   </div>
 
@@ -8519,6 +8519,32 @@ forbid (
   /* A long placeholder in a narrow field used to be cut mid-word with no
      ellipsis, which reads as broken rather than truncated. */
   #cmdk-search-input { text-overflow: ellipsis; }
+
+  /* Motion the visitor did not ask for: the site had reduced-motion handling in
+     four separate places (the omnibot character, the reveal transitions, the
+     sidebar walkthrough) but the infinite decorative loops kept running. One
+     rule covers the rest. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* assets/css/main.css declares its own !important transitions on classes
+       like .landing-sb-step, and a class beats the universal selector even when
+       both are !important. This rule has the same specificity and comes later,
+       so it wins without naming each class. */
+    [class*="transition"],
+    [class*="duration-"],
+    [class*="animate"] {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 </style>
 <script>
 (function(){
