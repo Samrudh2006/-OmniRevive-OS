@@ -311,7 +311,7 @@ function runLandingSandboxSimulation() {
 
   const logs = [
     { text: `> [${new Date().toLocaleTimeString()}] INGESTION: HMAC-SHA256 signature validated. Payload schema verified.`, delay: 100, step: 0 },
-    { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. idempotency lock held.`, delay: 450, step: 1 },
+    { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. Idempotency lock held.`, delay: 450, step: 1 },
     { text: `> [${new Date().toLocaleTimeString()}] WEIBULL: Hazard rate curve calculated -> Peak probability inflection window at T+45min.`, delay: 850, step: 2 },
     { text: `> [${new Date().toLocaleTimeString()}] CEDAR POLICY: Evaluated 8 regulatory invariants -> VERDICT: ALLOW (100% Compliant).`, delay: 1250, step: 3 },
     { text: `> [${new Date().toLocaleTimeString()}] ACTION DISPATCHED: Autonomous recovery pipeline executed (simulated). Merkle Block sealed! `, delay: 1650, step: 4 }
