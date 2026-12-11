@@ -130,7 +130,7 @@ Entry_n:
 # Execute complete forensic ledger verification
 python cli.py verify-audit
     </pre>
-    <p>The verification routine reads the entire sequential chain from SQLite WAL / Cloudflare R2 object storage, recalculates every SHA-256 digest from genesis to leaf, and verifies that 100% of chain links are intact.</p>
+    <p>The verification routine reads the entire sequential chain from SQLite WAL, and from Cloudflare R2 object storage when its credentials are configured, recalculates every SHA-256 digest from genesis to leaf, and verifies that 100% of chain links are intact.</p>
 
     <h2>Related Technical Pages</h2>
     <ul>

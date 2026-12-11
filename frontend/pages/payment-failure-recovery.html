@@ -161,7 +161,7 @@
 
     <div class="step-box">
       <h3 role="heading" aria-level="2">Step 6: SHA-256 Merkle Audit Ledger Sealing</h3>
-      <p>Upon completion (success or final drop), every state transition, diagnostic vector, and approval hash is appended to the tamper-evident <strong>SHA-256 Merkle audit chain</strong>. The resulting receipt is signed, archived in Cloudflare R2 / SQLite WAL, and exposed for auditor verification.</p>
+      <p>Upon completion (success or final drop), every state transition, diagnostic vector, and approval hash is appended to the tamper-evident <strong>SHA-256 Merkle audit chain</strong>. The resulting receipt is signed, archived in SQLite WAL and in Cloudflare R2 when its credentials are configured, and exposed for auditor verification.</p>
     </div>
 
     <h2>Next Steps & Technical References</h2>

@@ -406,16 +406,16 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "Edge PoPs", value: "Cloudflare", sub: "Edge network" },
       { label: "DDoS Mitigation", value: "321 Tbps", sub: "Unmetered Protection" },
       { label: "Turnstile Auth", value: "Invisible", sub: "Zero-Friction Bot Filter" },
-      { label: "R2 Egress Fee", value: "$0.00", sub: "Zero-Egress Immutable Lake" }
+      { label: "R2 Egress Fee", value: "$0.00", sub: "Zero-egress when R2 is configured" }
     ],
-    overview: "OmniRevive-OS leverages Cloudflare's entire free-tier enterprise surface: Edge Workers, Turnstile invisible bot protection, R2 zero-egress audit lake, Cloudflare Tunnel zero-trust ingress, WAF OWASP rules, D1 SQL Edge, KV Caching, Health Checks, and Origin Shielding.",
+    overview: "OmniRevive-OS is built against Cloudflare's free-tier surface: a Worker and Turnstile integration in the repository, R2 zero-egress audit lake when its credentials are configured, Cloudflare Tunnel ingress, WAF OWASP rules, D1 SQL Edge, KV caching, health checks and origin shielding. Every response here is served through the Cloudflare proxy, and the rest is the design the repo carries.",
     mathFormula: "T_edge = min_{p ∈ PoPs} RTT(p, Client) ≤ 20ms",
     architecture: [
       "1. Cloudflare Anycast routes inbound merchant traffic to closest of 330+ data centers",
       "2. Turnstile validates client cryptographic nonces with zero user friction",
       "3. WAF and Rate Limiting drop malicious Layer 7 volumetric attacks instantly",
       "4. Cloudflare Worker proxies dynamic recovery requests to Antideploy backend",
-      "5. Automated R2 audit log mirroring and cache-busting on release deployments"
+      "5. Automated audit log mirroring to R2 when its credentials are configured, and cache-busting on release deployments"
     ],
     codeSnippet: `// Cloudflare Worker API proxy & security shield
 export default {
@@ -524,13 +524,13 @@ export default {
       { label: "Latency", value: "<50ms", sub: "End-to-End AI Decision" },
       { label: "ARR Uplift", value: "+14.2%", sub: "Annual Recurring Revenue" }
     ],
-    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices. All running sub-50ms in a single autonomous control loop.",
+    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, natural language negotiation for enterprise B2B invoices runs on Amazon Bedrock when its credentials are configured and on the deterministic local brain otherwise. All running sub-50ms in a single autonomous control loop.",
     mathFormula: "P(recovery | t) = 1 - e^{-(t / λ)^k},   λ = 45m, k = 2.1",
     architecture: [
       "1. Webhook receives payment failure signal with HMAC SHA-256 signature verification",
       "2. Weibull hazard model computes bank-specific optimal retry window (avg +45 minutes)",
       "3. Semantic vector memory retrieves the top-3 similar historical recovery precedents (Qdrant when its client is installed, NumPy otherwise)",
-      "4. Amazon Bedrock Brain generates personalized WhatsApp/Email recovery message",
+      "4. The message brain generates the personalized WhatsApp/Email recovery text (Amazon Bedrock when configured, local brain otherwise)",
       "5. Multi-Rail Router switches to secondary gateway if primary remains degraded",
       "6. SHA-256 Merkle Ledger seals every AI decision for immutable audit trail"
     ],
@@ -601,7 +601,7 @@ result = omnirevive.recover(
     architecture: [
       "1. Dual-Engine ASR: Indic-Conformer-600M for Telugu/Hindi + Whisper-Large-v3 for English",
       "2. FSM enforces strict state transitions: CONTACTED → DISPUTE_REVIEW → PTP_REGISTERED",
-      "3. Amazon Bedrock Brain generates dialect-aware empathetic negotiation responses",
+      "3. The negotiation brain generates dialect-aware empathetic responses (Amazon Bedrock when configured, local brain otherwise)",
       "4. GSTIN validator corrects invoice errors live during voice call (29AABCU9603R1Z2)",
       "5. Parler-TTS / Kokoro-82M synthesizes natural voice reply in customer's language",
       "6. Automatic WhatsApp payment link + revised PDF invoice dispatched on PTP registration"
@@ -628,13 +628,13 @@ res = b2b_voice_engine.process_customer_turn(req)
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
       { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Vector Memory · R2" }
     ],
-    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, a semantic vector store for memory (Qdrant when installed, NumPy otherwise), and Cloudflare R2 for immutable audit lake storage.",
+    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The edge tier is the Cloudflare proxy every response comes through, and the repository also carries a Worker and Turnstile integration; the proxy is live here, the Worker is design. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, a semantic vector store for memory (Qdrant when installed, NumPy otherwise), and Cloudflare R2 for immutable audit lake storage.",
     mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Vector Memory + R2]",
     architecture: [
       "Edge Tier: Cloudflare Workers (330+ PoPs) + Turnstile bot protection + WAF OWASP",
       "App Tier: FastAPI (Python 3.11) + Pydantic v2 strict schema validation",
-      "AI Tier: Weibull Engine + vector memory (Qdrant when installed, NumPy otherwise) + Amazon Bedrock LLM Brain",
-      "Data Tier: SQLite SHA-256 Merkle Ledger + Redis CAS Mutex + Cloudflare R2 Lake",
+      "AI Tier: Weibull Engine + vector memory (Qdrant when installed, NumPy otherwise) + Amazon Bedrock when credentials are configured, deterministic local brain otherwise",
+      "Data Tier: SQLite SHA-256 Merkle Ledger + CAS mutex (Redis when configured) + R2 audit lake when its credentials are configured",
       "Mobile Tier: Android (Kotlin WebView) + Flutter (Dart) cross-platform SDKs",
       "CI/CD: GitHub Actions → Cloudflare Workers + Antideploy backend auto-deploy"
     ],
@@ -732,8 +732,8 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
       "Builder: Samrudh Dwivedula (GitHub: @Samrudh2006)",
       "Buildathon: Razorpay AI Hackathon 2026: Target: 0.1% Selection",
       "Core Stack: Python 3.11 FastAPI · Vanilla JS · Flutter/Dart · Kotlin",
-      "AI Stack: Weibull Hazard Model · Vector Memory · Amazon Bedrock · ai4bharat ASR",
-      "Infra Stack: Cloudflare Workers · R2 · KV · D1 · Antideploy · GitHub Actions",
+      "AI Stack: Weibull Hazard Model · Vector Memory · Amazon Bedrock (when configured) · ai4bharat ASR",
+      "Infra Stack: Cloudflare proxy and Workers design · R2 when configured · KV · D1 · Antideploy · GitHub Actions",
       "Compliance: RBI CoFT · TRAI Quiet Hours · AWS Cedar Zero-Trust · DPDP Act 2023"
     ],
     codeSnippet: `# Built in 72 hours. Zero dependencies on paid infrastructure.
