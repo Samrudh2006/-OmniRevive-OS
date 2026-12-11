@@ -15,6 +15,14 @@
  *
  * The route mapping is read from vercel.json rather than hardcoded, so a new
  * page added to the live rewrites shows up here too.
+ *
+ * One thing the mirror cannot have: GET /api/v1/session/demo answers 403
+ * BROWSER_SESSION_ONLY here, because the backend issues a demo-session cookie
+ * only to a browser it served itself (Sec-Fetch-Site none or same-origin) and
+ * a mirror fetch is cross-site. That refusal is deliberate and is not worth
+ * weakening: the endpoint is additive, nothing depends on the cookie yet, and
+ * js/demo-session.js treats the refusal as "no session" rather than an error,
+ * so a visitor sees nothing broken.
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync } from "node:fs";
 import { join, dirname, relative, extname } from "node:path";
