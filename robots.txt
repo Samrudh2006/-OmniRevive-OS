@@ -1,0 +1,54 @@
+# User-agent directives for search engine crawlers and AI search agents
+User-agent: *
+Allow: /
+Allow: /ai-revenue-recovery
+Allow: /payment-failure-recovery
+Allow: /b2b-dispute-resolution
+Allow: /architecture
+Allow: /idempotency-protection
+Allow: /audit-ledger
+Allow: /benchmarks
+Allow: /faq
+Allow: /documentation
+Allow: /about
+Allow: /privacy
+Allow: /terms
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /static/
+Allow: /assets/
+Disallow: /docs
+Disallow: /api/v1/cfo/approve
+Disallow: /api/v1/copilot/execute
+
+# AI Search & LLM Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Sitemap location & AI LLM Discovery
+Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
+# llms-txt: https://razorrevive-os.onrender.com/llms.txt

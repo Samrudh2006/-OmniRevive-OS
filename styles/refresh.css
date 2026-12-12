@@ -1,0 +1,450 @@
+/* Design refresh: solid brand fills, flat surfaces, borders instead of glows. */
+:root { --brand: #2bb5e6; --ink: #070e1c; --line: #1f2c40; }
+
+/* Buttons: solid brand fill, no gradient, no glow */
+.rzp-btn-primary, button.rzp-btn-primary {
+  background: var(--brand) !important; background-image: none !important;
+  color: var(--ink) !important; border: 1px solid #0ea5e9 !important;
+  box-shadow: none !important; font-weight: 600 !important;
+}
+.rzp-btn-primary:hover { background: #7dd3fc !important; transform: none !important; box-shadow: none !important; }
+.rzp-btn-primary * { color: inherit !important; }
+
+/* Flat surfaces: no frosted glass, no coloured or stock shadows */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+header, .sticky-header { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
+[class*="shadow-"], .shadow, .rzp-card, .rzp-card:hover, [class*="drop-shadow"] { box-shadow: none !important; filter: none !important; }
+html.dark [class*="shadow-"] { box-shadow: none !important; }
+
+/* No filled purple/indigo controls, no gradient buttons or section washes */
+button[class*="bg-gradient"], a[class*="bg-gradient"],
+button[class*="bg-purple"], button[class*="bg-violet"], button[class*="bg-indigo"] {
+  background-image: none !important; background-color: var(--brand) !important; color: var(--ink) !important;
+}
+section[class*="bg-gradient"], div[class*="bg-gradient-to"][class*="from-"]:not(.hero-art) { background-image: none !important; }
+
+/* Icons: plain, no tinted tiles */
+.w-10.h-10.rounded-2xl, .w-11.h-11.rounded-xl, .w-12.h-12.rounded-xl, .w-9.h-9.rounded-lg {
+  background: transparent !important; background-image: none !important; border-color: transparent !important;
+}
+
+/* One neutral tag style */
+.tag-neutral { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; font-weight: 500; color: #b3c4d4; background: transparent; font-family: inherit; }
+
+/* Labels use the text face; the coding face is for code and data only */
+.font-mono:not(pre):not(code):not(td):not(th):not(kbd):not(pre *):not(code *):not(table *),
+.mono:not(pre):not(code):not(td):not(th):not(pre *):not(code *):not(table *) {
+  font-family: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif !important; letter-spacing: 0 !important;
+}
+body, button, input, select, textarea { font-family: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif; }
+pre, code, kbd, samp, table .mono, td.font-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+/* Buttons made from former anchors keep link look */
+button.footer-nav-link { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+
+/* Quiet labels: no wide-tracked capitals */
+.uppercase, [class*="uppercase"] { text-transform: none !important; }
+[class*="tracking-wide"], [class*="tracking-widest"], [class*="tracking-wider"] { letter-spacing: 0 !important; }
+/* Small tinted icon tiles become plain icons */
+.w-6.h-6.rounded-md, .w-6.h-6.rounded-lg, .w-8.h-8.rounded-xl, .w-8.h-8.rounded-lg, .w-9.h-9.rounded-xl, .w-10.h-10.rounded-xl {
+  background: transparent !important; background-image: none !important; border-color: transparent !important;
+}
+
+/* theme toggle icon: sun shows in dark (switch to light), moon shows in light */
+button[onclick="toggleThemeMode()"]{color:#0c1626}
+html.dark button[onclick="toggleThemeMode()"]{color:#dfe6f0}
+.theme-ico,#theme-icon{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.theme-ico svg,#theme-icon svg{display:block;width:18px;height:18px}
+html.light .ico-sun{display:none!important}
+html.dark .ico-moon{display:none!important}
+
+/* house accent, replaces the stock sky-400 shade */
+:root{--accent:#2bb5e6}
+.text-sky-400,.dark\:text-sky-400:is(.dark *),.group:hover .group-hover\:text-sky-400,.dark\:group-hover\:text-sky-400:is(.dark .group:hover *){color:#2bb5e6}
+.bg-sky-400,.dark\:bg-sky-400:is(.dark *){background-color:#2bb5e6}
+.border-sky-400,.dark\:border-sky-400:is(.dark *){border-color:#2bb5e6}
+
+/* one scroll container: the page (html). body must not be a second scroller, it breaks touch scrolling */
+html{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}
+body{overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;height:auto}
+
+/* Contrast fixes (Lighthouse color-contrast), scoped to the flagged elements */
+html:not(.dark) body strong.text-\[\#0c6cf2\] { color: #0a58c9 !important; }
+html:not(.dark) #landing-sb-error { color: #b91c1c !important; }
+html.dark #landing-sb-error { color: #fda4af !important; }
+
+html:not(.dark) body .text-xs.font-bold.text-sky-500.uppercase { color: #0369a1 !important; }
+html:not(.dark) body .text-\[10px\].text-emerald-500\/70 { color: #047857 !important; }
+html:not(.dark) body .text-\[10px\].text-sky-500\/70 { color: #0369a1 !important; }
+html:not(.dark) body #landing-sandbox-terminal .text-sky-400 { color: #5cc8f0 !important; }
+html:not(.dark) body footer a.hover\:text-sky-400 { color: #0a58c9 !important; }
+html.dark .text-slate-500.dark\:text-slate-400,
+.dark .text-slate-500.dark\:text-slate-400,
+html.dark .text-slate-400.dark\:text-slate-500,
+.dark .text-slate-400.dark\:text-slate-500,
+html.dark .text-slate-500.dark\:text-slate-500,
+.dark .text-slate-500.dark\:text-slate-500,
+html.dark .landing-sb-step .stage-num,
+.dark .landing-sb-step .stage-num { color: #93a3ba !important; }
+html.dark .sb-scenario-chip.active,
+html.dark [id^="sb-chip-"].active,
+.dark .sb-scenario-chip.active { background-color: #0369a1 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
+html.dark .text-emerald-500\/70,
+.dark .text-emerald-500\/70 { color: #34d399 !important; }
+html.dark .text-sky-500\/70,
+.dark .text-sky-500\/70 { color: #38bdf8 !important; }
+
+/* Demo Studio Interactive Tours & Benchmarks Cards (Dark + Light High-Contrast) */
+.scenario-action-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  background-color: #f8fafc !important;
+  border: 1px solid #c6d2e2 !important;
+  color: #0c1626 !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+.scenario-action-card:hover { background-color: #eff6ff !important; border-color: #0284c7 !important; }
+.scenario-action-card:active { transform: scale(0.98); }
+html.dark .scenario-action-card,
+.dark .scenario-action-card {
+  background-color: #081224 !important;
+  border: 1px solid #1e3a6a !important;
+  color: #eef3fa !important;
+}
+html.dark .scenario-action-card:hover,
+.dark .scenario-action-card:hover { background-color: #0f213d !important; border-color: #38bdf8 !important; }
+.scenario-action-title { font-weight: 700; font-size: 12px; color: #0c1626; }
+html.dark .scenario-action-title, .dark .scenario-action-title { color: #f8fafc !important; }
+.scenario-action-desc { font-size: 10.5px; line-height: 1.35; margin-top: 2px; color: #45566e; }
+html.dark .scenario-action-desc, .dark .scenario-action-desc { color: #c6d2e2 !important; }
+.scenario-action-icon {
+  width: 2rem; height: 2rem; border-radius: 0.5rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background-color: #ffffff; border: 1px solid #c6d2e2; color: #0369a1;
+}
+.scenario-action-icon--emerald { color: #047857; }
+html.dark .scenario-action-icon, .dark .scenario-action-icon {
+  background-color: #0c1f3a !important; border-color: #1e3a6a !important; color: #38bdf8 !important;
+}
+html.dark .scenario-action-icon--emerald, .dark .scenario-action-icon--emerald { color: #34d399 !important; }
+.scenario-pill-sky {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+  background-color: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1;
+}
+html.dark .scenario-pill-sky, .dark .scenario-pill-sky {
+  background-color: #0c2942 !important; border-color: #1e4b75 !important; color: #7dd3fc !important;
+}
+.scenario-pill-emerald {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+  background-color: #d1fae5; border: 1px solid #a7f3d0; color: #065f46;
+}
+html.dark .scenario-pill-emerald, .dark .scenario-pill-emerald {
+  background-color: #063b2c !important; border-color: #0e5a44 !important; color: #6ee7b7 !important;
+}
+/* Removed: this used to paint slate-300/400/500 inside any bg-[#030712] panel
+   with the dark-surface value #a9b8c9. The light theme flips those panels to
+   white (see the surface flip below), so the rule put light-on-dark text on a
+   white card: "CAS lock - SHA-256 Merkle" measured 2.02:1. Slate text is now
+   decided in contrast.css, which can tell a dark surface from a light one. */
+
+/* Control-plane views: one step up the muted palette.
+   text-slate-500 on the view surfaces measured 4.1-4.18:1 at 10px, under the
+   4.5:1 floor. Muted text steps to slate-400 on the dark theme and slate-600 on
+   the light theme, where slate-400 would fail the other way round.
+   White text on the emerald action chips measured 3.77:1, so the fill steps from
+   emerald-600 / #059669 to #047857 (4.83:1) and its hover to #065f46. */
+[id^="view-"] .text-slate-500 { color: #94a3b8 !important; }
+html.light [id^="view-"] .text-slate-500 { color: #475569 !important; }
+
+[id^="view-"] .bg-emerald-600,
+[id^="view-"] .bg-\[\#059669\] { background-color: #047857 !important; }
+[id^="view-"] .bg-emerald-600:hover,
+[id^="view-"] .bg-\[\#059669\]:hover { background-color: #065f46 !important; }
+
+/* Light theme, part two: the app shell now inherits the same surface and text
+   mapping as the landing main column, so the remaining faults are colour, not
+   structure.
+   1. Instrument surfaces that stayed near-black (#02050c, #030712, #0d1117 and
+      friends) flip to white like every other card, so no dark panel is left
+      holding dark text.
+   2. Accent text was chosen against dark surfaces. On white it fails: #10b981 is
+      2.5:1, #059669 3.7:1, #d97706 3.1:1, #0284c7 3.9:1. Each accent steps to its
+      700 shade, which clears 4.5:1 on white. */
+html.light :is(main, #app-workspace-shell) :is(
+  [class*="bg-[#02050c]"], [class*="bg-[#030712]"], [class*="bg-[#0d1117]"],
+  [class*="bg-[#0b1220]"], [class*="bg-[#060d1d]"], [class*="bg-[#0a0f1a]"]
+) {
+  background-color: #ffffff !important;
+  border-color: #cbe2fa !important;
+}
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-emerald-300, .text-emerald-400, .text-emerald-500, [class*="text-[#10b981]"],
+  [class*="text-[#059669]"], [class*="text-[#34d399]"]
+) { color: #047857 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-sky-300, .text-sky-400, .text-sky-500, [class*="text-[#38bdf8]"],
+  [class*="text-[#2bb5e6]"], [class*="text-[#0ea5e9]"]
+) { color: #0369a1 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-amber-300, .text-amber-400, .text-amber-500, [class*="text-[#d97706]"],
+  [class*="text-[#f59e0b]"], [class*="text-[#fbbf24]"]
+) { color: #b45309 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-indigo-300, .text-indigo-400, [class*="text-[#4f46e5]"], [class*="text-[#818cf8]"]
+) { color: #4338ca !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-rose-300, .text-rose-400, .text-rose-500, [class*="text-[#ef4444]"],
+  [class*="text-[#f43f5e]"], [class*="text-[#fb7185]"]
+) { color: #be123c !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-purple-300, .text-purple-400, [class*="text-[#8b5cf6]"], [class*="text-[#a78bfa]"]
+) { color: #6d28d9 !important; }
+
+/* Light theme, part three: the five colour groups the surface flip exposed.
+   Every rule here carries :not(#_light) so it outranks the older light engine,
+   which is an inline <style> that loads after this sheet.
+   1. Accent text chosen against dark surfaces steps to its 700 shade so it clears
+      4.5:1 on white: #10b981/#059669 2.5-3.8:1, #0284c7 4.1:1, #d97706 3.1-3.2:1,
+      #06b6d4 2.4:1, #e11d48 4.3:1.
+   2. Action buttons keep white text on their coloured fill, which is the design;
+      the fill darkens instead when it has to. */
+html.light :is(main, #app-workspace-shell) :is(
+  .text-emerald-300, .text-emerald-400, .text-emerald-500,
+  [class*="text-[#10b981]"], [class*="text-[#059669]"], [class*="text-[#34d399]"]
+):not(#_light) { color: #047857 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-sky-300, .text-sky-400, .text-sky-500,
+  [class*="text-[#38bdf8]"], [class*="text-[#2bb5e6]"], [class*="text-[#0ea5e9]"]
+):not(#_light) { color: #075985 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-amber-300, .text-amber-400, .text-amber-500,
+  [class*="text-[#d97706]"], [class*="text-[#f59e0b]"], [class*="text-[#fbbf24]"]
+):not(#_light) { color: #b45309 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  [class*="text-[#06b6d4]"], [class*="text-[#22d3ee]"], .text-cyan-300, .text-cyan-400
+):not(#_light) { color: #155e75 !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-indigo-300, .text-indigo-400, [class*="text-[#4f46e5]"], [class*="text-[#818cf8]"]
+):not(#_light) { color: #4338ca !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-rose-300, .text-rose-400, .text-rose-500,
+  [class*="text-[#ef4444]"], [class*="text-[#f43f5e]"], [class*="text-[#fb7185]"]
+):not(#_light) { color: #be123c !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .text-purple-300, .text-purple-400, [class*="text-[#8b5cf6]"], [class*="text-[#a78bfa]"]
+):not(#_light) { color: #6d28d9 !important; }
+
+/* Coloured action fills keep white text, and anything inside them that carries no
+   colour class of its own inherits white instead of the flipped navy. */
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#0c55ea\], .bg-\[\#047857\], .bg-\[\#065f46\], .bg-\[\#064e3b\],
+  .bg-emerald-600, .bg-emerald-700, .bg-\[\#059669\], .bg-\[\#0c6cf2\], .bg-\[\#2563eb\]
+):not(#_light) { color: #ffffff !important; }
+
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#0c55ea\], .bg-\[\#047857\], .bg-\[\#065f46\], .bg-\[\#064e3b\],
+  .bg-emerald-600, .bg-emerald-700, .bg-\[\#059669\], .bg-\[\#0c6cf2\], .bg-\[\#2563eb\]
+) :is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300, span, b, strong):not(#_light) {
+  color: #ffffff !important;
+}
+
+/* Light theme, part four: the surfaces that stayed dark after the flip. Text that
+   was chosen to sit on a dark card (#0e7490, #047857, slate-300) cannot pass on a
+   black card, so in light theme those cards become white surfaces like every other
+   panel, and the accents keep their white-surface shades. One rule for the group. */
+html.light :is(main, #app-workspace-shell) :is(
+  .bg-\[\#1f2c40\], .bg-\[\#161e2d\], .bg-\[\#212836\], .bg-\[\#1b2b3f\],
+  .bg-\[\#140608\], .bg-\[\#190d02\], .bg-\[\#0b1220\], .bg-black
+):not(#_light) {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Action buttons take their fill from a class, not a utility, so the white text
+   has to be set on the class itself. The fill darkens where white needs it. */
+html.light :is(main, #app-workspace-shell) :is(.btn-primary, .shimmer-btn):not(#_light) {
+  color: #ffffff !important;
+  background-color: #0b47c4 !important;
+}
+html.light :is(main, #app-workspace-shell) :is(.btn-primary, .shimmer-btn) :is(span, b, strong, .text-white):not(#_light) {
+  color: #ffffff !important;
+}
+
+/* A translucent white chip inside a coloured fill washes the fill out under the
+   text; it darkens instead, which keeps white legible on the same fill. */
+html.light :is(main, #app-workspace-shell) .bg-white\/20:not(#_light) {
+  background-color: rgba(3, 16, 48, 0.42) !important;
+}
+
+/* Slate-tinted chips in light theme read on white but not on their own tint. */
+html.light :is(main, #app-workspace-shell) :is(.bg-slate-800\/80, .bg-slate-700\/80):not(#_light) {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* The 3D topology panel paints its own dark canvas, so it keeps a dark surface in
+   light theme; the muted labels on it stay light instead of flipping to slate. */
+html.light :is(main, #app-workspace-shell) [class*="bg-[#0b1120]/90"]:not(#_light) {
+  background-color: #0b1120 !important;
+  color: #cbd5e1 !important;
+}
+
+/* A white chip over a coloured fill washes out to a grey the white label cannot
+   sit on; inside a coloured button it takes a solid dark fill instead. */
+html.light :is(main, #app-workspace-shell) :is(.shimmer-btn, .btn-primary) .bg-white\/20:not(#_light) {
+  background-color: #0a3f9e !important;
+  color: #ffffff !important;
+}
+
+/* The topology panel is a canvas: its node labels are drawn in pale greens and
+   cyans that only read on a dark inset. In light theme the card stays white and
+   the canvas keeps its dark surface, so the drawing stays legible. */
+html.light :is(main, #app-workspace-shell) .bg-\[\#060a12\]:not(#_light) {
+  background-color: #060a12 !important;
+  border-color: #1f2c40 !important;
+}
+
+/* The copilot pill floats fixed at the bottom right, so the last row of a view
+   scrolled to its end used to run underneath it. The content column reserves the
+   pill's height plus a gap, measured: pill top sits 86px from the bottom at 1440
+   (bottom-6 + 62px tall) and 134px at 390 (bottom-20 + 54px tall). */
+#main-content-view { padding-bottom: 9.5rem; }
+@media (min-width: 1024px) { #main-content-view { padding-bottom: 6.5rem; } }
+
+/* The shell was min-h-screen, so the content column grew with its content and the
+   document scrolled instead: the column's own overflow-y-auto never engaged, its
+   bottom padding never reached the last row, and the fixed copilot pill sat on top
+   of the final card with no way to scroll clear. The shell now takes the viewport
+   height so the column is the scroller, which is what its classes already assume. */
+#app-workspace-shell { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+#main-content-view { min-height: 0; }
+#app-sidebar { min-height: 0; overflow-y: auto; }
+
+/* Phone width: the two-column mono label grids in the token view hold values like
+   DISPATCH_TOKEN_UPDATE, which overran their cell and collided with the column to
+   the right. They stack instead of splitting the 326px content width in two. */
+@media (max-width: 639px) {
+  #view-card_tokens .grid-cols-2 { grid-template-columns: 1fr; }
+  #view-card_tokens .mono { overflow-wrap: anywhere; }
+}
+
+/* Phone header: the brand box gets about 104px next to the logo, which split
+   "OmniRevive" and "-OS" onto two lines at 16px. The suffix never breaks, and
+   below 400px it is dropped so the wordmark stays on one line at 360 too. */
+@media (max-width: 419px) {
+  .header-brand-title { white-space: nowrap; }
+  .brand-highlight { white-space: nowrap; }
+}
+@media (max-width: 399px) {
+  #app-header .brand-highlight { display: none; }
+}
+
+/* The remediation badge holds values like AUTOMATIC_TOKEN_REPROVISION, which broke
+   mid-token while it shared the row with its label. On a phone it takes the row. */
+@media (max-width: 639px) {
+  #token-remediation-box > div:first-child { flex-wrap: wrap; row-gap: 6px; }
+  #token-res-action { flex: 1 1 100%; text-align: center; }
+  #view-card_tokens .mono { overflow-wrap: normal; }
+  #view-card_tokens .grid-cols-2 .mono { overflow-wrap: anywhere; }
+}
+
+/* Phone header overflow: at 390 the header's right group ended at x=476, so the
+   account avatar sat 116px off-screen behind overflow-x:hidden. Two controls were
+   paying for space they cannot use on a phone: the Tours label (the icon still
+   opens the same menu) and the engine-status chip, whose state also shows in the
+   drawer and on the overview. Both give way below 480px. */
+@media (max-width: 479px) {
+  #app-header > div:last-child > div.relative > button > span { display: none; }
+  #app-header > div:last-child > div.relative > button { padding-left: .7rem; padding-right: .7rem; gap: .2rem; }
+  #app-header > div:last-child > :nth-last-child(2) { display: none; }
+}
+
+/* At 360 the overview's KPI captions carry a measured value in a 123px cell and
+   truncated it: "Unavailable (0 outbound..." hid the number that makes the caption
+   worth reading. Below 480px those captions wrap instead of clipping, and so does
+   the voice transcript placeholder. */
+@media (max-width: 479px) {
+  #view-overview [id^="kpi-"][class*="truncate"],
+  #voice-agent-speech-transcript {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+/* Copilot mode panel: Investigate and its siblings render structured blocks with
+   the source field named on each one, in both themes. */
+.cpm-panel { font-size: 11.5px; line-height: 1.5; }
+.cpm-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.cpm-title { font-weight: 800; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; color: #0c2340; }
+.cpm-purpose { color: #4b5d72; font-size: 10.5px; }
+.cpm-subject { display: flex; gap: 6px; margin-bottom: 10px; }
+.cpm-input { flex: 1 1 auto; min-width: 0; border: 1px solid #cfdbe6; background: #ffffff; color: #0c2340;
+  border-radius: 8px; padding: 5px 8px; font-size: 11px; }
+.cpm-input:focus { outline: 2px solid #0c55ea; outline-offset: 1px; }
+.cpm-run { flex: 0 0 auto; border: 1px solid #0952c2; background: #0c55ea; color: #ffffff; border-radius: 8px;
+  padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.cpm-run:hover { background: #0a49c8; }
+.cpm-run:focus-visible { outline: 2px solid #0c2340; outline-offset: 2px; }
+.cpm-block { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #ffffff; }
+.cpm-block-title { font-weight: 800; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: #0c2340; margin-bottom: 4px; }
+.cpm-row { display: flex; gap: 8px; padding: 1px 0; }
+.cpm-k { flex: 0 0 96px; color: #4b5d72; }
+.cpm-v { flex: 1 1 auto; min-width: 0; color: #0c2340; overflow-wrap: anywhere; }
+.cpm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+.cpm-evidence { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #e2e8f0; color: #4b5d72; font-size: 10px; }
+.cpm-note { color: #35445a; }
+.cpm-note-subject { margin-bottom: 8px; font-size: 10.5px; }
+.cpm-block-empty { border-color: #cfdbe6; background: #f8fafc; }
+html.dark .cpm-title, html.dark .cpm-block-title, html.dark .cpm-v { color: #e6edf3; }
+html.dark .cpm-purpose, html.dark .cpm-k, html.dark .cpm-evidence, html.dark .cpm-note { color: #a9b8c9; }
+html.dark .cpm-block { background: #0b1424; border-color: #1f2c40; }
+html.dark .cpm-block-empty { background: #081020; border-color: #1f2c40; }
+html.dark .cpm-input { background: #081224; border-color: #1f2c40; color: #e6edf3; }
+html.dark .cpm-evidence { border-top-color: #1f2c40; }
+
+/* The four mode pills are one control: same padding so the visible gaps between
+   labels come out even, and the site accent rather than the copilot's second blue. */
+#ai-copilot-drawer .copilot-mode-btn { padding: .25rem .75rem !important; font-weight: 600 !important; }
+#ai-copilot-drawer .copilot-mode-btn-active { background-color: #0c55ea !important; color: #ffffff !important; border: 1px solid #0940b5 !important; }
+#ai-copilot-drawer .copilot-mode-btn-inactive { background-color: transparent !important; }
+#ai-copilot-drawer .copilot-mode-btn-inactive:hover { background-color: rgba(12, 85, 234, .12) !important; }
+
+/* Copilot panel controls: plain, legible, and honest about being buttons.
+   The visible dot stays 22px, but the button around it is 44x44 so the hit area
+   meets the touch target without growing the visual weight. */
+.cpm-win-btn { width: 44px; height: 44px; border: 0; background: none; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 9999px; }
+.cpm-win-dot { width: 22px; height: 22px; border-radius: 9999px; border: 1px solid #7f92a8; background: #eef5ff;
+  color: #1b3152; font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.cpm-win-btn:hover .cpm-win-dot { background: #dcebfd; border-color: #4a6c93; color: #0c2340; }
+.cpm-win-btn:focus-visible { outline: 2px solid #0c55ea; outline-offset: 2px; }
+html.dark .cpm-win-dot { background: #142442; border-color: #4f6f99; color: #e6edf3; }
+html.dark .cpm-win-btn:hover .cpm-win-dot { background: #1c3258; border-color: #3f628f; color: #ffffff; }
+
+/* The answer sentence: the first thing read, larger than the facts under it. */
+.cpm-block-answer { border-color: #bcd3f2; background: #f7fbff; }
+.cpm-answer-text { font-size: 12px; line-height: 1.55; color: #0c2340; }
+.cpm-answer-text strong { font-weight: 800; }
+.cpm-facts { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+html.dark .cpm-block-answer { border-color: #24406b; background: #0a1626; }
+html.dark .cpm-answer-text { color: #eef4fb; }
+html.dark .cpm-facts { border-top-color: #1f2c40; }
