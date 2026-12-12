@@ -74,20 +74,20 @@
 
 | Route | Template | Status | Canonical URL | Schema Types | Answer Extractability |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `/` | `index.html` | 200 OK | `https://omnirevive-os.antideploy.com/` | `SoftwareApplication`, `Breadcrumbs`, `FAQPage` | **Excellent** |
-| `/ai-revenue-recovery` | `ai-revenue-recovery.html` | 200 OK | `https://omnirevive-os.antideploy.com/ai-revenue-recovery` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/payment-failure-recovery` | `payment-failure-recovery.html` | 200 OK | `https://omnirevive-os.antideploy.com/payment-failure-recovery` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/b2b-dispute-resolution` | `b2b-dispute-resolution.html` | 200 OK | `https://omnirevive-os.antideploy.com/b2b-dispute-resolution` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/architecture` | `architecture.html` | 200 OK | `https://omnirevive-os.antideploy.com/architecture` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/idempotency-protection` | `idempotency-protection.html` | 200 OK | `https://omnirevive-os.antideploy.com/idempotency-protection` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/audit-ledger` | `audit-ledger.html` | 200 OK | `https://omnirevive-os.antideploy.com/audit-ledger` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/benchmarks` | `benchmarks.html` | 200 OK | `https://omnirevive-os.antideploy.com/benchmarks` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/faq` | `faq.html` | 200 OK | `https://omnirevive-os.antideploy.com/faq` | `FAQPage` | **Excellent** |
-| `/documentation` | `documentation.html` | 200 OK | `https://omnirevive-os.antideploy.com/documentation` | `TechArticle`, `Breadcrumbs` | **Excellent** |
-| `/about` | `about.html` | 200 OK | `https://omnirevive-os.antideploy.com/about` | `AboutPage` | **Excellent** |
-| `/privacy` | `privacy.html` | 200 OK | `https://omnirevive-os.antideploy.com/privacy` | `WebPage`, `Breadcrumbs` | **Excellent** |
-| `/terms` | `terms.html` | 200 OK | `https://omnirevive-os.antideploy.com/terms` | `WebPage`, `Breadcrumbs` | **Excellent** |
-| `/docs` | `documentation.html` | 200 OK | `https://omnirevive-os.antideploy.com/documentation` | `TechArticle` | **Excellent** |
+| `/` | `index.html` | 200 OK | `https://razorrevive-os.onrender.com/` | `SoftwareApplication`, `Breadcrumbs`, `FAQPage` | **Excellent** |
+| `/ai-revenue-recovery` | `ai-revenue-recovery.html` | 200 OK | `https://razorrevive-os.onrender.com/ai-revenue-recovery` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/payment-failure-recovery` | `payment-failure-recovery.html` | 200 OK | `https://razorrevive-os.onrender.com/payment-failure-recovery` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/b2b-dispute-resolution` | `b2b-dispute-resolution.html` | 200 OK | `https://razorrevive-os.onrender.com/b2b-dispute-resolution` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/architecture` | `architecture.html` | 200 OK | `https://razorrevive-os.onrender.com/architecture` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/idempotency-protection` | `idempotency-protection.html` | 200 OK | `https://razorrevive-os.onrender.com/idempotency-protection` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/audit-ledger` | `audit-ledger.html` | 200 OK | `https://razorrevive-os.onrender.com/audit-ledger` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/benchmarks` | `benchmarks.html` | 200 OK | `https://razorrevive-os.onrender.com/benchmarks` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/faq` | `faq.html` | 200 OK | `https://razorrevive-os.onrender.com/faq` | `FAQPage` | **Excellent** |
+| `/documentation` | `documentation.html` | 200 OK | `https://razorrevive-os.onrender.com/documentation` | `TechArticle`, `Breadcrumbs` | **Excellent** |
+| `/about` | `about.html` | 200 OK | `https://razorrevive-os.onrender.com/about` | `AboutPage` | **Excellent** |
+| `/privacy` | `privacy.html` | 200 OK | `https://razorrevive-os.onrender.com/privacy` | `WebPage`, `Breadcrumbs` | **Excellent** |
+| `/terms` | `terms.html` | 200 OK | `https://razorrevive-os.onrender.com/terms` | `WebPage`, `Breadcrumbs` | **Excellent** |
+| `/docs` | `documentation.html` | 200 OK | `https://razorrevive-os.onrender.com/documentation` | `TechArticle` | **Excellent** |
 
 ---
 
@@ -115,6 +115,6 @@
 > Technical AEO optimization guarantees that search engines and AI crawlers can seamlessly index, parse, and cite content. Real-world search engine rankings, Search Console impressions, and LLM citations require live domain indexing.
 
 ### Recommended Next Actions:
-1. **Google Search Console / Bing Webmaster Submission**: Submit `https://omnirevive-os.antideploy.com/sitemap.xml` for index inspection upon DNS activation.
+1. **Google Search Console / Bing Webmaster Submission**: Submit `https://razorrevive-os.onrender.com/sitemap.xml` for index inspection upon DNS activation.
 2. **Edge Caching via Cloudflare Worker**: Deploy edge caching rules for `/sitemap.xml`, `/robots.txt`, and `/llms.txt` to minimize TTFB for crawler bots globally.
 3. **Continuous AEO Regression Testing**: Keep `pytest tests/test_aeo_and_metadata.py` in the GitHub Actions CI pipeline to prevent future metadata regressions.

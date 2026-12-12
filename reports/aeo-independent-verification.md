@@ -41,8 +41,8 @@ FINAL INDEPENDENTLY VERIFIED SCORE:                         95 / 100
 
 ### Point 1 & 4: Route Discovery & Reconciliation (13 vs 14 Routes)
 * **Finding**: `frontend/pages/` contains 12 content pages (`about.html`, `ai-revenue-recovery.html`, `architecture.html`, `audit-ledger.html`, `b2b-dispute-resolution.html`, `benchmarks.html`, `documentation.html`, `faq.html`, `idempotency-protection.html`, `payment-failure-recovery.html`, `privacy.html`, `terms.html`) plus `index.html` (the root dashboard), totaling **13 unique content routes**.
-* **Defect Identified**: `sitemap.xml` originally listed a 14th route (`https://omnirevive-os.antideploy.com/docs`) which was serving FastAPI's auto-generated Swagger UI (1.0 KB), conflicting with the canonical technical documentation at `/documentation`.
-* **Fix Applied**: Removed `/docs` from `sitemap.xml` and added `Disallow: /docs` to `robots.txt`. Standardized all documentation links exclusively onto `https://omnirevive-os.antideploy.com/documentation`.
+* **Defect Identified**: `sitemap.xml` originally listed a 14th route (`https://razorrevive-os.onrender.com/docs`) which was serving FastAPI's auto-generated Swagger UI (1.0 KB), conflicting with the canonical technical documentation at `/documentation`.
+* **Fix Applied**: Removed `/docs` from `sitemap.xml` and added `Disallow: /docs` to `robots.txt`. Standardized all documentation links exclusively onto `https://razorrevive-os.onrender.com/documentation`.
 
 ---
 
@@ -88,7 +88,7 @@ FINAL INDEPENDENTLY VERIFIED SCORE:                         95 / 100
 
 | Check | Local / Source Verification | Live Production Verification |
 | :--- | :--- | :--- |
-| **Crawlability & HTTP 200** | **VERIFIED (100% Pass via TestClient)** | Requires live DNS resolution on `omnirevive-os.antideploy.com` |
+| **Crawlability & HTTP 200** | **VERIFIED (100% Pass via TestClient)** | Requires live DNS resolution on `razorrevive-os.onrender.com` |
 | **JSON-LD Schema Syntax** | **VERIFIED (100% Pass via json.loads)** | Live Google Rich Results URL inspection pending deployment |
 | **Robots & LLMs.txt Discovery** | **VERIFIED (100% Pass via TestClient)** | External bot scraping logs pending production traffic |
 | **AI Citations (SearchGPT / Perplexity)**| **Technical Structure 100% Ready** | External engine citation requires crawling and indexing |
