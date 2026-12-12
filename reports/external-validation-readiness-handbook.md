@@ -66,32 +66,32 @@ Once the site is reachable externally, submit the canonical URLs to:
 ## 4. Google Search Console & Bing Webmaster Tools Onboarding Protocol
 
 ### Step 1: Domain Ownership Verification (DNS TXT Record)
-Add the following TXT record to the DNS provider for `omnirevive-os.antideploy.com`:
+Add the following TXT record to the DNS provider for `razorrevive-os.onrender.com`:
 ```text
 Type:  TXT
-Host:  @ (or omnirevive-os.antideploy.com)
+Host:  @ (or razorrevive-os.onrender.com)
 Value: google-site-verification=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ```
 
 ### Step 2: XML Sitemap Submission
 1. Open Google Search Console -> **Sitemaps**
-2. Submit: `https://omnirevive-os.antideploy.com/sitemap.xml`
+2. Submit: `https://razorrevive-os.onrender.com/sitemap.xml`
 3. Verify status returns **"Success"** with **13 discovered URLs**.
 
 ### Step 3: Bing Webmaster Tools Sync
 1. Open Bing Webmaster Tools -> **Import from Google Search Console**
-2. Submit sitemap URL: `https://omnirevive-os.antideploy.com/sitemap.xml`
+2. Submit sitemap URL: `https://razorrevive-os.onrender.com/sitemap.xml`
 3. Ping Bing API:
    ```bash
-   curl "https://www.bing.com/ping?sitemap=https://omnirevive-os.antideploy.com/sitemap.xml"
+   curl "https://www.bing.com/ping?sitemap=https://razorrevive-os.onrender.com/sitemap.xml"
    ```
 
 ### Step 4: URL Inspection & Live Indexing Requests
 In Search Console, run **URL Inspection** on:
-* `https://omnirevive-os.antideploy.com/`
-* `https://omnirevive-os.antideploy.com/ai-revenue-recovery`
-* `https://omnirevive-os.antideploy.com/architecture`
-* `https://omnirevive-os.antideploy.com/faq`
+* `https://razorrevive-os.onrender.com/`
+* `https://razorrevive-os.onrender.com/ai-revenue-recovery`
+* `https://razorrevive-os.onrender.com/architecture`
+* `https://razorrevive-os.onrender.com/faq`
 
 ---
 

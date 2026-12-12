@@ -180,8 +180,8 @@ The following checks are external to the local repository and must be executed i
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ EXTERNAL ACTION CHECKLIST (PENDING LIVE PRODUCTION DEPLOYMENT)                         │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ [ ] 1. Add DNS TXT verification token for omnirevive-os.antideploy.com                 │
-│ [ ] 2. Submit sitemap: https://omnirevive-os.antideploy.com/sitemap.xml to GSC         │
+│ [ ] 1. Add DNS TXT verification token for razorrevive-os.onrender.com                 │
+│ [ ] 2. Submit sitemap: https://razorrevive-os.onrender.com/sitemap.xml to GSC         │
 │ [ ] 3. Verify that GSC discovers exactly 13 canonical URLs with zero 4xx/5xx errors     │
 │ [ ] 4. Sync Google Search Console profile into Bing Webmaster Tools                    │
 │ [ ] 5. Trigger sitemap ping: https://www.bing.com/ping?sitemap=...                     │

@@ -90,19 +90,19 @@
     }
   },
   "routes": [
-    {"route": "/", "template": "index.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/", "schema": ["SoftwareApplication", "BreadcrumbList", "FAQPage"]},
-    {"route": "/ai-revenue-recovery", "template": "ai-revenue-recovery.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/ai-revenue-recovery", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/payment-failure-recovery", "template": "payment-failure-recovery.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/payment-failure-recovery", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/b2b-dispute-resolution", "template": "b2b-dispute-resolution.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/b2b-dispute-resolution", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/architecture", "template": "architecture.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/architecture", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/idempotency-protection", "template": "idempotency-protection.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/idempotency-protection", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/audit-ledger", "template": "audit-ledger.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/audit-ledger", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/benchmarks", "template": "benchmarks.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/benchmarks", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/faq", "template": "faq.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/faq", "schema": ["FAQPage"]},
-    {"route": "/documentation", "template": "documentation.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/documentation", "schema": ["TechArticle", "BreadcrumbList"]},
-    {"route": "/about", "template": "about.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/about", "schema": ["AboutPage"]},
-    {"route": "/privacy", "template": "privacy.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/privacy", "schema": ["WebPage", "BreadcrumbList"]},
-    {"route": "/terms", "template": "terms.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/terms", "schema": ["WebPage", "BreadcrumbList"]},
-    {"route": "/docs", "template": "documentation.html", "status": 200, "canonical": "https://omnirevive-os.antideploy.com/documentation", "schema": ["TechArticle"]}
+    {"route": "/", "template": "index.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/", "schema": ["SoftwareApplication", "BreadcrumbList", "FAQPage"]},
+    {"route": "/ai-revenue-recovery", "template": "ai-revenue-recovery.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/ai-revenue-recovery", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/payment-failure-recovery", "template": "payment-failure-recovery.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/payment-failure-recovery", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/b2b-dispute-resolution", "template": "b2b-dispute-resolution.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/b2b-dispute-resolution", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/architecture", "template": "architecture.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/architecture", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/idempotency-protection", "template": "idempotency-protection.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/idempotency-protection", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/audit-ledger", "template": "audit-ledger.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/audit-ledger", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/benchmarks", "template": "benchmarks.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/benchmarks", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/faq", "template": "faq.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/faq", "schema": ["FAQPage"]},
+    {"route": "/documentation", "template": "documentation.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/documentation", "schema": ["TechArticle", "BreadcrumbList"]},
+    {"route": "/about", "template": "about.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/about", "schema": ["AboutPage"]},
+    {"route": "/privacy", "template": "privacy.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/privacy", "schema": ["WebPage", "BreadcrumbList"]},
+    {"route": "/terms", "template": "terms.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/terms", "schema": ["WebPage", "BreadcrumbList"]},
+    {"route": "/docs", "template": "documentation.html", "status": 200, "canonical": "https://razorrevive-os.onrender.com/documentation", "schema": ["TechArticle"]}
   ]
 }
