@@ -76,7 +76,11 @@ html.dark #landing-sb-error { color: #fda4af !important; }
 html:not(.dark) body .text-xs.font-bold.text-sky-500.uppercase { color: #0369a1 !important; }
 html:not(.dark) body .text-\[10px\].text-emerald-500\/70 { color: #047857 !important; }
 html:not(.dark) body .text-\[10px\].text-sky-500\/70 { color: #0369a1 !important; }
-html:not(.dark) body #landing-sandbox-terminal .text-sky-400 { color: #5cc8f0 !important; }
+/* The sandbox terminal keeps its #0c2340 panel in light mode, so its own text has
+   to stay light. The sky-700 step (#075985) that light mode gives .text-sky-400
+   elsewhere measured 2.09:1 on that panel; :not(#_light) is what lifts this rule
+   above it, because that rule is the more specific of the two. */
+html:not(.dark) body #landing-sandbox-terminal .text-sky-400:not(#_light) { color: #5cc8f0 !important; }
 html:not(.dark) body footer a.hover\:text-sky-400 { color: #0a58c9 !important; }
 html.dark .text-slate-500.dark\:text-slate-400,
 .dark .text-slate-500.dark\:text-slate-400,
@@ -179,7 +183,7 @@ html.light [id^="view-"] .text-slate-500 { color: #475569 !important; }
 html.light :is(main, #app-workspace-shell) :is(
   [class*="bg-[#02050c]"], [class*="bg-[#030712]"], [class*="bg-[#0d1117]"],
   [class*="bg-[#0b1220]"], [class*="bg-[#060d1d]"], [class*="bg-[#0a0f1a]"]
-) {
+):not(pre):not(code) {
   background-color: #ffffff !important;
   border-color: #cbe2fa !important;
 }
