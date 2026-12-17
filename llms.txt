@@ -1,0 +1,31 @@
+# OmniRevive-OS
+
+> OmniRevive-OS is a revenue recovery control plane for failed payments and B2B invoice disputes. A Fast-Loop diagnoses a failed payment, chooses a retry or a payment link under policy, and schedules the action; a Deep-Loop runs a state-machine driven receivables conversation and registers promise-to-pay dates. Every decision is appended to a SHA-256 hash-chained audit ledger. This deployment is not connected to a bank, NPCI or gateway feed and moves no money.
+
+## Key Capabilities
+- **Two recovery loops**: Fast-Loop for B2C payment failures, Deep-Loop for B2B invoice disputes, both driven from one decision trace.
+- **Policy gate**: AWS Cedar policies evaluated through `cedarpy` (Rust bindings). Interventions at or above INR 50,000 need CFO sign-off, discounts are capped at 10%, and retries stop at 3 attempts.
+- **Idempotency**: a compare-and-swap mutex keyed on merchant and payment stops a second mutation of the same payment. This deployment runs it against SQLite WAL; Redis is optional and not configured here.
+- **Retry timing**: a retry is scheduled inside a hazard-shaped window derived from the failure class and the rail's telemetry. The window is a heuristic, not a model calibrated on labelled outcomes, and no confidence score is published.
+- **TRAI quiet hours**: automated outreach is deferred between 21:00 and 09:00 IST.
+- **Audit ledger**: sequential SHA-256 hash chain with chain verification and Merkle inclusion proofs.
+
+## Benchmarks
+- The held-out cohort is `benchmarks/test_dataset_100.json`: 100 cases across five failure classes (TRANSIENT_GATEWAY, INSUFFICIENT_FUNDS, EXPIRED_MANDATE, ABANDONED_AUTH, SUSPICIOUS_VELOCITY).
+- `POST /api/v1/benchmark/run` executes it in the deployment; `GET /api/v1/benchmark/latest` returns that run's own metrics. No page on this site publishes a recovery figure before a run exists in the deployment.
+- The run is deterministic: the cohort is fixed and the outcome generator is seeded, so a reader who runs it gets the same numbers.
+
+## Documentation & Deep Dives
+- [System Architecture](https://razorrevive-os.onrender.com/architecture): dual-speed control plane design and component specifications.
+- [AI Revenue Recovery](https://razorrevive-os.onrender.com/ai-revenue-recovery): the recovery pipeline from webhook ingest to scheduled action.
+- [B2B Dispute Resolution](https://razorrevive-os.onrender.com/b2b-dispute-resolution): the receivables state machine and promise-to-pay handling.
+- [Idempotency Protection](https://razorrevive-os.onrender.com/idempotency-protection): compare-and-swap mutexes, HMAC signatures and duplicate-charge protection.
+- [Benchmarks](https://razorrevive-os.onrender.com/benchmarks): the held-out cohort and the deployment's own run, when one exists.
+- [Audit Ledger & Security](https://razorrevive-os.onrender.com/audit-ledger): hash-chain verification and Merkle inclusion proofs.
+- [FAQ](https://razorrevive-os.onrender.com/faq): technical and architectural questions.
+- [API Reference](https://razorrevive-os.onrender.com/docs): OpenAPI specification.
+
+## Repository & Open Source
+- GitHub: https://github.com/Samrudh2006/-OmniRevive-OS
+- Built for: Razorpay AI Buildathon 2026 (Track 03: AI Revenue Recovery)
+- Author: Samrudh Dwivedula

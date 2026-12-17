@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://razorrevive-os.onrender.com https://cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; media-src 'self' blob: data: https://razorrevive-os.onrender.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service | OmniRevive-OS Control Plane</title>
+  <meta name="description" content="OmniRevive-OS Terms of Service: Operational boundaries, AWS Cedar policy limits, duplicate-debit protection, and API usage terms.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://razorrevive-os.onrender.com/terms">
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://razorrevive-os.onrender.com/terms">
+  <meta property="og:title" content="Terms of Service | OmniRevive-OS Control Plane">
+  <meta property="og:description" content="Terms of service governing autonomous payment recovery, AWS Cedar policy bounds, TRAI quiet-hour invariants, and cryptographic audit ledgers.">
+  <meta property="og:image" content="https://razorrevive-os.onrender.com/assets/og_share_card.jpg">
+  <meta property="og:site_name" content="OmniRevive-OS">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Terms of Service | OmniRevive-OS Control Plane">
+  <meta name="twitter:description" content="Operational boundaries and duplicate-debit protection for the OmniRevive-OS deployment.">
+  <meta name="twitter:image" content="https://razorrevive-os.onrender.com/assets/og_share_card.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c2340'/%3E%3Cpath d='M18 3L5 18h11l-2 11 13-15H16l2-14z' fill='%2338bdf8' stroke='%2338bdf8' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Structured Data: JSON-LD Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://razorrevive-os.onrender.com/terms#webpage",
+        "url": "https://razorrevive-os.onrender.com/terms",
+        "name": "Terms of Service | OmniRevive-OS",
+        "description": "OmniRevive-OS terms of service governing operational invariants, multi-rail failover, and cryptographic non-repudiation.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://razorrevive-os.onrender.com/#website",
+          "name": "OmniRevive-OS",
+          "url": "https://razorrevive-os.onrender.com/"
+        },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://razorrevive-os.onrender.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Terms of Service",
+              "item": "https://razorrevive-os.onrender.com/terms"
+            }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/-OmniRevive-OS/styles/tailwind-legal.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #030712; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="min-h-screen py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+
+  <nav class="mb-10 flex items-center justify-between pb-4 border-b border-slate-800" aria-label="Main Navigation">
+    <a href="/-OmniRevive-OS/" class="text-lg font-black text-white flex items-center gap-2">
+      <span class="text-sky-400"></span> OmniRevive-OS
+    </a>
+    <div class="flex items-center gap-4 text-xs font-semibold">
+      <a href="/-OmniRevive-OS/pages/faq.html" class="text-slate-400 hover:text-white">FAQ</a>
+      <a href="/-OmniRevive-OS/pages/privacy.html" class="text-slate-400 hover:text-white">Privacy</a>
+      <a href="/-OmniRevive-OS/" class="text-sky-400 hover:text-sky-300">← Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="space-y-8 text-slate-300 text-sm">
+    <header>
+      <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Terms of Service</h1>
+      <p class="text-xs text-slate-400 mt-1 mono">Effective Date: October 9, 2026 · Version 1.2.0-Production</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">1. Scope of Control Plane Operation</h2>
+      <p>OmniRevive-OS provides autonomous transaction recovery, predictive Weibull retry scheduling, and B2B dispute resolution across Indian payment rails (NPCI UPI 2.0, Juspay, PhonePe, Cashfree, Razorpay, and Stripe). By accessing this control plane, you agree to these Terms.</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">2. Deterministic Guardrails & TRAI Invariants</h2>
+      <p>All automated notifications, WhatsApp intent dispatches, and outbound voice negotiation turns are strictly bounded by TRAI Quiet Hours (21:00 to 09:00 IST) and AWS Cedar policy bounds (discounts capped at &le;10% and &le;₹500). High-ticket actions require CFO dual-key authorization.</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">3. Duplicate-Debit Protection</h2>
+      <p>OmniRevive-OS uses atomic Redis Compare-And-Swap (CAS) distributed locks to prevent duplicate debit mutations. This is a design goal, not a warranty. In the event of network partition, the control plane prioritizes idempotency safety over speculative retries.</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">4. Merkle Audit Non-Repudiation</h2>
+      <p>State transitions, failover actions and policy evaluations in this deployment are appended to a SHA-256 Merkle ledger so inclusion proofs can be checked. Nothing here is legal or regulatory advice.</p>
+    </section>
+  </main>
+
+  <footer class="mt-16 pt-8 border-t border-slate-800 text-xs text-slate-400 text-center mono">
+    <div class="flex justify-center gap-6 mb-4">
+      <a href="/-OmniRevive-OS/" class="hover:text-slate-300">Dashboard</a>
+      <a href="/-OmniRevive-OS/pages/architecture.html" class="hover:text-slate-300">Architecture</a>
+      <a href="/-OmniRevive-OS/pages/privacy.html" class="hover:text-slate-300">Privacy</a>
+      <a href="/-OmniRevive-OS/pages/terms.html" class="text-sky-400">Terms</a>
+    </div>
+    <p>© 2026 OmniRevive-OS · All rights reserved</p>
+  </footer>
+
+</body>
+</html>
