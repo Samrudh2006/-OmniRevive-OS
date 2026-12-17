@@ -452,3 +452,21 @@ html.dark .cpm-win-btn:hover .cpm-win-dot { background: #1c3258; border-color: #
 html.dark .cpm-block-answer { border-color: #24406b; background: #0a1626; }
 html.dark .cpm-answer-text { color: #eef4fb; }
 html.dark .cpm-facts { border-top-color: #1f2c40; }
+
+
+/* 404 page. It loads tailwind, main and this sheet, not contrast.css, so these
+   rules live here. Keyed on the ids in 404.html rather than on classes: a class
+   rule for the filled pill also catches the "Skip to main content" link, whose
+   classes contain focus:bg-[#0c55ea] focus:text-white, and paints it white on
+   the light page (1.07:1).
+   Light theme: the header pill was navy on its own blue fill (2.63:1) and the
+   three help links 4.22:1.
+   Dark theme: the opacity variants of the arbitrary surfaces
+   (dark:bg-[#0c182c]/80 and /90, dark:bg-amber-950/40) are not in the compiled
+   tailwind.css, so the card, header and badge stayed light while their text
+   switched to the dark palette: 1.19:1 to 2.06:1. */
+html.light #nf-launch-cta { color: #ffffff !important; }
+html.light #nf-help-links a { color: #0a49c9 !important; }
+html.dark #nf-header { background-color: rgba(12, 24, 44, 0.9); border-color: #142442; }
+html.dark #nf-card { background-color: rgba(12, 24, 44, 0.8); border-color: #142442; }
+html.dark #nf-badge { background-color: rgba(69, 26, 3, 0.4); border-color: #92400e; }

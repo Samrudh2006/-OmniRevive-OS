@@ -39,7 +39,7 @@
   <a href="#main-content"
     class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0c55ea] focus:text-white focus:text-xs focus:font-bold">Skip to main content</a>
 
-  <header class="border-b border-slate-200 dark:border-[#142442] bg-white/90 dark:bg-[#0c182c]/90 backdrop-blur-md">
+  <header id="nf-header" class="border-b border-slate-200 dark:border-[#142442] bg-white/90 dark:bg-[#0c182c]/90 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2.5 min-w-0">
         <span
@@ -53,16 +53,16 @@
           <span class="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 truncate">Universal Autonomous AI Revenue Recovery</span>
         </span>
       </a>
-      <a href="/?view=overview"
+      <a id="nf-launch-cta" href="/?view=overview"
         class="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-[#0c55ea] hover:bg-[#0a49c9] text-white text-[11px] sm:text-xs font-bold transition-colors">Launch Control Plane</a>
     </div>
   </header>
 
   <main id="main-content" class="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">
     <div class="w-full max-w-xl">
-      <div
+      <div id="nf-card"
         class="rounded-3xl border border-slate-200 dark:border-[#142442] bg-slate-50/80 dark:bg-[#0c182c]/80 backdrop-blur-md p-6 sm:p-10 shadow-sm">
-        <span
+        <span id="nf-badge"
           class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] font-bold text-amber-700 dark:text-amber-300 mono">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
           HTTP 404 · ROUTE NOT FOUND
@@ -89,7 +89,7 @@
         </div>
       </div>
 
-      <p class="mt-5 text-center text-[11px] text-slate-500 dark:text-slate-500">
+      <p id="nf-help-links" class="mt-5 text-center text-[11px] text-slate-500 dark:text-slate-500">
         Looking for something specific?
         <a href="/documentation" class="text-[#0c55ea] dark:text-sky-400 font-semibold hover:underline">Documentation</a>
         <span class="mx-1.5 text-slate-400" aria-hidden="true">·</span>

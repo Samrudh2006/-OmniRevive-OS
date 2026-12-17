@@ -94,11 +94,15 @@ html.light .text-sky-400,
 html.light .text-sky-500 { color: #0369a1 !important; }
 
 /* Highest-specificity correction for the landing gateway, which is outside
- * <main> and already targeted by an older !important rule. */
-#landing-gateway-container .text-emerald-300,
-#landing-gateway-container .text-emerald-400 { color: #047857 !important; }
-#landing-gateway-container .text-sky-300,
-#landing-gateway-container .text-sky-400 { color: #0369a1 !important; }
+ * <main> and already targeted by an older !important rule.
+ * Light document only. The gateway panels are dark in the dark theme, where the
+ * 700 steps measured 3.06:1 (#0369a1) and 3.31-3.70:1 (#047857) on them; in the
+ * dark theme the element's own sky-400 / emerald-400 applies instead. */
+html:not(.dark) #landing-gateway-container .text-emerald-300,
+html:not(.dark) #landing-gateway-container .text-emerald-400 { color: #047857 !important; }
+html:not(.dark) #landing-gateway-container .text-sky-300,
+html:not(.dark) #landing-gateway-container .text-sky-400 { color: #0369a1 !important; }
+
 
 /* Two console chips: 9 px red on a dark red fill measured 4.33:1, and white on
  * a 20% white overlay measured 2.01:1. Hue stays, the ink and the fill move. */
