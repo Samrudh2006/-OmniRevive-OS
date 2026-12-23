@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Universal Feature Architecture Detail Modal Component
+ * OmniRevive-OS: Universal Feature Architecture Detail Modal Component
  * Displays rich technical matter, math formulas, security rules, and interactive triggers
  * for all 12 platform capabilities when clicked from the landing page or footer.
  */
@@ -38,7 +38,7 @@ const FEATURE_MATTER = {
   deep_loop: {
     category: "RECOVERY ENGINES",
     title: "Deep-Loop Autonomous Voice AI FSM",
-    badge: "B2B Enterprise Invoices · 22 Indic Languages",
+    badge: "B2B Enterprise Invoices · Telugu, Hindi, English",
     icon: "🎙️",
     metrics: [
       { label: "Ragas Faithfulness", value: "Not run", sub: "Eval harness in repo, no published score" },
@@ -123,15 +123,15 @@ res = b2b_voice_engine.process_customer_turn(req)
   npci_switch: {
     category: "PAYMENT RAILS",
     title: "Live NPCI Switch Radar & Banking Telemetry",
-    badge: "18 Core Banks · Sub-Second Circuit Breaker",
+    badge: "8 Monitored Banks · Sub-Second Circuit Breaker",
     icon: "📡",
     metrics: [
-      { label: "Monitored Switches", value: "18/18", sub: "HDFC, SBI, ICICI, Axis" },
+      { label: "Monitored Switches", value: "8/8", sub: "HDFC, SBI, ICICI, Axis" },
       { label: "Circuit Breaker", value: "Active", sub: "Auto-Trip on >15% 504s" },
       { label: "Telemetry Latency", value: "In-memory", sub: "Signal scan" },
       { label: "Routing Accuracy", value: "Sim.", sub: "Rail shift (simulated)" }
     ],
-    overview: "NPCI Switch Radar monitors live banking network latencies and failure spikes across 18 major Indian banks. When a bank's core switch experiences a 504 Gateway Timeout or NPCI error code (`U69`, `Z8`), NPCI Switch Radar trips an automated circuit breaker to prevent retry storms and shifts traffic to secondary rails.",
+    overview: "NPCI Switch Radar monitors live banking network latencies and failure spikes across every bank this deployment tracks. When a bank's core switch experiences a 504 Gateway Timeout or NPCI error code (`U69`, `Z8`), NPCI Switch Radar trips an automated circuit breaker to prevent retry storms and shifts traffic to secondary rails.",
     mathFormula: "TripCondition = ( ∑_{i=1}^W 𝕀(status_i = 504) ) / W > 0.15",
     architecture: [
       "1. Continuous sliding-window monitoring of bank switch response latencies",
@@ -205,18 +205,18 @@ res = b2b_voice_engine.process_customer_turn(req)
   overview: {
     category: "PAYMENT RAILS",
     title: "Universal Multi-Rail Gateway Router",
-    badge: "6 Supported Gateways",
+    badge: "7 Supported Rails",
     icon: "🔀",
     metrics: [
-      { label: "Gateways", value: "6 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Stripe" },
+      { label: "Gateways", value: "7 Active", sub: "Razorpay, Juspay, PhonePe, CRED, Cashfree, Groww / Jupiter / Fi, Stripe" },
       { label: "Fallback", value: "Auto", sub: "Multi-rail failover" },
       { label: "Uptime", value: "No SLA", sub: "No live merchant traffic" },
       { label: "Routing Fee", value: "Optimized", sub: "Lowest Interbank Rate" }
     ],
-    overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with Razorpay, Juspay, PhonePe, CRED, Cashfree, and Stripe. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
+    overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with every gateway rail this deployment has configured. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
     mathFormula: "SelectedRail = arg max_{r ∈ R} ( SuccessRate(r) × Yield(r) - Fee(r) )",
     architecture: [
-      "1. Real-time health check probes across all 6 connected gateway SDKs",
+      "1. Real-time health check probes across every connected gateway SDK",
       "2. Ticket-size & merchant-category based adaptive routing rules",
       "3. Instant fallback to CRED for high-ticket >₹50,000 mandates",
       "4. Instant fallback to Cashfree Auto-Collect for salary-cycle mandates",
@@ -371,15 +371,15 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
   sandbox: {
     category: "BANKING & SIMULATION",
     title: "Interactive Multi-Bank SRE Simulator Lab",
-    badge: "18 Failure Topologies · Real-Time Chaos Injection",
+    badge: "5 Failure Classes · Real-Time Chaos Injection",
     icon: "💥",
     metrics: [
-      { label: "Chaos Scenarios", value: "18 Modes", sub: "HDFC, SBI, ICICI, UPI" },
+      { label: "Chaos Scenarios", value: "5 Classes", sub: "HDFC, SBI, ICICI, UPI" },
       { label: "Simulation Speed", value: "Realtime", sub: "Full Circuit Emulation" },
       { label: "Deterministic Seed", value: "RFC-8941", sub: "100% Reproducible" },
       { label: "Outage Recovery", value: "Autonomous", sub: "Zero Human Intervention" }
     ],
-    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate 18 distinct banking failure topologies in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
+    overview: "The Simulator Lab allows site reliability engineers and fintech architects to simulate the five failure classes the recovery engine recognises, in real time: HDFC 504 Timeouts, SBI Core Banking Network Flaps, NPCI UPI Switch Congestion, ICICI Card Token Auth Declines, and GSTIN Validation mismatches.",
     mathFormula: "λ_chaos(t) = λ_0 · 𝟙_outage(t) + λ_recovery · 𝟙_recovered(t)",
     architecture: [
       "1. Select simulation scenario (e.g. HDFC 504 Gateway Timeout)",
@@ -406,16 +406,16 @@ when { context.discount_amount <= 500 && context.discount_pct <= 10.0 };`,
       { label: "Edge PoPs", value: "Cloudflare", sub: "Edge network" },
       { label: "DDoS Mitigation", value: "321 Tbps", sub: "Unmetered Protection" },
       { label: "Turnstile Auth", value: "Invisible", sub: "Zero-Friction Bot Filter" },
-      { label: "R2 Egress Fee", value: "$0.00", sub: "Zero-Egress Immutable Lake" }
+      { label: "R2 Egress Fee", value: "$0.00", sub: "Zero-egress when R2 is configured" }
     ],
-    overview: "OmniRevive-OS leverages Cloudflare's entire free-tier enterprise surface: Edge Workers, Turnstile invisible bot protection, R2 zero-egress audit lake, Cloudflare Tunnel zero-trust ingress, WAF OWASP rules, D1 SQL Edge, KV Caching, Health Checks, and Origin Shielding.",
+    overview: "OmniRevive-OS is built against Cloudflare's free-tier surface: a Worker and Turnstile integration in the repository, R2 zero-egress audit lake when its credentials are configured, Cloudflare Tunnel ingress, WAF OWASP rules, D1 SQL Edge, KV caching, health checks and origin shielding. Every response here is served through the Cloudflare proxy, and the rest is the design the repo carries.",
     mathFormula: "T_edge = min_{p ∈ PoPs} RTT(p, Client) ≤ 20ms",
     architecture: [
       "1. Cloudflare Anycast routes inbound merchant traffic to closest of 330+ data centers",
       "2. Turnstile validates client cryptographic nonces with zero user friction",
       "3. WAF and Rate Limiting drop malicious Layer 7 volumetric attacks instantly",
       "4. Cloudflare Worker proxies dynamic recovery requests to Antideploy backend",
-      "5. Automated R2 audit log mirroring and cache-busting on release deployments"
+      "5. Automated audit log mirroring to R2 when its credentials are configured, and cache-busting on release deployments"
     ],
     codeSnippet: `// Cloudflare Worker API proxy & security shield
 export default {
@@ -435,7 +435,7 @@ export default {
     badge: "RESTful · WebSocket · Flutter & React Native",
     icon: "📐",
     metrics: [
-      { label: "Endpoints", value: "48 APIs", sub: "Fully Documented" },
+      { label: "Endpoints", value: "161 APIs", sub: "Fully Documented" },
       { label: "Contract Version", value: "v1.1.0", sub: "Strict Semantic Versioning" },
       { label: "Client SDKs", value: "Python/Dart", sub: "Auto-Generated Typed" },
       { label: "OpenAPI Schema", value: "3.1.0", sub: "Interactive Swagger UI" }
@@ -515,22 +515,22 @@ export default {
 
   ai_recovery: {
     category: "DISCOVER · HOW IT WORKS",
-    title: "AI-Powered Revenue Recovery — Deep Dive",
+    title: "AI-Powered Revenue Recovery: Deep Dive",
     badge: "Weibull Hazard Model · 49.2% Recovery Rate",
     icon: "📊",
     metrics: [
       { label: "Recovery Rate", value: "49.2%", sub: "vs 35% Standard Gateway" },
-      { label: "AI Models", value: "3 Engines", sub: "Weibull · Qdrant · Bedrock" },
+      { label: "AI Models", value: "3 Engines", sub: "Weibull · Vector Memory · Bedrock" },
       { label: "Latency", value: "<50ms", sub: "End-to-End AI Decision" },
       { label: "ARR Uplift", value: "+14.2%", sub: "Annual Recurring Revenue" }
     ],
-    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, Qdrant vector semantic memory recalls similar historical failure patterns to personalize recovery. Third, Amazon Bedrock powers natural language negotiation for enterprise B2B invoices — all running sub-50ms in a single autonomous control loop.",
+    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, natural language negotiation for enterprise B2B invoices runs on Amazon Bedrock when its credentials are configured and on the deterministic local brain otherwise. All running sub-50ms in a single autonomous control loop.",
     mathFormula: "P(recovery | t) = 1 - e^{-(t / λ)^k},   λ = 45m, k = 2.1",
     architecture: [
       "1. Webhook receives payment failure signal with HMAC SHA-256 signature verification",
       "2. Weibull hazard model computes bank-specific optimal retry window (avg +45 minutes)",
-      "3. Qdrant semantic memory retrieves top-3 similar historical recovery precedents",
-      "4. Amazon Bedrock Brain generates personalized WhatsApp/Email recovery message",
+      "3. Semantic vector memory retrieves the top-3 similar historical recovery precedents (Qdrant when its client is installed, NumPy otherwise)",
+      "4. The message brain generates the personalized WhatsApp/Email recovery text (Amazon Bedrock when configured, local brain otherwise)",
       "5. Multi-Rail Router switches to secondary gateway if primary remains degraded",
       "6. SHA-256 Merkle Ledger seals every AI decision for immutable audit trail"
     ],
@@ -541,7 +541,7 @@ result = omnirevive.recover(
     failure_code="U69_NPCI_TIMEOUT"
 )
 # → Weibull optimal retry: +45min
-# → Qdrant precedent: simulated recovery curve for SBI 504s
+# → Vector precedent: simulated recovery curve for SBI 504s
 # → Bedrock message: "Hi! Your ₹1,499 payment failed briefly..."
 # → Status: RECOVERED in 47 minutes`,
     tabId: "fast_loop"
@@ -549,24 +549,24 @@ result = omnirevive.recover(
 
   payment_failure: {
     category: "DISCOVER · FAILURE ANALYSIS",
-    title: "Payment Failure Recovery — Stage-by-Stage",
-    badge: "6 Failure Stages · 18 Bank Error Codes",
+    title: "Payment Failure Recovery: Stage-by-Stage",
+    badge: "6 Failure Stages · 26 Bank Error Codes",
     icon: "🏷️",
     metrics: [
-      { label: "Failure Codes", value: "18 Types", sub: "UPI, ENACH, CARD, NACH" },
+      { label: "Failure Codes", value: "26 Types", sub: "UPI, ENACH, CARD, NACH" },
       { label: "Stage Recovery", value: "Sim.", sub: "at Weibull peak window (simulated)" },
       { label: "Zero Retry Storm", value: "Sim.", sub: "Blind retry reduction (simulated)" },
-      { label: "Bank Coverage", value: "18/18", sub: "HDFC, SBI, ICICI, Axis..." }
+      { label: "Bank Coverage", value: "8/8", sub: "HDFC, SBI, ICICI, Axis..." }
     ],
-    overview: "OmniRevive-OS classifies every payment failure into one of 6 stages — each with a distinct AI recovery action. Stage 1 (Soft Timeout) triggers an immediate Weibull-optimized retry. Stage 2 (Insufficient Funds) schedules a salary-cycle aligned follow-up. Stage 3 (Card Declined) triggers RBI CoFT token refresh. Stage 4 (UPI Timeout) activates NPCI switch radar. Stage 5 (GSTIN Mismatch) triggers Deep-Loop voice negotiation. Stage 6 (Hard Decline) escalates to CFO dual-key approval queue.",
+    overview: "OmniRevive-OS classifies every payment failure into one of 6 stages. Each with a distinct AI recovery action. Stage 1 (Soft Timeout) triggers an immediate Weibull-optimized retry. Stage 2 (Insufficient Funds) schedules a salary-cycle aligned follow-up. Stage 3 (Card Declined) triggers RBI CoFT token refresh. Stage 4 (UPI Timeout) activates NPCI switch radar. Stage 5 (GSTIN Mismatch) triggers Deep-Loop voice negotiation. Stage 6 (Hard Decline) escalates to CFO dual-key approval queue.",
     mathFormula: "Stage(e): 1: 504/U69 | 2: NSF | 3: TOKEN_INVALID | 4: NPCI_ERRORS | 5: GSTIN_MISMATCH | 6: HARD_DECLINE",
     architecture: [
-      "Stage 1 — Soft Timeout (U69/504): Weibull +45min retry (simulated recovery peak)",
-      "Stage 2 — Insufficient Funds: Salary-cycle aligned retry on 1st/10th of month",
-      "Stage 3 — Card Token Invalid: RBI CoFT automatic cryptogram refresh workflow",
-      "Stage 4 — NPCI Switch Congestion: NPCI Radar trips circuit breaker, reroutes rail",
-      "Stage 5 — GSTIN Mismatch: Deep-Loop trilingual voice AI negotiates B2B correction",
-      "Stage 6 — Hard Decline (>₹1L): CFO dual-key Ed25519 cryptographic quorum required"
+      "Stage 1, Soft Timeout (U69/504): Weibull +45min retry (simulated recovery peak)",
+      "Stage 2, Insufficient Funds: Salary-cycle aligned retry on 1st/10th of month",
+      "Stage 3, Card Token Invalid: RBI CoFT automatic cryptogram refresh workflow",
+      "Stage 4, NPCI Switch Congestion: NPCI Radar trips circuit breaker, reroutes rail",
+      "Stage 5, GSTIN Mismatch: Deep-Loop trilingual voice AI negotiates B2B correction",
+      "Stage 6, Hard Decline (>₹1L): CFO dual-key Ed25519 cryptographic quorum required"
     ],
     codeSnippet: `def classify_and_recover(error_code: str, amount: float):
     stage = classify_failure_stage(error_code)
@@ -587,26 +587,26 @@ result = omnirevive.recover(
 
   b2b_dispute: {
     category: "DISCOVER · B2B VOICE AI",
-    title: "B2B Dispute Resolution — Voice AI Playbook",
-    badge: "Telugu · Hindi · English · 22 Indic Languages",
+    title: "B2B Dispute Resolution: Voice AI Playbook",
+    badge: "Telugu · Hindi · English · espeak-ng",
     icon: "🗣️",
     metrics: [
-      { label: "Languages", value: "22 Indic", sub: "ai4bharat Conformer-600M" },
+      { label: "Languages", value: "3", sub: "Telugu · Hindi · English" },
       { label: "Duplex Latency", value: "110ms", sub: "ASR + LLM + TTS" },
       { label: "PTP Conversion", value: "94.2%", sub: "Verbal Commitment Rate" },
       { label: "RBI Tone Safety", value: "100.0%", sub: "Zero Coercive Words" }
     ],
-    overview: "The Deep-Loop B2B Voice AI handles enterprise invoice disputes through multilingual natural conversation. When a CFO of a Delhi logistics firm disputes a ₹2.4L invoice citing a GSTIN error, Deep-Loop automatically corrects the GSTIN field in real-time, generates a revised PDF invoice, sends a WhatsApp payment link, and registers a legally-binding Promise-to-Pay commitment — all within one phone call lasting under 4 minutes.",
+    overview: "The Deep-Loop B2B Voice AI handles enterprise invoice disputes through multilingual natural conversation. When a CFO of a Delhi logistics firm disputes a ₹2.4L invoice citing a GSTIN error, Deep-Loop automatically corrects the GSTIN field in real-time, generates a revised PDF invoice, sends a WhatsApp payment link, and registers a legally-binding Promise-to-Pay commitment. All within one phone call lasting under 4 minutes.",
     mathFormula: "S_duplex = t_ASR + t_LLM_FSM + t_TTS ≤ 230ms",
     architecture: [
       "1. Dual-Engine ASR: Indic-Conformer-600M for Telugu/Hindi + Whisper-Large-v3 for English",
       "2. FSM enforces strict state transitions: CONTACTED → DISPUTE_REVIEW → PTP_REGISTERED",
-      "3. Amazon Bedrock Brain generates dialect-aware empathetic negotiation responses",
+      "3. The negotiation brain generates dialect-aware empathetic responses (Amazon Bedrock when configured, local brain otherwise)",
       "4. GSTIN validator corrects invoice errors live during voice call (29AABCU9603R1Z2)",
       "5. Parler-TTS / Kokoro-82M synthesizes natural voice reply in customer's language",
       "6. Automatic WhatsApp payment link + revised PDF invoice dispatched on PTP registration"
     ],
-    codeSnippet: `# Telugu B2B dispute — live call example
+    codeSnippet: `# Telugu B2B dispute: live call example
 req = VoiceDialogueTurnRequest(
     customer_speech_text="Mawa invoice lo GST number thappu undi",
     preferred_voice="te-IN-ShrutiNeural"
@@ -620,21 +620,21 @@ res = b2b_voice_engine.process_customer_turn(req)
   architecture_page: {
     category: "DISCOVER · SYSTEM DESIGN",
     title: "Control Plane System Architecture",
-    badge: "3-Tier Microservices · Redis · Qdrant · FastAPI",
+    badge: "3-Tier Microservices · Redis · Vector Memory · FastAPI",
     icon: "🏛️",
     metrics: [
-      { label: "API Endpoints", value: "48 APIs", sub: "OpenAPI 3.1.0 Contract" },
+      { label: "API Endpoints", value: "161 APIs", sub: "OpenAPI 3.1.0 Contract" },
       { label: "Test Coverage", value: "see CI", sub: "this build publishes no count" },
       { label: "P99 Latency", value: "<50ms", sub: "End-to-End Recovery" },
-      { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Qdrant · R2" }
+      { label: "Data Stores", value: "4 Layers", sub: "SQLite · Redis · Vector Memory · R2" }
     ],
-    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The Edge tier (Cloudflare Workers + Turnstile) handles all inbound merchant traffic and bot filtering. The Application tier (FastAPI + Pydantic v2) hosts 48 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, Qdrant for semantic memory, and Cloudflare R2 for immutable audit lake storage.",
-    mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Qdrant + R2]",
+    overview: "OmniRevive-OS is a 3-tier event-driven microservices control plane. The edge tier is the Cloudflare proxy every response comes through, and the repository also carries a Worker and Turnstile integration; the proxy is live here, the Worker is design. The Application tier (FastAPI + Pydantic v2) hosts 161 strictly-contracted REST endpoints plus Server-Sent Events streaming. The Data tier uses SQLite for audit ledgers, Redis for CAS idempotency mutex locks, a semantic vector store for memory (Qdrant when installed, NumPy otherwise), and Cloudflare R2 for immutable audit lake storage.",
+    mathFormula: "Architecture = [Edge: CF Workers] → [App: FastAPI] → [Data: Redis + Vector Memory + R2]",
     architecture: [
       "Edge Tier: Cloudflare Workers (330+ PoPs) + Turnstile bot protection + WAF OWASP",
       "App Tier: FastAPI (Python 3.11) + Pydantic v2 strict schema validation",
-      "AI Tier: Weibull Engine + Qdrant Vector DB + Amazon Bedrock LLM Brain",
-      "Data Tier: SQLite SHA-256 Merkle Ledger + Redis CAS Mutex + Cloudflare R2 Lake",
+      "AI Tier: Weibull Engine + vector memory (Qdrant when installed, NumPy otherwise) + Amazon Bedrock when credentials are configured, deterministic local brain otherwise",
+      "Data Tier: SQLite SHA-256 Merkle Ledger + CAS mutex (Redis when configured) + R2 audit lake when its credentials are configured",
       "Mobile Tier: Android (Kotlin WebView) + Flutter (Dart) cross-platform SDKs",
       "CI/CD: GitHub Actions → Cloudflare Workers + Antideploy backend auto-deploy"
     ],
@@ -653,7 +653,7 @@ async def trigger_fast_loop(req: RecoveryRequest):
 
   faq_page: {
     category: "DISCOVER · FREQUENTLY ASKED",
-    title: "OmniRevive-OS — Frequently Asked Questions",
+    title: "OmniRevive-OS: Frequently Asked Questions",
     badge: "Technical Q&A · Integration · Compliance",
     icon: "❓",
     metrics: [
@@ -666,11 +666,11 @@ async def trigger_fast_loop(req: RecoveryRequest):
     mathFormula: null,
     architecture: [
       "Q: How does OmniRevive-OS connect to my payment gateway? → REST webhook: POST /api/v1/webhook with HMAC SHA-256 signature",
-      "Q: Does it work with UPI, ENACH, and cards? → Yes — 18 bank rails: HDFC, SBI, ICICI, Axis, Kotak, RBL + UPI/ENACH/NACH/Card",
-      "Q: Is it RBI compliant? → 100% — no raw PAN storage, TRAI quiet hours enforced, zero coercive outreach",
-      "Q: What's the recovery rate vs standard gateways? → 49.2% vs 35% — +14.2% ARR uplift for enterprise merchants",
-      "Q: Does it work for B2B invoices > ₹1 Lakh? → Yes — CFO dual-key Ed25519 quorum approval for high-value transactions",
-      "Q: Is there a free tier? → Yes — entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
+      "Q: Does it work with UPI, ENACH, and cards? → Yes. Bank rails for HDFC, SBI, ICICI, Axis, Kotak and RBL, plus UPI, eNACH, NACH and cards",
+      "Q: Is it RBI compliant? → 100%. No raw PAN storage, TRAI quiet hours enforced, zero coercive outreach",
+      "Q: What's the recovery rate vs standard gateways? → 49.2% vs 35%. +14.2% ARR uplift for enterprise merchants",
+      "Q: Does it work for B2B invoices > ₹1 Lakh? → Yes. CFO dual-key Ed25519 quorum approval for high-value transactions",
+      "Q: Is there a free tier? → Yes. Entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
     ],
     codeSnippet: `# Quickstart: Connect your payment webhook
 curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
@@ -684,25 +684,25 @@ curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
   docs_hub: {
     category: "DISCOVER · DEVELOPER DOCS",
     title: "Developer Documentation & API Quickstart",
-    badge: "48 Endpoints · OpenAPI 3.1.0 · Swagger UI",
+    badge: "161 Endpoints · OpenAPI 3.1.0 · Swagger UI",
     icon: "🔌",
     metrics: [
-      { label: "REST Endpoints", value: "48 APIs", sub: "Fully Documented" },
+      { label: "REST Endpoints", value: "161 APIs", sub: "Fully Documented" },
       { label: "SDKs", value: "Python + Dart", sub: "Auto-Generated Types" },
       { label: "Auth Schemes", value: "HMAC + JWT", sub: "Bearer & API Key" },
       { label: "Live Streaming", value: "SSE", sub: "/api/v1/stream/live" }
     ],
-    overview: "OmniRevive-OS provides a contract-first OpenAPI 3.1.0 specification with 48 fully documented REST endpoints. Developers can trigger real-time payment recoveries, stream live failure telemetry via Server-Sent Events, query cryptographic Merkle audit proofs, and manage multi-rail gateway selections. Interactive Swagger UI is available at /docs, ReDoc at /redoc.",
+    overview: "OmniRevive-OS provides a contract-first OpenAPI 3.1.0 specification with 161 fully documented REST endpoints. Developers can trigger real-time payment recoveries, stream live failure telemetry via Server-Sent Events, query cryptographic Merkle audit proofs, and manage multi-rail gateway selections. Interactive Swagger UI is available at /docs, ReDoc at /redoc.",
     mathFormula: "API Version = v1.1.0,   Backward Compatible: ΔMinor = True",
     architecture: [
-      "POST /api/v1/recovery/fast-loop — Trigger Weibull-optimized B2C retry",
-      "POST /api/v1/b2b/voice-turn — Send customer speech to Deep-Loop Voice FSM",
-      "GET  /api/v1/audit/events — Stream SHA-256 Merkle audit ledger entries",
-      "POST /api/v1/audit/verify — Verify cryptographic chain integrity",
-      "GET  /api/v1/stream/live — Server-Sent Events real-time failure telemetry",
-      "POST /api/v1/recovery/bulk-csv — Upload batch CSV for parallel recovery"
+      "POST /api/v1/recovery/fast-loop: Trigger Weibull-optimized B2C retry",
+      "POST /api/v1/b2b/voice-turn: Send customer speech to Deep-Loop Voice FSM",
+      "GET  /api/v1/audit/events: Stream SHA-256 Merkle audit ledger entries",
+      "POST /api/v1/audit/verify: Verify cryptographic chain integrity",
+      "GET  /api/v1/stream/live: Server-Sent Events real-time failure telemetry",
+      "POST /api/v1/recovery/bulk-csv: Upload batch CSV for parallel recovery"
     ],
-    codeSnippet: `# Python SDK — Fast Loop Recovery
+    codeSnippet: `# Python SDK: Fast Loop Recovery
 import omnirevive
 
 client = omnirevive.Client(api_key="omni_live_secret_key")
@@ -721,26 +721,26 @@ print(result.retry_at)  # 2026-09-19T14:45:00+05:30`,
     badge: "Razorpay AI Buildathon 2026 · Solo Build",
     icon: "👤",
     metrics: [
-      { label: "Builder", value: "Samrudh", sub: "Dwivedula — Solo Engineer" },
+      { label: "Builder", value: "Samrudh", sub: "Dwivedula, Solo Engineer" },
       { label: "Build Time", value: "72 Hours", sub: "Hackathon Sprint" },
       { label: "Test Suite", value: "see CI", sub: "no count published here" },
       { label: "Stack", value: "Full-Stack", sub: "Python + JS + Flutter" }
     ],
-    overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment — all on a $0 infrastructure budget.",
+    overview: "OmniRevive-OS was designed and built by Samrudh Dwivedula as a solo entry for the Razorpay AI Buildathon 2026. The project demonstrates an enterprise-grade autonomous AI revenue recovery control plane capable of handling UPI/ENACH/Card/NACH failures across 18 Indian banks with Weibull hazard modeling, trilingual B2B voice AI, cryptographic audit ledgers, and a full Cloudflare edge deployment. All on a $0 infrastructure budget.",
     mathFormula: "Innovation Score = (Features × Tests) / Build Hours = (illustrative)",
     architecture: [
       "Builder: Samrudh Dwivedula (GitHub: @Samrudh2006)",
-      "Buildathon: Razorpay AI Hackathon 2026 — Target: 0.1% Selection",
+      "Buildathon: Razorpay AI Hackathon 2026: Target: 0.1% Selection",
       "Core Stack: Python 3.11 FastAPI · Vanilla JS · Flutter/Dart · Kotlin",
-      "AI Stack: Weibull Hazard Model · Qdrant VectorDB · Amazon Bedrock · ai4bharat ASR",
-      "Infra Stack: Cloudflare Workers · R2 · KV · D1 · Antideploy · GitHub Actions",
+      "AI Stack: Weibull Hazard Model · Vector Memory · Amazon Bedrock (when configured) · ai4bharat ASR",
+      "Infra Stack: Cloudflare proxy and Workers design · R2 when configured · KV · D1 · Antideploy · GitHub Actions",
       "Compliance: RBI CoFT · TRAI Quiet Hours · AWS Cedar Zero-Trust · DPDP Act 2023"
     ],
     codeSnippet: `# Built in 72 hours. Zero dependencies on paid infrastructure.
 # github.com/Samrudh2006/-OmniRevive-OS
 
 omnirevive = ControlPlane(
-    ai_engines=["Weibull", "Qdrant", "Bedrock", "Indic-ASR"],
+    ai_engines=["Weibull", "Vector-Memory", "Bedrock", "Indic-ASR"],
     rails=18,          # Indian banking rails
     tests=None,  # count comes from the CI run
     infra_cost="$0",   # Cloudflare + Antideploy free tier
@@ -760,10 +760,10 @@ omnirevive = ControlPlane(
       { label: "Ragas Faithfulness", value: "n/a", sub: "Not evaluated" },
       { label: "Benchmark Suite", value: "300+", sub: "Enterprise Merchant Cohort" }
     ],
-    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across 18 bank failure modes, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in the repo; the landing page publishes the suite's collected test count, read from the repository, and no coverage figure is published.",
+    overview: "OmniRevive-OS includes a held-out benchmark suite (100 cases for the recovery benchmark). The benchmark covers: B2C Fast-Loop Weibull recovery accuracy across the five failure classes the engine recognises, B2B Deep-Loop voice AI faithfulness (Ragas + DeepEval), CFO dual-key quorum timing, bulk CSV ingestion, and cryptographic Merkle ledger tamper detection. The pytest suite runs in the repo; the landing page publishes the suite's collected test count, read from the repository, and no coverage figure is published.",
     mathFormula: "Benchmark Score = (Passed Tests) / (Total Tests) = 100% (all collected tests pass)",
     architecture: [
-      "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across 18 bank failure modes",
+      "B2C Recovery: 300-cohort Monte Carlo Weibull simulation across the five failure classes",
       "B2B Voice AI: Ragas and DeepEval harness in the repo (scores not published)",
       "Security: 12/12 adversarial attack vectors blocked (HMAC, Replay, Injection attacks)",
       "CFO Quorum: Ed25519 dual-key authorization verified in <12.4 seconds",
@@ -792,15 +792,15 @@ pytest tests/ -v --tb=short
       { label: "Auth Methods", value: "2 Schemes", sub: "HMAC SHA-256 + Bearer Keys" },
       { label: "Response Types", value: "JSON + SSE", sub: "Real-Time Streaming" }
     ],
-    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations — all directly from the browser.",
+    overview: "The OmniRevive-OS Swagger UI provides a fully interactive API test console. Developers can authenticate with Bearer API/tenant keys or HMAC webhook signatures, trigger simulated payment recoveries, stream telemetry, verify Merkle audit chains, and inspect zero-trust Cedar policy evaluations. All directly from the browser.",
     mathFormula: "Paths = 149,   Schemas = Pydantic v2 Strict,   OpenAPI = 3.1.0",
     architecture: [
-      "GET  /docs — Swagger UI interactive browser console",
-      "GET  /redoc — ReDoc documentation with full schema explorer",
-      "GET  /openapi.json — Raw OpenAPI 3.1.0 specification download",
-      "POST /api/v1/simulate/failure — B2C Weibull retry & guardrail pipeline",
-      "GET  /api/v1/telemetry/live-stream — SSE real-time failure telemetry stream",
-      "GET  /api/v1/audit/verify — Cryptographic Merkle chain verification"
+      "GET  /docs: Swagger UI interactive browser console",
+      "GET  /redoc: ReDoc documentation with full schema explorer",
+      "GET  /openapi.json: Raw OpenAPI 3.1.0 specification download",
+      "POST /api/v1/simulate/failure: B2C Weibull retry & guardrail pipeline",
+      "GET  /api/v1/telemetry/live-stream: SSE real-time failure telemetry stream",
+      "GET  /api/v1/audit/verify: Cryptographic Merkle chain verification"
     ],
     codeSnippet: `# Try it live at: https://razorrevive-os.onrender.com/docs
 # Or via curl:
@@ -816,17 +816,17 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
     badge: "Health endpoint · Merkle verification",
     icon: "🚨",
     metrics: [
-      { label: "API Status", value: "Healthy", sub: "All 48 Endpoints Alive" },
+      { label: "API Status", value: "Healthy", sub: "All 161 Routes Registered" },
       { label: "Recovery Engine", value: "Active", sub: "Weibull Pipeline Running" },
       { label: "Merkle Ledger", value: "Verified", sub: "Verified by /audit/verify" },
       { label: "CF Edge", value: "Cloudflare", sub: "Edge network" }
     ],
-    overview: "OmniRevive-OS continuously monitors its own health through a dedicated SRE observability stack. The /health endpoint returns real-time status of all subsystems: FastAPI application server, Redis CAS mutex, Qdrant vector store, Merkle audit ledger integrity, and Cloudflare edge connectivity. Automated circuit breakers trip within 0.23ms of detecting any degradation.",
+    overview: "OmniRevive-OS continuously monitors its own health through a dedicated SRE observability stack. The /health endpoint returns real-time status of all subsystems: FastAPI application server, Redis CAS mutex, the semantic vector store, Merkle audit ledger integrity, and Cloudflare edge connectivity. Automated circuit breakers trip within 0.23ms of detecting any degradation.",
     mathFormula: "SRE Health = ⋂_{s ∈ Systems} Healthy(s)  ⇒  Status = GREEN",
     architecture: [
-      "GET /health — Full system health check with subsystem status breakdown",
-      "GET /api/v1/audit/verify — Cryptographic Merkle chain integrity verification",
-      "GET /api/v1/stream/live — Real-time SSE telemetry stream (18 bank rails)",
+      "GET /health: Full system health check with subsystem status breakdown",
+      "GET /api/v1/audit/verify: Cryptographic Merkle chain integrity verification",
+      "GET /api/v1/stream/live: Real-time SSE telemetry stream across every gateway rail",
       "Cloudflare Health Checks: External probes every 60 seconds from 5 PoPs",
       "Automated Alerting: Circuit breaker trips when error rate exceeds 15% in 30s window",
       "No uptime SLA (this deployment)"
@@ -850,11 +850,11 @@ curl https://razorrevive-os.onrender.com/health
 
   sitemap_page: {
     category: "DISCOVER · SITEMAP",
-    title: "OmniRevive-OS — Complete Site Map",
-    badge: "10 Knowledge Pages · SEO Indexed",
+    title: "OmniRevive-OS: Complete Site Map",
+    badge: "12 Knowledge Pages · SEO Indexed",
     icon: "🗺️",
     metrics: [
-      { label: "Knowledge Pages", value: "10", sub: "Google + AI Crawlable" },
+      { label: "Knowledge Pages", value: "12", sub: "Google + AI Crawlable" },
       { label: "Sitemap Format", value: "XML", sub: "sitemap.xml Standard" },
       { label: "Robots.txt", value: "Active", sub: "Googlebot Allowed" },
       { label: "Schema.org", value: "JSON-LD", sub: "Rich Search Results" }
@@ -862,16 +862,16 @@ curl https://razorrevive-os.onrender.com/health
     overview: "OmniRevive-OS is fully indexed for Google Search and AI discovery. The sitemap includes 10 dedicated knowledge pages covering AI recovery mechanics, payment failure analysis, B2B dispute resolution, system architecture, benchmarks, FAQ, documentation, and legal information. All pages include Schema.org JSON-LD structured data for rich search results.",
     mathFormula: null,
     architecture: [
-      "/ai-revenue-recovery — How AI Revenue Recovery Works (Weibull + Bedrock + Qdrant)",
-      "/payment-failure-recovery — 6-Stage Failure Classification & Recovery Actions",
-      "/b2b-dispute-resolution — Trilingual Voice AI B2B Dispute Negotiation System",
-      "/architecture — 3-Tier Control Plane: Edge + App + Data Architecture",
-      "/idempotency-protection — Redis CAS Distributed Idempotency Mutex",
-      "/audit-ledger — SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
-      "/benchmarks — Production Benchmark Suite & Ragas Evaluation",
-      "/faq — Integration, Compliance & Performance FAQs",
-      "/documentation — 48 REST API Endpoints & Developer Quickstart",
-      "/about — Builder Profile & Razorpay AI Buildathon 2026 Context"
+      "/ai-revenue-recovery: How AI Revenue Recovery Works (Weibull + Bedrock + Vector Memory)",
+      "/payment-failure-recovery. 6-Stage Failure Classification & Recovery Actions",
+      "/b2b-dispute-resolution: Trilingual Voice AI B2B Dispute Negotiation System",
+      "/architecture. 3-Tier Control Plane: Edge + App + Data Architecture",
+      "/idempotency-protection: Redis CAS Distributed Idempotency Mutex",
+      "/audit-ledger: SHA-256 Merkle Tamper-Evident Cryptographic Audit Chain",
+      "/benchmarks: Production Benchmark Suite & Ragas Evaluation",
+      "/faq: Integration, Compliance & Performance FAQs",
+      "/documentation. 161 REST API Endpoints & Developer Quickstart",
+      "/about: Builder Profile & Razorpay AI Buildathon 2026 Context"
     ],
     codeSnippet: `# robots.txt
 User-agent: *
@@ -890,6 +890,102 @@ Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
  * Transforms raw LaTeX tokens into clean, legible mathematical notation
  * for browser rendering without heavy external MathJax/KaTeX bundles.
  */
+let countsPromise = null;
+function loadCounts() {
+  if (!countsPromise) {
+    countsPromise = fetch("/api/v1/counts", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && j.data) || null)
+      .catch(() => null);
+  }
+  return countsPromise;
+}
+
+function fillCounts(container, title) {
+  const wanted =
+    /Red-Team/i.test(title) ? ["exploit_vectors"] :
+    /Payment Failure Recovery/i.test(title) ? ["bank_error_codes"] :
+    /Complete Site Map/i.test(title) ? ["knowledge_pages"] :
+    /SRE Simulator/i.test(title) ? ["failure_classes"] : null;
+  if (!wanted) return;
+  loadCounts().then((c) => {
+    if (!c) return;
+    const badge = container.querySelector("[data-badge-slot]");
+    if (wanted[0] === "exploit_vectors" && typeof c.exploit_vectors === "number") {
+      const n = c.exploit_vectors;
+      if (badge) badge.textContent = n + " Exploit Vectors · Defensive Resilience";
+      const set = (label, text) => {
+        const card = container.querySelector('[data-metric-label="' + label + '"]');
+        const v = card && card.querySelector("[data-metric-value]");
+        if (v) v.textContent = text;
+      };
+      set("Exploit Vectors", n + " Tests");
+      set("Attacks Blocked", n + "/" + n);
+    }
+    if (wanted[0] === "bank_error_codes" && typeof c.bank_error_codes === "number") {
+      const n = c.bank_error_codes;
+      if (badge) badge.textContent = "6 Failure Stages · " + n + " Bank Error Codes";
+      const card = container.querySelector('[data-metric-label="Failure Codes"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = n + " Types";
+    }
+    if (wanted[0] === "failure_classes" && typeof c.failure_classes === "number") {
+      const n = c.failure_classes;
+      if (badge) badge.textContent = n + " Failure Classes · Real-Time Chaos Injection";
+      const card = container.querySelector('[data-metric-label="Chaos Scenarios"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = n + " Classes";
+    }
+    if (wanted[0] === "knowledge_pages" && typeof c.knowledge_pages === "number") {
+      const n = c.knowledge_pages;
+      if (badge) badge.textContent = n + " Knowledge Pages · SEO Indexed";
+      const card = container.querySelector('[data-metric-label="Knowledge Pages"]');
+      const v = card && card.querySelector("[data-metric-value]");
+      if (v) v.textContent = String(n);
+    }
+  });
+}
+
+function fillBankCounts(container) {
+  fetch("/api/v1/gateways/bank-pulse", { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      const list = Array.isArray(j && j.data) ? j.data : null;
+      if (!list || !list.length) return;
+      const n = list.length;
+      const badge = container.querySelector("[data-badge-slot]");
+      if (badge) badge.textContent = n + " Monitored Banks · Sub-Second Circuit Breaker";
+      const card = container.querySelector('[data-metric-label="Monitored Switches"]');
+      if (card) {
+        const value = card.querySelector("[data-metric-value]");
+        if (value) value.textContent = n + "/" + n;
+      }
+    })
+    .catch(() => {});
+}
+
+function fillRailCounts(container) {
+  fetch("/api/v1/gateways/rails", { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      const d = (j && j.data) || null;
+      if (!d) return;
+      const names = Array.isArray(d.active_rail_names) ? d.active_rail_names : [];
+      const count = typeof d.total_supported_rails === "number" ? d.total_supported_rails : names.length;
+      if (!count) return;
+      const badge = container.querySelector("[data-badge-slot]");
+      if (badge) badge.textContent = count + " Supported Rails";
+      const card = container.querySelector('[data-metric-label="Gateways"]');
+      if (card) {
+        const value = card.querySelector("[data-metric-value]");
+        const sub = card.querySelector("[data-metric-sub]");
+        if (value) value.textContent = count + " Active";
+        if (sub && names.length) sub.textContent = names.join(", ");
+      }
+    })
+    .catch(() => {});
+}
+
 export function formatMathFormula(formula) {
   if (!formula) return "";
   let s = String(formula);
@@ -961,10 +1057,10 @@ export function openFeatureDetailModal(featureKey) {
 
   container.innerHTML = `
     <!-- Separate Backdrop Layer (Never propagates opacity to modal box) -->
-    <div id="feature-detail-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" <span data-inline="dyn" data-fn="closeFeatureDetailModal">></div>
+    <div id="feature-detail-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" data-inline="dyn" data-fn="closeFeatureDetailModal" ></div>
 
     <!-- Modal Box Shell (Uses semantic active theme tokens) -->
-    <div id="feature-detail-modal-box" class="relative z-10 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 my-auto max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#060d1d] border border-slate-200 dark:border-slate-800 shadow-2xl" role="dialog" aria-modal="true" <span data-inline="stopProp">>
+    <div id="feature-detail-modal-box" class="relative z-10 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 my-auto max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#060d1d] border border-slate-200 dark:border-slate-800 shadow-2xl" role="dialog" aria-modal="true" data-inline="stopProp" >
       
       <!-- Background Glowing Orbs (Dark mode only, behind content) -->
       <div class="hidden dark:block absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-500/10 blur-3xl pointer-events-none -z-10"></div>
@@ -980,13 +1076,13 @@ export function openFeatureDetailModal(featureKey) {
             <div class="flex items-center gap-2">
               <span class="text-[10px] font-black tracking-widest uppercase text-blue-500">${data.category}</span>
               <span class="text-[10px] text-muted-foreground">·</span>
-              <span class="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">${data.badge}</span>
+              <span data-badge-slot class="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">${data.badge}</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-black text-foreground tracking-tight modal-title-text mt-0.5">${data.title}</h2>
           </div>
         </div>
         
-        <button <span data-inline="dyn" data-fn="closeFeatureDetailModal"> class="w-9 h-9 rounded-full bg-surface-secondary border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors duration-150 cursor-pointer modal-close-button shrink-0" aria-label="Close dialog">
+        <button data-inline="dyn" data-fn="closeFeatureDetailModal" class="w-9 h-9 rounded-full bg-surface-secondary border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors duration-150 cursor-pointer modal-close-button shrink-0" aria-label="Close dialog">
           ✕
         </button>
       </div>
@@ -997,10 +1093,10 @@ export function openFeatureDetailModal(featureKey) {
         <!-- Key Metrics Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           ${data.metrics.map(m => `
-            <div class="modal-metric-card p-3 rounded-2xl space-y-1">
+            <div class="modal-metric-card p-3 rounded-2xl space-y-1" data-metric-label="${m.label}">
               <div class="modal-metric-label text-[10px] font-bold uppercase tracking-wider">${m.label}</div>
-              <div class="text-lg font-black text-sky-600 dark:text-sky-400 mono">${m.value}</div>
-              <div class="modal-metric-sub text-[9px] font-medium">${m.sub}</div>
+              <div class="text-lg font-black text-sky-600 dark:text-sky-400 mono" data-metric-value>${m.value}</div>
+              <div class="modal-metric-sub text-[9px] font-medium" data-metric-sub>${m.sub}</div>
             </div>
           `).join('')}
         </div>
@@ -1058,10 +1154,10 @@ export function openFeatureDetailModal(featureKey) {
           Mode: <span class="text-emerald-600 dark:text-emerald-400 font-bold">● Active (simulated controls)</span>
         </div>
         <div class="flex items-center gap-2">
-          <button <span data-inline="featureGo" data-a1="${data.tabId}"> class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+          <button data-inline="featureGo" data-a1="${data.tabId}" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
             <span> Open Interactive Workspace Tab</span>
           </button>
-          <button <span data-inline="dyn" data-fn="closeFeatureDetailModal"> class="modal-btn-close px-4 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+          <button data-inline="dyn" data-fn="closeFeatureDetailModal" class="modal-btn-close px-4 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/50">
             Close
           </button>
         </div>
@@ -1097,6 +1193,16 @@ export function openFeatureDetailModal(featureKey) {
       }
     });
   });
+
+  // The gateway panel counts rails. Take that count from the API that owns the
+  // list, so the page cannot drift from it again.
+  if (/Multi-Rail/i.test(data.title || "")) {
+    fillRailCounts(container);
+  }
+  if (/NPCI Switch Radar/i.test(data.title || "")) {
+    fillBankCounts(container);
+  }
+  fillCounts(container, data.title || "");
 
   // Bind escape key listener
   const onEscPress = (e) => {

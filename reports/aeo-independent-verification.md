@@ -73,7 +73,7 @@ FINAL INDEPENDENTLY VERIFIED SCORE:                         95 / 100
 ### Point 7, 8 & 9: Security, Crawlability & Automated Test Integrity
 * **Security Headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security: max-age=31536000; includeSubDomains` verified on all 13 routes.
 * **Internal Linking**: 0 broken links; every page contains a header navigation bar, breadcrumbs, and a footer linking to all major topic clusters.
-* **Automated Test Results**: [`tests/test_aeo_and_metadata.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/tests/test_aeo_and_metadata.py) ran 7 comprehensive assertions via FastAPI TestClient:
+* **Automated Test Results**: [`tests/test_aeo_and_metadata.py`](../tests/test_aeo_and_metadata.py) ran 7 comprehensive assertions via FastAPI TestClient:
   * `test_sitemap_xml_and_route_parity` -> **PASSED**
   * `test_robots_txt_ai_crawlers_and_policies` -> **PASSED**
   * `test_llms_txt_and_full_specification_endpoints` -> **PASSED**
@@ -97,8 +97,8 @@ FINAL INDEPENDENTLY VERIFIED SCORE:                         95 / 100
 
 ## 5. Summary of Files Changed & Artifacts
 
-1. **[`frontend/sitemap.xml`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/frontend/sitemap.xml)**: Cleaned duplicate `/docs` entry; standardized on 13 canonical indexable URLs.
-2. **[`frontend/robots.txt`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/frontend/robots.txt)**: Added `Disallow: /docs` while permitting `/documentation` and 8 major AI crawlers.
-3. **[`tests/test_aeo_and_metadata.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/tests/test_aeo_and_metadata.py)**: Automated regression suite verifying all 13 canonical routes.
-4. **[`reports/aeo-evidence-ledger.json`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/reports/aeo-evidence-ledger.json)**: Machine-readable evidence ledger with claim IDs, commands, and scores.
-5. **[`reports/aeo-independent-verification.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/reports/aeo-independent-verification.md)**: This audit document.
+1. **[`frontend/sitemap.xml`](../frontend/sitemap.xml)**: Cleaned duplicate `/docs` entry; standardized on 13 canonical indexable URLs.
+2. **[`frontend/robots.txt`](../frontend/robots.txt)**: Added `Disallow: /docs` while permitting `/documentation` and 8 major AI crawlers.
+3. **[`tests/test_aeo_and_metadata.py`](../tests/test_aeo_and_metadata.py)**: Automated regression suite verifying all 13 canonical routes.
+4. **[`reports/aeo-evidence-ledger.json`](../reports/aeo-evidence-ledger.json)**: Machine-readable evidence ledger with claim IDs, commands, and scores.
+5. **[`reports/aeo-independent-verification.md`](../reports/aeo-independent-verification.md)**: This audit document.

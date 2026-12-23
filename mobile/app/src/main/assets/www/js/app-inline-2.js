@@ -177,7 +177,7 @@
       container.innerHTML = `
         <div class="flex gap-2.5 items-start">
           <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-            <img src="/copilot_avatar.jpg" <span data-inline="imgFallback"> alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+            <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
           </div>
           <div class="flex-1 copilot-message-bubble p-3.5 rounded-2xl rounded-tl-sm border shadow-sm space-y-2">
             <div class="copilot-msg-header flex items-center justify-between text-[10px] pb-1">
@@ -185,7 +185,7 @@
                 <span>OmniRevive SRE Copilot</span>
                 <span class="copilot-badge-pill px-1.5 py-0.2 rounded text-[8.5px] font-mono">${data.badge}</span>
               </span>
-              <button <span data-inline="speakLast"> class="text-sky-600 dark:text-sky-400 hover:text-sky-500 flex items-center gap-1 font-semibold cursor-pointer">
+              <button data-inline="speakLast" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 flex items-center gap-1 font-semibold cursor-pointer">
                  Speak
               </button>
             </div>
@@ -208,7 +208,7 @@
 
       if (gridEl && Array.isArray(data.cards)) {
         gridEl.innerHTML = data.cards.map(card => `
-          <button <span data-inline="dyn" data-fn="triggerCopilotSuggestion" data-a1="${card.id}"> class="copilot-suggest-card w-full px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
+          <button data-inline="dyn" data-fn="triggerCopilotSuggestion" data-a1="${card.id}" class="copilot-suggest-card w-full px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer flex items-center justify-between group shadow-sm">
             <div class="flex items-center gap-2 truncate">
               <span class="text-base ${card.iconColor} group-hover:scale-110 transition-transform shrink-0">${card.icon}</span>
               <span class="copilot-card-title text-[11px] font-semibold truncate">${card.title}</span>
@@ -226,7 +226,7 @@
       container.innerHTML = `
         <div class="flex gap-2.5 items-start">
           <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-            <img src="/copilot_avatar.jpg" <span data-inline="imgFallback"> alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+            <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
           </div>
           <div class="flex-1 copilot-message-bubble p-3.5 rounded-2xl rounded-tl-sm border shadow-sm space-y-2.5">
             <div class="copilot-msg-header flex items-center justify-between text-[10px] pb-1.5">
@@ -234,10 +234,10 @@
                 ${title}
               </span>
               <div class="flex items-center gap-2 shrink-0">
-                <button <span data-inline="speakLast"> class="text-sky-600 dark:text-sky-400 hover:text-sky-500 font-semibold cursor-pointer">
+                <button data-inline="speakLast" class="text-sky-600 dark:text-sky-400 hover:text-sky-500 font-semibold cursor-pointer">
                    Speak
                 </button>
-                <button <span data-inline="dyn" data-fn="resetCopilotHeroCard"> class="copilot-back-btn px-2 py-0.5 rounded-md font-semibold transition cursor-pointer">
+                <button data-inline="dyn" data-fn="resetCopilotHeroCard" class="copilot-back-btn px-2 py-0.5 rounded-md font-semibold transition cursor-pointer">
                   ↩ Back
                 </button>
               </div>
@@ -314,7 +314,7 @@
                 1. Ingestion → 2. Weibull Delay (+45m) → 3. Mutex Lock → 4. Dynamic UPI Fallback → 5. SHA-256 Audit Seal.
               </div>
               <div class="pt-1">
-                <a href="#showcase-sandbox" <span data-inline="dyn" data-fn="toggleAiCopilotDrawer"> class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c66ee] hover:bg-[#0952c2] text-white font-bold text-xs shadow-md transition-all">
+                <a href="#showcase-sandbox" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c66ee] hover:bg-[#0952c2] text-white font-bold text-xs shadow-md transition-all">
                   <span> Jump to Live Chaos Simulator →</span>
                 </a>
               </div>
@@ -336,7 +336,7 @@
                 <span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-500/40 font-medium">English (en-IN)</span>
               </div>
               <div class="pt-1">
-                <a href="#showcase-voice-studio" <span data-inline="dyn" data-fn="toggleAiCopilotDrawer"> class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition-all">
+                <a href="#showcase-voice-studio" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition-all">
                   <span> Open Voice AI Studio →</span>
                 </a>
               </div>
@@ -357,7 +357,7 @@
                 Hash_n = SHA-256(Hash_{n-1} + EventData)
               </div>
               <div class="pt-1">
-                <a href="#showcase-decision-trail" <span data-inline="dyn" data-fn="toggleAiCopilotDrawer"> class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all">
+                <a href="#showcase-decision-trail" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all">
                   <span> Inspect SHA-256 Audit Trail →</span>
                 </a>
               </div>
@@ -374,7 +374,7 @@
                 Drag the interactive GMV slider to project net recovered capital and margin protection for your enterprise volume.
               </div>
               <div class="pt-1">
-                <a href="#showcase-workspace" <span data-inline="dyn" data-fn="toggleAiCopilotDrawer"> class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all">
+                <a href="#showcase-workspace" data-inline="dyn" data-fn="toggleAiCopilotDrawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all">
                   <span> Open ROI Calculator →</span>
                 </a>
               </div>
@@ -437,7 +437,7 @@
       history.innerHTML = `
         <div class="flex gap-2.5 items-start">
           <div class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-sky-400 shrink-0 shadow-sm mt-0.5">
-            <img src="/copilot_avatar.jpg" <span data-inline="imgFallback"> alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
+            <img src="/copilot_avatar.jpg" data-inline="imgFallback" alt="Avatar" class="w-full h-full rounded-full object-cover copilot-avatar-img" loading="eager" decoding="async">
           </div>
           <div class="copilot-message-bubble p-3 px-4 rounded-2xl rounded-tl-sm border text-[11px] text-sky-600 dark:text-sky-400 font-medium animate-pulse flex items-center gap-2">
             <span>OmniRevive Copilot is analyzing: "<em>${q}</em>"...</span>

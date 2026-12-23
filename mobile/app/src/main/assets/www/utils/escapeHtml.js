@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — HTML & CSV Sanitization Utilities
+ * OmniRevive-OS: HTML & CSV Sanitization Utilities
  * Prevents Cross-Site Scripting (XSS) and CSV Formula Injection attacks.
  */
 

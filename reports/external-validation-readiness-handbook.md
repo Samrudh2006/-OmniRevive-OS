@@ -116,7 +116,7 @@ Monitor HTTP access logs for the following User-Agents:
 
 | Artifact | File Path | Purpose |
 | :--- | :--- | :--- |
-| **Independent Verification Report** | [`reports/aeo-independent-verification.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/reports/aeo-independent-verification.md) | Full 10-point challenge audit report |
-| **Evidence Ledger (JSON)** | [`reports/aeo-evidence-ledger.json`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/reports/aeo-evidence-ledger.json) | Machine-readable claim IDs, commands & scores |
-| **AEO Regression Test Suite** | [`tests/test_aeo_and_metadata.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/tests/test_aeo_and_metadata.py) | Automated test suite (7/7 tests passing) |
-| **External Readiness Handbook** | [`reports/external-validation-readiness-handbook.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/reports/external-validation-readiness-handbook.md) | External GSC, Bing, and Lighthouse onboarding protocol |
+| **Independent Verification Report** | [`reports/aeo-independent-verification.md`](../reports/aeo-independent-verification.md) | Full 10-point challenge audit report |
+| **Evidence Ledger (JSON)** | [`reports/aeo-evidence-ledger.json`](../reports/aeo-evidence-ledger.json) | Machine-readable claim IDs, commands & scores |
+| **AEO Regression Test Suite** | [`tests/test_aeo_and_metadata.py`](../tests/test_aeo_and_metadata.py) | Automated test suite (7/7 tests passing) |
+| **External Readiness Handbook** | [`reports/external-validation-readiness-handbook.md`](../reports/external-validation-readiness-handbook.md) | External GSC, Bing, and Lighthouse onboarding protocol |

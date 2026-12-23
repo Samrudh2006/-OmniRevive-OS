@@ -157,7 +157,7 @@ export const evalDashboard = {
     if (note) {
       note.textContent = (data.total_turns || data.run_count)
         ? "Scores come from the evaluation run recorded in this deployment."
-        : "No evaluation run in this deployment, so every card reads —.";
+        : "No evaluation run in this deployment, so every card reads , .";
     }
 
     // Timestamp & Turns
@@ -206,10 +206,10 @@ export const evalDashboard = {
             <td class="p-3 mono text-slate-400">${safeTraceId}</td>
             <td class="p-3 font-semibold text-white">${safeScenario}</td>
             <td class="p-3 text-slate-300 max-w-xs truncate" title="${safeInput}">
-              ${safeInput || "—"}
+              ${safeInput || ", "}
             </td>
             <td class="p-3 text-slate-300 max-w-xs truncate" title="${safeOutput}">
-              ${safeOutput || "—"}
+              ${safeOutput || ", "}
             </td>
             <td class="p-3 mono">
               <div class="flex items-center gap-1.5">

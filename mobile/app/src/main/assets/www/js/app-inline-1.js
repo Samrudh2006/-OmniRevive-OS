@@ -146,7 +146,7 @@ const ARCHITECTURE_NODES = {
     subsystem: "Real-Time Switch Health Ingestion",
     sla: "Sub-50ms Polling & Telemetry",
     badge: "Multi-Rail Invariant",
-    description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
+    description: "Live synthetic health probes and webhook telemetry monitoring the bank switches this deployment probes (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
     codeSnippet: "// NPCI Switch Health Resolver\nconst switchHealth = await npciRadar.evaluateSwitchCluster({\n  banks: ['HDFC', 'ICICI', 'SBI'],\n  degradationThreshold: 0.12,\n  routeFallback: 'DYNAMIC_UPI_LINK'\n});",
     metrics: "Bank switch endpoints · simulated rails",
@@ -311,7 +311,7 @@ function runLandingSandboxSimulation() {
 
   const logs = [
     { text: `> [${new Date().toLocaleTimeString()}] INGESTION: HMAC-SHA256 signature validated. Payload schema verified.`, delay: 100, step: 0 },
-    { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. idempotency lock held.`, delay: 450, step: 1 },
+    { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. Idempotency lock held.`, delay: 450, step: 1 },
     { text: `> [${new Date().toLocaleTimeString()}] WEIBULL: Hazard rate curve calculated -> Peak probability inflection window at T+45min.`, delay: 850, step: 2 },
     { text: `> [${new Date().toLocaleTimeString()}] CEDAR POLICY: Evaluated 8 regulatory invariants -> VERDICT: ALLOW (100% Compliant).`, delay: 1250, step: 3 },
     { text: `> [${new Date().toLocaleTimeString()}] ACTION DISPATCHED: Autonomous recovery pipeline executed (simulated). Merkle Block sealed! `, delay: 1650, step: 4 }
@@ -483,7 +483,7 @@ function openNodeDeepDive(nodeKey) {
   if (descEl) descEl.textContent = data.description;
   if (metricsEl) {
     if (data.metrics === "__BENCHMARK_METRICS__") {
-      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+      metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : ", ";
       if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
     } else {
       metricsEl.textContent = data.metrics;
@@ -1482,7 +1482,7 @@ async function triggerVoiceTurnAction() {
     document.querySelectorAll(".mutation-result-banner").forEach(banner => {
       banner.classList.remove("hidden");
       const dispatchBtn = data.dispatch_id ? `
-            <button <span data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}"> class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
+            <button data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
                <span>View Dispatched Email</span>
             </button>
           ` : '';
@@ -2295,7 +2295,7 @@ async function refreshFullNPCISwitchView() {
               <span class="text-sky-300 font-bold">${Math.round(b.latency)}ms</span>
             </div>
 
-            <button <span data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}"> class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
+            <button data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
                Toggle ${k} State
             </button>
           </div>
@@ -2593,7 +2593,7 @@ function simulateUpiAppPayment(appName) {
                 <span class="font-semibold text-white">${amt}</span> captured & settled instantly.<br>
                 <span class="mono text-[9px] text-emerald-300">Auth Code: UPI_${Math.random().toString(36).substring(2, 8).toUpperCase()}</span>
               </div>
-              <button <span data-inline="dyn" data-fn="resetWhatsAppModalView"> class="mt-1 px-3 py-1 bg-[#047857] hover:bg-[#059669] text-white text-[10px] font-semibold rounded-lg transition-colors">
+              <button data-inline="dyn" data-fn="resetWhatsAppModalView" class="mt-1 px-3 py-1 bg-[#047857] hover:bg-[#059669] text-white text-[10px] font-semibold rounded-lg transition-colors">
                 Test Another Method
               </button>
             </div>
@@ -2929,7 +2929,7 @@ const TOUR_STEPS = [
     title: "1. Real-Time SRE Recovery Telemetry",
     badge: "Live Telemetry",
     badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-500/40",
-    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads an em dash. No double-debit figure is claimed here.",
+    description: "Reports the newest benchmark run's recovery figures; with no run in this deployment it reads n/a. No double-debit figure is claimed here.",
     highlightPadding: 8
   },
   {
@@ -3031,7 +3031,7 @@ function renderTourOverlay(targetEl, step, index) {
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider mono ${step.badgeColor || 'bg-blue-950 text-sky-400 border-blue-800'}" id="tour-badge">${step.badge}</span>
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mono" id="tour-step-counter">Step ${index + 1} of ${TOUR_STEPS.length}</span>
               </div>
-              <button <span data-inline="dyn" data-fn="exitGuidedTour"> class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
+              <button data-inline="dyn" data-fn="exitGuidedTour" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
             </div>
 
             <!-- Title & Body -->
@@ -3049,10 +3049,10 @@ function renderTourOverlay(targetEl, step, index) {
 
               <!-- Buttons -->
               <div class="flex items-center gap-2">
-                <button <span data-inline="dyn" data-fn="prevTourStep"> id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? 'opacity-40 pointer-events-none' : ''}">
+                <button data-inline="dyn" data-fn="prevTourStep" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? 'opacity-40 pointer-events-none' : ''}">
                   ⬅ Back
                 </button>
-                <button <span data-inline="dyn" data-fn="nextTourStep"> id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
+                <button data-inline="dyn" data-fn="nextTourStep" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
                   ${index === TOUR_STEPS.length - 1 ? 'Finish Tour ' : 'Next '}
                 </button>
               </div>
@@ -3332,7 +3332,7 @@ function filterCommandPalette(query) {
   }
 
   listContainer.innerHTML = filteredCmdkList.map((c, idx) => `
-        <div <span data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}"> class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex ? 'bg-[#0c55ea] text-white font-bold shadow-md' : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]'}">
+        <div data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex ? 'bg-[#0c55ea] text-white font-bold shadow-md' : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]'}">
           <div class="flex items-center gap-2.5 text-xs">
             <span class="text-sm">${c.title.split(' ')[0]}</span>
             <span>${c.title.substring(c.title.indexOf(' ') + 1)}</span>
@@ -3424,5 +3424,8 @@ function bootControlPlaneTelemetry() {
   nextStep();
 }
 window.addEventListener("pointerdown", bootControlPlaneTelemetry, { once: true, passive: true });
-setTimeout(bootControlPlaneTelemetry, 12000);
+window.addEventListener("keydown", bootControlPlaneTelemetry, { once: true, passive: true });
+// No idle timer: the shell is only ever shown by the launch control, and booting
+// it for a visitor who never opens the panel spent ~1.4 s of main-thread time
+// cloning the workspace template and rendering its charts for nothing.
 

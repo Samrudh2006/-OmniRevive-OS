@@ -56,8 +56,8 @@
     a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
-    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
+    .brand-badge { background: #0c6cf2; color: #ffffff; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
+    nav a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
     nav a:hover { color: #fff; }
     .btn-launch { background: var(--primary); color: #fff !important; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; }
     main { max-width: 900px; margin: 2.5rem auto 5rem; }
@@ -146,7 +146,7 @@ python cli.py verify-audit
     <p>OmniRevive-OS includes ready configurations for:</p>
     <ul>
       <li><strong>Antideploy:</strong> <code>Procfile</code>, <code>runtime.txt</code>, and <code>.dockerignore</code> (Live at <a href="https://razorrevive-os.onrender.com/">https://razorrevive-os.onrender.com/</a>).</li>
-      <li><strong>Cloudflare Workers & Pages:</strong> Edge WAF, Turnstile bot defense, R2 audit receipts, and <code>wrangler.toml</code>.</li>
+      <li><strong>Cloudflare Workers & Pages:</strong> Edge WAF, Turnstile bot defense, R2 audit receipts when configured, and <code>wrangler.toml</code>.</li>
       <li><strong>Docker:</strong> Production multi-stage Dockerfile with non-root security container.</li>
     </ul>
 

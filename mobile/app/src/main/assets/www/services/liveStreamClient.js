@@ -30,7 +30,7 @@ async function initForexTicker() {
         const data = await resp.json();
         const rates = data.rates || {};
         // No invented fallback rate: a missing quote reads as an em dash.
-        const fmtRate = (v) => (typeof v === "number" && isFinite(v) ? "\u20b9" + v.toFixed(2) : "\u2014");
+        const fmtRate = (v) => (typeof v === "number" && isFinite(v) ? "\u20b9" + v.toFixed(2) : "n/a");
         const usdInr = fmtRate(rates.USD_INR);
         const eurInr = fmtRate(rates.EUR_INR);
         const gbpInr = fmtRate(rates.GBP_INR);

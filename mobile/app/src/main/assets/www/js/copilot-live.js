@@ -1,17 +1,17 @@
 /* Copilot drawer answers that used to quote invented figures.
  *
  * Every number below comes from GET /api/v1/benchmark/latest (the newest
- * POST /api/v1/benchmark/run in this deployment). Where the deployment has no
+ * POST /api/v1/benchmark/run in this deployment): Where the deployment has no
  * run, or no source exists at all, the answer says so instead of quoting a
  * number. Nothing here fills a gap with a plausible-looking figure.
  */
 (function () {
   function inr(n) {
-    if (typeof n !== "number" || !isFinite(n)) return "—";
+    if (typeof n !== "number" || !isFinite(n)) return ", ";
     return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function pct(n, d) {
-    if (typeof n !== "number" || !isFinite(n)) return "—";
+    if (typeof n !== "number" || !isFinite(n)) return ", ";
     return n.toFixed(d == null ? 2 : d) + "%";
   }
   function esc(s) {
@@ -66,7 +66,7 @@
         "• <strong>Human Escalations</strong>: " + esc(s.escalations),
         "• <strong>Safety Suppressions</strong>: " + esc(s.safetySuppressions),
         "• <strong>Quiet-Hour Deferrals</strong>: " + esc(s.quietHourDeferrals),
-        "• <strong>Mean Processing Latency</strong>: " + (typeof s.latency === "number" ? s.latency.toFixed(2) + " ms" : "—"),
+        "• <strong>Mean Processing Latency</strong>: " + (typeof s.latency === "number" ? s.latency.toFixed(2) + " ms" : ", "),
         '<span class="text-[11px] opacity-80">Measured by this deployment\'s benchmark runner over a generated cohort, not real merchant traffic.</span>'
       ]);
     },

@@ -77,16 +77,13 @@ class ServerReachMatrix {
 
           <!-- Action Toolbar -->
           <div class="flex items-center gap-2">
-            <button <span data-inline="instance" data-m="pingAllNodes"> 
-                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
+            <button data-inline="instance" data-m="pingAllNodes" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
               <span></span> <span>Ping All Nodes</span>
             </button>
-            <button <span data-inline="instance" data-m="rebalanceWeights" data-a1="OPTIMIZE"> 
-                    class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm shadow-cyan-500/10">
+            <button data-inline="instance" data-m="rebalanceWeights" data-a1="OPTIMIZE" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm shadow-cyan-500/10">
               <span></span> <span>Rebalance Weights</span>
             </button>
-            <button <span data-inline="instance" data-m="rebalanceWeights" data-a1="FAILOVER_SBI"> 
-                    class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
+            <button data-inline="instance" data-m="rebalanceWeights" data-a1="FAILOVER_SBI" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm">
               <span></span> <span>Simulate SBI 504 Failover</span>
             </button>
           </div>

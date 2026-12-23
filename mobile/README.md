@@ -7,8 +7,8 @@ A dedicated, isolated native Android client for **OmniRevive-OS | AI Revenue Rec
 ## 📱 Pre-Built APK Location
 
 The compiled Android application package is ready for direct installation:
-- **Distribution File**: [`mobile/razorrevive-os.apk`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/mobile/razorrevive-os.apk) (13.38 MB)
-- **Gradle Debug Artifact**: [`mobile/app/build/outputs/apk/debug/app-debug.apk`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/mobile/app/build/outputs/apk/debug/app-debug.apk)
+- **Distribution File**: [`mobile/razorrevive-os.apk`](../mobile/razorrevive-os.apk) (13.38 MB)
+- **Gradle Debug Artifact**: [`mobile/app/build/outputs/apk/debug/app-debug.apk`](../mobile/app/build/outputs/apk/debug/app-debug.apk)
 
 ---
 

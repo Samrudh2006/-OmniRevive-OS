@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Unified Frontend Application Entrypoint
+ * OmniRevive-OS: Unified Frontend Application Entrypoint
  * Orchestrates modules, services, reactive state, and registers window actions.
  */
 
@@ -92,7 +92,7 @@ import {
 import {
   openFeatureDetailModal,
   closeFeatureDetailModal
-} from "./components/featureDetailModal.js?v=2.1.1";
+} from "./components/featureDetailModal.js?v=2.1.2";
 
 import {
   BANK_SWITCH_STATES,
@@ -678,7 +678,7 @@ export async function refreshFullNPCISwitchView() {
             <span class="text-sky-300 font-bold">${Math.round(b.latency)}ms</span>
           </div>
 
-          <button <span data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}"> class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
+          <button data-inline="dyn" data-fn="simulateBankDegradation" data-a1="${k}" class="w-full py-1.5 bg-[#142442] hover:bg-[#1e3a6a] text-sky-300 hover:text-white rounded-lg text-[10px] font-bold mono transition cursor-pointer">
              Toggle ${k} State
           </button>
         </div>
@@ -824,7 +824,7 @@ export function simulateUpiAppPayment(appName) {
           <div class="text-[10px] text-emerald-200">
             Receipt: REC_${Math.floor(Math.random() * 89999 + 10000)} • Mutex Released • Audit Chained
           </div>
-          <button <span data-inline="dyn" data-fn="resetWhatsAppModalView"> class="mt-1 px-3 py-1 bg-[#10b981] hover:bg-[#059669] text-white text-[10px] font-bold rounded-lg shadow">
+          <button data-inline="dyn" data-fn="resetWhatsAppModalView" class="mt-1 px-3 py-1 bg-[#10b981] hover:bg-[#059669] text-white text-[10px] font-bold rounded-lg shadow">
             Simulate Another Test
           </button>
         </div>
@@ -926,7 +926,7 @@ export async function openDispatchedEmailModal(dispatchId) {
       dispatchData = {
         recipient: "finance@acmeenterprises.in",
         sender: "Razorpay Enterprise Invoicing <invoices@enterprise.razorpay.com>",
-        subject: "Corrected Corporate Tax Invoice — #INV-ENT-2026-998",
+        subject: "Corrected Corporate Tax Invoice: #INV-ENT-2026-998",
         audit_hash: "a83f9b7e2d1405c6e8a71b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef",
         status: "DELIVERED",
         rendered_html: `
@@ -1178,7 +1178,7 @@ function renderTourOverlay(targetEl, step, index) {
             <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider mono bg-blue-950 text-sky-400 border border-blue-800" id="tour-badge">SRE Tour</span>
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mono" id="tour-step-counter">Step ${index + 1} of ${TOUR_STEPS.length}</span>
           </div>
-          <button <span data-inline="dyn" data-fn="exitGuidedTour"> class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
+          <button data-inline="dyn" data-fn="exitGuidedTour" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm cursor-pointer">✕</button>
         </div>
         <div class="space-y-1.5">
           <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white" id="tour-title">${step.title}</h4>
@@ -1189,10 +1189,10 @@ function renderTourOverlay(targetEl, step, index) {
             ${TOUR_STEPS.map((_, i) => `<span class="w-2 h-2 rounded-full transition-all ${i === index ? "w-5 bg-sky-400" : "bg-slate-300 dark:bg-slate-700"}"></span>`).join("")}
           </div>
           <div class="flex items-center gap-2">
-            <button <span data-inline="dyn" data-fn="prevTourStep"> id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? "opacity-40 pointer-events-none" : ""}">
+            <button data-inline="dyn" data-fn="prevTourStep" id="tour-prev-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#142442] dark:hover:bg-[#1c335a] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer ${index === 0 ? "opacity-40 pointer-events-none" : ""}">
               ⬅ Back
             </button>
-            <button <span data-inline="dyn" data-fn="nextTourStep"> id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
+            <button data-inline="dyn" data-fn="nextTourStep" id="tour-next-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0c55ea] to-[#0284c7] hover:from-[#0942b8] hover:to-[#0369a1] text-white text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer">
               ${index === TOUR_STEPS.length - 1 ? "Finish Tour " : "Next "}
             </button>
           </div>
@@ -1329,7 +1329,7 @@ export function filterCommandPalette(query) {
   listContainer.innerHTML = filteredCmdkList
     .map(
       (c, idx) => `
-      <div <span data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}"> class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex
+      <div data-inline="dyn" data-fn="executePaletteCommand" data-a1="${idx}" class="p-2.5 px-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${idx === cmdkSelectedIndex
           ? "bg-[#0c55ea] text-white font-bold shadow-md"
           : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#142442]"
         }">

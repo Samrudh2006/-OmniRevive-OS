@@ -121,7 +121,7 @@
               <div class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${message}</div>
             </div>
           </div>
-          <button <span data-inline="removeSelf"> class="text-slate-400 hover:text-white text-xs p-1 cursor-pointer">✕</button>
+          <button data-inline="removeSelf" class="text-slate-400 hover:text-white text-xs p-1 cursor-pointer">✕</button>
         </div>
         <div class="mt-2.5 h-1 w-full bg-white/10 rounded-full overflow-hidden">
           <div class="h-full ${type === 'error' ? 'bg-rose-400' : (type === 'warning' ? 'bg-amber-400' : 'bg-emerald-400')} transition-all ease-linear" style="width: 100%; transition-duration: ${duration}ms;"></div>
@@ -283,14 +283,14 @@
               <div class="pt-2.5 border-t border-slate-800/80">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <button <span data-inline="railSelect" data-a1="${rail.id}" data-a2="${rail.name}"> class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm ${isActive ? 'bg-emerald-500 text-black shadow-emerald-500/30 font-extrabold' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80'}">
+                    <button data-inline="railSelect" data-a1="${rail.id}" data-a2="${rail.name}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm ${isActive ? 'bg-emerald-500 text-black shadow-emerald-500/30 font-extrabold' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80'}">
                       ${isActive ? '✓ Selected Rail' : 'Activate Rail'}
                     </button>
-                    <button <span data-inline="railRecover" data-a1="${rail.id}" data-a2="${rail.name}"> class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                    <button data-inline="railRecover" data-a1="${rail.id}" data-a2="${rail.name}" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
                        Simulate
                     </button>
                   </div>
-                  <button id="btn-toggle-${rail.id}" <span data-inline="railToggle" data-a1="${rail.id}"> class="px-2.5 py-1 rounded-md bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-500/30 text-[10.5px] text-cyan-300 hover:text-cyan-200 font-semibold transition cursor-pointer flex items-center gap-1">
+                  <button id="btn-toggle-${rail.id}" data-inline="railToggle" data-a1="${rail.id}" class="px-2.5 py-1 rounded-md bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-500/30 text-[10.5px] text-cyan-300 hover:text-cyan-200 font-semibold transition cursor-pointer flex items-center gap-1">
                     <span>▼ Blueprint &amp; Lab</span>
                   </button>
                 </div>
@@ -301,7 +301,7 @@
               </div>
 
               <!-- Expandable Architecture Deep-Dive Drawer & Live Laboratory -->
-              <div id="deep-dive-${rail.id}" class="hidden mt-2 p-3.5 bg-[#03060e] rounded-xl border border-cyan-500/40 text-xs space-y-3 shadow-2xl animate-in fade-in duration-200" <span data-inline="stopProp">>
+              <div id="deep-dive-${rail.id}" class="hidden mt-2 p-3.5 bg-[#03060e] rounded-xl border border-cyan-500/40 text-xs space-y-3 shadow-2xl animate-in fade-in duration-200" data-inline="stopProp" >
                 
                 <div class="border-b border-slate-800/90 pb-2 flex items-center justify-between">
                   <span class="text-[10.5px] font-bold uppercase tracking-wider text-cyan-400 mono flex items-center gap-1.5">

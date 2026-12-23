@@ -34,9 +34,9 @@ section[class*="bg-gradient"], div[class*="bg-gradient-to"][class*="from-"]:not(
 /* Labels use the text face; the coding face is for code and data only */
 .font-mono:not(pre):not(code):not(td):not(th):not(kbd):not(pre *):not(code *):not(table *),
 .mono:not(pre):not(code):not(td):not(th):not(pre *):not(code *):not(table *) {
-  font-family: "Hanken Grotesk", system-ui, sans-serif !important; letter-spacing: 0 !important;
+  font-family: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif !important; letter-spacing: 0 !important;
 }
-body, button, input, select, textarea { font-family: "Hanken Grotesk", system-ui, sans-serif; }
+body, button, input, select, textarea { font-family: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif; }
 pre, code, kbd, samp, table .mono, td.font-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
 
 /* Buttons made from former anchors keep link look */

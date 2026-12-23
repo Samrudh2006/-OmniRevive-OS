@@ -42,7 +42,7 @@ export async function refreshCfoQueueUI() {
     container.replaceChildren();
     if (state) state.textContent = "Enter your CFO key to view the queue.";
     if (badgeEl) badgeEl.classList.add("hidden");
-    if (countEl) countEl.textContent = "—";
+    if (countEl) countEl.textContent = ", ";
     return;
   }
   container.replaceChildren();
@@ -80,7 +80,7 @@ export async function refreshCfoQueueUI() {
 
     container.innerHTML = queue.map((item) => {
       const recId = item.approval_id || item.escalation_id || "cfo_unknown";
-      const targetEntity = item.entity_id || item.invoice_id || "—";
+      const targetEntity = item.entity_id || item.invoice_id || ", ";
       const safeId = escapeHtml(recId);
       const safeEntity = escapeHtml(targetEntity);
       const safeReason = escapeHtml(item.reason || "High-value escalation");
@@ -102,12 +102,10 @@ export async function refreshCfoQueueUI() {
           </span>
         </td>
         <td class="py-3 px-3 flex items-center gap-2">
-          <button <span data-inline="dyn" data-fn="handleCfoApprove" data-a1="${safeId}"> 
-                  class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-sans font-semibold transition flex items-center gap-1 shadow-sm">
+          <button data-inline="dyn" data-fn="handleCfoApprove" data-a1="${safeId}" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-sans font-semibold transition flex items-center gap-1 shadow-sm">
             <span>✓</span> Approve
           </button>
-          <button <span data-inline="dyn" data-fn="handleCfoReject" data-a1="${safeId}"> 
-                  class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-sans font-semibold transition flex items-center gap-1 border border-rose-700/60">
+          <button data-inline="dyn" data-fn="handleCfoReject" data-a1="${safeId}" class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-sans font-semibold transition flex items-center gap-1 border border-rose-700/60">
             <span>✕</span> Reject
           </button>
         </td>

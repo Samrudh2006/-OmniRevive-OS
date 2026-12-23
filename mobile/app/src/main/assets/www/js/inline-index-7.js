@@ -220,28 +220,53 @@
     // Keep the palette list's bottom fade honest: it is only there while there
     // is more to scroll to.
     (function () {
+      var modalId = "command-palette-modal";
+      var paletteOpen = function () {
+        var modal = document.getElementById(modalId);
+        if (!modal) { return false; }
+        if (modal.classList.contains("hidden")) { return false; }
+        return getComputedStyle(modal).display !== "none";
+      };
+      // Reading scrollTop/clientHeight/scrollHeight forces a layout of the whole
+      // document. This used to run on every mutation of the palette list, so a
+      // closed palette still paid for a full layout each time the page rendered
+      // anything into it: 789 ms of script at 4x CPU throttle, and the repeated
+      // layouts that came with it. Measure only while the palette is on screen,
+      // and coalesce bursts into one frame.
       var syncPaletteEdge = function () {
+        if (!paletteOpen()) { return; }
         var list = document.getElementById("cmdk-results-list");
         if (!list) { return; }
         var atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
         list.classList.toggle("at-scroll-end", atEnd);
         list.classList.toggle("at-scroll-start", list.scrollTop <= 1);
       };
+      var scheduled = false;
+      var schedule = function () {
+        if (scheduled) { return; }
+        scheduled = true;
+        var run = function () { scheduled = false; syncPaletteEdge(); };
+        if (window.requestAnimationFrame) { window.requestAnimationFrame(run); }
+        else { setTimeout(run, 16); }
+      };
       var wire = function () {
         var list = document.getElementById("cmdk-results-list");
         if (!list || list.dataset.edgeWired === "1") { return; }
         list.dataset.edgeWired = "1";
-        list.addEventListener("scroll", syncPaletteEdge, { passive: true });
+        list.addEventListener("scroll", schedule, { passive: true });
         // The rows are rendered after the palette opens, so the first check runs
         // against an empty list; re-check whenever the rows change.
-        new MutationObserver(syncPaletteEdge).observe(list, { childList: true });
-        syncPaletteEdge();
+        new MutationObserver(schedule).observe(list, { childList: true });
+        // Opening the palette changes the modal's class, not the list's children.
+        var modal = document.getElementById(modalId);
+        if (modal) { new MutationObserver(schedule).observe(modal, { attributes: true, attributeFilter: ["class"] }); }
+        schedule();
       };
       wire();
       if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", wire); }
       window.addEventListener("load", wire);
       document.addEventListener("input", function (event) {
-        if (event.target && event.target.id === "cmdk-search-input") { setTimeout(syncPaletteEdge, 0); }
+        if (event.target && event.target.id === "cmdk-search-input") { schedule(); }
       });
     })();
 
@@ -262,6 +287,25 @@
       window.addEventListener("load", sync);
       window.addEventListener("resize", sync, { passive: true });
     })();
+    // The copilot composer's placeholder is written for a wide panel. In the
+    // 371 px drawer it was clipped mid-word, so the narrow widths get a short
+    // one and the full string comes back as soon as there is room for it.
+    (function () {
+      var FULL = "Ask anything (e.g. 'Why did this payment fail?')...";
+      var SHORT = "Ask anything...";
+      var sync = function () {
+        var input = document.getElementById("copilot-user-input");
+        if (!input) { return; }
+        var narrow = window.matchMedia("(max-width: 640px)").matches;
+        var next = narrow ? SHORT : FULL;
+        if (input.placeholder !== next) { input.placeholder = next; }
+      };
+      sync();
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", sync); }
+      window.addEventListener("load", sync);
+      window.addEventListener("resize", sync, { passive: true });
+    })();
+
     // Dialogs: the four overlays open with no role, no aria-modal and no focus
     // move, so a keyboard or screen-reader user stayed on the page behind them.
     // One observer covers the whole group: it tags each dialog, moves focus in
@@ -376,5 +420,10 @@
       }
     });
 
-    window.__loadInlineAppBundles();
+    // The app bundles used to be loaded here on every visit, which put the whole
+    // workspace bundle inside the startup window: Lighthouse attributed 37.7 KB
+    // of the 43.7 KB transferred for app-inline-1.js to being unused on this
+    // page. Every path that needs them already loads them: the first pointer or
+    // key interaction, a control click through __ready, the copilot pill, and
+    // the launch control.
   

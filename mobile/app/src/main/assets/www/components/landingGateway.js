@@ -32,7 +32,7 @@ function calculateOptimalRetry(beta = 1.42, alpha = 45.0) {
       sla: "Sub-50ms Polling & Telemetry",
       badge: "Multi-Rail Invariant",
       icon: "",
-      description: "Live synthetic health probes and webhook telemetry monitoring 18 major Indian bank switches (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
+      description: "Live synthetic health probes and webhook telemetry monitoring the bank switches this deployment probes (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
       handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
       codeSnippet: `// NPCI Switch Health Resolver
 const switchHealth = await npciRadar.evaluateSwitchCluster({
@@ -309,7 +309,7 @@ if (invoiceValue > 50000) {
     const metricsEl = document.getElementById("modal-node-metrics");
     if (metricsEl) {
       if (data.metrics === "__BENCHMARK_METRICS__") {
-        metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : "—";
+        metricsEl.textContent = window.OmniRoi ? window.OmniRoi.metricsLine() : ", ";
         if (window.OmniRoi) window.OmniRoi.onReady(() => { metricsEl.textContent = window.OmniRoi.metricsLine(); });
       } else {
         metricsEl.textContent = data.metrics;
@@ -351,7 +351,7 @@ if (invoiceValue > 50000) {
   resetPipelineStages() {
     const stageTitles = ["1. Ingested", "2. Mutex Lock", "3. Weibull Math", "4. Cedar Policy", "5. Dispatched"];
     document.querySelectorAll(".landing-sb-step").forEach((step, idx) => {
-      // Use theme-neutral base classes — CSS !important handles dark vs light bg/text
+      // Use theme-neutral base classes: CSS !important handles dark vs light bg/text
       step.className = "landing-sb-step p-2.5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5";
       const titleSpan = step.querySelector(".stage-title");
       if (titleSpan) titleSpan.textContent = stageTitles[idx] || step.textContent.trim();
@@ -443,7 +443,7 @@ if (invoiceValue > 50000) {
 
     const logs = [
       { text: `> [${new Date().toLocaleTimeString()}] INGESTION: HMAC-SHA256 signature validated. Payload schema verified.`, delay: 100, step: 0 },
-      { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. idempotency lock held.`, delay: 450, step: 1 },
+      { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. Idempotency lock held.`, delay: 450, step: 1 },
       { text: `> [${new Date().toLocaleTimeString()}] WEIBULL: Hazard rate curve calculated -> Peak probability inflection window at T+45min.`, delay: 850, step: 2 },
       { text: `> [${new Date().toLocaleTimeString()}] CEDAR POLICY: Evaluated 8 regulatory invariants -> VERDICT: ALLOW (100% Compliant).`, delay: 1250, step: 3 },
       { text: `> [${new Date().toLocaleTimeString()}] ACTION DISPATCHED: Autonomous recovery pipeline executed (simulated). Merkle Block sealed! `, delay: 1650, step: 4 }
