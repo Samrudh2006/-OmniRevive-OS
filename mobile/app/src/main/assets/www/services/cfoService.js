@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Executive CFO Approval & Zero-Trust Gating Service
+ * OmniRevive-OS: Executive CFO Approval & Zero-Trust Gating Service
  */
 
 import { safeApiCall, showToast } from "./apiClient.js";
@@ -90,8 +90,8 @@ export async function refreshCFOQueueUI() {
           </td>
           <td class="p-3 text-right space-x-1.5">
             ${isPending ? `
-              <button <span data-inline="dyn" data-fn="handleCFOApprove" data-a1="${escapeHtml(item.approval_id)}"> class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition shadow-sm cursor-pointer">Approve</button>
-              <button <span data-inline="dyn" data-fn="handleCFOReject" data-a1="${escapeHtml(item.approval_id)}"> class="px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white font-semibold text-[11px] transition cursor-pointer">Reject</button>
+              <button data-inline="dyn" data-fn="handleCFOApprove" data-a1="${escapeHtml(item.approval_id)}" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition shadow-sm cursor-pointer">Approve</button>
+              <button data-inline="dyn" data-fn="handleCFOReject" data-a1="${escapeHtml(item.approval_id)}" class="px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white font-semibold text-[11px] transition cursor-pointer">Reject</button>
             ` : `<span class="text-slate-500 italic text-[11px]">Decided</span>`}
           </td>
         </tr>

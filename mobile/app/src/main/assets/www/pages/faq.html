@@ -33,7 +33,7 @@
         "name": "How does OmniRevive-OS recover failed payments?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "OmniRevive-OS operates a dual-speed architecture: a Fast-Loop that uses Qdrant vector memory and SciPy Weibull survival models to reroute or retry transient checkout failures, and a Deep-Loop that deploys trilingual voice AI agents in Telugu, Hindi, and English to resolve disputed B2B invoices."
+          "text": "OmniRevive-OS operates a dual-speed architecture: a Fast-Loop that uses semantic vector memory, Qdrant when its client is installed, and SciPy Weibull survival models to reroute or retry transient checkout failures, and a Deep-Loop that deploys trilingual voice AI agents in Telugu, Hindi, and English to resolve disputed B2B invoices."
         }
       },
       {
@@ -41,7 +41,7 @@
         "name": "How does OmniRevive-OS prevent duplicate charging or double debits?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "OmniRevive-OS implements an atomic Compare-And-Swap (CAS) distributed mutex in Redis alongside HMAC signature validation and SHA-256 idempotency tokens. This is designed to stop parallel webhook events from triggering duplicate recovery attempts."
+          "text": "OmniRevive-OS implements an atomic Compare-And-Swap (CAS) distributed mutex, in Redis when a Redis server is configured and in a SQLite WAL store otherwise, alongside HMAC signature validation and SHA-256 idempotency tokens. This is designed to stop parallel webhook events from triggering duplicate recovery attempts."
         }
       },
       {
@@ -109,8 +109,8 @@
     a:hover { color: #7dd3fc; }
     header { max-width: 900px; margin: 0 auto; padding: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-border); }
     .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .brand-badge { background: rgba(12, 108, 242, 0.2); color: var(--primary-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
-    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
+    .brand-badge { background: #0c6cf2; color: #ffffff; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; border: 1px solid rgba(12, 108, 242, 0.3); }
+    nav a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.9rem; }
     nav a:hover { color: #fff; }
     .btn-launch { background: var(--primary); color: #fff !important; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; }
     main { max-width: 900px; margin: 2.5rem auto 5rem; }
@@ -156,12 +156,12 @@
 
     <div class="faq-item">
       <div class="faq-q">How does OmniRevive-OS recover failed payments?</div>
-      <div class="faq-a">OmniRevive-OS operates a dual-speed architecture: a Fast-Loop that uses Qdrant vector memory and SciPy Weibull survival models to reroute or retry transient checkout failures, and a Deep-Loop that deploys trilingual voice AI agents in Telugu, Hindi, and English to resolve disputed B2B invoices.</div>
+      <div class="faq-a">OmniRevive-OS operates a dual-speed architecture: a Fast-Loop that uses semantic vector memory, Qdrant when its client is installed, and SciPy Weibull survival models to reroute or retry transient checkout failures, and a Deep-Loop that deploys trilingual voice AI agents in Telugu, Hindi, and English to resolve disputed B2B invoices.</div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q">How does OmniRevive-OS prevent duplicate charging or double debits?</div>
-      <div class="faq-a">OmniRevive-OS implements an atomic Compare-And-Swap (CAS) distributed mutex in Redis alongside HMAC signature validation and SHA-256 idempotency tokens. This is designed to stop parallel webhook events from triggering duplicate recovery attempts.</div>
+      <div class="faq-a">OmniRevive-OS implements an atomic Compare-And-Swap (CAS) distributed mutex, in Redis when a Redis server is configured and in a SQLite WAL store otherwise, alongside HMAC signature validation and SHA-256 idempotency tokens. This is designed to stop parallel webhook events from triggering duplicate recovery attempts.</div>
     </div>
 
     <div class="faq-item">

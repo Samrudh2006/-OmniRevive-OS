@@ -14,9 +14,9 @@ This document provides strict instructions, context, and operational rules for A
 
 ## 02 Before You Start
 
-- [x] Read [`PRD.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/PRD.md) to understand product goals, multi-rail routing, and recovery metrics.
-- [x] Read [`DESIGN_SYSTEM.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/DESIGN_SYSTEM.md) for color tokens, typography scales, and tactile physics.
-- [x] Read [`ARCHITECTURE.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/ARCHITECTURE.md) for system boundaries, dual-speed loops, and Redis CAS mutexes.
+- [x] Read [`PRD.md`](PRD.md) to understand product goals, multi-rail routing, and recovery metrics.
+- [x] Read [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) for color tokens, typography scales, and tactile physics.
+- [x] Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for system boundaries, dual-speed loops, and Redis CAS mutexes.
 - [x] Check existing modular components in `frontend/components/` and services in `backend/app/services/`.
 - [x] Run `python cli.py benchmark` to verify the 100-case baseline before making functional edits.
 
@@ -82,9 +82,9 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ## 07 Need Help?
 
-* **Architecture Questions**: Consult [`ARCHITECTURE.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/ARCHITECTURE.md).
-* **Design & Styling Tokens**: Consult [`DESIGN_SYSTEM.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/DESIGN_SYSTEM.md).
-* **Traffic & Search Indexing**: Consult [`docs/GROWTH_AND_TRAFFIC_ENGINE.md`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/docs/GROWTH_AND_TRAFFIC_ENGINE.md).
+* **Architecture Questions**: Consult [`ARCHITECTURE.md`](ARCHITECTURE.md).
+* **Design & Styling Tokens**: Consult [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+* **Traffic & Search Indexing**: Consult [`docs/GROWTH_AND_TRAFFIC_ENGINE.md`](docs/GROWTH_AND_TRAFFIC_ENGINE.md).
 * **Benchmark Evidence**: Run `python cli.py benchmark` or inspect `benchmarks/`.
 
 **Let's build something world-class! 🚀**

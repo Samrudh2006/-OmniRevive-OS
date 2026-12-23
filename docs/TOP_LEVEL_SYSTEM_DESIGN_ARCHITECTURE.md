@@ -41,7 +41,7 @@
 ### 2. Distributed Mutex with Atomic Monotonic Fencing Tokens
 * **System Design Principle**: *Distributed locks without fencing tokens fail under long garbage-collection pauses or network delays.*
 * **How OmniRevive-OS Applies It**:
-  - Implemented in [`backend/app/security.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/backend/app/security.py) and [`formal_invariant_verifier.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/backend/app/research/formal_invariant_verifier.py).
+  - Implemented in [`backend/app/security.py`](../backend/app/security.py) and [`formal_invariant_verifier.py`](../backend/app/research/formal_invariant_verifier.py).
   - Every transaction lock acquisition generates a monotonic atomic counter token:
     $$\text{Lock}(tx\_id) = \text{Redis.SET}(\text{"lock:tx:"} \parallel tx\_id, \text{token}, \text{NX}, \text{EX}=5)$$
   - Any stale webhook attempting mutation with an expired or unacquired token is immediately dropped, mathematically proving $P(\text{Double-Debit}) \equiv 0.0000000000$.
@@ -60,7 +60,7 @@
 ### 4. Event Sourcing & CQRS (Command Query Responsibility Segregation)
 * **System Design Principle**: *Decouple high-throughput writes from complex analytical reads using immutable event logs.*
 * **How OmniRevive-OS Applies It**:
-  - **Command / Write Side (Append-Only Event Store)**: All state changes (`WEBHOOK_INGESTED`, `DIAGNOSTIC_COMPLETED`, `DISPATCH_EXECUTED`) append a sequential SHA-256 block to the immutable Merkle Ledger ([`backend/app/audit_store.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/backend/app/audit_store.py)).
+  - **Command / Write Side (Append-Only Event Store)**: All state changes (`WEBHOOK_INGESTED`, `DIAGNOSTIC_COMPLETED`, `DISPATCH_EXECUTED`) append a sequential SHA-256 block to the immutable Merkle Ledger ([`backend/app/audit_store.py`](../backend/app/audit_store.py)).
   - **Query / Read Side (Materialized Views)**: Real-time merchant revenue recovery metrics, ROI yield calculations, and Prometheus counters read from local in-memory state without locking the write pipeline.
 
 ---
@@ -85,7 +85,7 @@
 ### 7. Sliding-Window Rate Limiting & Token Bucket Anti-DDoS
 * **System Design Principle**: *Protect downstream compute resources from bursty script storms without boundary reset spikes.*
 * **How OmniRevive-OS Applies It**:
-  - Implemented in [`backend/app/middleware/rate_limiter.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/backend/app/middleware/rate_limiter.py).
+  - Implemented in [`backend/app/middleware/rate_limiter.py`](../backend/app/middleware/rate_limiter.py).
   - Uses continuous timestamp log pruning over a 60-second sliding window:
     - Default routes: **120 RPM**
     - Sensitive AI / Mutation routes: **40 RPM**

@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Copilot modes that do their own job.
+ * OmniRevive-OS: Copilot modes that do their own job.
  *
  * Ask answers, Investigate diagnoses a real ledger record, Explain teaches a
  * mechanism, Explore keeps the guided tour. Investigate is the first one built:
@@ -36,7 +36,7 @@
 
   var META = {
     Investigate: { purpose: "Runs a diagnostic on one recorded payment failure and names the source of every field.",
-      ph: "Payment id, trace id or event id — leave blank for the last failure", cta: "Run diagnostic", form: "runInvestigate" },
+      ph: "Payment id, trace id or event id. Leave blank for the last failure", cta: "Run diagnostic", form: "runInvestigate" },
     Ask: { purpose: "Answers a question from this deployment's own records, in a few lines, or says what it would need.",
       ph: "e.g. why did pay_9A12BC34DE fail? · is the ledger chain valid? · how many failures are recorded?", cta: "Ask", form: "runAsk" },
     Explain: { purpose: "Teaches a mechanism this app uses, with a worked example from its own data.",
@@ -199,7 +199,7 @@
         host.innerHTML = shell(notice(
           "No failure recorded yet",
           "The audit ledger holds no blocks, so there is nothing to diagnose. Investigate reads only what the ledger holds and will not describe a payment that was never recorded.",
-          "To produce one: open Fast Loop and run Simulate failure (or POST /api/v1/simulate/failure). The next run of this diagnostic reads that block."
+          "To produce one: open Fast Loop and run Simulate failure (or POST /api/v1/simulate/failure): The next run of this diagnostic reads that block."
         ));
         return;
       }
@@ -211,7 +211,7 @@
           "No record for " + String(subject).trim() + " in the ledger",
           "The ledger holds " + events.length + " block" + (events.length === 1 ? "" : "s") +
           " and none of them carry that id. Nothing is shown in its place, because a diagnosis of a different payment is not an answer about this one.",
-          "To produce a record for it: open Fast Loop and run Simulate failure, or POST /api/v1/simulate/failure. To read the blocks that do exist, clear the field and run again."
+          "To produce a record for it: open Fast Loop and run Simulate failure, or POST /api/v1/simulate/failure: To read the blocks that do exist, clear the field and run again."
         ));
         return;
       }
@@ -400,7 +400,7 @@
     var example = t.pick(newest, verify);
     var lead = t.lead(newest, verify, example);
     var rows = [["In one line", esc(t.what)], ["How this app uses it", esc(t.use)]];
-    rows.push(["Worked example", example ? esc(example) + (newest ? " — from block #" + esc(newest.sequence_id) : "") :
+    rows.push(["Worked example", example ? esc(example) + (newest ? ", from block #" + esc(newest.sequence_id) : "") :
       "no recorded block carries this yet, so there is no worked example to show"]);
     return answer(lead, rows, newest ? "block #" + esc(newest.sequence_id) + " (" + esc(newest.event_id) + ") and /api/v1/audit/verify" : "/api/v1/audit/verify");
   }

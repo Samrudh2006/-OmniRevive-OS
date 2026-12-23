@@ -7,14 +7,14 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>OmniRevive-OS — AI-Powered Revenue Recovery Control Plane</title>
+  <title>OmniRevive-OS: AI-Powered Revenue Recovery Control Plane</title>
 
   <!-- Primary SEO & Discovery Meta Tags -->
-  <meta name="title" content="OmniRevive-OS — AI-Powered Revenue Recovery Control Plane">
+  <meta name="title" content="OmniRevive-OS: AI-Powered Revenue Recovery Control Plane">
   <meta name="description"
     content="OmniRevive-OS is an autonomous AI-powered revenue recovery control plane for payment failures and B2B dispute negotiation with simulated NPCI UPI telemetry, 3-tier financial boundaries, cryptographic SHA-256 Merkle audit ledgers, and 100-case held-out benchmark suite.">
   <meta name="keywords"
-    content="OmniRevive-OS, AI revenue recovery, payment failure recovery, autonomous fintech control plane, Weibull hazard curve, Redis CAS idempotency, Qdrant vector memory, B2B dispute voice agent, SHA-256 Merkle audit ledger, Razorpay AI Buildathon 2026, NPCI UPI switch telemetry">
+    content="OmniRevive-OS, AI revenue recovery, payment failure recovery, autonomous fintech control plane, Weibull hazard curve, Redis CAS idempotency, vector memory, B2B dispute voice agent, SHA-256 Merkle audit ledger, Razorpay AI Buildathon 2026, NPCI UPI switch telemetry">
   <meta name="author" content="Samrudh Dwivedula">
   <meta name="publisher" content="OmniRevive-OS">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -26,7 +26,7 @@
   <!-- Open Graph / Social Previews -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://razorrevive-os.onrender.com/">
-  <meta property="og:title" content="OmniRevive-OS — AI-Powered Revenue Recovery Control Plane">
+  <meta property="og:title" content="OmniRevive-OS: AI-Powered Revenue Recovery Control Plane">
   <meta property="og:description"
     content="OmniRevive-OS is an autonomous AI-powered revenue recovery control plane for payment failures and B2B dispute negotiation with simulated NPCI UPI telemetry, 3-tier financial boundaries, and cryptographic SHA-256 Merkle audit ledgers.">
   <meta property="og:image" content="https://razorrevive-os.onrender.com/assets/og_share_card.jpg">
@@ -39,9 +39,9 @@
   <!-- Twitter / X Card Meta Tags -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://razorrevive-os.onrender.com/">
-  <meta name="twitter:title" content="OmniRevive-OS — AI-Powered Revenue Recovery Control Plane">
+  <meta name="twitter:title" content="OmniRevive-OS: AI-Powered Revenue Recovery Control Plane">
   <meta name="twitter:description"
-    content="Autonomous AI revenue recovery control plane for payment failures and B2B dispute negotiation with Weibull hazard modeling and Qdrant semantic memory.">
+    content="Autonomous AI revenue recovery control plane for payment failures and B2B dispute negotiation with Weibull hazard modeling and semantic vector memory.">
   <meta name="twitter:image" content="https://razorrevive-os.onrender.com/assets/og_share_card.jpg">
 
   <!-- Structured Data: JSON-LD Schema.org -->
@@ -115,15 +115,8 @@
   <!-- High-Priority Instant Asset Preloading for Scenic Hero Backgrounds & AI Copilot Avatar -->
 
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet" media="print" data-defer-media="1">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/hanken-grotesk-latin.woff2" crossorigin>
   <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet">
   </noscript>
   <!-- The hero background is the largest paint on the landing page; it is a CSS
        background image, so without this hint the browser only finds it after
@@ -231,7 +224,7 @@
     body {
       background-color: var(--bg-page);
       color: var(--text-title);
-      font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Hanken Grotesk', 'Hanken Grotesk Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow-x: hidden;
       overflow-y: auto;
       scroll-behavior: smooth;
@@ -846,6 +839,74 @@
       }
   </style>
 
+  <style>
+    /* The webfont is 7.1% narrower than the Arial/Helvetica it falls back to at
+       the same size (measured: 1375 px vs 1473 px for the hero sentence at
+       56px/900). Without this the headline rewraps when Hanken Grotesk arrives
+       and pushes the page down. size-adjust only affects the local fallback. */
+    /* Self-hosted so the face is same-origin and preloaded: it arrives before
+       first paint instead of swapping in afterwards, which is what moved the
+       hero on load. One variable file covers 400-800. */
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("/assets/fonts/hanken-grotesk-latin.woff2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    /* Mono face self-hosted for the same reason as the sans: a third-party
+       stylesheet that blocks render for two small files. */
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("/assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("/assets/fonts/ibm-plex-mono-600.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hanken Grotesk Fallback";
+      src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
+      size-adjust: 93.4%;
+    }
+    /* The hero headline types itself in. Both spans share one grid cell so the
+       h1 always reserves its tallest state and the typing cannot shift the page. */
+    /* refresh.css is deferred to print and flipped to all on load. These two
+       rules live there and are the only thing that stops the theme toggle's two
+       18 px glyphs from stacking, which changed the nav height by 16 px and
+       pushed the page down once the deferred sheet landed. Critical here. */
+    .theme-ico, #theme-icon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+    .theme-ico svg, #theme-icon svg { display: block; width: 18px; height: 18px; }
+    /* The disclaimer's copy reflows when the webfont arrives: 5 lines in the
+       fallback, 6 in Hanken Grotesk at 390. The banner grew 83 -> 100 px at
+       2.9 s and pushed the whole page down 17 px. Its final height is reserved
+       here so the swap cannot move anything below it. */
+    #demo-disclaimer { min-height: 104px; }
+    @media (min-width: 640px) { #demo-disclaimer { min-height: 52px; } }
+    /* The hero's two call-to-action labels wrapped to two lines in the fallback
+       font and collapsed to one when Hanken Grotesk arrived, so the buttons
+       went 90 -> 50 px tall and moved the section under them. Their labels are
+       short enough to stay on one line at every width we ship. */
+    section.hero-scenic-bg .rzp-btn-primary,
+    section.hero-scenic-bg a[class*="h-12"],
+    section.hero-scenic-bg button[class*="h-12"] { white-space: nowrap; }
+    /* The landing's animated control-plane replica is 439 of the document's
+       1759 nodes and sits below the fold at load. Let the browser skip its
+       style, layout and paint until it is scrolled to; the remembered size
+       keeps the scrollbar honest after the first render. */
+    #cp { content-visibility: auto; contain-intrinsic-size: auto 920px; }
+    #hero-headline-wrap h1 { display: grid; }
+    #hero-headline-wrap h1 > span { grid-area: 1 / 1; }
+    #hero-headline-sizer { visibility: hidden; pointer-events: none; }
+  </style>
+</head>
+
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#0c55ea] selection:text-white">
   <script src="/static/js/inline-actions.js?v=1"></script>
   <a href="#main-content" id="skip-to-content"
@@ -859,6 +920,7 @@
 
     <!-- Transparent Safe Demo / Simulation Disclaimer Banner -->
     <div
+      id="demo-disclaimer"
       class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
       <span class="font-bold">Nothing here moves money.</span>
       No merchant or gateway credentials are configured on this deployment, so no payment is captured, refunded or
@@ -873,7 +935,7 @@
 
         <!-- Left: Brand Logo (Clickable) -->
         <a href="/" class="shrink-0 flex items-center gap-3 group text-inherit no-underline cursor-pointer"
-          title="OmniRevive-OS — Return to Top">
+          title="OmniRevive-OS: Return to Top">
           <div
             class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500/20 via-indigo-500/15 to-sky-400/10 border border-blue-500/30 flex items-center justify-center text-[#0c6cf2] dark:text-sky-400 shadow-md shadow-blue-500/10 group-hover:scale-105 transition-transform">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -933,7 +995,7 @@
             class="hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 text-[11px] text-slate-600 dark:text-slate-300 shadow-xs whitespace-nowrap">
             <div id="os-forex-ticker" class="flex items-center gap-1.5">
               <span class="font-bold text-emerald-600 dark:text-emerald-400">USD/INR</span>
-              <span class="mono font-semibold" id="os-fx-usdinr" title="no FX feed is connected">&#8212;</span>
+              <span class="mono font-semibold" id="os-fx-usdinr" title="no FX feed is connected">n/a</span>
             </div>
             <span class="text-slate-300 dark:text-slate-600">|</span>
             <span id="os-status-clock" class="mono font-bold text-slate-700 dark:text-slate-200">--:--:-- IST</span>
@@ -1029,11 +1091,12 @@
 
         <!-- Top Beacon Tag -->
         <!-- Hero Headline with Dynamic Typewriter Rotation Animation -->
-        <div
+        <div id="hero-headline-wrap"
           class="space-y-3 max-w-xl sm:max-w-2xl lg:max-w-[820px] min-h-[110px] sm:min-h-[150px] mx-auto px-2 flex flex-col justify-center">
           <h1
             class="text-2xl sm:text-4xl lg:text-[36px] font-black tracking-tight text-[#0c2340] dark:text-white leading-[1.22] drop-shadow-sm text-center">
             <span id="hero-typewriter-text">Recover Failed Payments Across India's Payment Rails</span>
+            <span id="hero-headline-sizer" aria-hidden="true">Recover Failed Payments Across India's Payment Rails</span>
           </h1>
           <p
             class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-[620px] mx-auto font-normal leading-relaxed text-center">
@@ -1072,12 +1135,12 @@
               <span>SIMULATED BENCHMARK</span>
             </div>
             <div data-benchmark-hero class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
-                data-benchmark="txRate">&#8212;</span> <span
+                data-benchmark="txRate">n/a</span> <span
                 class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ <span
-                  data-benchmark="yield">&#8212;</span> GMV</span></div>
+                  data-benchmark="yield">n/a</span> GMV</span></div>
             <div data-benchmark-hero class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
-                data-benchmark="recovered">&#8212;</span> recovered of <span data-benchmark="atRisk">&#8212;</span>
-              GMV across <span data-benchmark="total">&#8212;</span> cases in the newest benchmark run</div>
+                data-benchmark="recovered">n/a</span> recovered of <span data-benchmark="atRisk">n/a</span>
+              GMV across <span data-benchmark="total">n/a</span> cases in the newest benchmark run</div>
             <p data-benchmark-empty="hero" hidden
               class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 pt-1">No benchmark run yet</p>
             <p data-benchmark-empty="hero" hidden class="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -1227,26 +1290,31 @@
           <li class="rd-reveal" data-k="run" style="--d:160ms">2. Engines run<span>Fast loop, then the voice loop, step by step</span></li>
           <li class="rd-reveal" data-k="ok" style="--d:240ms">3. Decision logged<span>Simulated run</span></li>
         </ol>
-        <div class="cp rd-reveal" id="cp" role="region" aria-label="Interactive animated preview of the simulated control plane: click any sidebar section to inspect workflows" style="--d:120ms">
+        <!-- The animated replica is 439 of this document's nodes. It ships as a
+           template and is mounted when a visitor scrolls near it, so the landing
+           page does not lay out or paint it on arrival. -->
+        <div id="cp-sentinel" aria-hidden="true"></div>
+        <template id="cp-template">
+<div class="cp rd-reveal" id="cp" role="region" aria-label="Interactive animated preview of the simulated control plane: click any sidebar section to inspect workflows" style="--d:120ms">
           <aside class="cp-side" aria-hidden="true">
             <div class="cp-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="cpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="url(#cpg)" stroke="#2bb5e6" stroke-width="1" stroke-linejoin="round"/></svg><span class="w">OmniRevive-OS</span></div>
-            <h6><span>Recovery Engines</span><span class="mut">Core</span></h6>
+            <h6 role="heading" aria-level="3"><span>Recovery Engines</span><span class="mut">Core</span></h6>
             <div class="cp-it on" data-s="ov"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</span></div>
             <div class="cp-it" data-s="fast"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Fast Loop (B2C)</span><span class="cp-tg g">Live</span></div>
             <div class="cp-it" data-s="deep"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Deep Loop (Voice)</span><span class="cp-tg pu">Voice</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Bulk Batch CSV</span><span class="cp-tg g">CSV</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17M16 7h6v6"/></svg>Financial Yield &amp; ROI</span><span class="cp-tg pu">Yield</span></div>
-            <h6><span>Banking &amp; Rails</span><span class="mut">Signals</span></h6>
+            <h6 role="heading" aria-level="3"><span>Banking &amp; Rails</span><span class="mut">Signals</span></h6>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>NPCI Switch Radar</span><span class="cp-tg bl">Rail</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Card Token Lifecycle</span><span class="cp-tg am">Token</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>PTP Scheduling Matrix</span></div>
-            <h6><span>Safety &amp; Governance</span><span class="mut">Audit</span></h6>
+            <h6 role="heading" aria-level="3"><span>Safety &amp; Governance</span><span class="mut">Audit</span></h6>
             <div class="cp-it" data-s="pol"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Policy Guardrails</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.700 6-6 6zM12 20v-9"/></svg>Red-Team Attack Lab</span><span class="cp-tg rd">Attack</span></div>
             <div class="cp-it" data-s="log"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Immutable Audit Ledger</span></div>
             <div class="cp-it" data-s="bm"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>100-Case Benchmark</span><span class="cp-tg g">100</span></div>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>AI Evaluation Suite</span><span class="cp-tg pu">Ragas</span></div>
-            <h6><span>Observability &amp; Docs</span><span class="mut">SRE</span></h6>
+            <h6 role="heading" aria-level="3"><span>Observability &amp; Docs</span><span class="mut">SRE</span></h6>
             <div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>Weibull Analytics</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Control Plane Config</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg>Structured Event Logs</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Security &amp; SRE Alerts</span><span class="cp-tg rd" data-al="1">2</span></div><div class="cp-it"><span class="cp-l"><svg class="cp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Playbook &amp; Video Docs</span></div>
           </aside>
           <div class="cp-main">
@@ -1271,16 +1339,16 @@
             <div class="cp-view cp-body" id="cp-view" hidden></div>
             <div class="cp-body">
               <div class="cp-kpis">
-                <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">&#8212;</strong><em class="g">from the newest benchmark run</em></div>
-                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">&#8212;</strong><em class="mut">from the newest benchmark run</em></div>
-                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">&#8212;</strong><em class="mut">of the same cohort</em></div>
+                <div class="cp-k"><small class="mut">Tx Recovery Rate</small><strong id="k-yield">n/a</strong><em class="g">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">Recovered GMV</small><strong id="k-rec">n/a</strong><em class="mut">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">At-Risk GMV</small><strong id="k-risk">n/a</strong><em class="mut">of the same cohort</em></div>
                 <div class="cp-k"><small class="mut">Idempotency</small><strong>0</strong><em class="g">duplicates, sample run</em></div>
-                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00&ndash;09:00 IST</em></div>
-                <div class="cp-k"><small class="mut">Diag. Latency</small><strong data-m="mean_latency_ms">&#8212;</strong><em class="bl">from the newest benchmark run</em></div>
+                <div class="cp-k"><small class="mut">TRAI Guard</small><strong>Active</strong><em class="mut">21:00-09:00 IST</em></div>
+                <div class="cp-k"><small class="mut">Diag. Latency</small><strong data-m="mean_latency_ms">n/a</strong><em class="bl">from the newest benchmark run</em></div>
               </div>
               <div class="cp-two">
                 <div class="cp-card">
-                  <h4 style="display:flex;justify-content:space-between;gap:.4rem">
+                  <h4 role="heading" aria-level="3" style="display:flex;justify-content:space-between;gap:.4rem">
                     <span style="display:inline-flex;align-items:center;gap:.35rem">
                       <svg style="width:13px;height:13px" class="bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                       Fast-Loop: Ingestion &amp; Recovery Engine
@@ -1297,7 +1365,7 @@
                   <div class="cp-rec" id="rec-fast" style="margin-bottom:.6rem"><div><span class="mut">Recommended action</span><br><b>Weibull Hazard Retry</b></div><div><span class="mut">Retry window</span><br><b class="g">T+45m</b></div><div><span class="mut">Model confidence</span><br><b class="mut">not measured</b></div></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:.5rem"><div class="cp-btn" style="background:#1d4ed8">Ingest Webhook &amp; Trigger Pipeline</div><div class="cp-btn" style="background:#065f46;border:1px solid #047857">Preview WhatsApp</div></div>
                 </div>
                 <div class="cp-card">
-                  <h4 style="display:flex;justify-content:space-between;gap:.4rem">
+                  <h4 role="heading" aria-level="3" style="display:flex;justify-content:space-between;gap:.4rem">
                     <span style="display:inline-flex;align-items:center;gap:.35rem">
                       <svg style="width:13px;height:13px" class="pu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
                       Deep-Loop: B2B Voice &amp; PTP Engine
@@ -1316,28 +1384,28 @@
               </div>
               <div class="cp-two" style="margin-bottom:0">
                 <div class="cp-card">
-                  <h4>Decision Trace <span class="mut" style="font-weight:500">(sample trace)</span></h4><p>Auditable end-to-end telemetry; values are a sample scenario, not a run of this deployment</p>
+                  <h4 role="heading" aria-level="3">Decision Trace <span class="mut" style="font-weight:500">(sample trace)</span></h4><p>Auditable end-to-end telemetry; values are a sample scenario, not a run of this deployment</p>
                   <div class="cp-tr"><ul class="cp-tl" id="tl"></ul>
                     <div class="cp-det" id="det"><div><b>Decision Details &amp; Model Attribution</b></div><div><span class="mut">Confidence</span><b class="mut">not measured</b></div><div><span class="mut">Failure Class</span><b>TRANSIENT_GATEWAY</b></div><div><span class="mut">Strategy</span><b>WEIBULL_HAZARD_RETRY</b></div><div><span class="mut">Policy Result</span><b class="g">ALLOWED</b></div><div><span class="mut">Diagnostic Model</span><span>diagnostic-ensemble-v2.1</span></div><div><span class="mut">Input Signals</span><span>Error Topology, Rail Radar, Velocity, Token</span></div><div><span class="mut">Policy Engine</span><span>cedarpy Rust + quiet hours + 10% clamp</span></div></div></div>
                 </div>
                 <div class="cp-card">
-                  <h4 id="cp-bm-title">Benchmark Summary</h4><p id="cp-bm-sub">Held-out evaluation across simulated Indian payment failure scenarios; the batch size comes from the newest run</p>
+                  <h4 id="cp-bm-title" role="heading" aria-level="3">Benchmark Summary</h4><p id="cp-bm-sub">Held-out evaluation across simulated Indian payment failure scenarios; the batch size comes from the newest run</p>
                   <div class="cp-bm"><div>
-                    <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">&#8212;</b></div>
-                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">&#8212;</b></div>
-                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-m="recovered" data-k="r">&#8212;</b></div>
-                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-m="rate" data-k="p">&#8212;</b></div>
+                    <div class="r"><span class="mut">Total Transactions</span><b data-m="total" data-k="i">n/a</b></div>
+                    <div class="r"><span class="mut">Total At-Risk GMV</span><b data-m="at_risk" data-k="r">n/a</b></div>
+                    <div class="r"><span class="mut">Recovered GMV</span><b class="g" data-m="recovered" data-k="r">n/a</b></div>
+                    <div class="r"><span class="mut">Net GMV Recovery Rate</span><b class="g" data-m="rate" data-k="p">n/a</b></div>
                     <div class="r"><span class="mut">Double-Deduction Violations</span><b class="mut">not measured</b></div>
-                    <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">&#8212;</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">&#8212;</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">&#8212;</b></div></div>
-                    <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">&#8212;</b>Total cases</div></span></div>
+                    <div class="r"><span class="mut">Safety Suppressions</span><b data-m="safety_suppressions">n/a</b></div><div class="r"><span class="mut">TRAI Quiet-Hour Deferrals</span><b data-m="quiet_hour_deferrals">n/a</b></div><div class="r"><span class="mut">Mean Processing Latency</span><b class="bl" data-m="mean_latency_ms">n/a</b></div></div>
+                    <div><div class="cp-donut" id="donut"><span><div><b data-m="total" data-k="i">n/a</b>Total cases</div></span></div>
                     <div class="cp-lg" id="cp-legend"></div><div class="mut" id="cp-legend-note" style="font-size:.68rem;margin-top:.2rem"></div></div></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <p class="rd-note">Sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as &#8212;.</p>
-        <script src="/static/js/inline-index-6.js?v=1"></script>
+        </template>
+        <p class="rd-note">Sample data. Benchmark figures come from this deployment&#39;s newest benchmark run when one exists; with no run they show as n/a.</p>
       </section>
 
       <!-- =========================================================================
@@ -2134,13 +2202,13 @@ forbid (
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Annual Revenue Recovered
                 </div>
-                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">&#8212;</div>
+                <div class="text-2xl font-black text-emerald-400" id="roi-recovered-display">n/a</div>
                 <div class="text-[10px] text-emerald-500/70 font-mono" id="roi-recovered-note">No benchmark run yet, so
                   no rate to project</div>
               </div>
               <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Customer Accounts Saved</div>
-                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">&#8212;</div>
+                <div class="text-2xl font-black text-sky-400" id="roi-accounts-display">n/a</div>
                 <div class="text-[10px] text-sky-500/70 font-mono" id="roi-accounts-note">Needs the same measured rate</div>
               </div>
             </div>
@@ -2181,7 +2249,7 @@ forbid (
         <div class="lg:col-span-5 flex flex-col justify-start pt-1 space-y-3">
 
           <!-- Logo: Torus Circle + Typography -->
-          <div role="button" tabindex="0" aria-label="Open the feature overview details" class="flex items-center gap-2.5 select-none cursor-pointer" data-inline="a29"
+          <div role="button" tabindex="0" aria-label="Omni Revive OS: open the feature overview details" class="flex items-center gap-2.5 select-none cursor-pointer" data-inline="a29"
             title="OmniRevive-OS Platform Overview">
             <svg class="w-9 h-9 shrink-0 drop-shadow-sm" viewBox="0 0 40 40" fill="none"
               xmlns="http://www.w3.org/2000/svg">
@@ -2341,7 +2409,7 @@ forbid (
             <ul class="space-y-1">
               <li>
                 <button type="button" data-inline="a39" class="footer-nav-link group"
-                  title="AWS Cedar Zero-Trust Policy Engine — Full Security Architecture">
+                  title="AWS Cedar Zero-Trust Policy Engine: Full Security Architecture">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -2391,7 +2459,7 @@ forbid (
             <ul class="space-y-1">
               <li>
                 <button type="button" data-inline="a42" class="footer-nav-link group"
-                  title="How AI Revenue Recovery Works — Deep Dive">
+                  title="How AI Revenue Recovery Works: Deep Dive">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -2401,7 +2469,7 @@ forbid (
               </li>
               <li>
                 <button type="button" data-inline="a43" class="footer-nav-link group"
-                  title="Payment Failure Recovery — 6 Stage Analysis">
+                  title="Payment Failure Recovery: 6 Stage Analysis">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -2411,7 +2479,7 @@ forbid (
               </li>
               <li>
                 <button type="button" data-inline="a44" class="footer-nav-link group"
-                  title="B2B Dispute Resolution — Voice AI Playbook">
+                  title="B2B Dispute Resolution: Voice AI Playbook">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
@@ -2421,7 +2489,7 @@ forbid (
               </li>
               <li>
                 <button type="button" data-inline="a45"
-                  class="footer-nav-link group" title="Control Plane System Architecture — 3-Tier Design">
+                  class="footer-nav-link group" title="Control Plane System Architecture: 3-Tier Design">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -2431,7 +2499,7 @@ forbid (
               </li>
               <li>
                 <button type="button" data-inline="a46" class="footer-nav-link group"
-                  title="Developer Documentation — 48 API Endpoints">
+                  title="Developer Documentation: 161 API Endpoints">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -3651,7 +3719,7 @@ forbid (
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-emerald-700 dark:text-emerald-300">Live Hands-Free Duplex Call
                     Active</span>
-                  <span class="text-slate-500 dark:text-slate-400 text-[11px] hidden sm:inline">— Speak naturally. AI
+                  <span class="text-slate-500 dark:text-slate-400 text-[11px] hidden sm:inline">Speak naturally. AI
                     listens, detects silence pauses, and speaks in real-time.</span>
                 </div>
                 <button data-inline="a99"
@@ -3715,12 +3783,12 @@ forbid (
                         <optgroup label=" Autonomous Dialect Switching">
                           <option value="auto" selected>Auto-Adaptive Neural AI (Telugu / Hindi / English)</option>
                         </optgroup>
-                        <optgroup label="🇮🇳 AI4Bharat Indic Speech Suite (22 Languages)">
+                        <optgroup label="🇮🇳 Indic speech voices">
                           <option value="ai4bharat/indic-parler-tts">ai4bharat/indic-parler-tts (21 Indic Langs • 69
                             Voices)</option>
-                          <option value="te-IN-ShrutiNeural">Indic Shruti Neural — Telugu (తెలుగు • High Fidelity)
+                          <option value="te-IN-ShrutiNeural">Indic Shruti Neural: Telugu (తెలుగు • High Fidelity)
                           </option>
-                          <option value="hi-IN-SwaraNeural">Indic Swara Neural — Hindi (हिंदी • Natural Prosody)
+                          <option value="hi-IN-SwaraNeural">Indic Swara Neural: Hindi (हिंदी • Natural Prosody)
                           </option>
                         </optgroup>
                         <optgroup label=" Sub-80ms Real-Time Voice Engines">
@@ -4725,17 +4793,17 @@ forbid (
                 <div class="grid grid-cols-2 gap-3.5">
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Monthly Recovered GMV</div>
-                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">&#8212;</div>
+                    <div class="text-2xl font-bold text-emerald-400 mono mt-1" id="roi-out-monthly">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-rate-note">No benchmark run yet</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Annualized Run-Rate</div>
-                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">&#8212;</div>
+                    <div class="text-2xl font-bold text-blue-400 mono mt-1" id="roi-out-annual">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5" id="roi-out-growth-note">Same measured rate, x12</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
                     <div class="text-xs text-slate-400 font-medium">Retained Customers</div>
-                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">&#8212;</div>
+                    <div class="text-2xl font-bold text-purple-400 mono mt-1" id="roi-out-users">n/a</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">Recovered transactions / mo</div>
                   </div>
                   <div class="p-4 bg-[#081224] rounded-xl border border-[#142442]">
@@ -4819,7 +4887,7 @@ forbid (
                     <div class="text-lg font-bold text-emerald-400 mono" id="weibull-optimal-target">+38 mins (11:30 AM
                       IST)</div>
                     <div class="text-[11px] text-slate-300">Model recovery by that window, from your k and &lambda;: <strong class="text-white"
-                        id="weibull-yield-pct">&mdash;</strong></div>
+                        id="weibull-yield-pct">n/a</strong></div>
                   </div>
                 </div>
               </div>
@@ -5142,7 +5210,7 @@ forbid (
                     atomic distributed locks on `(merchant_id + payment_id)` with TTL before processing.</p>
                   <p><strong>Tier 2 (Reasoning Kernel):</strong> Fast Loop (Weibull Poisson retry windows & 1-click UPI
                     links) and Deep Loop (B2B Voice agent & PTP FSM).</p>
-                  <p><strong>Tier 3 (Deterministic Policy Engine):</strong> Validates TRAI quiet hours (21:00–09:00
+                  <p><strong>Tier 3 (Deterministic Policy Engine):</strong> Validates TRAI quiet hours (21:00-09:00
                     IST), clamps discounts to at most 10% or ₹500, escalates amounts above ₹50,000, and records SHA-256
                     hash chains.</p>
                 </div>
@@ -5329,7 +5397,7 @@ forbid (
                     FSM Graph Transitions).
                   </p>
                   <p class="text-[11px] text-slate-500 mt-1 max-w-2xl" id="eval-metrics-note">
-                    Scores appear here after an evaluation run. Until one runs, every card reads &mdash;.
+                    Scores appear here after an evaluation run. Until one runs, every card reads n/a.
                   </p>
                 </div>
 
@@ -5366,22 +5434,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Faithfulness</div>
-                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">&mdash;</div>
+                      <div class="text-lg font-extrabold text-cyan-400 mono mt-0.5" id="metric-ragas-faithfulness">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Invoice Fact Grounding</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Answer Relevancy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">&mdash;</div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-ragas-relevancy">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Objection Intent Alignment</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Precision</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">&mdash;</div>
-                      <div class="text-[9px] text-slate-500 mt-0.5">Qdrant Vector Retrieval</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-precision">n/a</div>
+                      <div class="text-[9px] text-slate-500 mt-0.5">Vector Retrieval</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Context Recall</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">&mdash;</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-ragas-recall">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Dispute Precedent Coverage</div>
                     </div>
                   </div>
@@ -5401,7 +5469,7 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">G-Eval Goal Rubric</div>
-                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">&mdash;</div>
+                      <div class="text-lg font-extrabold text-purple-400 mono mt-0.5" id="metric-deepeval-geval">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Task Resolution Score</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
@@ -5412,12 +5480,12 @@ forbid (
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">RBI Tone Compliance</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">&mdash;</div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-deepeval-rbi">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Non-Coercive Language</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">PII Zero-Leakage</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">&mdash;</div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-deepeval-pii">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">PAN / Aadhaar Redaction</div>
                     </div>
                   </div>
@@ -5438,22 +5506,22 @@ forbid (
                   <div class="grid grid-cols-2 gap-3">
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Tool Call Accuracy</div>
-                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">&mdash;</div>
+                      <div class="text-lg font-extrabold text-emerald-400 mono mt-0.5" id="metric-graph-tool-prec">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">API Invocation Precision</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Transition Fidelity</div>
-                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">&mdash;</div>
+                      <div class="text-lg font-extrabold text-sky-400 mono mt-0.5" id="metric-graph-transition">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">FSM Dialogue DAG Path</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Mean Hops / Steps</div>
-                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">&mdash;</div>
+                      <div class="text-lg font-extrabold text-white mono mt-0.5" id="metric-graph-steps">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Convergence Speed</div>
                     </div>
                     <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
                       <div class="text-[10px] text-slate-400 font-medium">Token Efficiency</div>
-                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">&mdash;</div>
+                      <div class="text-lg font-extrabold text-amber-400 mono mt-0.5" id="metric-graph-cost">n/a</div>
                       <div class="text-[9px] text-slate-500 mt-0.5">Cost per ₹1,000 GMV</div>
                     </div>
                   </div>
@@ -5658,7 +5726,7 @@ forbid (
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Recommended Retry At</div>
-          <div class="font-bold text-[#10b981] mono text-[11px] leading-snug" id="res-retry-at">&mdash;</div>
+          <div class="font-bold text-[#10b981] mono text-[11px] leading-snug" id="res-retry-at">n/a</div>
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Success Probability</div>
@@ -5666,7 +5734,7 @@ forbid (
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Max Attempts</div>
-          <div class="font-bold text-white mono text-[11px] leading-snug" id="res-max-attempts">&mdash;</div>
+          <div class="font-bold text-white mono text-[11px] leading-snug" id="res-max-attempts">n/a</div>
         </div>
       </div>
 
@@ -6041,34 +6109,34 @@ forbid (
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
         <div class="space-y-1.5 text-[11px] mono">
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Cases evaluated</span><span class="text-white font-bold" data-benchmark="total">—</span>
+            <span class="text-slate-400 font-medium">Cases evaluated</span><span class="text-white font-bold" data-benchmark="total">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Classification accuracy</span><span class="text-white font-bold" data-benchmark="accuracy">—</span>
+            <span class="text-slate-400 font-medium">Classification accuracy</span><span class="text-white font-bold" data-benchmark="accuracy">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Mean processing time</span><span class="text-white font-bold" data-benchmark="latency">—</span>
+            <span class="text-slate-400 font-medium">Mean processing time</span><span class="text-white font-bold" data-benchmark="latency">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">GMV in cohort</span><span class="text-white font-bold" data-benchmark="atRisk">—</span>
+            <span class="text-slate-400 font-medium">GMV in cohort</span><span class="text-white font-bold" data-benchmark="atRisk">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Modeled recovered GMV</span><span class="text-white font-bold" data-benchmark="recovered">—</span>
+            <span class="text-slate-400 font-medium">Modeled recovered GMV</span><span class="text-white font-bold" data-benchmark="recovered">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Modeled GMV recovery rate</span><span class="text-white font-bold" data-benchmark="yield">—</span>
+            <span class="text-slate-400 font-medium">Modeled GMV recovery rate</span><span class="text-white font-bold" data-benchmark="yield">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Modeled intervention cost</span><span class="text-white font-bold" data-benchmark="cost">—</span>
+            <span class="text-slate-400 font-medium">Modeled intervention cost</span><span class="text-white font-bold" data-benchmark="cost">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Cases escalated to review</span><span class="text-white font-bold" data-benchmark="human">—</span>
+            <span class="text-slate-400 font-medium">Cases escalated to review</span><span class="text-white font-bold" data-benchmark="human">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Cases suppressed by policy</span><span class="text-white font-bold" data-benchmark="suppression">—</span>
+            <span class="text-slate-400 font-medium">Cases suppressed by policy</span><span class="text-white font-bold" data-benchmark="suppression">, </span>
           </div>
           <div class="flex justify-between py-0.5 border-b border-[#142442]">
-            <span class="text-slate-400 font-medium">Quiet-hour deferrals</span><span class="text-white font-bold" data-benchmark="deferrals">—</span>
+            <span class="text-slate-400 font-medium">Quiet-hour deferrals</span><span class="text-white font-bold" data-benchmark="deferrals">, </span>
           </div>
         </div>
         <div class="flex flex-col items-center justify-center space-y-2">
@@ -6076,7 +6144,7 @@ forbid (
           <div class="relative w-36 h-36">
             <svg data-benchmark-donut viewBox="0 0 36 36" aria-hidden="true" class="w-full h-full transform -rotate-90"></svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <div class="text-sm font-bold text-white mono" data-benchmark="total">—</div>
+              <div class="text-sm font-bold text-white mono" data-benchmark="total">, </div>
               <div class="text-[9px] text-slate-400">Total cases</div>
             </div>
           </div>
@@ -6152,6 +6220,7 @@ forbid (
 
   <!-- SCRIPT LOGIC -->
   <script src="/static/js/inline-index-7.js?v=1"></script>
+<script src="/static/js/cp-lazy.js?v=1"></script>
 
   <!-- CMDK SPOTLIGHT COMMAND PALETTE MODAL -->
   <div id="command-palette-modal"
@@ -6992,20 +7061,20 @@ forbid (
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sky-400">D1: Switch Health</span>
-              <span id="c7-d1-score" class="font-mono text-sky-300 font-bold">&mdash;</span>
+              <span id="c7-d1-score" class="font-mono text-sky-300 font-bold">n/a</span>
             </div>
             <div class="text-[11px] text-slate-300">Bank Switch Status, Latency &amp; NPCI Congestion Signal</div>
-            <div id="c7-d1-sub" class="text-[10px] text-slate-400 font-mono">&mdash;</div>
+            <div id="c7-d1-sub" class="text-[10px] text-slate-400 font-mono">n/a</div>
           </div>
 
           <!-- D2: Weibull Hazard -->
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
             <div class="flex items-center justify-between">
               <span class="font-bold text-purple-400">D2: Weibull Hazard</span>
-              <span id="c7-d2-score" class="font-mono text-purple-300 font-bold">&mdash;</span>
+              <span id="c7-d2-score" class="font-mono text-purple-300 font-bold">n/a</span>
             </div>
             <div class="text-[11px] text-slate-300">SciPy Survival Function &amp; Optimal Retry Timestamp</div>
-            <div id="c7-d2-sub" class="text-[10px] text-slate-400 font-mono">&mdash;</div>
+            <div id="c7-d2-sub" class="text-[10px] text-slate-400 font-mono">n/a</div>
           </div>
 
           <!-- D3: Enterprise SLA -->
@@ -7136,7 +7205,7 @@ forbid (
              traffic-light trio that reads like window chrome it does not own. -->
         <div class="flex items-center gap-1">
           <button type="button" data-inline="a165" title="Minimize" aria-label="Minimize copilot panel"
-            class="cpm-win-btn"><span class="cpm-win-dot">—</span></button>
+            class="cpm-win-btn"><span class="cpm-win-dot">, </span></button>
           <button type="button" data-inline="a166" title="Close (Esc)" aria-label="Close copilot panel"
             class="cpm-win-btn"><span class="cpm-win-dot">✕</span></button>
         </div>
@@ -7270,7 +7339,7 @@ forbid (
       </div>
 
       <!-- Status Chips Bar (Current page, Time range, Mode) -->
-      <div class="flex items-center gap-1.5 overflow-x-auto text-[10px] scrollbar-none pt-0.5 pb-0.5">
+      <div class="flex flex-wrap items-center gap-1.5 text-[10px] pt-0.5 pb-0.5">
         <div class="copilot-status-chip px-2 py-0.5 rounded-lg border flex items-center gap-1 shrink-0 shadow-sm">
 
           <span>Current page: <strong id="copilot-page-label">Overview</strong></span>
@@ -7366,7 +7435,7 @@ forbid (
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-400">Verified Impact:</span>
-          <strong id="modal-node-metrics" class="text-emerald-400 font-bold">—</strong>
+          <strong id="modal-node-metrics" class="text-emerald-400 font-bold">, </strong>
         </div>
       </div>
 

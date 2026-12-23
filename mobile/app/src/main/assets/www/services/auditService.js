@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — SHA-256 Chained Cryptographic Audit Ledger Service
+ * OmniRevive-OS: SHA-256 Chained Cryptographic Audit Ledger Service
  */
 
 import { safeApiCall, showToast } from "./apiClient.js";
@@ -58,7 +58,7 @@ export async function fetchAuditEvents(limit = 8) {
 function outcomeCell(event) {
   const raw = event?.gateway_result?.status;
   if (raw === undefined || raw === null || raw === "") {
-    return '<span class="text-slate-500 dark:text-slate-400">—</span>';
+    return '<span class="text-slate-500 dark:text-slate-400">, </span>';
   }
   return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ecfdf5] dark:bg-[#063b22] text-[#047857] dark:text-[#10b981] border border-[#a7f3d0] dark:border-[#0e5c36]">${escapeHtml(String(raw).toUpperCase())}</span>`;
 }
@@ -76,18 +76,18 @@ export async function refreshAuditLedger() {
       const rowsHtml = data.events.map((e) => {
         const dateStr = new Date(e.timestamp * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
         const timeStr = new Date(e.timestamp * 1000).toLocaleTimeString('en-GB');
-        const hashShort = e.current_hash ? `${e.current_hash.slice(0, 4)}...${e.current_hash.slice(-6)}` : '—';
-        const traceShort = e.trace_id ? (e.trace_id.length > 10 ? e.trace_id.slice(0, 10) + '...' : e.trace_id) : '—';
+        const hashShort = e.current_hash ? `${e.current_hash.slice(0, 4)}...${e.current_hash.slice(-6)}` : ', ';
+        const traceShort = e.trace_id ? (e.trace_id.length > 10 ? e.trace_id.slice(0, 10) + '...' : e.trace_id) : ', ';
         
         return `
           <tr class="hover:bg-slate-100 dark:hover:bg-[#0c1b36] border-b border-slate-200 dark:border-slate-800 transition-colors text-xs">
-            <td class="p-2.5 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(e.sequence_id ?? '—')}</td>
+            <td class="p-2.5 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(e.sequence_id ?? ', ')}</td>
             <td class="p-2.5 text-slate-700 dark:text-slate-300">${escapeHtml(dateStr)}, ${escapeHtml(timeStr)}</td>
             <td class="p-2.5 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(e.event_type)}</td>
             <td class="p-2.5 text-slate-900 dark:text-white font-medium">${escapeHtml(e.payment_id)}</td>
             <td class="p-2.5 text-[#0c55ea] dark:text-[#2bb5e6] font-mono">${escapeHtml(traceShort)}</td>
-            <td class="p-2.5 text-slate-900 dark:text-white">${escapeHtml(e.decision?.strategy ?? e.decision?.recommended_strategy ?? '—')}</td>
-            <td class="p-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(e.decision?.confidence ?? '—')}</td>
+            <td class="p-2.5 text-slate-900 dark:text-white">${escapeHtml(e.decision?.strategy ?? e.decision?.recommended_strategy ?? ', ')}</td>
+            <td class="p-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(e.decision?.confidence ?? ', ')}</td>
             <td class="p-2.5"><span class="text-[#047857] dark:text-[#10b981] font-bold">${escapeHtml(e.policy_verdict)}</span></td>
             <td class="p-2.5 text-slate-700 dark:text-slate-200">${escapeHtml(e.action_taken)}</td>
             <td class="p-2.5">${outcomeCell(e)}</td>

@@ -842,9 +842,16 @@
     document.addEventListener(type, function (ev) {
       var target = ev.target;
       var el = target && target.closest ? target.closest('[data-inline]') : null;
+      // Walk up to the first element whose action handles this event type. A
+      // decorative child can carry its own action of a different type (the
+      // copilot pill's avatar carries the image error fallback), and it must
+      // not swallow a click meant for the button that contains it.
+      while (el) {
+        var name = el.getAttribute('data-inline');
+        if (!ACTION_TYPES[name] || ACTION_TYPES[name] === type) break;
+        el = el.parentElement && el.parentElement.closest ? el.parentElement.closest('[data-inline]') : null;
+      }
       if (!el) return;
-      var name = el.getAttribute('data-inline');
-      if (ACTION_TYPES[name] && ACTION_TYPES[name] !== type) return;
       run(el, ev);
     }, true);
   });

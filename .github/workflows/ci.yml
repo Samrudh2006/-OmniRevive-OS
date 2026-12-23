@@ -95,7 +95,10 @@ jobs:
         run: |
           python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com
 
-      - name: Probe Cloudflare Edge Mirror
+      - name: Verify GitHub Pages Fallback Mirror
         continue-on-error: true
         run: |
-          python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com
+          MIRROR_URL="https://samrudh2006.github.io/-OmniRevive-OS/"
+          BODY=$(curl -sfL --max-time 20 "$MIRROR_URL")
+          echo "$BODY" | grep -q '/-OmniRevive-OS/styles/main.css'
+          echo "GitHub Pages fallback mirror OK: $MIRROR_URL"

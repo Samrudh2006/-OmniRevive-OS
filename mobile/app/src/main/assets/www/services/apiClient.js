@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Resilient Centralized API Client
+ * OmniRevive-OS: Resilient Centralized API Client
  * Features:
  * Requests go to one endpoint and never turn errors into success.
  */

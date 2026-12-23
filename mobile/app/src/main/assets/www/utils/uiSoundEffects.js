@@ -1,7 +1,7 @@
 /**
  * OmniRevive-OS Modern Web Audio UI Sound Synthesizer
  * Provides subtle, high-frequency micro-interaction audio feedback for buttons, links, toggles & inputs.
- * Zero external audio files required — dynamically synthesizes crisp futuristic sound waves.
+ * Zero external audio files required. Dynamically synthesizes crisp futuristic sound waves.
  */
 
 let audioCtx = null;

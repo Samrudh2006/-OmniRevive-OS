@@ -1,5 +1,5 @@
 /**
- * OmniRevive-OS — Deep-Loop B2B Voice & PTP Service
+ * OmniRevive-OS: Deep-Loop B2B Voice & PTP Service
  */
 
 import { safeApiCall, showToast } from "./apiClient.js?v=2.1.0";
@@ -133,7 +133,7 @@ export async function triggerVoiceTurnAction() {
     document.querySelectorAll(".mutation-result-banner").forEach(banner => {
       banner.classList.remove("hidden");
       const dispatchBtn = data.dispatch_id ? `
-        <button <span data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}"> class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
+        <button data-inline="dyn" data-fn="openDispatchedEmailModal" data-a1="${data.dispatch_id}" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer">
           <span></span> <span>View Dispatched Email</span>
         </button>
       ` : '';

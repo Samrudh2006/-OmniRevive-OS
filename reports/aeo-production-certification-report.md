@@ -204,5 +204,5 @@ The following checks are external to the local repository and must be executed i
 | **F. Internal Linking & Topic Clusters** | 8 | **8** | Bidirectional internal navigation across all topic pages and breadcrumbs. |
 | **G. Rendering & Performance** | 10 | **8** | Sub-12KB deep pages with <160ms FCP. (-2 pts for 705KB root SPA payload and CDN scripts). |
 | **H. AI Crawler Policy & Discovery** | 5 | **5** | Explicit crawler rules for 8 major AI bots + live `llms.txt` and `llms-full.txt`. |
-| **I. Security & Regression Resilience** | 7 | **6** | HSTS, nosniff, frame protection; automated tests in [`tests/test_aeo_and_metadata.py`](file:///c:/Users/HP/Razorpay-Target-0.1percent-/tests/test_aeo_and_metadata.py). (-1 pt reserved for live TLS domain test). |
+| **I. Security & Regression Resilience** | 7 | **6** | HSTS, nosniff, frame protection; automated tests in [`tests/test_aeo_and_metadata.py`](../tests/test_aeo_and_metadata.py). (-1 pt reserved for live TLS domain test). |
 | **PROVISIONAL ENGINEERING SCORE** | **100** | **95** | **Technically Validated (External Evidence Pending)** |
