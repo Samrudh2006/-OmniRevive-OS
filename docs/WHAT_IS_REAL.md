@@ -1,0 +1,164 @@
+# What is real, what is simulated, and how to check
+
+This document is for someone who has never seen the project and wants to know,
+in ten minutes, what this service actually does, which parts are measured, which
+parts are generated, and how to verify each claim themselves. Every claim below
+has a command next to it. If a command does not produce the stated result, the
+claim is false and the document is wrong.
+
+Written 28 December 2026 IST against `https://omnirevive-os.onrender.com`.
+
+## What the service is
+
+A payment-failure recovery control plane. A payment gateway reports a failed
+payment. The service diagnoses the failure, applies policy, asks a policy engine
+(AWS Cedar) whether it may act, then either schedules a retry, creates a payment
+link, or escalates to a human. Every decision is written to a hash-chained audit
+ledger. A background worker executes scheduled retries when their due time
+arrives and records what the gateway said.
+
+## The one number that matters
+
+A recovery is **confirmed** only when a signed `payment.captured` webhook
+arrives from the gateway for a payment the service tried to recover. The
+recovery rate is `confirmed / initiated`. Nothing else moves it: not a decision,
+not a scheduled retry, not an executed retry, not a heuristic rail answering.
+
+Current value on the live deployment: **0 confirmed of 0 initiated**, because no
+merchant traffic has arrived and no gateway credential exists.
+
+```bash
+curl -s https://omnirevive-os.onrender.com/api/v1/dashboard/summary \
+  | jq '.data.kpis | {net_recovery_rate, recovery_initiated_count, payment_confirmed_count}'
+```
+
+Reproduce the whole counting path locally, including the moment the rate moves:
+
+```bash
+python -m pytest tests/test_recovery_counting_end_to_end.py -v
+```
+
+Ten signed failure webhooks go through the real pipeline; the worker runs ahead
+of the retry delay so every row is due; all ten reach the gateway; the rate stays
+`0.00%` over a denominator of ten. Then four signed `payment.captured` webhooks
+arrive, and the rate moves to exactly `40.00%` with ₹4,000.00 confirmed and the
+denominator unchanged. A duplicate delivery is answered `ignored_duplicate` and
+changes nothing.
+
+## What is real
+
+| Thing | How to check |
+| --- | --- |
+| Ingestion with HMAC verification, replay window, per-merchant secrets | `python -m pytest tests/test_stage3_financial_safety.py tests/test_adversarial.py -v` |
+| Idempotency (one capture counted once) | the duplicate test in `tests/test_recovery_counting_end_to_end.py` |
+| Policy gates (quiet hours, discount clamp, high-value escalation) and Cedar decisions | `python -m pytest tests/test_cedar_execution_and_multitenancy.py tests/test_aws_cedar_bedrock.py -v` |
+| Hash-chained audit ledger with tamper detection | `python -m pytest tests/test_audit_hash_chain.py tests/test_audit_tampering_deep.py -v` |
+| Durable retry queue: SQLite table, atomic claim, worker, outcome in the ledger | `python -m pytest tests/test_retry_scheduler.py tests/test_recovery_counting_end_to_end.py -v` |
+| Tenant isolation on the audit read paths | `python -m pytest tests/test_tenant_isolation.py -v` |
+| Metrics for the queue and the recovery counts | `python -m pytest tests/test_metrics_real_numbers.py -v` |
+| The worker runs in production | `curl -s https://omnirevive-os.onrender.com/api/v1/logs/recent \| jq -r '.data.logs[] \| select(.module=="RetryScheduler") \| .message'` |
+
+The last one prints `Retry worker started, polling every 5s` on every instance
+boot. If it is absent, the worker is not running on that instance.
+
+## What is simulated
+
+**The 77.00% figure.** It is a generated cohort of 100 synthetic failure cases
+run through the real decision code. No merchant traffic is involved. The site
+labels it "SIMULATION · GENERATED COHORT" and prints the real counters beside it.
+You can see the same distinction in the API:
+
+```bash
+curl -s https://omnirevive-os.onrender.com/api/v1/benchmark/latest \
+  | jq '.data | {run_count, is_simulated, benchmark_cohort, recovery_rate_pct, total_transactions}'
+```
+
+`is_simulated: true` and `benchmark_cohort` naming the generated cohort are the
+fields to read before quoting the rate.
+
+**The rails other than Razorpay.** Every gateway result now carries `rail`,
+`rail_kind` and `moves_money`. `rail_kind: "HEURISTIC"` with `moves_money: false`
+means that rail computed an answer and moved no money. The neobank rail
+(`GROWW_JUPITER_FI`, `SALARY_CYCLE_HEURISTIC_AUTOPAY`) is one of these: it mints a
+mandate id and an "optimized" salary-cycle time and calls no provider.
+
+```bash
+python -m pytest tests/test_rail_honesty.py -v
+```
+
+**The failure classification.** Diagnosis is a deterministic error-code catalog
+plus a cosine-similarity heuristic, not a model score. The log line says so:
+`Diagnosed pay_x as INSUFFICIENT_FUNDS (heuristic cosine similarity 0.27 to the
+INSUFFICIENT_FUNDS prototype; not calibrated)`.
+
+**The retry delay model.** A Weibull hazard function over preset parameters
+chooses the delay. The default is 45 minutes. It is not fitted to observed data
+because there is no observed data yet.
+
+## The retry queue, and where it stops
+
+A `DELAYED_RETRY` decision writes a row to `scheduled_retries` in the same SQLite
+database as the ledger. A worker started with the app claims due rows with one
+conditional `UPDATE` (two workers cannot double-fire), calls the gateway, and
+writes `retry.executed` or `retry.failed` into the ledger with the rail that ran.
+
+What survives what, measured on the live deployment:
+
+- A worker crash: the row stays `CLAIMED` and is released back to `PENDING`. It
+  fires again.
+- A process restart on the same disk: the row survives.
+- **A deploy: the row is lost.** The deployment stores SQLite on the container
+  filesystem (`/api/v1/health/ready` reports `persistence: local_only`), and a
+  deploy replaces that filesystem. A queued retry with a 45-minute delay dies if
+  a deploy happens inside those 45 minutes. This was measured on 27 December
+  2026: row `rty_da35a0b45ebb` was queued at 23:15 with a due time of 00:00:36,
+  the instance restarted at 23:51, and the row and the whole ledger were gone.
+
+The fix is a persistent disk or an external database. It is a Render service
+configuration change and is not done.
+
+## What you need to make the number real
+
+| Credential | What it unlocks | Where it goes |
+| --- | --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test keys, `rzp_test_...`) | A retry that reaches Razorpay and creates a real payment link instead of returning `NO_GATEWAY_CREDENTIALS` | Render environment variables; the adapter builds its client at process start, so a restart is enough and no code change is needed |
+| `RAZORPAY_WEBHOOK_SECRET` | Verified `payment.captured` webhooks, which are the only thing that moves the confirmed rate | Render environment variables, plus a public webhook URL pointed at `/api/v1/webhooks/razorpay` |
+| `METRICS_TOKEN` | Reading `/metrics` on the deployment | Render environment variables. With it unset the deployment answers `403` by design rather than publishing the exposition |
+
+Until the first two exist, the honest state of the recovery rate is zero, and the
+service says so rather than inventing traffic.
+
+## Running it locally
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_PATH=/tmp/omnirevive
+export OMNIREVIVE_SKIP_BOOT_BENCHMARK=1     # skip the boot cohort run
+export OMNIREVIVE_SKIP_RETRY_WORKER=1       # skip the background poller when you want a still process
+uvicorn backend.app.main:app --port 8000
+```
+
+The full suite: `python -m pytest tests/ -q` (999 tests). Two voice-synthesis
+tests need a speech engine and answer `503` without one; they pass in CI, which
+has the dependency.
+
+Reading the metrics locally, where no token is configured, `/metrics` is open.
+On a deployment it is closed unless `METRICS_TOKEN` is set:
+
+```bash
+curl -s http://localhost:8000/metrics | grep -E 'omnirevive_(payment_confirmed|scheduled_retries|recovery_)'
+```
+
+The counts are published as zero even before anything happens, so `0` and
+"missing" are different answers.
+
+## Known gaps, in the open
+
+1. No persistent disk, so a deploy discards the ledger and any queued retry.
+2. No Razorpay test key on the deployment, so every retry records
+   `NO_GATEWAY_CREDENTIALS` and the rate stays at zero by construction.
+3. `METRICS_TOKEN` is unset on the deployment, so `/metrics` answers `403`.
+4. Five real businesses are not onboarded; there is no merchant traffic.
+5. The rail router can still choose a heuristic rail for a decision; it is now
+   labelled as one everywhere it is recorded, and it never counts as a recovery.

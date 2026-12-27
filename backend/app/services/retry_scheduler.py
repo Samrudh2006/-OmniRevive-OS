@@ -245,6 +245,13 @@ def execute_due_retry(row: Dict[str, Any]) -> Dict[str, Any]:
         retry_scheduler.mark_executed(row["retry_id"], status, _json.dumps(result, default=str)[:4000])
     else:
         retry_scheduler.mark_failed(row["retry_id"], str(result.get("reason") or status))
+    try:
+        from backend.app.services.telemetry_service import record_scheduled_retry
+
+        record_scheduled_retry(status, str(result.get("rail_kind") or "UNKNOWN"))
+    except Exception:  # metrics must never break an execution
+        pass
+
     log_system_event(
         "INFO" if succeeded else "WARNING",
         "RetryScheduler",
@@ -257,6 +264,13 @@ def execute_due_retry(row: Dict[str, Any]) -> Dict[str, Any]:
 
 def run_due_retries_once(now: Optional[float] = None, limit: int = 25) -> Dict[str, Any]:
     """One pass: claim what is due and execute it. Used by the worker and by tests."""
+    try:
+        from backend.app.services.telemetry_service import record_retry_queue_depth
+
+        record_retry_queue_depth(retry_scheduler.stats()["by_status"].get(PENDING, {}).get("count", 0))
+    except Exception:  # a metrics probe must never stop a pass
+        pass
+
     claimed = retry_scheduler.claim_due(now=now, limit=limit)
     outcomes = []
     for row in claimed:

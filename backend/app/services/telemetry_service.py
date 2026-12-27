@@ -5,7 +5,7 @@ import threading
 import time
 import uuid
 from typing import Any, Dict, List, Optional
-from prometheus_client import Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram
 
 try:
     import structlog
@@ -50,6 +50,15 @@ SETTLEMENT_CONFIRMED_GMV_INR = Counter(
 # Backward-compatible alias bound strictly to payment-confirmed recovered GMV (never initiation)
 RECOVERED_GMV_INR = PAYMENT_CONFIRMED_RECOVERED_GMV_INR
 
+SCHEDULED_RETRIES_TOTAL = Counter(
+    "omnirevive_scheduled_retries_total",
+    "Scheduled retries that the worker executed, by outcome and by whether the rail that ran can move money",
+    ["status", "rail_kind"],
+)
+SCHEDULED_RETRIES_PENDING = Gauge(
+    "omnirevive_scheduled_retries_pending",
+    "Rows waiting in the retry queue for their due time",
+)
 DIAGNOSTIC_LATENCY_HISTOGRAM = Histogram(
     "omnirevive_diagnostic_latency_seconds",
     "End-to-end diagnostic and hazard window latency in seconds",
@@ -59,6 +68,29 @@ IDEMPOTENCY_COLLISIONS_TOTAL = Counter(
     "omnirevive_idempotency_collisions_total",
     "Total count of concurrent duplicate attacks blocked by distributed mutex"
 )
+
+def _publish_zero_baselines() -> None:
+    """Put the counters a reader needs on the exposition before anything fires.
+
+    Prometheus omits a counter that has never been incremented, so a fresh
+    deployment published no confirmed-recovery sample at all: a reader could not
+    tell "zero recoveries" from "this build does not count them". Zero is a
+    measurement and it belongs in the exposition.
+    """
+    for counter in (
+        RECOVERY_INITIATED_GMV_INR,
+        PAYMENT_CONFIRMED_RECOVERED_GMV_INR,
+        SETTLEMENT_CONFIRMED_GMV_INR,
+        IDEMPOTENCY_COLLISIONS_TOTAL,
+    ):
+        counter.inc(0)
+    SCHEDULED_RETRIES_PENDING.set(0)
+    for status in ("EXECUTED", "FAILED"):
+        for rail_kind in ("REAL_GATEWAY", "REAL_GATEWAY_UNCONFIGURED", "HEURISTIC"):
+            SCHEDULED_RETRIES_TOTAL.labels(status=status, rail_kind=rail_kind).inc(0)
+
+
+_publish_zero_baselines()
 
 _STATS_LOCK = threading.Lock()
 LIVE_TELEMETRY_STATS: Dict[str, Any] = {
@@ -128,6 +160,20 @@ def record_cedar_evaluation(decision: str) -> None:
             LIVE_TELEMETRY_STATS["cedar_allows"] += 1
         else:
             LIVE_TELEMETRY_STATS["cedar_denials"] += 1
+
+
+def record_scheduled_retry(status: str, rail_kind: str) -> None:
+    """One executed retry, tagged with the rail that ran it.
+
+    A rate can be split by rail from these numbers alone: a status of EXECUTED
+    on a HEURISTIC rail means the rail answered without moving money, which is
+    never a recovery.
+    """
+    SCHEDULED_RETRIES_TOTAL.labels(status=str(status or "UNKNOWN"), rail_kind=str(rail_kind or "UNKNOWN")).inc()
+
+
+def record_retry_queue_depth(pending: int) -> None:
+    SCHEDULED_RETRIES_PENDING.set(max(0, int(pending)))
 
 
 def record_latency_sample(latency_ms: float) -> None:
