@@ -115,7 +115,7 @@ def test_homepage_breadcrumb_does_not_place_the_homepage_deeper_in_the_site():
     assert len(breadcrumbs) == 1
     elements = breadcrumbs[0]["itemListElement"]
     assert [element["name"] for element in elements] == ["Home"]
-    assert elements[0]["item"].rstrip("/") == "https://razorrevive-os.onrender.com"
+    assert elements[0]["item"].rstrip("/") == "https://omnirevive-os.onrender.com"
 
 
 

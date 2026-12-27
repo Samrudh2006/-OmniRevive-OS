@@ -174,9 +174,9 @@ def test_contract_seo_sitemap_xml():
     assert "xml" in response.headers["content-type"]
     text = response.text
     assert "<urlset" in text
-    assert "https://razorrevive-os.onrender.com/ai-revenue-recovery" in text
-    assert "https://razorrevive-os.onrender.com/payment-failure-recovery" in text
-    assert "https://razorrevive-os.onrender.com/architecture" in text
+    assert "https://omnirevive-os.onrender.com/ai-revenue-recovery" in text
+    assert "https://omnirevive-os.onrender.com/payment-failure-recovery" in text
+    assert "https://omnirevive-os.onrender.com/architecture" in text
 
 def test_contract_seo_dedicated_pages():
     routes = [
