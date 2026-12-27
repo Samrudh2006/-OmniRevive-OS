@@ -91,11 +91,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Wait for Live Render Health
+        env:
+          DEPLOYMENT_URL: https://omnirevive-os.onrender.com
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 5 "$DEPLOYMENT_URL/health"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 12 ]; then
+              sleep 5
+            fi
+          done
+          echo "Render health did not become ready within the bounded wait."
+          exit 1
+
       - name: Verify Live Render Deployment Health & Measured Telemetry
         run: |
-          python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com
-
-      - name: Probe Cloudflare Edge Mirror
-        continue-on-error: true
-        run: |
-          python deployment/verify_deployment.py --base-url https://razorrevive-os.onrender.com
+          python deployment/verify_deployment.py --base-url https://omnirevive-os.onrender.com
