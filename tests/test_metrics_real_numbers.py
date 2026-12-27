@@ -103,3 +103,15 @@ def test_an_ephemeral_disk_makes_the_dashboard_admit_the_reset(monkeypatch):
     window = kpis["measurement_window"]
     assert window["durable_across_deploy"] is False
     assert "deploy discards it" in window["note"], "a zero after a wipe must not read as a measurement"
+
+
+def test_ephemeral_storage_is_flagged_without_an_environment_label(monkeypatch):
+    """A deploy discards a container-disk database whatever ENVIRONMENT says."""
+    import backend.app.routes.system as system_routes
+
+    monkeypatch.setattr(system_routes.settings, "ENVIRONMENT", "development")
+    monkeypatch.setattr(system_routes.settings, "DATABASE_PATH", "recovery_audit.db")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    probe = system_routes._check_persistence()
+    assert probe["persistent_storage_configured"] is False
+    assert probe["ephemeral_disk_risk"] is True

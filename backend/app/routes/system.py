@@ -112,7 +112,11 @@ def _check_persistence() -> Dict[str, Any]:
     redis_configured = bool(settings.REDIS_URL or os.getenv("REDIS_URL"))
     db_url = os.getenv("DATABASE_URL", "")
     persistent_mount = db_path.startswith("/var/data") or (bool(db_url) and not db_url.startswith("sqlite"))
-    ephemeral_risk = (settings.ENVIRONMENT == "production") and (not persistent_mount)
+    # Whether the data survives the container being replaced is a property of
+    # where it is stored, not of what the environment calls itself. A SQLite
+    # file on the container filesystem is discarded by a deploy in any
+    # environment, which is what was observed on this deployment twice.
+    ephemeral_risk = not persistent_mount
     return {
         "status": "persistent" if persistent_mount else "local_only",
         "backend": "postgresql+redis" if persistent_mount and redis_configured else ("sqlite_persistent_disk" if persistent_mount else "sqlite_wal_local"),
