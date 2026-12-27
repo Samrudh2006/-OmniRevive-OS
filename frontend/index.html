@@ -1132,7 +1132,7 @@
             class="p-5 sm:p-6 rounded-3xl bg-white/85 dark:bg-[#050c1b]/85 backdrop-blur-lg border border-white/80 dark:border-sky-500/20 shadow-xl dark:shadow-2xl tilt-card space-y-1 transition hover:scale-[1.02]">
             <div
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
-              <span>SIMULATED BENCHMARK</span>
+              <span>SIMULATION &middot; GENERATED COHORT</span>
             </div>
             <div data-benchmark-hero class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
                 data-benchmark="txRate">n/a</span> <span
@@ -1140,11 +1140,16 @@
                   data-benchmark="yield">n/a</span> GMV</span></div>
             <div data-benchmark-hero class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
                 data-benchmark="recovered">n/a</span> recovered of <span data-benchmark="atRisk">n/a</span>
-              GMV across <span data-benchmark="total">n/a</span> cases in the newest benchmark run</div>
+              GMV across <span data-benchmark="total">n/a</span> generated failure cases, run through the
+              real decision code. No merchant traffic was involved.</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">Real traffic on this
+              deployment: <span id="hero-real-events">0</span> failures ingested, <span
+                id="hero-real-initiated">0</span> recoveries initiated, <span id="hero-real-confirmed">0</span>
+              confirmed, <span id="hero-real-gmv">₹0.00</span> confirmed recovered.</div>
             <p data-benchmark-empty="hero" hidden
               class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 pt-1">No benchmark run yet</p>
             <p data-benchmark-empty="hero" hidden class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              This card fills from the newest benchmark run; nothing has been run in this deployment.</p>
+              This card fills from the newest simulation run; nothing has been run in this deployment.</p>
           </div>
 
           <!-- Card 3: Regulatory Guard -->
