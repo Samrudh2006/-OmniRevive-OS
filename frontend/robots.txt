@@ -50,5 +50,5 @@ User-agent: Google-Extended
 Allow: /
 
 # Sitemap location & AI LLM Discovery
-Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
-# llms-txt: https://razorrevive-os.onrender.com/llms.txt
+Sitemap: https://omnirevive-os.onrender.com/sitemap.xml
+# llms-txt: https://omnirevive-os.onrender.com/llms.txt

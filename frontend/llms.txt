@@ -16,14 +16,14 @@
 - The run is deterministic: the cohort is fixed and the outcome generator is seeded, so a reader who runs it gets the same numbers.
 
 ## Documentation & Deep Dives
-- [System Architecture](https://razorrevive-os.onrender.com/architecture): dual-speed control plane design and component specifications.
-- [AI Revenue Recovery](https://razorrevive-os.onrender.com/ai-revenue-recovery): the recovery pipeline from webhook ingest to scheduled action.
-- [B2B Dispute Resolution](https://razorrevive-os.onrender.com/b2b-dispute-resolution): the receivables state machine and promise-to-pay handling.
-- [Idempotency Protection](https://razorrevive-os.onrender.com/idempotency-protection): compare-and-swap mutexes, HMAC signatures and duplicate-charge protection.
-- [Benchmarks](https://razorrevive-os.onrender.com/benchmarks): the held-out cohort and the deployment's own run, when one exists.
-- [Audit Ledger & Security](https://razorrevive-os.onrender.com/audit-ledger): hash-chain verification and Merkle inclusion proofs.
-- [FAQ](https://razorrevive-os.onrender.com/faq): technical and architectural questions.
-- [API Reference](https://razorrevive-os.onrender.com/docs): OpenAPI specification.
+- [System Architecture](https://omnirevive-os.onrender.com/architecture): dual-speed control plane design and component specifications.
+- [AI Revenue Recovery](https://omnirevive-os.onrender.com/ai-revenue-recovery): the recovery pipeline from webhook ingest to scheduled action.
+- [B2B Dispute Resolution](https://omnirevive-os.onrender.com/b2b-dispute-resolution): the receivables state machine and promise-to-pay handling.
+- [Idempotency Protection](https://omnirevive-os.onrender.com/idempotency-protection): compare-and-swap mutexes, HMAC signatures and duplicate-charge protection.
+- [Benchmarks](https://omnirevive-os.onrender.com/benchmarks): the held-out cohort and the deployment's own run, when one exists.
+- [Audit Ledger & Security](https://omnirevive-os.onrender.com/audit-ledger): hash-chain verification and Merkle inclusion proofs.
+- [FAQ](https://omnirevive-os.onrender.com/faq): technical and architectural questions.
+- [API Reference](https://omnirevive-os.onrender.com/docs): OpenAPI specification.
 
 ## Repository & Open Source
 - GitHub: https://github.com/Samrudh2006/-OmniRevive-OS
