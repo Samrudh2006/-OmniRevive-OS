@@ -287,6 +287,21 @@ async def get_dashboard_summary(request: Request):
     else:
         derived_status = "Operational (Live Enforcement Active)"
 
+    counted_since_epoch = telemetry.get("counted_since_epoch")
+    durable_across_deploy = not bool(persistence.get("ephemeral_disk_risk"))
+    counted_since = (
+        time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(counted_since_epoch + 5.5 * 3600))
+        if counted_since_epoch
+        else None
+    )
+    if durable_across_deploy:
+        window_note = f"Counted since this process started at {counted_since}."
+    else:
+        window_note = (
+            f"Counted since this process started at {counted_since}. The database is on the "
+            "container disk, so a deploy discards it and these numbers start again from zero."
+        )
+
     confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
     trai_pct = telemetry["trai_compliance_pct"]
     mean_lat = telemetry["mean_latency_ms"]
@@ -315,6 +330,14 @@ async def get_dashboard_summary(request: Request):
                 "mean_latency_ms": mean_lat,
                 "human_escalations": telemetry["human_escalations_count"],
                 "measurement_status": "MEASURED_RUNTIME_COUNTERS",
+            # A zero that is really "the disk was replaced" must say so, or it
+            # reads as a measurement of no traffic.
+            "measurement_window": {
+                "counted_since": counted_since,
+                "counted_since_epoch": counted_since_epoch,
+                "durable_across_deploy": durable_across_deploy,
+                "note": window_note,
+            },
             },
             "cedar_runtime": {
                 "evaluator_backend": cedar_engine.evaluator_backend,

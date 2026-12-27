@@ -229,6 +229,11 @@
         if (ini) ini.textContent = k.recovery_initiated_count != null ? k.recovery_initiated_count : "0";
         if (conf) conf.textContent = k.payment_confirmed_count != null ? k.payment_confirmed_count : "0";
         if (gmv) gmv.textContent = k.payment_confirmed_recovered_gmv || "₹0.00";
+        /* A zero that is really "the disk was replaced" has to say so, or it
+           reads as a measurement of no traffic. */
+        var win = document.getElementById("hero-real-window");
+        var w = (j && j.data && j.data.kpis && j.data.kpis.measurement_window) || null;
+        if (win && w && w.note) win.textContent = w.note;
       })
       .catch(function () { /* leave the zeros in place; they are the honest default */ });
   }

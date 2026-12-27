@@ -92,6 +92,11 @@ def _publish_zero_baselines() -> None:
 
 _publish_zero_baselines()
 
+#: When this process started counting. The counters live in this process, and
+#: the database they accompany is on the container disk, so a restart or a
+#: deploy begins a new window rather than continuing the old one.
+PROCESS_STARTED_AT = time.time()
+
 _STATS_LOCK = threading.Lock()
 LIVE_TELEMETRY_STATS: Dict[str, Any] = {
     "recovery_initiated_count": 0,
@@ -203,6 +208,7 @@ def get_measured_telemetry_snapshot() -> Dict[str, Any]:
             else None
         )
         return {
+            "counted_since_epoch": PROCESS_STARTED_AT,
             "recovery_initiated_count": init_count,
             "recovery_initiated_gmv_inr": round(LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"], 2),
             "payment_confirmed_count": confirmed_count,

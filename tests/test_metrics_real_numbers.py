@@ -83,3 +83,23 @@ def test_the_confirmed_rate_is_published_as_a_count_not_a_claim():
     # The rate itself is derived at read time from initiated and confirmed, so
     # the exposition carries the two counts a reader needs to check it.
     assert "omnirevive_recovery_requests_total" in text
+
+
+def test_the_dashboard_says_when_counting_started():
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    window = kpis["measurement_window"]
+    assert window["counted_since_epoch"] > 0
+    assert "Counted since this process started" in window["note"]
+    assert window["counted_since"].endswith("IST")
+
+
+def test_an_ephemeral_disk_makes_the_dashboard_admit_the_reset(monkeypatch):
+    import backend.app.routes.system as system_routes
+
+    monkeypatch.setattr(
+        system_routes, "_check_persistence", lambda: {"mode": "local_only", "ephemeral_disk_risk": True}
+    )
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    window = kpis["measurement_window"]
+    assert window["durable_across_deploy"] is False
+    assert "deploy discards it" in window["note"], "a zero after a wipe must not read as a measurement"

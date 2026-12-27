@@ -117,6 +117,29 @@ What survives what, measured on the live deployment:
 The fix is a persistent disk or an external database. It is a Render service
 configuration change and is not done.
 
+### Two observations, 27-28 December 2026
+
+1. Row `rty_da35a0b45ebb` was queued at 23:15 with a due time of 00:00:36. The
+   instance was replaced by a deploy at 23:51. The row was gone, and so was the
+   whole ledger: the new instance answered `0` events.
+2. A second row, `rty_02c11899047c`, was queued at 00:07:09 and executed by the
+   worker at 00:52:12 on the same instance, with no restart in between. The
+   ledger block reads `retry.failed`, `rail: RazorpayTestAdapter`,
+   `rail_kind: REAL_GATEWAY_UNCONFIGURED`, `moves_money: true`, `configured:
+   false`, reason `NO_GATEWAY_CREDENTIALS`. A push at 00:54 redeployed the
+   service, and the dashboard went back to `unavailable (0 confirmed)` with 0
+   initiated.
+
+The second row is the queue working. The wipe after it is the disk. Both are
+visible in the deployment's own log buffer at `/api/v1/logs/recent`.
+
+Because of this, the dashboard no longer presents a bare zero. The KPI payload
+carries `measurement_window` with `counted_since`, `durable_across_deploy` and a
+sentence saying the numbers are counted since the process started and, on an
+ephemeral disk, that a deploy discards them. A zero that means "the disk was
+replaced" is not a measurement of no traffic, and the page now says which one it
+is.
+
 ## What you need to make the number real
 
 | Credential | What it unlocks | Where it goes |
