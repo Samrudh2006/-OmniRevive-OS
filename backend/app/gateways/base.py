@@ -32,6 +32,23 @@ class PaymentGateway(ABC):
         """Schedules a recurring mandate retry attempt."""
         pass
 
+    def execute_scheduled_retry(
+        self,
+        payment_id: str,
+        amount: float,
+        attempt_count: int = 1,
+    ) -> Dict[str, Any]:
+        """Execute a recovery action whose due time has arrived.
+
+        Adapters that cannot execute one return an explicit failure, never a
+        canned success: a recovery that did not happen must not be counted.
+        """
+        return {
+            "success": False,
+            "status": "NOT_SUPPORTED_BY_ADAPTER",
+            "reason": f"{type(self).__name__} cannot execute a scheduled retry",
+        }
+
     @abstractmethod
     def mutate_invoice(
         self,

@@ -103,6 +103,24 @@ class MultiRailRouter(PaymentGateway):
         result["routed_via_rail"] = self.active_rail
         return result
 
+    def execute_scheduled_retry(
+        self,
+        payment_id: str,
+        amount: float,
+        attempt_count: int = 1,
+    ) -> Dict[str, Any]:
+        """Execute a due recovery action on the rail that owns it.
+
+        The scheduled row carries the rail it was created on; until the queue
+        stores a rail per row, Razorpay is the rail with a real retry path.
+        """
+        adapter = self.adapters.get("razorpay")
+        if adapter is None:
+            return {"success": False, "status": "NO_ADAPTER", "reason": "razorpay adapter not registered"}
+        return adapter.execute_scheduled_retry(
+            payment_id=payment_id, amount=amount, attempt_count=attempt_count
+        )
+
     def schedule_mandate_retry(
         self,
         mandate_id: str,

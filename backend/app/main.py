@@ -318,6 +318,16 @@ async def lifespan(fastapi_app: FastAPI):
         except Exception as exc:
             logger.warning(f"[LIFESPAN] Daemon startup skipped: {exc}")
 
+    # The retry worker: claims due rows from the SQLite queue and executes them.
+    if os.environ.get("OMNIREVIVE_SKIP_RETRY_WORKER", "0") != "1":
+        try:
+            import asyncio as _asyncio
+            from backend.app.services.retry_scheduler import run_retry_worker
+
+            fastapi_app.state.retry_worker_task = _asyncio.create_task(run_retry_worker())
+        except Exception as exc:
+            logger.warning(f"[LIFESPAN] Retry worker could not start: {exc}")
+
     # Seed the benchmark summary off the startup path: a deployment that has no
     # summary on disk comes up with a real measured run instead of "no run yet",
     # and readiness never waits for it. A summary already on disk is left alone.

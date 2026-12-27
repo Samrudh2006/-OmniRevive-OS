@@ -105,6 +105,52 @@ class RazorpayTestAdapter(PaymentGateway):
             "status": "MANDATE_RETRY_SCHEDULED"
         }
 
+    def execute_scheduled_retry(
+        self,
+        payment_id: str,
+        amount: float,
+        attempt_count: int = 1,
+    ) -> Dict[str, Any]:
+        """Execute a due recovery action against Razorpay.
+
+        With keys configured this issues a real payment link through the live
+        API and returns what Razorpay said. Without keys it returns an explicit
+        failure naming the missing credential, because nothing was executed and
+        the ledger must not record a recovery that never happened.
+        """
+        if self.client is None:
+            return {
+                "success": False,
+                "status": "NO_GATEWAY_CREDENTIALS",
+                "reason": "RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are not configured on this deployment",
+                "payment_id": payment_id,
+                "attempt_count": attempt_count,
+            }
+        try:
+            link = self.create_recovery_link(
+                payment_id=payment_id,
+                amount=amount,
+                customer_name="Valued Customer",
+                customer_email="",
+                customer_phone="",
+            )
+        except Exception as exc:
+            return {
+                "success": False,
+                "status": "GATEWAY_ERROR",
+                "reason": f"{type(exc).__name__}: {exc}",
+                "payment_id": payment_id,
+            }
+        ok = bool(link.get("success"))
+        return {
+            "success": ok,
+            "status": "RETRY_LINK_ISSUED" if ok else str(link.get("status") or "GATEWAY_REJECTED"),
+            "reason": None if ok else str(link.get("error") or link.get("status") or "gateway rejected the link"),
+            "payment_id": payment_id,
+            "attempt_count": attempt_count,
+            "gateway": link,
+        }
+
     def mutate_invoice(
         self,
         invoice_id: str,

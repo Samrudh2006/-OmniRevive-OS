@@ -211,6 +211,29 @@ async def execute_recovery_pipeline(
                 scheduled_epoch=target_epoch,
                 attempt_count=attempt_count
             )
+            # A scheduled retry that only exists in a response body is not a
+            # retry. Write it to the durable queue so the worker fires it at the
+            # due time and the outcome reaches the ledger.
+            try:
+                from backend.app.services.retry_scheduler import retry_scheduler
+
+                queued = retry_scheduler.schedule(
+                    payment_id=payment_id,
+                    merchant_id=merchant_id,
+                    amount=amount,
+                    due_epoch=target_epoch,
+                    attempt_count=attempt_count,
+                    strategy="DELAYED_RETRY",
+                )
+                gateway_result = {**gateway_result, "scheduled_retry": queued}
+            except Exception as exc:  # a queue failure must not break the decision
+                log_system_event(
+                    "ERROR",
+                    "RetryScheduler",
+                    f"Could not queue the retry for {payment_id}: {type(exc).__name__}: {exc}",
+                    trace_id=trace_id,
+                )
+                gateway_result = {**gateway_result, "scheduled_retry": {"created": False, "error": str(exc)}}
         elif diagnosis.recommended_strategy == "DISPATCH_PAYMENT_LINK":
             action_taken = "CREATE_1CLICK_PAYMENT_LINK"
             gateway_result = default_gateway.create_recovery_link(
