@@ -169,17 +169,44 @@ async def readiness(request: Request):
     return JSONResponse(content=body, status_code=200 if required_ok else 503)
 
 
+def _is_deployed_process() -> bool:
+    """True when the app runs on a hosting platform rather than a local checkout.
+
+    On a host, an unset METRICS_TOKEN must not mean "publish the exposition to
+    anyone who asks", which is what an open-by-default endpoint does.
+    """
+    return any(
+        os.getenv(name)
+        for name in (
+            "RENDER",
+            "RENDER_SERVICE_ID",
+            "RENDER_EXTERNAL_HOSTNAME",
+            "RENDER_EXTERNAL_URL",
+            "FLY_APP_NAME",
+            "DYNO",
+            "K_SERVICE",
+            "WEBSITE_INSTANCE_ID",
+        )
+    )
+
+
 @router.get("/metrics", tags=["System & Telemetry"], summary="Prometheus SRE Metrics Exposition")
 async def prometheus_metrics(request: Request):
     """
     Prometheus exposition for SRE scrapers.
 
     When METRICS_TOKEN is set, callers must present it in X-Metrics-Token (or
-    Authorization: Bearer) and anything else gets 401. When it is not set the
-    endpoint stays open for local runs, which is why the deployment should set
-    it: unset means any visitor can read the exposition.
+    Authorization: Bearer) and anything else gets 401. A local checkout with no
+    token stays open so development needs no setup, but a deployed process with
+    no token is closed rather than open: the deployment must set the token to
+    scrape it, and an unset variable can never publish the exposition.
     """
     required = os.getenv("METRICS_TOKEN", "").strip()
+    if not required and _is_deployed_process():
+        raise HTTPException(
+            status_code=403,
+            detail="metrics token not configured on this deployment",
+        )
     if required:
         supplied = (request.headers.get("x-metrics-token") or "").strip()
         if not supplied:
