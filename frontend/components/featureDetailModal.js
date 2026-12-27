@@ -449,7 +449,7 @@ export default {
       "4. Server-Sent Events (SSE) /api/v1/stream/live for real-time telemetry streaming",
       "5. Client SDK generators for Flutter, Android Kotlin, and Web TypeScript"
     ],
-    codeSnippet: `curl -X POST "https://razorrevive-os.onrender.com/api/v1/recovery/fast-loop" \\
+    codeSnippet: `curl -X POST "https://omnirevive-os.onrender.com/api/v1/recovery/fast-loop" \\
   -H "Authorization: Bearer omni_live_secret_key" \\
   -H "Content-Type: application/json" \\
   -d '{"payment_id": "pay_SBI_8912", "amount": 1499.00}'`,
@@ -673,7 +673,7 @@ async def trigger_fast_loop(req: RecoveryRequest):
       "Q: Is there a free tier? → Yes. Entire stack runs on Cloudflare free + Antideploy free tier, $0 infrastructure cost"
     ],
     codeSnippet: `# Quickstart: Connect your payment webhook
-curl -X POST "https://razorrevive-os.onrender.com/api/v1/webhook" \\
+curl -X POST "https://omnirevive-os.onrender.com/api/v1/webhook" \\
   -H "X-Signature: hmac_sha256_your_secret" \\
   -H "Content-Type: application/json" \\
   -d '{"payment_id": "pay_XYZ", "amount": 1499, "failure_code": "U69"}'
@@ -802,9 +802,9 @@ pytest tests/ -v --tb=short
       "GET  /api/v1/telemetry/live-stream: SSE real-time failure telemetry stream",
       "GET  /api/v1/audit/verify: Cryptographic Merkle chain verification"
     ],
-    codeSnippet: `# Try it live at: https://razorrevive-os.onrender.com/docs
+    codeSnippet: `# Try it live at: https://omnirevive-os.onrender.com/docs
 # Or via curl:
-curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
+curl -X GET "https://omnirevive-os.onrender.com/api/v1/health" \\
   -H "accept: application/json"
 # Response: {"status":"healthy","version":"1.2.0"}`,
     tabId: "docs"
@@ -832,7 +832,7 @@ curl -X GET "https://razorrevive-os.onrender.com/api/v1/health" \\
       "No uptime SLA (this deployment)"
     ],
     codeSnippet: `# Live health endpoint
-curl https://razorrevive-os.onrender.com/health
+curl https://omnirevive-os.onrender.com/health
 {
   "status": "healthy",
   "version": "1.1.0",
@@ -876,7 +876,7 @@ curl https://razorrevive-os.onrender.com/health
     codeSnippet: `# robots.txt
 User-agent: *
 Allow: /
-Sitemap: https://razorrevive-os.onrender.com/sitemap.xml
+Sitemap: https://omnirevive-os.onrender.com/sitemap.xml
 
 # sitemap.xml includes all 10 knowledge pages
 # with lastmod, changefreq, and priority tags

@@ -166,4 +166,4 @@ In 50-thread concurrent chaos testing, the mutex recorded **100% collision suppr
 
 *Authored by: Samrudh & OmniRevive-OS Engineering Team*  
 *Repository: https://github.com/Samrudh2006/Razorpay-Target-0.1percent-*  
-*Deployment: https://razorrevive-os.onrender.com/*
+*Deployment: https://omnirevive-os.onrender.com/*

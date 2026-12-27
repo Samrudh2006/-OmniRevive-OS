@@ -13,4 +13,4 @@ jobs:
       - name: Ping RazorRevive-OS on Render
         run: |
           echo "Pinging Render health endpoint to keep service warm..."
-          curl -s -f https://razorrevive-os.onrender.com/health || echo "Render ping sent"
+          curl -s -f https://omnirevive-os.onrender.com/health || echo "Render ping sent"

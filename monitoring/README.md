@@ -17,7 +17,7 @@ monitoring/
 ```bash
 cd monitoring
 export GRAFANA_ADMIN_PASSWORD='choose-one'
-export APP_METRICS_TARGET='razorrevive-os.onrender.com'   # host only, no scheme
+export APP_METRICS_TARGET='omnirevive-os.onrender.com'   # host only, no scheme
 docker compose up -d
 ```
 

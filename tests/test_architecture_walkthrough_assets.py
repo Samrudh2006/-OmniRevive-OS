@@ -48,5 +48,5 @@ def test_walkthrough_serves_original_recording_and_accepts_byte_ranges():
     for mobile_asset, web_asset in ((mobile.poster, web.poster), (mobile.source, web.source)):
         url = urlsplit(mobile_asset)
         assert url.scheme == "https"
-        assert url.netloc == "razorrevive-os.onrender.com"
+        assert url.netloc == "omnirevive-os.onrender.com"
         assert url.path == web_asset

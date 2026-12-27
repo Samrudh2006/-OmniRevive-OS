@@ -32,7 +32,7 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const srcDir = join(repoRoot, "frontend");
 const outDir = join(repoRoot, "dist-mirror");
 const BASE = "/-OmniRevive-OS";
-const API_ORIGIN = "https://razorrevive-os.onrender.com";
+const API_ORIGIN = "https://omnirevive-os.onrender.com";
 
 // --- route map from vercel.json -------------------------------------------
 const vercel = JSON.parse(readFileSync(join(repoRoot, "vercel.json"), "utf8"));

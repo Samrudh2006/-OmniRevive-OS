@@ -50,12 +50,12 @@ class Settings(BaseSettings):
     MERCHANT_TENANT_KEYS: Dict[str, str] = {}
     # Optional mapping of merchant_id -> per-merchant HMAC webhook secret (binds webhook tenant identity cryptographically)
     MERCHANT_WEBHOOK_SECRETS: Dict[str, str] = {}
-    CANONICAL_DOMAIN: str = "https://razorrevive-os.onrender.com"
+    CANONICAL_DOMAIN: str = "https://omnirevive-os.onrender.com"
     CORS_ALLOWED_ORIGINS: list[str] = [
         "http://localhost:8000",
         "http://127.0.0.1:8000",
         "http://localhost:3000",
-        "https://razorrevive-os.onrender.com",
+        "https://omnirevive-os.onrender.com",
         "https://razorpay-target-0-1percent.onrender.com",
         # The GitHub Pages fallback mirror calls this API cross-origin: it has no
         # backend of its own, so its /api calls name this origin directly.
