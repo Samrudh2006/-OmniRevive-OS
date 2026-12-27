@@ -61,8 +61,13 @@ def test_uptime_kuma_monitors_point_at_the_live_host_and_one_is_inverted():
     assert monitors
     for monitor in monitors:
         assert monitor["url"].startswith("https://omnirevive-os.onrender.com"), monitor["url"]
+    readiness = next(m for m in monitors if m["name"] == "Readiness")
+    assert readiness["url"].endswith("/health/ready")
+    assert not any(m["url"].endswith("/metrics") for m in monitors)
     cfo = next(m for m in monitors if "cfo/queue" in m["url"])
     assert cfo["accepted_statuscodes"] == ["401"]
+    readme = Path("monitoring/README.md").read_text()
+    assert "`/metrics` stays closed with 403 until `METRICS_TOKEN` is set on the host" in readme
 
 
 def test_compose_stack_is_self_hosted_only():

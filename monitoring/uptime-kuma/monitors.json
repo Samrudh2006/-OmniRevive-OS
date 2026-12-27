@@ -14,28 +14,16 @@
       "description": "The page a customer sees first."
     },
     {
-      "name": "Health",
+      "name": "Readiness",
       "type": "http",
-      "url": "https://omnirevive-os.onrender.com/health",
+      "url": "https://omnirevive-os.onrender.com/health/ready",
       "method": "GET",
       "accepted_statuscodes": [
         "200-299"
       ],
       "interval": 60,
       "retries": 2,
-      "description": "Process up and answering."
-    },
-    {
-      "name": "Prometheus metrics",
-      "type": "http",
-      "url": "https://omnirevive-os.onrender.com/metrics",
-      "method": "GET",
-      "accepted_statuscodes": [
-        "200-299"
-      ],
-      "interval": 60,
-      "retries": 2,
-      "description": "Metric exposition reachable, so the dashboard keeps receiving data."
+      "description": "Database and audit chain are ready."
     },
     {
       "name": "Dashboard summary",

@@ -50,6 +50,8 @@ Add the monitors from `monitors.json` in the Uptime Kuma UI. One of them is
 inverted on purpose: the CFO approval queue must answer 401 to an anonymous
 caller, so 401 is the healthy status there and a 200 is the alert.
 
+`/metrics` stays closed with 403 until `METRICS_TOKEN` is set on the host; until then, Prometheus has no deployment scrape data.
+
 ## Alerts
 
 `prometheus/rules.yml` holds four rules over metrics the app really exports: the
