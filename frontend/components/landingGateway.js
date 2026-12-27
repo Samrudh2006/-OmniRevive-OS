@@ -364,7 +364,7 @@ if (invoiceValue > 50000) {
       "> [STAGE 2 MUTEX LOCK]: Redis Atomic CAS Key acquired. 0 race condition collisions across 10,000 req/sec.",
       "> [STAGE 3 WEIBULL MATH]: Continuous Poisson-Weibull temporal decay computed peak recovery inflection at T+45m.",
       "> [STAGE 4 CEDAR POLICY]: AWS Cedar evaluated 8 regulatory rules: Daytime window valid, discount <=10%, attempts 1 <= 3. Verdict: ALLOWED.",
-      "> [STAGE 5 DISPATCHED]: Multi-rail fallback executed (simulated). Cryptographic Merkle Block sealed to SHA-256 Ledger."
+      "> [STAGE 5 DISPATCHED]: Multi-rail fallback executed (simulated). This replay runs in the browser; the ledger is written when the same pipeline runs in the control plane."
     ];
     const term = document.getElementById("landing-sandbox-terminal");
     if (term && stageDetails[idx]) {
@@ -446,7 +446,7 @@ if (invoiceValue > 50000) {
       { text: `> [${new Date().toLocaleTimeString()}] MUTEX: Redis CAS atomic lock acquired. Idempotency lock held.`, delay: 450, step: 1 },
       { text: `> [${new Date().toLocaleTimeString()}] WEIBULL: Hazard rate curve calculated -> Peak probability inflection window at T+45min.`, delay: 850, step: 2 },
       { text: `> [${new Date().toLocaleTimeString()}] CEDAR POLICY: Evaluated 8 regulatory invariants -> VERDICT: ALLOW (100% Compliant).`, delay: 1250, step: 3 },
-      { text: `> [${new Date().toLocaleTimeString()}] ACTION DISPATCHED: Autonomous recovery pipeline executed (simulated). Merkle Block sealed! `, delay: 1650, step: 4 }
+      { text: `> [${new Date().toLocaleTimeString()}] ACTION DISPATCHED: Recovery replay complete (simulated). This replay is animated in the browser; the ledger is written when you run the same pipeline in the control plane.`, delay: 1650, step: 4 }
     ];
 
     logs.forEach(log => {
