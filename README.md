@@ -403,8 +403,9 @@ python cli.py chat
 - **Project Name:** OmniRevive-OS
 - **Track:** Track 03 — AI Revenue Recovery
 - **Author:** Samrudh Dwivedula ([@Samrudh2006](https://github.com/Samrudh2006))
-- **Deployment (Render):** [https://razorrevive-os.onrender.com](https://razorrevive-os.onrender.com) - free plan, auto-deploys every push to `main`; this is the public URL. An older Antideploy copy stays frozen at commit f7c006a and is no longer linked from this repo's pages, docs or monitoring configs.
-- **Mirror (Render):** [https://razorrevive-os.onrender.com](https://razorrevive-os.onrender.com) - auto-deploys every push to main, so this copy always carries the newest commit.
+- **Live app (Render):** [https://omnirevive-os.onrender.com](https://omnirevive-os.onrender.com) - free plan, auto-deploys every push to `main`; this is the public URL. It is kept awake by a check every 10 minutes from `uptime-worker`, because a Render free instance spins down after 15 minutes without traffic.
+- **Static mirror (GitHub Pages):** [https://samrudh2006.github.io/-OmniRevive-OS/](https://samrudh2006.github.io/-OmniRevive-OS/) - the same commit rendered as static files, so it renders with no instance hours and cannot be suspended. Its canonical points at the live app, and the page says the interactive demo runs there.
+- **Old hostname:** `razorrevive-os.onrender.com` answers 404. It is not the public URL and nothing should link to it.
 - **Official GitHub Repository:** [https://github.com/Samrudh2006/-OmniRevive-OS](https://github.com/Samrudh2006/-OmniRevive-OS)
 - **Live Video Walkthrough:** [YouTube Video Link](https://youtu.be/IBo7D1vHhd8)
 
