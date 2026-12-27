@@ -72,6 +72,18 @@ def _make_http_fetcher(base_url: str) -> Callable[[str], Tuple[int, str, Optiona
     return _fetch
 
 
+def _is_expected_missing_metrics_token_response(data: Optional[Dict[str, Any]]) -> bool:
+    """Accept only the explicit closed-by-configuration deployment response."""
+    if not isinstance(data, dict) or data.get("success") is not False:
+        return False
+    error = data.get("error")
+    return (
+        isinstance(error, dict)
+        and error.get("code") == "HTTP_403"
+        and error.get("message") == "metrics token not configured on this deployment"
+    )
+
+
 def run_verification(base_url: Optional[str] = None) -> Dict[str, Any]:
     """Execute read-only SRE smoke checks and return structured verification results."""
     fetch = _make_http_fetcher(base_url) if base_url else _make_inprocess_fetcher()
@@ -101,17 +113,23 @@ def run_verification(base_url: Optional[str] = None) -> Dict[str, Any]:
     record("readiness_probe", ok, f"status={st}, checks={ready_checks}")
 
     # 4. /metrics
-    # The endpoint is deliberately behind a MetricsToken (see the OpenAPI security
-    # marking for /metrics in backend/app/main.py), so an anonymous probe is
-    # supposed to be refused. Treat a 401 as proof that the endpoint is mounted and
-    # the guard is on, and only read the body when the deployment hands it over.
-    st, text, _ = fetch("/metrics")
+    # A configured token may expose the exposition (200), while an unset token
+    # returns 401 locally or an explicit 403 on a deployed process. Only that
+    # exact configured-token-missing response counts as a guarded endpoint.
+    st, text, data = fetch("/metrics")
     if st == 200:
         ok = "# HELP" in text or "omnirevive_" in text or "process_" in text
         detail = f"status=200, bytes={len(text)}"
     elif st == 401:
         ok = True
         detail = "status=401 (MetricsToken required, endpoint mounted and guarded)"
+    elif st == 403:
+        ok = _is_expected_missing_metrics_token_response(data)
+        detail = (
+            "status=403 (metrics token not configured on deployment, endpoint closed)"
+            if ok
+            else f"status=403, bytes={len(text)} (unexpected metrics guard response)"
+        )
     else:
         ok = False
         detail = f"status={st}, bytes={len(text)}"

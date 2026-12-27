@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from backend.app.config import Settings, settings
 from backend.app.main import app
 from backend.app.routes import system as system_routes
-from deployment.verify_deployment import run_verification
+from deployment.verify_deployment import _is_expected_missing_metrics_token_response, run_verification
 
 client = TestClient(app)
 
@@ -73,3 +73,15 @@ def test_deployment_smoke_verification_suite():
     assert report["all_passed"] is True, f"Failed deployment smoke checks: {report}"
     names = {c["check"] for c in report["checks"]}
     assert {"health", "liveness_probe", "readiness_probe", "prometheus_metrics", "swagger_docs", "openapi_schema", "merkle_audit_verify", "cedar_policies"}.issubset(names)
+
+    expected = {
+        "success": False,
+        "error": {
+            "code": "HTTP_403",
+            "message": "metrics token not configured on this deployment",
+        },
+    }
+    assert _is_expected_missing_metrics_token_response(expected)
+    assert not _is_expected_missing_metrics_token_response(None)
+    assert not _is_expected_missing_metrics_token_response({"success": False, "error": {"code": "HTTP_403"}})
+    assert not _is_expected_missing_metrics_token_response({"success": False, "error": {"code": "HTTP_403", "message": "unrelated forbidden response"}})
