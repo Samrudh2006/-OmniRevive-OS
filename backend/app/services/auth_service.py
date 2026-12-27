@@ -109,4 +109,29 @@ class AuthenticationService:
             return bound_tenant
         return requested_merchant_id
 
+    @classmethod
+    def resolve_tenant_scope(
+        cls,
+        request: Request,
+        requested_merchant_id: Optional[str] = None,
+    ) -> Optional[str]:
+        """The tenant a request may read, refusing a caller that proves none.
+
+        On a deployment that holds merchant-scoped data, an unbound caller must
+        not be able to read it by naming a merchant or by reading globally. On a
+        single-tenant demo deployment nothing is scoped, so nothing changes.
+        """
+        scoped = cls.resolve_authorized_tenant(request, requested_merchant_id=requested_merchant_id)
+        tenant_keys = getattr(settings, "MERCHANT_TENANT_KEYS", {}) or {}
+        if scoped is None and tenant_keys:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Tenant scope required: this deployment holds merchant-scoped data "
+                    "and the caller is not bound to a merchant."
+                ),
+            )
+        return scoped
+
+
 auth_service = AuthenticationService()

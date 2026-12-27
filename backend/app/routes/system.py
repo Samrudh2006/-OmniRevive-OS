@@ -741,6 +741,13 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
     Merchants can export this JSON to verify mathematical inclusion offline.
     """
     from backend.app.merkle_proof import CompactMerkleTree
+    from backend.app.services.auth_service import AuthenticationService as _auth
+
+    # A proof is a statement about one merchant's ledger row. Without a tenant
+    # binding it also answers "does this payment id exist anywhere", which is a
+    # cross-tenant existence oracle.
+    _auth.verify_request_auth(request, required_role="Role::Finance_Officer")
+    scoped_tenant = _auth.resolve_tenant_scope(request)
     
     # Retrieve audit events or construct leaf list. An event keeps its amount in
     # the decision or gateway payload rather than at the top level, so read it
@@ -755,7 +762,7 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
                     return value
         return None
 
-    recent_events = audit_store.get_recent_events(limit=64)
+    recent_events = audit_store.get_recent_events(limit=64, merchant_id=scoped_tenant)
     leaves = [f"{e.get('event_type')}:{e.get('payment_id')}:{_event_amount(e)}" for e in recent_events]
     
     # Only prove a leaf the ledger actually recorded. Building a leaf for an
@@ -766,6 +773,8 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
         None,
     )
     if target_leaf is None:
+        # The same answer whether the transaction is missing or belongs to
+        # another merchant: the caller learns nothing about other tenants.
         raise HTTPException(
             status_code=404,
             detail=f"No audit event recorded for transaction {tx_id}",
