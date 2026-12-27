@@ -197,6 +197,22 @@ function walk(dir) {
 }
 walk(srcDir);
 
+// The mirror has to say what it is. A visitor who lands here from a search result
+// sees a page whose dashboard, copilot and buttons are inert, because the API is
+// not on this origin and the app's scripts are not the whole story. One line at
+// the top, before anything else, naming the live app is the difference between a
+// fallback and a page that looks broken.
+const MIRROR_NOTICE = `<div id="mirror-notice" style="margin:0;padding:10px 16px;background:#0f172a;color:#e2e8f0;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center">Static mirror of OmniRevive-OS. The interactive app &mdash; the dashboard, the copilot and the live API &mdash; runs at <a href="https://omnirevive-os.onrender.com/" style="color:#7dd3fc">omnirevive-os.onrender.com</a>.</div>`;
+const indexPath = join(outDir, "index.html");
+if (existsSync(indexPath)) {
+  const html = readFileSync(indexPath, "utf8");
+  const withNotice = html.replace(/<body([^>]*)>/i, (m, attrs) => `<body${attrs}>\n${MIRROR_NOTICE}`);
+  if (withNotice !== html) {
+    writeFileSync(indexPath, withNotice);
+    console.log("mirror notice added to index.html");
+  }
+}
+
 // GitHub Pages has no rewrites: a clean URL like /faq only resolves if there is
 // a /faq/index.html. The site's own links are rewritten to /pages/*.html, so
 // in-site navigation worked, but every shared or crawled clean URL (/faq,
