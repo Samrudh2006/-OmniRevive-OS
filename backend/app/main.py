@@ -318,6 +318,24 @@ async def lifespan(fastapi_app: FastAPI):
         except Exception as exc:
             logger.warning(f"[LIFESPAN] Daemon startup skipped: {exc}")
 
+    # Seed the benchmark summary off the startup path: a deployment that has no
+    # summary on disk comes up with a real measured run instead of "no run yet",
+    # and readiness never waits for it. A summary already on disk is left alone.
+    if os.environ.get("OMNIREVIVE_SKIP_BOOT_BENCHMARK", "0") != "1":
+        try:
+            import asyncio
+            from backend.app.routes.benchmarks import seed_benchmark_summary_if_missing
+
+            async def _seed_benchmark_safely():
+                try:
+                    await seed_benchmark_summary_if_missing()
+                except Exception as exc:  # never let the seed break the process
+                    logger.warning(f"[LIFESPAN] Boot benchmark seed skipped: {type(exc).__name__}: {exc}")
+
+            asyncio.create_task(_seed_benchmark_safely())
+        except Exception as exc:
+            logger.warning(f"[LIFESPAN] Boot benchmark seed could not be scheduled: {exc}")
+
     yield
 
     try:
