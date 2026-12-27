@@ -128,7 +128,10 @@ def test_contract_upi_qr_generation():
     assert data["success"] is True
     assert "upi://" in data["data"]["upi_uri"]
     assert "gpay" in data["data"]["app_intents"]
-    assert "<svg" in data["data"]["svg_qr"]
+    # The endpoint used to return an SVG that drew finder squares and a logo
+    # with fixed rectangles: nothing could scan it. It now returns the intent
+    # links a phone can open, and no picture that pretends to be a QR code.
+    assert "svg_qr" not in data["data"]
 
 def test_contract_server_reachability():
     response = client.get("/api/v1/system/server-reach")

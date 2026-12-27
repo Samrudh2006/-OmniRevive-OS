@@ -7,6 +7,31 @@ class PaymentGateway(ABC):
     Decouples the revenue recovery control plane from any single underlying payment provider.
     """
 
+    #: True only on an adapter that reaches a real provider API and can move
+    #: money. Everything else computes a plausible answer without moving any,
+    #: and says so wherever its outcome is recorded.
+    moves_money: bool = False
+
+    def is_configured(self) -> bool:
+        """Whether this adapter holds what it needs to reach its provider."""
+        return True
+
+    def rail_identity(self) -> Dict[str, Any]:
+        """Who executed, in a form the ledger can hold and a rate can be split by."""
+        configured = bool(self.is_configured())
+        if not self.moves_money:
+            kind = "HEURISTIC"
+        elif configured:
+            kind = "REAL_GATEWAY"
+        else:
+            kind = "REAL_GATEWAY_UNCONFIGURED"
+        return {
+            "rail": type(self).__name__,
+            "rail_kind": kind,
+            "moves_money": bool(self.moves_money),
+            "configured": configured,
+        }
+
     @abstractmethod
     def create_recovery_link(
         self,

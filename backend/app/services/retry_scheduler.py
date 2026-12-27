@@ -224,7 +224,16 @@ def execute_due_retry(row: Dict[str, Any]) -> Dict[str, Any]:
         payment_id=payment_id,
         event_type="retry.executed" if succeeded else "retry.failed",
         failure_class="NONE" if succeeded else "RETRY_NOT_EXECUTED",
-        decision={"retry_id": row["retry_id"], "attempt_count": row["attempt_count"], "strategy": row["strategy"]},
+        decision={
+            "retry_id": row["retry_id"],
+            "attempt_count": row["attempt_count"],
+            "strategy": row["strategy"],
+            # Which rail actually ran, so a confirmed rate can be split into
+            # real gateway confirmations and heuristic ones.
+            "rail": result.get("rail"),
+            "rail_kind": result.get("rail_kind"),
+            "moves_money": result.get("moves_money"),
+        },
         policy_verdict="EXECUTED" if succeeded else "FAILED",
         action_taken="EXECUTE_SCHEDULED_RETRY",
         gateway_result=result,

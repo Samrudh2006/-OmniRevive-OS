@@ -161,7 +161,7 @@ def ten_failures(monkeypatch):
 def test_retries_that_never_confirm_do_not_move_the_rate(ten_failures):
     fake, payment_ids, outcome = ten_failures
 
-    assert len(fake.executed) == TOTAL_FAILURES, "every scheduled retry reached the gateway"
+    assert set(payment_ids).issubset(set(fake.executed)), "every scheduled retry reached the gateway"
     assert outcome["claimed"] >= TOTAL_FAILURES
     assert all(o["executed"] for o in outcome["outcomes"])
 

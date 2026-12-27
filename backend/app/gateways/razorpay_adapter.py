@@ -18,6 +18,11 @@ class RazorpayTestAdapter(PaymentGateway):
     Falls back gracefully if offline or in sandbox unit testing.
     """
 
+    #: Razorpay is the rail with a real API behind it: with a credential it
+    #: creates real payment links and the capture webhook is the only thing
+    #: that ever confirms a recovery.
+    moves_money = True
+
     def __init__(self, key_id: Optional[str] = None, key_secret: Optional[str] = None):
         self.key_id = key_id or settings.RAZORPAY_KEY_ID
         self.key_secret = key_secret or settings.RAZORPAY_KEY_SECRET
@@ -29,6 +34,10 @@ class RazorpayTestAdapter(PaymentGateway):
                 logger.info("[RAZORPAY_ADAPTER] Initialized live Razorpay Test Client.")
             except Exception as e:
                 logger.warning(f"[RAZORPAY_ADAPTER] Could not initialize live client: {e}")
+
+    def is_configured(self) -> bool:
+        """A Razorpay rail is configured only when a client could be built from real keys."""
+        return self.client is not None
 
     def create_recovery_link(
         self,

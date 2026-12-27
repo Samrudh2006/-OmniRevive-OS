@@ -38,6 +38,28 @@ class MultiRailRouter(PaymentGateway):
             return True
         return False
 
+    def _configured_real_gateway(self) -> Optional[PaymentGateway]:
+        """The first rail that can actually reach a provider and move money."""
+        for adapter in self.adapters.values():
+            if getattr(adapter, "moves_money", False) and adapter.is_configured():
+                return adapter
+        return None
+
+    def _retry_rail(self, amount: float = 0.0) -> PaymentGateway:
+        """Pick the rail for a scheduled retry.
+
+        A configured real gateway always wins over a heuristic rail: a retry
+        that is recorded as executed must be one that could actually take the
+        money. When no gateway is configured the heuristic rail answers, and
+        the answer is labelled as a heuristic wherever it is recorded.
+        """
+        if self.active_rail != "universal_auto" and self.active_rail in self.adapters:
+            return self.adapters[self.active_rail]
+        real = self._configured_real_gateway()
+        if real is not None:
+            return real
+        return self.adapters["neobank"]
+
     def select_optimal_adapter(
         self,
         amount: float = 0.0,
@@ -101,6 +123,7 @@ class MultiRailRouter(PaymentGateway):
             expire_by_minutes=expire_by_minutes
         )
         result["routed_via_rail"] = self.active_rail
+        result.update(adapter.rail_identity())
         return result
 
     def execute_scheduled_retry(
@@ -114,12 +137,18 @@ class MultiRailRouter(PaymentGateway):
         The scheduled row carries the rail it was created on; until the queue
         stores a rail per row, Razorpay is the rail with a real retry path.
         """
-        adapter = self.adapters.get("razorpay")
+        # Only a real gateway can execute a retry. With none configured the
+        # real-gateway adapter still runs and reports the missing credential by
+        # name, because a heuristic rail cannot execute anything at all.
+        adapter = self._configured_real_gateway() or self.adapters.get("razorpay")
         if adapter is None:
-            return {"success": False, "status": "NO_ADAPTER", "reason": "razorpay adapter not registered"}
-        return adapter.execute_scheduled_retry(
+            return {"success": False, "status": "NO_ADAPTER", "reason": "no gateway adapter registered"}
+        result = adapter.execute_scheduled_retry(
             payment_id=payment_id, amount=amount, attempt_count=attempt_count
         )
+        result["routed_via_rail"] = self.active_rail
+        result.update(adapter.rail_identity())
+        return result
 
     def schedule_mandate_retry(
         self,
@@ -128,8 +157,7 @@ class MultiRailRouter(PaymentGateway):
         scheduled_epoch: float,
         attempt_count: int = 1
     ) -> Dict[str, Any]:
-        # For mandates, default to Neobank or Cashfree
-        adapter = self.adapters["neobank"] if self.active_rail == "universal_auto" else self.select_optimal_adapter(amount=amount)
+        adapter = self._retry_rail(amount=amount)
         result = adapter.schedule_mandate_retry(
             mandate_id=mandate_id,
             amount=amount,
@@ -137,6 +165,7 @@ class MultiRailRouter(PaymentGateway):
             attempt_count=attempt_count
         )
         result["routed_via_rail"] = self.active_rail
+        result.update(adapter.rail_identity())
         return result
 
     def mutate_invoice(
@@ -147,6 +176,7 @@ class MultiRailRouter(PaymentGateway):
         adapter = self.select_optimal_adapter()
         result = adapter.mutate_invoice(invoice_id=invoice_id, mutations=mutations)
         result["routed_via_rail"] = self.active_rail
+        result.update(adapter.rail_identity())
         return result
 
     def get_supported_rails_meta(self) -> Dict[str, Any]:
