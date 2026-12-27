@@ -6,7 +6,8 @@ from starlette.concurrency import run_in_threadpool
 from benchmarks.benchmark_runner import run_held_out_benchmark
 from backend.app.services.telemetry_service import (
     log_system_event,
-    LATEST_BENCHMARK_CACHE
+    LATEST_BENCHMARK_CACHE,
+    persist_latest_benchmark
 )
 
 router = APIRouter()
@@ -37,6 +38,9 @@ async def trigger_benchmark_run(request: Request):
             "breakdown": results["category_stats"],
         }
         LATEST_BENCHMARK_CACHE.update(summary)
+        # Keep the measured numbers across a restart: the host recycles this
+        # process on every deploy, and the public page reads this cache.
+        persist_latest_benchmark(summary)
 
     log_system_event(
         "INFO",

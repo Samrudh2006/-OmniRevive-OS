@@ -1,4 +1,6 @@
+import json
 import logging
+import os
 import threading
 import time
 import uuid
@@ -202,6 +204,49 @@ log_system_event("INFO", "Policy", "TRAI Quiet Hours (21:00-09:00 IST) & Discoun
 
 # The latest completed run, separate from measured merchant payment telemetry.
 LATEST_BENCHMARK_CACHE = {"is_simulated": True, "benchmark_cohort": "100_case_held_out", "run_count": 0}
+
+# The summary is also kept on disk. The host restarts this process on every deploy
+# and on idle recycles, and a memory-only cache drops the measured numbers back to
+# "no benchmark run yet" on the public page each time that happens.
+BENCHMARK_CACHE_FILENAME = "latest_benchmark.json"
+
+
+def _benchmark_cache_path() -> str:
+    """The newest summary sits beside the SQLite database, so both move together."""
+    database_path = os.getenv("DATABASE_PATH", "recovery_audit.db")
+    return os.path.join(os.path.dirname(os.path.abspath(database_path)), BENCHMARK_CACHE_FILENAME)
+
+
+def persist_latest_benchmark(summary: Dict[str, Any]) -> None:
+    """Write the newest benchmark summary next to the SQLite database.
+
+    A write failure is logged and swallowed: a read-only or full disk must never
+    fail the benchmark run the caller has just completed.
+    """
+    path = _benchmark_cache_path()
+    tmp_path = f"{path}.tmp"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as handle:
+            json.dump(summary, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except OSError as exc:
+        logger.warning(f"[BENCHMARK] Could not persist the newest summary: {type(exc).__name__}: {exc}")
+
+
+def _load_persisted_benchmark() -> None:
+    """Restore the newest summary at import time so a restart keeps the numbers."""
+    try:
+        with open(_benchmark_cache_path(), "r", encoding="utf-8") as handle:
+            stored = json.load(handle)
+    except (OSError, ValueError):
+        return
+    if isinstance(stored, dict) and stored.get("run_count"):
+        LATEST_BENCHMARK_CACHE.update(stored)
+
+
+_load_persisted_benchmark()
 
 ACTIVE_SECURITY_ALERTS = [
     {
