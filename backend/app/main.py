@@ -319,7 +319,14 @@ async def lifespan(fastapi_app: FastAPI):
             logger.warning(f"[LIFESPAN] Daemon startup skipped: {exc}")
 
     # The retry worker: claims due rows from the SQLite queue and executes them.
-    if os.environ.get("OMNIREVIVE_SKIP_RETRY_WORKER", "0") != "1":
+    # It is a live poller over SQLite, so it must not run where the process is a
+    # test run: a thread still polling while the suite tears its connections
+    # down crashed the interpreter outright.
+    worker_allowed = (
+        os.environ.get("OMNIREVIVE_SKIP_RETRY_WORKER", "0") != "1"
+        and os.environ.get("OMNIREVIVE_DISABLE_DAEMONS", "0") != "1"
+    )
+    if worker_allowed:
         try:
             import asyncio as _asyncio
             from backend.app.services.retry_scheduler import run_retry_worker
