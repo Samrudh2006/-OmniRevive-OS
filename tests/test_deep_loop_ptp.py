@@ -1,4 +1,5 @@
 import pytest
+from tests.support_dependencies import SPEECH_ENGINE_MISSING, speech_engine_available
 from backend.app.b2b.voice_agent import B2BVoiceDialogueEngine, VoiceDialogueTurnRequest
 from backend.app.b2b.ptp_engine import PTPStore
 
@@ -48,6 +49,7 @@ def test_b2b_voice_dispute_human_escalation():
     assert resp.should_escalate_to_human is True
     assert resp.fsm_current_state == "ESCALATED"
 
+@pytest.mark.skipif(not speech_engine_available(), reason=SPEECH_ENGINE_MISSING)
 def test_neural_voice_synthesis_get_and_cache():
     from fastapi.testclient import TestClient
     from backend.app.main import app

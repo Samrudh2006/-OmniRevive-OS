@@ -1,4 +1,5 @@
 import pytest
+from tests.support_dependencies import SPEECH_ENGINE_MISSING, speech_engine_available
 from backend.app.b2b.voice_agent import (
     detect_recommended_voice,
     b2b_voice_engine,
@@ -52,6 +53,7 @@ def test_voice_turn_auto_language_switch_hindi():
     assert res.recommended_voice == "hi-IN-SwaraNeural"
     assert "chutkula" in req.customer_speech_text
 
+@pytest.mark.skipif(not speech_engine_available(), reason=SPEECH_ENGINE_MISSING)
 def test_synthesize_endpoint_auto_voice():
     client = TestClient(app)
     # Auto voice query for Telugu text
