@@ -107,7 +107,16 @@ def _check_redis() -> Dict[str, Any]:
 
 
 def _check_persistence() -> Dict[str, Any]:
-    """Reports honestly whether SQLite WAL / Redis / external DB persistence is configured or ephemeral."""
+    """Reports honestly whether SQLite WAL / Redis / external DB persistence is configured or ephemeral.
+
+    The rule this function learned the hard way, and the rule to keep: when a
+    configuration value and an observation disagree about the same fact, the
+    observation wins and the configuration gets corrected. This flag once keyed
+    off ENVIRONMENT and reported durable storage while two observed deploys
+    discarded the ledger, because the deployment called itself a simulation. A
+    system that trusts its own labels over its own logs is confidently wrong in
+    exactly the case the label was meant to describe.
+    """
     db_path = str(settings.DATABASE_PATH)
     redis_configured = bool(settings.REDIS_URL or os.getenv("REDIS_URL"))
     db_url = os.getenv("DATABASE_URL", "")
