@@ -76,6 +76,14 @@
     .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.25rem; }
     .stat-label { font-size: 0.85rem; color: var(--text-muted); }
     pre { background: var(--code-bg); border: 1px solid var(--surface-border); border-radius: 8px; padding: 1.25rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.9rem; color: #e2e8f0; margin-bottom: 1.5rem; }
+    .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid var(--surface-border); border-radius: 10px; background: var(--surface); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .data-table th, .data-table td { padding: 0.62rem 0.7rem; border-bottom: 1px solid var(--surface-border); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .data-table thead th { color: var(--text-muted); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; white-space: normal; line-height: 1.25; vertical-align: bottom; }
+    .data-table thead th:first-child { text-align: left; }
+    .data-table th[scope="row"] { text-align: left; font-family: var(--font-mono); font-weight: 600; color: #e2e8f0; font-size: 0.82rem; }
+    .data-table tbody tr:last-child th, .data-table tbody tr:last-child td { border-bottom: 0; }
+    .data-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
     footer { max-width: 900px; margin: 0 auto; padding: 3rem 0; border-top: 1px solid var(--surface-border); color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
     footer a { color: var(--text-muted); text-decoration: none; }
     footer a:hover { color: #fff; }
@@ -127,14 +135,39 @@
 
     <h2>4-Strategy Discrete-Event Comparison (Identical Dataset, Seed=42)</h2>
     <p>Recorded output from a seed-42 ablation run of <code>python cli.py strategy-benchmark</code>, kept for reference. It is not re-executed on this page, and its cohort is the generated seed-42 set, not real merchant traffic.</p>
-    <pre>
-Strategy                     | Tx Rec% | GMV Rec% | Calls | Mean Lat   | Cost/Rec  | Cls Acc%
------------------------------------------------------------------------------------------------
-fixed_interval               |  28.00% |   14.51% | 269   |  15.71 min | INR 14.41 |  35.00%
-exponential_backoff          |  16.00% |    9.88% | 274   |   4.00 min | INR 25.69 |  35.00%
-exponential_backoff_jitter   |  38.00% |   18.50% | 260   |  32.70 min | INR 10.26 |  35.00%
-weibull_optimization         |  78.00% |   40.58% | 101   |  28.08 min | INR  1.48 | 100.00%
-    </pre>
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Four-strategy comparison on the seed-42 ablation cohort">
+        <thead>
+          <tr>
+            <th scope="col">Strategy</th>
+            <th scope="col">Tx recovery</th>
+            <th scope="col">GMV recovery</th>
+            <th scope="col">Calls</th>
+            <th scope="col">Mean latency</th>
+            <th scope="col">Cost per recovery</th>
+            <th scope="col">Classification accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">fixed_interval</th>
+            <td>28.00%</td><td>14.51%</td><td>269</td><td>15.71 min</td><td>INR 14.41</td><td>35.00%</td>
+          </tr>
+          <tr>
+            <th scope="row">exponential_backoff</th>
+            <td>16.00%</td><td>9.88%</td><td>274</td><td>4.00 min</td><td>INR 25.69</td><td>35.00%</td>
+          </tr>
+          <tr>
+            <th scope="row">exponential_backoff_jitter</th>
+            <td>38.00%</td><td>18.50%</td><td>260</td><td>32.70 min</td><td>INR 10.26</td><td>35.00%</td>
+          </tr>
+          <tr>
+            <th scope="row">weibull_optimization</th>
+            <td>78.00%</td><td>40.58%</td><td>101</td><td>28.08 min</td><td>INR 1.48</td><td>100.00%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2>Running Reproducible Benchmarks</h2>
     <pre>
