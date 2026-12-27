@@ -117,7 +117,7 @@ python -m uvicorn backend.app.main:app --port 8000 --reload
     <ul>
       <li><code>POST /api/v1/webhooks/razorpay</code>: HMAC-SHA256 verified, replay-protected payment webhook ingestion.</li>
       <li><code>POST /api/v1/simulate/failure</code>: Simulate a failed payment drop through Fast-Loop Diagnosis, Weibull Windowing, Policy Gatekeeper, and Cedar Zero-Trust.</li>
-      <li><code>POST /api/v1/recovery/upi-qr</code>: Generate a dynamic UPI intent deep link and SVG QR for soft-decline recovery.</li>
+      <li><code>POST /api/v1/recovery/upi-qr</code>: Generate UPI intent deep links (GPay, PhonePe, Paytm) for soft-decline recovery. No QR image is returned; the intent links open the payment app directly.</li>
       <li><code>POST /api/v1/recovery/batch-json</code> &amp; <code>/batch-upload</code>: Bulk recovery orchestrator for CSV and JSON batches.</li>
       <li><code>GET /api/v1/audit/verify</code> &amp; <code>GET /api/v1/audit/events</code>: Verify sequential SHA-256 Merkle audit integrity and tenant-scoped blocks.</li>
       <li><code>POST /api/v1/b2b/voice/turn</code>: B2B trilingual voice dispute resolution FSM (with Cedar approval gating).</li>

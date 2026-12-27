@@ -315,7 +315,7 @@ async def simulate_failure_endpoint(req: SimulatedFailureRequest, request: Reque
 @router.post("/api/v1/recovery/upi-qr", summary="Generate UPI Intent Deep Links & SVG QR")
 async def generate_upi_recovery_qr(req: UpiQrRequest, request: Request):
     """
-    Generates standard Indian UPI Intent links (GPay, PhonePe, Paytm) and dynamic SVG QR payload.
+    Generates standard Indian UPI Intent links (GPay, PhonePe, Paytm) that open the payment app.
     """
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     clean_amount = f"{req.amount:.2f}"
@@ -338,24 +338,11 @@ async def generate_upi_recovery_qr(req: UpiQrRequest, request: Request):
         "generic_upi": upi_uri
     }
     
-    # Generate clean standalone SVG QR representation
-    svg_qr = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="180" height="180">'
-        f'<rect width="200" height="200" fill="#ffffff" rx="8"/>'
-        f'<rect x="20" y="20" width="40" height="40" fill="#0C2340"/>'
-        f'<rect x="28" y="28" width="24" height="24" fill="#ffffff"/>'
-        f'<rect x="34" y="34" width="12" height="12" fill="#0C2340"/>'
-        f'<rect x="140" y="20" width="40" height="40" fill="#0C2340"/>'
-        f'<rect x="148" y="28" width="24" height="24" fill="#ffffff"/>'
-        f'<rect x="154" y="34" width="12" height="12" fill="#0C2340"/>'
-        f'<rect x="20" y="140" width="40" height="40" fill="#0C2340"/>'
-        f'<rect x="28" y="148" width="24" height="24" fill="#ffffff"/>'
-        f'<rect x="34" y="154" width="12" height="12" fill="#0C2340"/>'
-        f'<circle cx="100" cy="100" r="16" fill="#0C55EA"/>'
-        f'<text x="100" y="105" font-family="Arial" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">UPI</text>'
-        f'</svg>'
-    )
-    
+    # No QR image is generated here. The SVG that used to sit in this response
+    # drew three finder squares and a logo by hand and encoded nothing, so a
+    # phone could not scan it. The intent links above are real and open the
+    # payment app directly; a QR belongs in a renderer that can produce a
+    # scannable symbol.
     return {
         "success": True,
         "data": {
@@ -364,7 +351,6 @@ async def generate_upi_recovery_qr(req: UpiQrRequest, request: Request):
             "currency": "INR",
             "upi_uri": upi_uri,
             "app_intents": app_intents,
-            "svg_qr": svg_qr,
             "merchant_vpa": req.merchant_vpa
         },
         "trace_id": trace_id,
