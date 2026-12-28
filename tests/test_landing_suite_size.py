@@ -69,7 +69,19 @@ def test_the_card_is_one_clause_and_a_link_to_the_evidence():
     # The method description must not be back in the card.
     assert "run.method" not in js
     page = (REPO_ROOT / "frontend" / "pages" / "suite-evidence.html").read_text(encoding="utf-8")
-    for field in ("last_run", "method", "commit", "ran_at", "collect_suite_size.py --run"):
-        assert field in page, field
+    # The page carries the fields and the reproduce command; the values come
+    # from the external script, which is what reads them.
+    for element_id in ("collected", "run", "commit", "ran-at", "method", "command"):
+        assert f'id="{element_id}"' in page, element_id
+    assert "collect_suite_size.py --run" in page
     routes = (REPO_ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     assert '"/suite-evidence": "suite-evidence.html"' in routes
+
+    js = (REPO_ROOT / "frontend" / "js" / "suite-evidence.js").read_text(encoding="utf-8")
+    assert "/api/v1/suite/size" in js
+    # The page's script must be external: the deployment's CSP allows
+    # script-src 'self' only, so an inline script never runs and the page stays
+    # on "reading the record...".
+    assert '<script src="/static/js/suite-evidence.js' in page
+    body_after_main = page.split("</main>", 1)[-1]
+    assert "<script>" not in body_after_main
