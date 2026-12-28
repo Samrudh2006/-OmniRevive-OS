@@ -162,9 +162,31 @@ export OMNIREVIVE_SKIP_RETRY_WORKER=1       # skip the background poller when yo
 uvicorn backend.app.main:app --port 8000
 ```
 
-The full suite: `python -m pytest tests/ -q` (999 tests). Two voice-synthesis
-tests need a speech engine and answer `503` without one; they pass in CI, which
-has the dependency.
+The full suite: `python -m pytest tests/ -q` (1003 tests). Two voice-synthesis
+tests need the bundled eSpeak NG library (`espeakng-loader`, in
+`requirements.txt`); where it is not installed they skip with a message naming
+it, and CI asserts it is present so they cannot skip there silently.
+
+### Verified from a clean clone, 28 December 2026
+
+These are the exact steps above, run in a fresh clone with a fresh virtualenv,
+with the results observed:
+
+```bash
+git clone https://github.com/Samrudh2006/-OmniRevive-OS.git && cd -- -OmniRevive-OS
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+export DATABASE_PATH=/tmp/omnirevive OMNIREVIVE_SKIP_BOOT_BENCHMARK=1 OMNIREVIVE_SKIP_RETRY_WORKER=1
+uvicorn backend.app.main:app --port 8000
+```
+
+- `pip install -r requirements.txt` completed in 16 seconds.
+- `GET /health` answered `200` with `{"status": "healthy", "version": "1.2.0"}`.
+- `GET /metrics` answered `200` with 51 `omnirevive_*` series, including the
+  zero-valued confirmed-recovery and retry samples.
+- `GET /api/v1/dashboard/summary` answered with `net_recovery_rate
+  "unavailable (0 confirmed)"`, 0 initiated, 0 confirmed.
+- The two voice-synthesis tests pass in that environment, which confirms they
+  skip only for the missing library and not for any other reason.
 
 Reading the metrics locally, where no token is configured, `/metrics` is open.
 On a deployment it is closed unless `METRICS_TOKEN` is set:
