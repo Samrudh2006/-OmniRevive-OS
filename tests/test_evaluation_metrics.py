@@ -148,17 +148,38 @@ def test_api_get_eval_metrics(client):
         assert data["data"]["deepeval_suite"]["zero_hallucination_rate"] >= 0.90
 
 def test_api_run_eval_suite(client):
-    """Verifies POST /api/v1/eval/run-suite executes synthetic evaluation benchmark."""
+    """The suite scores the deployment's own recorded turns. With none recorded
+    and no fixture asked for, it says so instead of scoring a scripted case and
+    calling it the agent's output; asking for the fixture by name still works
+    and labels what it scored."""
     payload = {"sample_size": 10, "domain": "ALL_RAILS"}
     resp = client.post("/api/v1/eval/run-suite", json=payload)
     assert resp.status_code == 200
     data = resp.json()
     assert data["success"] is True
-    assert len(data["data"]["recent_traces"]) > 0
     assert "execution_duration_ms" in data
+    # Nothing recorded on a fresh ledger, so nothing is scored.
+    assert len(data["data"]["recent_traces"]) == 0
+
+    with_fixture = client.post(
+        "/api/v1/eval/run-suite",
+        json={**payload, "include_scripted_fixture": True},
+    )
+    assert with_fixture.status_code == 200
+    traces = with_fixture.json()["data"]["recent_traces"]
+    assert len(traces) > 0
+    assert any(t.get("input_kind") == "scripted_fixture" for t in traces)
 
 def test_api_get_eval_traces(client):
-    """Verifies GET /api/v1/eval/traces returns itemized evaluation traces."""
+    """Verifies GET /api/v1/eval/traces returns itemized evaluation traces.
+
+    The history is built by a run, so this test runs one rather than relying on
+    a previous test in the file having done it.
+    """
+    client.post(
+        "/api/v1/eval/run-suite",
+        json={"sample_size": 10, "domain": "ALL_RAILS", "include_scripted_fixture": True},
+    )
     resp = client.get("/api/v1/eval/traces?limit=5", headers=_operator())
     assert resp.status_code == 200
     data = resp.json()
