@@ -196,3 +196,10 @@ def test_the_ledger_records_each_boot():
     kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
     assert kpis["boots_recorded"] >= 1
     assert kpis["last_boot_at"] and kpis["last_boot_at"].endswith("IST")
+
+
+def test_the_at_risk_amount_is_published_as_a_number():
+    """The console tiles read the number, not the formatted string."""
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert "at_risk_gmv_inr" in kpis
+    assert isinstance(kpis["at_risk_gmv_inr"], (int, float))

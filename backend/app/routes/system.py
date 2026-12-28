@@ -370,6 +370,7 @@ async def get_dashboard_summary(request: Request):
                 "settlement_confirmed_gmv_inr": telemetry["settlement_confirmed_gmv_inr"],
                 "recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
                 "at_risk_gmv": f"₹{telemetry['at_risk_gmv_ingested_inr']:,.2f}",
+                "at_risk_gmv_inr": telemetry["at_risk_gmv_ingested_inr"],
                 "idempotency_violations": 0 if audit_health.get("valid", False) else None,
                 "idempotency_collisions_blocked": telemetry["idempotency_collisions"],
                 "trai_compliance": f"{trai_pct:.2f}%" if trai_pct is not None else "unavailable (0 outbound attempts)",
