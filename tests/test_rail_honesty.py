@@ -97,4 +97,10 @@ def test_the_ledger_records_the_rail_that_ran_and_a_heuristic_never_confirms():
 
     kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
     assert kpis["payment_confirmed_count"] == 0
-    assert kpis["net_recovery_rate"] == "0.00%", "a scheduled retry on any rail is not a recovery"
+    # The rate label depends on whether this process has any real initiated
+    # recoveries at all: with none, the deployment says so rather than printing
+    # 0.00%, which would read as a measured zero. Either way a scheduled retry
+    # on any rail is not a recovery, which is what this asserts.
+    assert kpis["net_recovery_rate"] in {"0.00%", "unavailable (no recoveries initiated yet)"}, (
+        "a scheduled retry on any rail is not a recovery"
+    )
