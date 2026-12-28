@@ -396,6 +396,18 @@
           body: JSON.stringify({ rail_id: railId })
         });
         const json = await res.json();
+        if (!res.ok || !json.success) {
+          // Switching the live rail needs operator credentials; a visitor's
+          // click cannot move it. Say so and still run the simulation, so the
+          // button is not silently dead.
+          window.showOmniToast(
+            'Operator only',
+            'Switching the live rail needs operator credentials on this deployment. Running the simulation instead.',
+            'info'
+          );
+          window.simulateRailRecovery(railId, railName);
+          return;
+        }
         if (json.success) {
           await window.loadMultiRailData();
           window.simulateRailRecovery(railId, railName);
