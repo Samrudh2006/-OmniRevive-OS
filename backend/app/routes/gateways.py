@@ -46,7 +46,13 @@ def select_active_rail(req: SelectRailRequest, request: Request):
     Switches the active payment rail or sets to 'universal_auto' for autonomous routing.
     Enforces authorization check for SRE_Admin.
     """
-    auth_service.verify_request_auth(request, required_role="Role::SRE_Admin")
+    # A rail switch changes where every subsequent recovery is routed, so it is
+    # not a demo action: SAFE_DEMO_MODE is not a credential for it. Found live on
+    # 28 Dec 2026, when a visitor holding only the browser demo session switched
+    # the deployment to the Juspay adapter.
+    auth_service.verify_request_auth(
+        request, required_role="Role::SRE_Admin", allow_demo=False
+    )
     success = multi_rail_router.set_active_rail(req.rail_id)
     if not success:
         raise HTTPException(

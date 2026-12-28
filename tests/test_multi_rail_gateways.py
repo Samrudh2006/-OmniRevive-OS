@@ -152,10 +152,26 @@ def test_gateway_rest_endpoints():
     assert "neobank" in rail_ids
     assert "stripe" in rail_ids
 
-    # 2. POST /api/v1/gateways/select
-    resp_select = client.post("/api/v1/gateways/select", json={"rail_id": "juspay"})
+    # 2. POST /api/v1/gateways/select: a rail switch changes where every
+    #    recovery is routed, so it needs a credential; the demo session is not
+    #    one. Both halves are asserted, so removing either check fails here.
+    anon = client.post("/api/v1/gateways/select", json={"rail_id": "juspay"})
+    assert anon.status_code == 401, anon.text
+
+    from backend.app.config import settings as _settings
+
+    resp_select = client.post(
+        "/api/v1/gateways/select",
+        json={"rail_id": "juspay"},
+        headers={"X-API-Key": _settings.API_AUTH_KEY},
+    )
     assert resp_select.status_code == 200
     assert resp_select.json()["active_rail"] == "juspay"
+    client.post(
+        "/api/v1/gateways/select",
+        json={"rail_id": "universal_auto"},
+        headers={"X-API-Key": _settings.API_AUTH_KEY},
+    )
 
     # 3. POST /api/v1/gateways/simulate
     resp_sim = client.post("/api/v1/gateways/simulate", json={
@@ -193,6 +209,12 @@ def test_gateway_rest_endpoints():
     assert resp_fx.status_code == 200
     assert resp_fx.json()["data"]["rbi_purpose_code"] == "P0802_SOFTWARE_CONSULTING_EXPORTS"
 
-    # Restore to universal_auto
-    client.post("/api/v1/gateways/select", json={"rail_id": "universal_auto"})
+    # Restore to universal_auto (needs the credential, as the switch now does)
+    from backend.app.config import settings as _settings
+
+    client.post(
+        "/api/v1/gateways/select",
+        json={"rail_id": "universal_auto"},
+        headers={"X-API-Key": _settings.API_AUTH_KEY},
+    )
 

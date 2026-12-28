@@ -191,7 +191,24 @@ class MultiRailRouter(PaymentGateway):
             "total_supported_rails": len(active),
             "active_rails": [r["id"] for r in active],
             "active_rail_names": [r["name"] for r in active],
-            "configured_rails": [r["id"] for r in rail_entries],
+            # A rail is configured only when its adapter can reach a provider and
+            # move money. The other adapters compute a plausible answer locally;
+            # listing them as configured told a reader that seven rails were
+            # wired up when none could take a payment on this deployment.
+            "configured_rails": [
+                r["id"]
+                for r in active
+                if getattr(self.adapters[r["id"]], "moves_money", False)
+                and self.adapters[r["id"]].is_configured()
+            ],
+            "heuristic_rails": [
+                r["id"]
+                for r in active
+                if not (
+                    getattr(self.adapters[r["id"]], "moves_money", False)
+                    and self.adapters[r["id"]].is_configured()
+                )
+            ],
             "orchestrator": next((r["id"] for r in rails_meta if r.get("kind") == "orchestrator"), None),
             "rails": rails_meta,
         }
