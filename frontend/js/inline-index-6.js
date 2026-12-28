@@ -58,6 +58,10 @@
             function wait(ms,g){return new Promise(function(r){var rem=ms;(function tick(){if(g!==gen)return r(false);if(paused){setTimeout(tick,120);return}if(rem<=0)return r(true);var st=Math.min(rem,40);setTimeout(function(){rem-=st;tick()},st)})()})}
             /* Benchmark figures come from this deployment's newest benchmark run (window.OmniRoi).
                With no run every one of them renders as an em dash; nothing is filled in. */
+            /* The three headline tiles read this deployment's own counters. The
+               benchmark panel below them keeps the cohort's numbers, so the two are
+               never mixed inside one panel. */
+            var LIVE_TILES=false;
             var BM={ok:false,run:0,rate:null,txRate:null,total:null,at_risk:null,recovered:null,safety_suppressions:null,quiet_hour_deferrals:null,mean_latency_ms:null};
             function bmFmt(k,v){if(v==null)return 'n/a';
               if(k==='rate')return Number(v).toFixed(2)+'%';
@@ -71,9 +75,11 @@
             function bmApply(e){var f=(e==null?1:e);
               [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');var v=BM[k]==null?null:BM[k]*(BM_COUNT_KEYS[k]?1:f);x.textContent=BM.ok?bmFmt(k,v):'n/a'});
               var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
-              if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'n/a';
-              if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'n/a';
-              if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'n/a';
+              if(!LIVE_TILES){
+                if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'n/a';
+                if(r)r.textContent=BM.ok&&BM.recovered!=null?'\u20b9'+fmt(Math.floor(BM.recovered*f)):'n/a';
+                if(k2)k2.textContent=BM.ok&&BM.at_risk!=null?'\u20b9'+fmt(Math.floor(BM.at_risk*f)):'n/a';
+              }
               applyLegend();
               var bmT=$('cp-bm-title'),bmS=$('cp-bm-sub');
               if(bmT)bmT.textContent=(BM.ok&&BM.total!=null)?Math.round(BM.total)+'-Batch Benchmark Summary':'Benchmark Summary';
@@ -96,13 +102,14 @@
                   .then(function(j){
                     var k=j&&j.data&&j.data.kpis;
                     if(!k)return;
-                    BM.txRate=(k.net_confirmed_recovery_rate_pct==null)?null:k.net_confirmed_recovery_rate_pct;
-                    BM.recovered=(k.payment_confirmed_recovered_gmv_inr==null)?null:k.payment_confirmed_recovered_gmv_inr;
-                    BM.at_risk=(k.at_risk_gmv_inr==null)?null:k.at_risk_gmv_inr;
-                    BM.mean_latency_ms=(k.mean_latency_ms==null)?null:k.mean_latency_ms;
-                    bmApply(1);
+                    LIVE_TILES=true;
+                    var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
+                    var rate=k.net_confirmed_recovery_rate_pct;
+                    if(y)y.textContent=(rate==null)?'n/a':Number(rate).toFixed(1)+'%';
+                    if(r)r.textContent='\u20b9'+fmt(Math.floor(k.payment_confirmed_recovered_gmv_inr||0));
+                    if(k2)k2.textContent='\u20b9'+fmt(Math.floor(k.at_risk_gmv_inr||0));
                   })
-                  .catch(function(){ /* leave the cohort values out; n/a is the honest default */ });
+                  .catch(function(){ /* leave the tiles on the cohort values, which their label names */ });
                 bmApply(1);});
             }
             function setAll(e){bmApply(e);donut(Math.round(100*e))}
