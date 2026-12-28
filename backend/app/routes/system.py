@@ -31,6 +31,15 @@ from backend.app.services.telemetry_service import (
 
 router = APIRouter()
 
+def _bundle_version(certifi_module) -> str:
+    """certifi exposes no __version__ attribute in every release; read the file."""
+    init = Path(certifi_module.where()).with_name("__init__.py")
+    for line in init.read_text(encoding="utf-8").splitlines():
+        if line.startswith("__version__"):
+            return line.split("=", 1)[1].strip().strip('"\'')
+    return "unknown"
+
+
 @router.get("/health", tags=["System & Telemetry"], summary="Control Plane Health Status")
 @router.get("/api/v1/health", tags=["System & Telemetry"], summary="Health Status API Alias")
 async def healthcheck(request: Request):
@@ -41,6 +50,15 @@ async def healthcheck(request: Request):
         "version": settings.APP_VERSION,
         "architecture": "Universal Multi-Rail Deterministic Control Plane",
     }
+    # Which CA bundle this build verifies outbound TLS against. The bundle is
+    # pinned in requirements.txt (GHSA-6q48-6c7w-9gw2); this field is how the
+    # pin is checked on the running deployment rather than inferred.
+    try:
+        import certifi as _certifi
+
+        data["certificate_bundle"] = _bundle_version(_certifi)
+    except Exception:  # pragma: no cover - a build without certifi says so
+        data["certificate_bundle"] = "unavailable"
     if _ops_detail_authorized(request):
         # Whether anonymous writes are accepted is a deployment posture detail;
         # it stays behind the operations token.

@@ -26,3 +26,18 @@ def test_the_resolved_bundle_does_not_carry_the_revoked_root():
     certifi = __import__("certifi")
     bundle = Path(certifi.where()).read_text(encoding="utf-8", errors="replace")
     assert "emSign ECC Root CA - G3" not in bundle
+
+
+def test_health_reports_the_bundle_the_running_build_uses():
+    """The pin is only checkable on the deployment if the build says which
+    bundle it is verifying against, so /health carries it."""
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import app
+
+    res = TestClient(app).get("/api/v1/health")
+    assert res.status_code == 200
+    reported = res.json()["data"].get("certificate_bundle")
+    assert reported, "health does not report the certificate bundle"
+    assert reported != "unavailable"
+    assert tuple(int(p) for p in reported.split(".")) >= FIXED
