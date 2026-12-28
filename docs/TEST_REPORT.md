@@ -1,5 +1,10 @@
 # OmniRevive-OS :: Full Automated Test Suite Report
 
+> **Snapshot, November 2026.** The per-category figures below describe the suite as it
+> stood then. The current total is generated from the repository into
+> `frontend/data/suite-size.json` and published on the landing page; treat any number
+> here as historical.
+
 **Generated:** November 2026  
 **Test Suite Framework:** Pytest 8.x + pytest-asyncio  
 **Overall Status:** **635 / 635 Tests Passing (100% Success Rate)**  
