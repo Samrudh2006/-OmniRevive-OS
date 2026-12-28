@@ -55,10 +55,20 @@ These are Razorpay's own steps, from their documentation (read 28 December 2026,
 Test mode keeps a separate webhook URL from live mode, so you can run this
 without touching live traffic.
 
-To make Razorpay send a delivery without a real payment, use their webhook
-simulator in test mode: it sends an event to your endpoint and shows the
-response, and it can retry the same payload. Each retry carries a new
-`x-razorpay-event-id`, which is how a duplicate is distinguished from a repeat.
+To make Razorpay send a delivery, make a payment in Test mode: their docs say
+test events are triggered by a transaction done in Test mode, and the payload
+shape is the same as live. There is no dashboard "webhook simulator" button;
+what their docs describe is a test-mode transaction, a staging endpoint, or a
+third-party interceptor. If you reach for an interceptor, note that Razorpay
+blacklists the common ones as webhook URLs, including `webhook.site`,
+`requestbin.com`, `beeceptor.com`, `ngrok.io` and `localhost`, so paste your own
+staging or deployed URL, which is what this page gives you. Each delivery
+carries an `x-razorpay-event-id`, which is how a duplicate is distinguished from
+a repeat.
+
+Verified against Razorpay's own docs on 28 December 2026:
+<https://razorpay.com/docs/payments/dashboard/account-settings/webhooks> and the
+"Test Webhooks" page linked from it.
 
 ### What Razorpay sends, and how it is verified
 
@@ -88,8 +98,10 @@ curl -s -X POST https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay \
   -d "$BODY"
 ```
 
-An accepted delivery answers `202`. The same request without the signature
-header answers `401`; with another merchant's signature it answers `403`.
+An accepted delivery answers `202`. The same request without a signature header
+answers `401`, and so does a signature computed with another merchant's secret:
+both are refused as unauthenticated, which is the code to expect when you are
+debugging a mismatch.
 
 Then a capture, which is the only thing that confirms a recovery:
 
@@ -131,48 +143,8 @@ curl -s https://omnirevive-os.onrender.com/api/v1/merchants/me/summary \
 You get `recovery_initiated_count`, `payment_confirmed_count`,
 `payment_confirmed_recovered_gmv_inr`, `confirmed_recovery_rate_pct` and
 `test_traffic` for your merchant only, plus `counted_since`, the earliest ledger
-row it counted from. The rate is `null` until something was initiated, because a
+row it counted from, as epoch seconds rather than a formatted time. The rate is `null` until something was initiated, because a
 capture with nothing behind it is not a rate.
-
-## 4. Becoming a real merchant
-
-Only an operator holding the deployment's CFO credential can promote a merchant
-out of test mode, so nobody can walk into the real numbers:
-
-```bash
-curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/merch_xxx/activate \
-  -H "X-API-Key: $CFO_KEY"
-```
-
-After that, deliveries signed with that merchant's secret are stamped
-`delivery_kind: "REAL"` and they move the real counters.
-
-## What was measured, 28 December 2026
-
-Walked end to end against the live deployment as a stranger would, with the
-commands above:
-
-```
-merchant merch_e68aad69ad0347da
-url https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay
-failure -> accepted_for_recovery
-capture -> payment_confirmed TEST
-summary: real initiated 0 | real confirmed 0 | rate None | test {'recoveries_initiated': 1, 'confirmed': 1}
-delivery: payment.captured pay_walk2_001 RECORD_PAYMENT_CONFIRMED TEST 28 Dec 2026, 12:43:41 PM IST
-delivery: payment.failed pay_walk2_001 SCHEDULE_MANDATE_RETRY TEST 28 Dec 2026, 12:43:41 PM IST
-```
-
-Reading that back: registration handed out an https URL, the signed failure was
-accepted and the signed capture confirmed, both were stamped TEST, the real
-counters stayed at zero, the rate stayed absent because nothing real was
-initiated, and both rows appear in the merchant's own delivery list with the
-time each was recorded.
-
-Walking it found two defects that the tests had missed, both fixed the same day:
-the failure path was not stamped TEST, so a test merchant's failure was counted
-as a real recovery initiated with a 0.0% rate; and registration handed out an
-`http://` URL because the app sees http behind the proxy, which Razorpay would
-have rejected.
 
 ## 3c. Watch the recovery it queued
 
@@ -201,6 +173,53 @@ against the adapter that has no credential and is recorded as `retry.failed`
 with that reason. That is deliberate. A recovery that did not happen is never
 counted as one, so a merchant without live keys sees the loop run and see the
 reason it could not move money, rather than a confirmed recovery it did not get.
+
+## 4. Becoming a real merchant
+
+Only an operator holding the deployment's CFO credential can promote a merchant
+out of test mode, so nobody can walk into the real numbers:
+
+```bash
+curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/merch_xxx/activate \
+  -H "X-API-Key: $CFO_KEY"
+```
+
+After that, deliveries signed with that merchant's secret are stamped
+`delivery_kind: "REAL"` and they move the real counters.
+
+## What was measured, 28 December 2026
+
+Walked end to end against the live deployment as a stranger would, following
+only the commands on this page, at 17:43 IST:
+
+```
+merchant merch_0b57d4d78f784710  is_test True  show_key_once True
+url https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay
+signed payment.failed  -> 202 accepted_for_recovery
+signed payment.captured -> payment_confirmed, delivery_kind TEST
+summary: net_recovery_rate "unavailable (no recoveries initiated yet)"
+         real initiated 0 | real confirmed 0 | test confirmed 1 | unmatched_captures 0
+own summary: real 0/0, rate None, test {'recoveries_initiated': 1, 'confirmed': 1}
+own retries: rty_fb0ea83cfd44 pay_test_001 PENDING TEST due 28 Dec 2026, 06:28:38 PM IST
+own deliveries: payment.failed SCHEDULE_MANDATE_RETRY TEST, payment.captured RECORD_PAYMENT_CONFIRMED TEST
+ledger with the key: view "merchant", 2 rows, both TEST
+unsigned delivery 401 | signature from another merchant's secret 401
+```
+
+Reading that back: registration handed out an https URL, the signed failure was
+accepted and the signed capture confirmed, both were stamped TEST, the real
+counters stayed at zero, the rate stayed absent because nothing real was
+initiated, the retry was queued with its due time in IST, and both rows appear in
+the merchant's own delivery list with the time each was recorded.
+
+Walking it found two defects in this page rather than in the service, both fixed
+the same day: it told a reader to use a Razorpay "webhook simulator", which their
+current docs do not describe (they trigger test events with a Test-mode
+transaction and blacklist the common interceptor hosts), and it said a signature
+from another merchant's secret answers 403 when the deployment answers 401. Both
+are corrected above. An earlier walk the same day found two defects in the
+service, also fixed: the failure path was not stamped TEST, and registration
+handed out an `http://` URL because the app sees http behind the proxy.
 
 ## Reading the ledger without a key
 
