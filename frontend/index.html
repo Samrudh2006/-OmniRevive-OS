@@ -1907,10 +1907,35 @@ forbid (
             traffic, so nothing you send can be read as a real recovery.
           </p>
         </div>
-        <pre
-          class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-[12px] font-mono text-[#e6edf3] overflow-x-auto leading-relaxed select-all shadow-inner">curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/register \
+        <form id="merchant-signup-form" class="max-w-2xl space-y-2">
+          <div class="grid sm:grid-cols-2 gap-2">
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-1">Business name</span>
+              <input id="merchant-signup-name" type="text" autocomplete="organization" spellcheck="false"
+                placeholder="Your Business"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-1">Email</span>
+              <input id="merchant-signup-email" type="email" autocomplete="email" spellcheck="false"
+                placeholder="you@yourbusiness.example"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100" />
+            </label>
+          </div>
+          <button id="merchant-signup-submit" type="submit"
+            class="rounded-xl bg-[#0c6cf2] hover:bg-sky-600 text-white text-sm font-bold px-4 py-2">
+            Register and get credentials
+          </button>
+        </form>
+        <div id="merchant-signup-result" hidden
+          class="max-w-2xl rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 p-3 text-xs"></div>
+        <div class="max-w-2xl space-y-1 pt-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Or from a terminal</div>
+          <pre
+            class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-[12px] font-mono text-[#e6edf3] overflow-x-auto leading-relaxed select-all shadow-inner">curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/register \
   -H 'Content-Type: application/json' \
   -d '{"name":"Your Business","email":"you@yourbusiness.example"}'</pre>
+        </div>
         <div class="max-w-2xl space-y-2">
           <label for="merchant-key-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Already registered? Read your own counts
@@ -1927,6 +1952,8 @@ forbid (
           <div id="merchant-key-result" hidden
             class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 p-3 text-xs"></div>
           <div id="merchant-key-deliveries" hidden
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 p-3 text-xs"></div>
+          <div id="merchant-key-retries" hidden
             class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 p-3 text-xs"></div>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             The key is used for this request only and is not stored anywhere.
@@ -7847,6 +7874,7 @@ forbid (
 <script src="/static/js/inline-index-12.js?v=1"></script>
 <script src="/static/js/copilot-modes.js" defer></script>
 <script src="/static/js/merchant-self-view.js" defer></script>
+<script src="/static/js/merchant-signup.js" defer></script>
 
   <!-- Cloudflare Web Analytics (free, cookieless): token c832995d517946b088a54821e10ca697 -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'

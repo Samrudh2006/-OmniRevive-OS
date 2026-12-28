@@ -340,3 +340,26 @@ def test_a_merchant_can_see_the_recovery_it_queued():
 
     anonymous = client.get("/api/v1/merchants/me/retries")
     assert anonymous.status_code in (401, 403)
+
+
+def test_the_page_can_register_a_merchant_without_a_terminal():
+    """A stranger in a browser needs a form, not only a curl command.
+
+    The Start section offered a curl one-liner and a box to paste an existing
+    key. Someone without a terminal could read the page and still not sign up.
+    """
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'id="merchant-signup-form"' in html
+    assert 'id="merchant-signup-name"' in html
+    assert 'id="merchant-signup-email"' in html
+    assert 'id="merchant-signup-result"' in html
+    # The queued-retry panel the merchant's own view fills in.
+    assert 'id="merchant-key-retries"' in html
+    # The page's CSP allows same-origin scripts only, so the form's behaviour
+    # has to live in a file the page loads rather than inline in the markup.
+    assert 'src="/static/js/merchant-signup.js"' in html
+    signup = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "merchant-signup.js").read_text(encoding="utf-8")
+    assert '"/api/v1/merchants/register"' in signup
+    assert "localStorage" not in signup and "sessionStorage" not in signup, "the issued key must not be persisted"

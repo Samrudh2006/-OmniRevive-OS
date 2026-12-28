@@ -22,7 +22,8 @@
       line("Confirmed by the gateway", data.payment_confirmed_count) +
       line("Confirmed recovered", "₹" + Number(data.payment_confirmed_recovered_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })) +
       line("Confirmed recovery rate", rate === null || rate === undefined ? "not available: nothing initiated yet" : rate + "%") +
-      line("Test traffic", (data.test_traffic && data.test_traffic.confirmed ? data.test_traffic.confirmed : 0) + " confirmed, counted apart");
+      line("Test traffic", (data.test_traffic && data.test_traffic.confirmed ? data.test_traffic.confirmed : 0) + " confirmed, counted apart") +
+      line("Recoveries queued", data.pending_retries === null || data.pending_retries === undefined ? "not available" : data.pending_retries);
     box.hidden = false;
   }
 
@@ -51,6 +52,37 @@
     box.hidden = false;
   }
 
+  function renderRetries(data) {
+    var box = el("merchant-key-retries");
+    if (!box) return;
+    var rows = data && data.retries ? data.retries : [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="text-slate-500 dark:text-slate-400">Nothing queued. A failed payment queues one recovery with the time it is due; it appears here before it runs.</div>';
+      box.hidden = false;
+      return;
+    }
+    var html = '<div class="font-bold text-slate-700 dark:text-slate-200 pb-1">Queued and executed recoveries</div>' +
+      '<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-slate-500 dark:text-slate-400">' +
+      '<th class="py-1 pr-3 font-medium">Due</th><th class="py-1 pr-3 font-medium">Payment</th>' +
+      '<th class="py-1 pr-3 font-medium">Amount</th><th class="py-1 pr-3 font-medium">Status</th>' +
+      '<th class="py-1 pr-3 font-medium">Traffic</th><th class="py-1 font-medium">Outcome</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var outcome = r.status === "EXECUTED" ? "gateway accepted it"
+        : r.status === "FAILED" ? (r.last_error || "did not execute")
+        : r.status === "CANCELLED" ? "cancelled"
+        : "waiting for its time";
+      html += '<tr class="border-t border-slate-200/60 dark:border-slate-700/60">' +
+        '<td class="py-1 pr-3">' + (r.due_at || "") + '</td>' +
+        '<td class="py-1 pr-3 font-mono">' + (r.payment_id || "") + '</td>' +
+        '<td class="py-1 pr-3">\u20b9' + Number(r.amount_inr || 0).toLocaleString("en-IN") + '</td>' +
+        '<td class="py-1 pr-3 font-mono">' + (r.status || "") + '</td>' +
+        '<td class="py-1 pr-3">' + (r.delivery_kind || "-") + '</td>' +
+        '<td class="py-1">' + (outcome) + '</td></tr>';
+    });
+    box.innerHTML = html + '</tbody></table></div>';
+    box.hidden = false;
+  }
+
   function fail(message) {
     var box = el("merchant-key-result");
     if (!box) return;
@@ -74,6 +106,11 @@
     fetch("/api/v1/merchants/me/deliveries?limit=10", { headers: { "Accept": "application/json", "X-API-Key": key } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.data) renderDeliveries(j.data.deliveries); })
+      .catch(function () { /* the counts above already tell the story */ });
+
+    fetch("/api/v1/merchants/me/retries?limit=10", { headers: { "Accept": "application/json", "X-API-Key": key } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.data) renderRetries(j.data); })
       .catch(function () { /* the counts above already tell the story */ });
   }
 
