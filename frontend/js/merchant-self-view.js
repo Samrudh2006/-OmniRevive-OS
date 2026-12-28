@@ -1,0 +1,52 @@
+/* A merchant's own counts, on the page, from its API key.
+   The key is used for this request only: it is read from the field, sent in the
+   X-API-Key header, and never stored. A separate file because the page's
+   Content-Security-Policy allows only same-origin scripts. */
+(function () {
+  function el(id) { return document.getElementById(id); }
+
+  function line(label, value) {
+    return '<div class="flex justify-between gap-4 py-1 border-b border-slate-200/60 dark:border-slate-700/60">' +
+      '<span class="text-slate-500 dark:text-slate-400">' + label + '</span>' +
+      '<span class="font-bold text-slate-800 dark:text-slate-100">' + value + '</span></div>';
+  }
+
+  function render(data) {
+    var box = el("merchant-key-result");
+    if (!box) return;
+    var rate = data.confirmed_recovery_rate_pct;
+    box.innerHTML =
+      line("Merchant", data.merchant_id) +
+      line("Ledger rows", data.ledger_rows) +
+      line("Recoveries initiated", data.recovery_initiated_count) +
+      line("Confirmed by the gateway", data.payment_confirmed_count) +
+      line("Confirmed recovered", "₹" + Number(data.payment_confirmed_recovered_gmv_inr || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })) +
+      line("Confirmed recovery rate", rate === null || rate === undefined ? "not available: nothing initiated yet" : rate + "%") +
+      line("Test traffic", (data.test_traffic && data.test_traffic.confirmed ? data.test_traffic.confirmed : 0) + " confirmed, counted apart");
+    box.hidden = false;
+  }
+
+  function fail(message) {
+    var box = el("merchant-key-result");
+    if (!box) return;
+    box.textContent = message;
+    box.hidden = false;
+  }
+
+  function check() {
+    var input = el("merchant-key-input");
+    var key = input && input.value ? input.value.trim() : "";
+    if (!key) { fail("Paste the API key you were issued at registration."); return; }
+    fetch("/api/v1/merchants/me/summary", { headers: { "Accept": "application/json", "X-API-Key": key } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error("That key was not accepted. A merchant key is required, not an operator key.");
+        if (!r.ok) throw new Error("The service answered " + r.status + ".");
+        return r.json();
+      })
+      .then(function (j) { if (j && j.data) render(j.data); else fail("No data came back."); })
+      .catch(function (e) { fail(e.message); });
+  }
+
+  var button = el("merchant-key-check");
+  if (button) button.addEventListener("click", check);
+})();

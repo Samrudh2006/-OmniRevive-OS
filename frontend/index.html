@@ -1911,6 +1911,25 @@ forbid (
           class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-[12px] font-mono text-[#e6edf3] overflow-x-auto leading-relaxed select-all shadow-inner">curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/register \
   -H 'Content-Type: application/json' \
   -d '{"name":"Your Business","email":"you@yourbusiness.example"}'</pre>
+        <div class="max-w-2xl space-y-2">
+          <label for="merchant-key-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Already registered? Read your own counts
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="merchant-key-input" type="password" autocomplete="off" spellcheck="false"
+              placeholder="omk_... your API key"
+              class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-100" />
+            <button id="merchant-key-check" type="button"
+              class="rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold px-4 py-2">
+              Show my counts
+            </button>
+          </div>
+          <div id="merchant-key-result" hidden
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 p-3 text-xs"></div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            The key is used for this request only and is not stored anywhere.
+          </p>
+        </div>
         <p class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
           The response carries the API key (shown once), the webhook secret and the URL to point a
           gateway at. The full path, including what to send and what you should see, is
@@ -7825,6 +7844,7 @@ forbid (
 </style>
 <script src="/static/js/inline-index-12.js?v=1"></script>
 <script src="/static/js/copilot-modes.js" defer></script>
+<script src="/static/js/merchant-self-view.js" defer></script>
 
   <!-- Cloudflare Web Analytics (free, cookieless): token c832995d517946b088a54821e10ca697 -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
