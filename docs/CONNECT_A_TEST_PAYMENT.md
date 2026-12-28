@@ -33,16 +33,44 @@ nothing it sends can be read as a real recovery.
 
 ## 2a. Point Razorpay's test webhooks at it
 
-In the Razorpay test dashboard: Settings, Webhooks, Add a webhook.
+These are Razorpay's own steps, from their documentation (read 28 December 2026,
+[Accounts and Settings, Webhooks](https://razorpay.com/docs/payments/dashboard/account-settings/webhooks)):
 
-- URL: the `webhook_url` above
-- Secret: the `webhook_secret` you were issued
-- Active events: `payment.failed` and `payment.captured`
+1. Log in to the Razorpay Dashboard and switch to **Test mode**.
+2. Go to **Accounts & Settings**, then click **Webhooks** under *Website and app
+   settings*.
+3. Click **+ Add New Webhook**.
+4. In the Webhook Setup pop-up:
+   - **URL**: the `webhook_url` from step 1 above. It must be https; Razorpay
+     will not accept a localhost address.
+   - **Secret**: paste the `webhook_secret` you were issued. Razorpay uses it to
+     sign every delivery; the service recomputes the signature with the same
+     secret and refuses anything that does not match. (Razorpay's docs note the
+     webhook secret is separate from your API key secret.)
+   - **Alert Email**: your address, so a failing endpoint tells you.
+   - **Active Events**: tick `payment.failed` and `payment.captured`. Those are
+     the two this service acts on.
+5. Click **Create Webhook**.
 
-Razorpay signs each delivery with HMAC-SHA256 over the request body using that
-secret. The service recomputes it with your stored secret and refuses anything
-that does not match, so a delivery signed with a different merchant's secret
-cannot land in your ledger.
+Test mode keeps a separate webhook URL from live mode, so you can run this
+without touching live traffic.
+
+To make Razorpay send a delivery without a real payment, use their webhook
+simulator in test mode: it sends an event to your endpoint and shows the
+response, and it can retry the same payload. Each retry carries a new
+`x-razorpay-event-id`, which is how a duplicate is distinguished from a repeat.
+
+### What Razorpay sends, and how it is verified
+
+- The signature is HMAC-SHA256 with your webhook secret as the key and the **raw
+  request body** as the message, in the `X-Razorpay-Signature` header.
+- The service compares it in constant time against the secret stored for that
+  merchant, before any other merchant secret. A delivery signed with another
+  merchant's secret is refused with `403`.
+- The body is not parsed before it is verified. Razorpay's docs warn about this
+  and the service follows it: the signature is checked against the bytes as they
+  arrived.
+- A delivery with no signature at all is refused with `401`.
 
 ## 2b. Or send a signed delivery yourself
 
@@ -121,13 +149,30 @@ After that, deliveries signed with that merchant's secret are stamped
 
 ## What was measured, 28 December 2026
 
-Run against the live deployment:
+Walked end to end against the live deployment as a stranger would, with the
+commands above:
 
-- registration returned a merchant id, an `omk_` key, a `whsec_` secret and the webhook URL
-- a `payment.captured` delivery signed with that merchant's own secret answered `202` with `status: payment_confirmed` and `delivery_kind: TEST`
-- the same delivery unsigned answered `401`
-- a delivery signed with another merchant's secret answered `403`
-- the dashboard reported the confirmed test count and the real count separately
+```
+merchant merch_e68aad69ad0347da
+url https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay
+failure -> accepted_for_recovery
+capture -> payment_confirmed TEST
+summary: real initiated 0 | real confirmed 0 | rate None | test {'recoveries_initiated': 1, 'confirmed': 1}
+delivery: payment.captured pay_walk2_001 RECORD_PAYMENT_CONFIRMED TEST 28 Dec 2026, 12:43:41 PM IST
+delivery: payment.failed pay_walk2_001 SCHEDULE_MANDATE_RETRY TEST 28 Dec 2026, 12:43:41 PM IST
+```
+
+Reading that back: registration handed out an https URL, the signed failure was
+accepted and the signed capture confirmed, both were stamped TEST, the real
+counters stayed at zero, the rate stayed absent because nothing real was
+initiated, and both rows appear in the merchant's own delivery list with the
+time each was recorded.
+
+Walking it found two defects that the tests had missed, both fixed the same day:
+the failure path was not stamped TEST, so a test merchant's failure was counted
+as a real recovery initiated with a 0.0% rate; and registration handed out an
+`http://` URL because the app sees http behind the proxy, which Razorpay would
+have rejected.
 
 ## What this does not do yet
 
