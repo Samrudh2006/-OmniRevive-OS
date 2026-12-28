@@ -11,7 +11,7 @@ from backend.app.services.auth_service import auth_service
 from backend.app.services.telemetry_service import log_system_event
 from backend.app.streaming.wasm_pos_kernel import wasm_pos_kernel
 from backend.app.audit_store import audit_store
-from backend.app.b2b.invoice_store import invoice_store
+from backend.app.b2b.invoice_store import DEMO_INVOICE_IDS, invoice_store
 
 router = APIRouter()
 
@@ -88,6 +88,11 @@ async def get_context7_telemetry(request: Request, bank_code: Optional[str] = "S
     # Everything below comes from a store that exists. The endpoint used to
     # invent an invoice id ("INV-ENT-2026-998"), an invoice value of 85000 and a
     # ledger height of 1084, none of which matched the records it serves.
+    if invoice_id and invoice_id in DEMO_INVOICE_IDS and not invoice_store.get_invoice(invoice_id):
+        # The sandbox id is materialised on demand by the invoice GET for the same
+        # reason it is materialised here: a stranger reading this panel on a fresh
+        # deployment should see the sandbox invoice rather than a null.
+        invoice_store.ensure_demo_invoice(invoice_id)
     invoice = invoice_store.get_invoice(invoice_id) if invoice_id else None
     try:
         ledger_height = audit_store.verify_chain_integrity().get("total_events")
