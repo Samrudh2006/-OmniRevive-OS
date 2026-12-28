@@ -4280,16 +4280,13 @@ forbid (
                       <th class="p-2.5">Reminder Policy</th>
                     </tr>
                   </thead>
+                  <!-- No seeded row. A promise-to-pay commitment carries no merchant
+                       field, so these records belong to the deployment and only an
+                       operator key reads them; rows appear when the API answers. -->
                   <tbody id="ptp-table-body" class="divide-y divide-[#142442]">
                     <tr>
-                      <td class="p-2.5 text-white font-bold">inv_enterprise_998</td>
-                      <td class="p-2.5 text-slate-300">+919876543210</td>
-                      <td class="p-2.5 text-emerald-400 font-bold">₹85,000.00</td>
-                      <td class="p-2.5 text-sky-400 font-semibold">Friday 11:00 AM IST</td>
-                      <td class="p-2.5"><span
-                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#063b22] text-[#10b981]">PROMISED</span>
-                      </td>
-                      <td class="p-2.5 text-[#10b981] font-semibold">SUPPRESSED (PTP Lock Active)</td>
+                      <td colspan="6" class="p-3 text-slate-400 text-xs">These records belong to the
+                        deployment and need an operator key. Nothing is shown until one is presented.</td>
                     </tr>
                   </tbody>
                 </table>

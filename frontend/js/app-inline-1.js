@@ -3247,10 +3247,24 @@ async function refreshDashboardSummary() {
     if (idemSub) idemSub.textContent = "Recorded by the CAS lock";
 
     if (traiEl) traiEl.textContent = k.trai_compliance_pct !== null && k.trai_compliance_pct !== undefined ? `${Number(k.trai_compliance_pct).toFixed(1)}%` : "n/a";
-    if (traiSub) traiSub.textContent = k.trai_compliance_pct !== null ? `${k.trai_quiet_hours_blocked || 0} deferred in quiet hours` : "Unavailable (0 outbound attempts)";
+    if (traiSub) {
+      // The rate's denominator belongs on the card: a 100.0% resting on one
+      // evaluation is a different statement from one resting on a thousand.
+      const evals = Number(k.trai_outreach_evaluations || 0);
+      traiSub.textContent = k.trai_compliance_pct !== null
+        ? `${k.trai_quiet_hours_blocked || 0} deferred of ${evals} outreach evaluation${evals === 1 ? "" : "s"} in quiet hours` +
+          (evals < 5 ? ", not yet a rate" : "")
+        : "Unavailable (0 outbound attempts)";
+    }
 
     if (latEl) latEl.textContent = k.mean_latency_ms !== null && k.mean_latency_ms !== undefined ? `${Number(k.mean_latency_ms).toFixed(2)}ms` : "n/a";
-    if (latSub) latSub.textContent = k.mean_latency_ms !== null ? "Measured runtime decision latency" : "Unavailable (0 pipeline runs)";
+    if (latSub) {
+      const runs = Number(k.latency_samples || 0);
+      latSub.textContent = k.mean_latency_ms !== null
+        ? `Measured over ${runs} pipeline run${runs === 1 ? "" : "s"}` +
+          (runs < 5 ? ", too few to read as a typical latency" : "")
+        : "Unavailable (0 pipeline runs)";
+    }
 
     if (statusText) statusText.textContent = data.system_status || "Status unavailable";
     if (verLabel) {

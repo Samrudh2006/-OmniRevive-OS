@@ -376,6 +376,10 @@ async def get_dashboard_summary(request: Request):
                 "idempotency_collisions_blocked": telemetry["idempotency_collisions"],
                 "trai_compliance": f"{trai_pct:.2f}%" if trai_pct is not None else "unavailable (0 outbound attempts)",
                 "trai_compliance_pct": trai_pct,
+                # The percentage is a rate, so its denominator belongs beside it:
+                # "100%" over one evaluation is not the same claim as over a
+                # thousand, and the card says which it is.
+                "trai_outreach_evaluations": telemetry.get("trai_outreach_evaluations", 0),
                 "trai_quiet_hours_blocked": telemetry["trai_quiet_hours_blocked"],
                 "mean_latency_ms": mean_lat,
                 "latency_samples": telemetry.get("latency_sample_count", 0),
