@@ -104,7 +104,9 @@ def test_an_ephemeral_disk_makes_the_dashboard_admit_the_reset(monkeypatch):
     kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
     window = kpis["measurement_window"]
     assert window["durable_across_deploy"] is False
-    assert "deploy discards it" in window["note"], "a zero after a wipe must not read as a measurement"
+    assert "not guaranteed to survive a deploy" in window["note"], (
+        "the note must not claim a wipe the deployment cannot prove"
+    )
 
 
 def test_ephemeral_storage_is_flagged_without_an_environment_label(monkeypatch):

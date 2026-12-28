@@ -133,6 +133,16 @@ configuration change and is not done.
 The second row is the queue working. The wipe after it is the disk. Both are
 visible in the deployment's own log buffer at `/api/v1/logs/recent`.
 
+### Correction, 28 December 2026
+
+The sentence above says a deploy discards the ledger. That is too strong. Of
+five deploys observed that day, four started with an empty ledger and one booted
+with a row that had survived, so storage on this deployment is not reliable in
+either direction. What can be stated is the weaker, true thing: the database is
+on the container disk rather than a persistent mount, so its contents are not
+guaranteed across a deploy, and the page now says exactly that instead of
+promising a wipe. The mechanism is not known from inside the service.
+
 Because of this, the dashboard no longer presents a bare zero. The KPI payload
 carries `measurement_window` with `counted_since`, `durable_across_deploy` and a
 sentence saying the numbers are counted since the process started and, on an

@@ -316,8 +316,9 @@ async def get_dashboard_summary(request: Request):
         window_note = opening
     else:
         window_note = (
-            f"{opening} The database is on the container disk, so a deploy discards it and "
-            "these numbers start again from zero."
+            f"{opening} The database sits on the container disk rather than a persistent mount, "
+            "so it is not guaranteed to survive a deploy: both outcomes have been observed here, "
+            "and the numbers are this instance's."
         )
 
     confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
