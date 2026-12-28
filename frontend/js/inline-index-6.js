@@ -72,8 +72,12 @@
                Only the money and the rates ramp with the animation, so the case count never
                reads as a short run while the panel is still animating. */
             var BM_COUNT_KEYS={total:1,safety_suppressions:1,quiet_hour_deferrals:1};
-            function bmApply(e){var f=(e==null?1:e);
-              [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');var v=BM[k]==null?null:BM[k]*(BM_COUNT_KEYS[k]?1:f);x.textContent=BM.ok?bmFmt(k,v):'n/a'});
+            /* Figures print their final value at once. They used to ramp from zero as the
+               panel scrolled into view, which meant a screenshot or a quick glance could
+               catch "Recovered GMV Rs 0.00" beside a 42% rate. A number that is briefly
+               wrong is worse than a number that does not animate. */
+            function bmApply(e){
+              [].forEach.call(cp.querySelectorAll('[data-m]'),function(x){var k=x.getAttribute('data-m');var v=BM[k]==null?null:BM[k];x.textContent=BM.ok?bmFmt(k,v):'n/a'});
               var y=$('k-yield'),r=$('k-rec'),k2=$('k-risk');
               if(!LIVE_TILES){
                 if(y)y.textContent=BM.ok&&BM.txRate!=null?(BM.txRate*f).toFixed(1)+'%':'n/a';
