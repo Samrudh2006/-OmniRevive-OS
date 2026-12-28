@@ -4,6 +4,13 @@ pydantic>=2.6.0,<3.0.0
 pydantic-settings>=2.2.0,<3.0.0
 razorpay>=1.4.1,<2.0.0
 httpx>=0.27.0,<1.0.0
+# Pinned, not left to resolution: this is the CA bundle every outbound
+# request verifies against (httpx, requests, urllib3 all use it). GHSA-6q48-6c7w-9gw2
+# / CVE-2026-144304: certifi before 2026.10.18 ships the emSign ECC Root CA - G3,
+# whose intermediates were revoked for key compromise, so a holder of one could
+# issue valid-looking certs for any host and MITM this deployment's outbound TLS.
+# 2026.10.19 restored the unaffected emSign roots and keeps G3 out.
+certifi==2026.11.20
 python-dotenv>=1.0.1,<2.0.0
 pytest>=9.0.3,<10.0.0
 pytest-asyncio>=1.0.0,<2.0.0

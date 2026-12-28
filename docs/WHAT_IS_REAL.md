@@ -238,3 +238,40 @@ The counts are published as zero even before anything happens, so `0` and
 4. Five real businesses are not onboarded; there is no merchant traffic.
 5. The rail router can still choose a heuristic rail for a decision; it is now
    labelled as one everywhere it is recorded, and it never counts as a recovery.
+
+## The certificate bundle, pinned
+
+Every outbound HTTPS request this service makes verifies against the CA bundle
+in `certifi`. Until 28 December 2026 the bundle was not pinned: `requirements.txt`
+listed `httpx` with a range and left `certifi` to whatever pip resolved at build
+time, and the version that resolved here (2026.07.22) carried the
+`emSign ECC Root CA - G3` root.
+
+That root is GHSA-6q48-6c7w-9gw2 / CVE-2026-144304, severity critical. Eight
+eMudhra intermediates chaining to it were revoked on 18 October 2026 for
+`cACompromise`. An attacker holding one of those keys can issue a certificate
+that any hostname verifies against, and this deployment trusts that root on the
+outbound path it uses for gateway calls and webhook deliveries. It was the one
+advisory of the twenty-eight on the repository that was both installed and
+reachable from running code.
+
+`requirements.txt` now pins `certifi==2026.11.20`. 2026.10.18 removed every
+emSign root; 2026.10.19 restored the ones not affected and keeps G3 out; the
+pin sits above both.
+
+What the pin was checked against, on 28 December 2026:
+
+| check | result |
+| --- | --- |
+| bundle version in the venv after installing the pin | `2026.11.20` |
+| `emSign ECC Root CA - G3` present in `cacert.pem` | no (it was present in 2026.07.22) |
+| TLS handshake to `httpbin.org` with `verify=certifi.where()` | `TLSv1.3`, `TLS_AES_256_GCM_SHA384` |
+| peer certificate issuer | Let's Encrypt `YE2`, valid to 3 Feb 2027 |
+| webhook-shaped POST (a `payment.failed` delivery, `delivery_kind: TEST`) | HTTP 200, payload echoed back |
+
+`tests/test_certifi_bundle_is_pinned.py` fails if the pin is removed or lowered
+below 2026.10.19, and fails if the resolved bundle still carries the G3 root.
+
+The PyJWT advisory on the same list was left alone on purpose: it is installed
+only because `redis` declares it, and no code in this repository imports it, so
+there is no call path to fix.
