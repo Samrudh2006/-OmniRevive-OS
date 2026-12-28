@@ -58,3 +58,18 @@ def test_the_page_states_the_gap_and_the_reason_on_the_landing_copy():
     assert "RAZORPAY_KEY_ID" in page
     assert "NO_GATEWAY_CREDENTIALS" in page
     assert "confirmed-recovery rate is zero" in page
+
+
+def test_the_card_is_one_clause_and_a_link_to_the_evidence():
+    """The hero card carries the number and one clause; the provenance belongs
+    on /suite-evidence, which a reader can open."""
+    js = (REPO_ROOT / "frontend" / "js" / "inline-index-5.js").read_text(encoding="utf-8")
+    assert "/suite-evidence" in js
+    assert "how this is counted" in js
+    # The method description must not be back in the card.
+    assert "run.method" not in js
+    page = (REPO_ROOT / "frontend" / "pages" / "suite-evidence.html").read_text(encoding="utf-8")
+    for field in ("last_run", "method", "commit", "ran_at", "collect_suite_size.py --run"):
+        assert field in page, field
+    routes = (REPO_ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
+    assert '"/suite-evidence": "suite-evidence.html"' in routes

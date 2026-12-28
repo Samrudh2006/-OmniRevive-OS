@@ -128,6 +128,7 @@ SEO_PAGE_ROUTES = {
     "/idempotency-protection": "idempotency-protection.html",
     "/audit-ledger": "audit-ledger.html",
     "/benchmarks": "benchmarks.html",
+    "/suite-evidence": "suite-evidence.html",
     "/faq": "faq.html",
     "/documentation": "documentation.html",
     "/about": "about.html",

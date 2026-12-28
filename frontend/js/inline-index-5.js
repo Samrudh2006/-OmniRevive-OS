@@ -16,11 +16,17 @@
               if (run && typeof run.passed === "number" && typeof count === "number" && count > 0) {
                 // The headline is what the last full run did; the note says how
                 // many tests that run covered, so neither figure stands alone.
+                // The card carries the number and one clause; the provenance
+                // (how the run was performed, and when) lives on /suite-evidence.
                 sizeEl.textContent = run.passed.toLocaleString("en-IN") + " passed";
                 noteEl.textContent = count.toLocaleString("en-IN") + " collected, "
-                  + run.skipped + " skipped, " + run.failed + " failed in the last full run"
-                  + (run.commit ? " on " + run.commit : "")
-                  + " (" + (run.method || "single pytest run") + "). No coverage figure is published.";
+                  + run.skipped + " skipped, " + run.failed + " failed, last full run "
+                  + (run.commit || "unrecorded") + " \u00b7 ";
+                var link = document.createElement("a");
+                link.href = "/suite-evidence";
+                link.className = "underline font-bold";
+                link.textContent = "how this is counted";
+                noteEl.appendChild(link);
               } else if (typeof count === "number" && count > 0) {
                 sizeEl.textContent = count.toLocaleString("en-IN") + " tests";
                 noteEl.textContent = "Collected from tests/ in this repo; no run of the suite is recorded for this build.";

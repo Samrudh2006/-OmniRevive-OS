@@ -44,6 +44,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://omnirevive-os.onrender.com/suite-evidence</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://omnirevive-os.onrender.com/faq</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
