@@ -208,8 +208,11 @@
           'razorpay': ''
         };
 
+        const configuredRails = Array.isArray(data.configured_rails) ? data.configured_rails : [];
+
         container.innerHTML = data.rails.map(rail => {
           const isActive = rail.id === activeRail;
+          const canPay = configuredRails.includes(rail.id);
           const icon = railIcons[rail.id] || '';
           const metrics = rail.metrics || {
             throughput: '25,000 TPS',
@@ -253,8 +256,16 @@
                   </span>
                 </div>
 
-                <!-- Live Engineering Metrics Grid -->
-                <div class="mt-3 grid grid-cols-4 gap-1.5 p-2 bg-[#040813] rounded-lg border border-slate-800/90 text-center">
+                <!-- Modeled design targets, with their basis stated and the
+                     rail's credential state, so a reader never takes a modeled
+                     number for a measured one. -->
+                <div class="mt-3 flex items-center justify-between gap-2 text-[9px] mono">
+                  <span class="text-slate-500">Modeled design targets from the rail's published spec - not measured on this deployment</span>
+                  <span class="px-1.5 py-0.5 rounded border whitespace-nowrap ${canPay ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10' : 'text-amber-300 border-amber-500/40 bg-amber-500/10'}">
+                    ${canPay ? 'credentialed' : 'simulation only'}
+                  </span>
+                </div>
+                <div class="mt-1.5 grid grid-cols-4 gap-1.5 p-2 bg-[#040813] rounded-lg border border-slate-800/90 text-center">
                   <div>
                     <div class="text-[9px] text-slate-400 uppercase mono">TPS</div>
                     <div class="text-[11px] font-bold text-emerald-400 mono">${metrics.throughput}</div>

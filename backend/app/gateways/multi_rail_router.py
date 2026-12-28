@@ -9,6 +9,12 @@ from backend.app.gateways.cashfree_adapter import CashfreeAdapter
 from backend.app.gateways.neobank_adapter import NeobankMandateAdapter
 from backend.app.gateways.stripe_adapter import StripeAdapter
 
+# Every per-rail TPS / latency / SLA figure below is a design target taken from
+# the rail's published spec. No rail on this deployment has carried a live
+# payment, so the response labels them rather than letting a reader read them
+# as measured.
+METRICS_BASIS = "modeled_design_target"
+
 logger = logging.getLogger("OmniRevive.Gateway.MultiRailRouter")
 
 class MultiRailRouter(PaymentGateway):
@@ -210,7 +216,11 @@ class MultiRailRouter(PaymentGateway):
                 )
             ],
             "orchestrator": next((r["id"] for r in rails_meta if r.get("kind") == "orchestrator"), None),
-            "rails": rails_meta,
+            # The per-rail TPS, latency and SLA figures are design targets from
+            # each rail's published spec. This deployment has never carried a
+            # live payment, so they are labeled as modeled wherever they surface.
+            "metrics_basis": METRICS_BASIS,
+            "rails": [dict(r, metrics_basis=METRICS_BASIS) for r in rails_meta],
         }
 
     def _rail_meta(self) -> List[Dict[str, Any]]:
