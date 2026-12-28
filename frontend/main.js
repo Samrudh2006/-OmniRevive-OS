@@ -92,7 +92,7 @@ import {
 import {
   openFeatureDetailModal,
   closeFeatureDetailModal
-} from "./components/featureDetailModal.js?v=295ffaa309";
+} from "./components/featureDetailModal.js?v=648d49fe43";
 
 import {
   BANK_SWITCH_STATES,

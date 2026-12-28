@@ -973,14 +973,22 @@ function fillRailCounts(container) {
       const names = Array.isArray(d.active_rail_names) ? d.active_rail_names : [];
       const count = typeof d.total_supported_rails === "number" ? d.total_supported_rails : names.length;
       if (!count) return;
+      // "Active" used to mean "in the list", which read as "wired up and able
+      // to take a payment". A rail is credentialed only when its adapter holds
+      // a provider key; on a deployment with none, the card says so.
+      const configured = Array.isArray(d.configured_rails) ? d.configured_rails : [];
       const badge = container.querySelector("[data-badge-slot]");
       if (badge) badge.textContent = count + " Supported Rails";
       const card = container.querySelector('[data-metric-label="Gateways"]');
       if (card) {
         const value = card.querySelector("[data-metric-value]");
         const sub = card.querySelector("[data-metric-sub]");
-        if (value) value.textContent = count + " Active";
-        if (sub && names.length) sub.textContent = names.join(", ");
+        if (value) value.textContent = count + " Supported";
+        if (sub) {
+          sub.textContent = configured.length
+            ? configured.length + " credentialed: " + configured.join(", ")
+            : names.join(", ") + " - none credentialed here, simulation only";
+        }
       }
     })
     .catch(() => {});
