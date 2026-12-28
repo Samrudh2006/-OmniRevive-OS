@@ -474,9 +474,11 @@ def test_audit_signed_merkle_root_routes_auth_and_tamper_rejection(monkeypatch):
             )
 
             # 0. SAFE_DEMO_MODE=True is not a credential: the snapshot covers every
-            #    tenant's rows, so an unauthenticated caller does not get one.
+            #    tenant's rows, so an unauthenticated caller gets the sandbox
+            #    snapshot and never this merchant's unstamped row.
             r_demo = client.get("/api/v1/audit/merkle-root/signed")
-            assert r_demo.status_code == 401
+            assert r_demo.status_code == 200
+            assert "pay_route_alpha" not in r_demo.text
 
             # Enforce strict auth
             monkeypatch.setattr(settings, "SAFE_DEMO_MODE", False)
@@ -486,9 +488,10 @@ def test_audit_signed_merkle_root_routes_auth_and_tamper_rejection(monkeypatch):
                 {"key_alpha_pqc": "merch_route_alpha"},
             )
 
-            # 1. Unauthenticated -> 401
+            # 1. Unauthenticated -> the sandbox snapshot, never this merchant's row
             r_unauth = client.get("/api/v1/audit/merkle-root/signed")
-            assert r_unauth.status_code == 401
+            assert r_unauth.status_code == 200
+            assert "pay_route_alpha" not in r_unauth.text
 
             # 2. Invalid key -> 403
             r_bad_key = client.get(

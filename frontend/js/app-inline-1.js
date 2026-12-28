@@ -1611,7 +1611,14 @@ async function loadPTPRecords() {
       document.querySelectorAll("#ptp-table-body").forEach(el => el.innerHTML = rowsHtml);
     }
   } catch (e) {
-    console.error("Could not load PTP records", e);
+    // These records carry no merchant field, so they are the deployment's own
+    // and only an operator key reads them. Say that where the table would be,
+    // rather than leaving an empty table behind a refused request.
+    const notice = (e && e.message) || "These records belong to the deployment and need an operator key.";
+    document.querySelectorAll("#ptp-table-body").forEach(el => {
+      el.innerHTML = '<tr><td colspan="6" class="p-3 text-slate-400 text-xs">' + notice + '</td></tr>';
+    });
+    console.warn("PTP records not shown:", notice);
   }
 }
 
@@ -2545,7 +2552,19 @@ async function openDispatchedEmailModal(dispatchId) {
       }
     }
   } catch (err) {
-    console.error("Error opening dispatched email modal:", err);
+    // A dispatch is the deployment's record, not a merchant's: without an
+    // operator key there is nothing to show, and the panel says so instead of
+    // printing placeholder addresses that look like a real send.
+    const notice = (err && err.message) || "Dispatches belong to the deployment and need an operator key.";
+    const subjEl = document.getElementById("dispatched-email-subject");
+    const statusEl = document.getElementById("dispatched-email-status-pill");
+    ["dispatched-email-to", "dispatched-email-from", "dispatched-email-hash"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "not shown";
+    });
+    if (subjEl) subjEl.textContent = notice;
+    if (statusEl) statusEl.textContent = "OPERATOR KEY NEEDED";
+    console.warn("Dispatch not shown:", notice);
   }
 }
 

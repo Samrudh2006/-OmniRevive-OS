@@ -176,9 +176,13 @@ def test_audit_events_auth_and_tenant_isolation(monkeypatch):
     )
 
     monkeypatch.setattr(settings, "SAFE_DEMO_MODE", False)
-    # 1. Unauthenticated -> 401
+    # 1. Unauthenticated -> the sandbox view, and neither merchant's row in it:
+    #    these rows carry no TEST stamp, so a stranger reads none of them.
     res = client.get("/api/v1/audit/events")
-    assert res.status_code == 401
+    assert res.status_code == 200
+    sandbox = res.json()["data"]
+    assert sandbox["view"] == "sandbox"
+    assert not any(e["payment_id"] in ("pay_alpha_1", "pay_beta_1") for e in sandbox["events"])
 
     # 2. Authenticated with merchant_id filter
     res_auth = client.get(

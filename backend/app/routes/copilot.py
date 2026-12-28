@@ -55,7 +55,7 @@ def _ledger_reply(sentence: str, facts, evidence: str) -> dict:
     }
 
 
-def _answer_from_ledger(query: str, merchant_id: Optional[str] = None, scoped: bool = True):
+def _answer_from_ledger(query: str, merchant_id: Optional[str] = None, scoped: bool = True, sandbox_only: bool = False):
     """Answer a question about a recorded payment or the ledger itself.
 
     Returns None for conceptual questions, which keep their existing answers.
@@ -82,7 +82,7 @@ def _answer_from_ledger(query: str, merchant_id: Optional[str] = None, scoped: b
         )
 
     try:
-        events = audit_store.get_events(limit=50, merchant_id=merchant_id) or []
+        events = audit_store.get_events(limit=50, merchant_id=merchant_id, sandbox_only=sandbox_only) or []
         verification = audit_store.verify_chain_integrity() or {}
     except Exception:
         return _ledger_reply(
@@ -355,7 +355,10 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
     # unauthenticated read of them is another merchant's traffic. It is told that
     # in words rather than being handed the deployment's whole ledger.
     has_credential, scoped_merchant = auth_service.ledger_scope_if_credentialed(request)
-    ledger_answer = _answer_from_ledger(query, merchant_id=scoped_merchant, scoped=has_credential)
+    sandbox_only = not has_credential
+    ledger_answer = _answer_from_ledger(
+        query, merchant_id=scoped_merchant, scoped=True, sandbox_only=sandbox_only
+    )
     if ledger_answer:
         return {
             "success": True,

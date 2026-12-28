@@ -230,5 +230,23 @@ class AuthenticationService:
                 ),
             )
 
+    @classmethod
+    def ledger_scope_optional(
+        cls,
+        request: Request,
+        requested_merchant_id: Optional[str] = None,
+    ) -> Tuple[Optional[str], bool]:
+        """(scope, sandbox_only) for a caller that may hold no credential at all.
+
+        The public page reads the ledger through its copilot and console panels,
+        so a caller with no key is not refused outright and is not given the
+        deployment view either: it is served sandbox rows only, and the route
+        says so in its response. A caller that presents a key gets exactly what
+        `require_ledger_scope` gives it, including the cross-tenant refusal.
+        """
+        if not cls.extract_token_or_key(request):
+            return None, True
+        return cls.require_ledger_scope(request, requested_merchant_id=requested_merchant_id), False
+
 
 auth_service = AuthenticationService()

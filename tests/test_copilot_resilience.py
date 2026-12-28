@@ -29,7 +29,11 @@ def test_breaker_opens_after_failures_and_fallback_still_answers():
 def _stub_ledger(monkeypatch, events, verification):
     from backend.app.audit_store import audit_store
 
-    monkeypatch.setattr(audit_store, "get_events", lambda limit=50, merchant_id=None: events)
+    monkeypatch.setattr(
+        audit_store,
+        "get_events",
+        lambda limit=50, merchant_id=None, sandbox_only=False: events,
+    )
     monkeypatch.setattr(audit_store, "verify_chain_integrity", lambda: verification)
     # Skip the local-LLM probe entirely; these tests are about the ledger branch.
     monkeypatch.setattr(copilot.local_ai_breaker, "allow", lambda: False)

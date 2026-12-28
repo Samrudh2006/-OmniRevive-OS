@@ -25,6 +25,13 @@ function gateMessage(payload) {
   if (payload && typeof payload.error === "string" && typeof payload.message === "string") {
     return payload.message;
   }
+  // A scope refusal answers with a plain { detail: "..." }, which is the
+  // product's own sentence about who may read the records. Show that rather
+  // than a generic "you don't have access": the sentence says what the records
+  // are and which key reads them.
+  if (payload && typeof payload.detail === "string" && payload.detail.trim()) {
+    return payload.detail;
+  }
   return null;
 }
 

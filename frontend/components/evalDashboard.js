@@ -121,7 +121,14 @@ export const evalDashboard = {
         this.renderTraces(data.traces);
       }
     } catch (err) {
-      console.error("[EVAL_TRACES] Failed to load traces:", err);
+      // Evaluation traces carry no merchant field, so they are the deployment's
+      // own records and only an operator key reads them.
+      const notice = (err && err.message) || "Evaluation traces belong to the deployment and need an operator key.";
+      const body = document.getElementById("eval-traces-tbody");
+      if (body) {
+        body.innerHTML = '<tr><td colspan="6" class="p-3 text-slate-400 text-xs">' + notice + '</td></tr>';
+      }
+      console.warn("[EVAL_TRACES] not shown:", notice);
     }
   },
 

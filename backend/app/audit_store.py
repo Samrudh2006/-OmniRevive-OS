@@ -320,6 +320,16 @@ class CryptographicAuditLedger:
             return None
         return time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(epoch + 5.5 * 3600))
 
+    # What an anonymous caller may read, written as a clause rather than left to
+    # the absence of a filter. A row is sandbox traffic when the ledger stamped it
+    # TEST, or when it belongs to the deployment itself (a boot record) rather
+    # than to a merchant. A real merchant's row fails both, so it is invisible to
+    # a stranger the moment one exists, with no edit here.
+    SANDBOX_ROW_SQL = (
+        "(merchant_id IS NULL OR merchant_id = 'system' "
+        "OR json_extract(decision_json, '$.delivery_kind') = 'TEST')"
+    )
+
     @staticmethod
     def _row_to_event_dict(r: Tuple[Any, ...]) -> Dict[str, Any]:
         return {
@@ -344,15 +354,19 @@ class CryptographicAuditLedger:
         limit: Optional[int] = 50,
         merchant_id: Optional[str] = None,
         ascending: bool = False,
+        sandbox_only: bool = False,
     ) -> List[Dict[str, Any]]:
         self._init_db()
         conn = get_db_connection(self.db_path)
         order = "ASC" if ascending else "DESC"
         params: List[Any] = []
-        where_clause = ""
+        clauses: List[str] = []
         if merchant_id:
-            where_clause = "WHERE merchant_id = ?"
+            clauses.append("merchant_id = ?")
             params.append(merchant_id)
+        if sandbox_only:
+            clauses.append(self.SANDBOX_ROW_SQL)
+        where_clause = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         limit_clause = ""
         if limit is not None:
             limit_clause = "LIMIT ?"
@@ -372,20 +386,35 @@ class CryptographicAuditLedger:
             rows = cursor.fetchall()
         return [self._row_to_event_dict(r) for r in rows]
 
-    def get_events(self, limit: int = 50, merchant_id: Optional[str] = None) -> List[Dict[str, Any]]:
-        return self._query_events(limit=limit, merchant_id=merchant_id, ascending=False)
+    def get_events(
+        self,
+        limit: int = 50,
+        merchant_id: Optional[str] = None,
+        sandbox_only: bool = False,
+    ) -> List[Dict[str, Any]]:
+        return self._query_events(
+            limit=limit, merchant_id=merchant_id, ascending=False, sandbox_only=sandbox_only
+        )
 
     def get_events_ascending(
         self,
         limit: Optional[int] = None,
         merchant_id: Optional[str] = None,
+        sandbox_only: bool = False,
     ) -> List[Dict[str, Any]]:
         """Returns audit ledger events ordered chronologically (ascending sequence_id)."""
-        return self._query_events(limit=limit, merchant_id=merchant_id, ascending=True)
+        return self._query_events(
+            limit=limit, merchant_id=merchant_id, ascending=True, sandbox_only=sandbox_only
+        )
 
-    def get_recent_events(self, limit: int = 50, merchant_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_recent_events(
+        self,
+        limit: int = 50,
+        merchant_id: Optional[str] = None,
+        sandbox_only: bool = False,
+    ) -> List[Dict[str, Any]]:
         """Alias for get_events."""
-        return self.get_events(limit=limit, merchant_id=merchant_id)
+        return self.get_events(limit=limit, merchant_id=merchant_id, sandbox_only=sandbox_only)
 
     def get_pqc_public_key(self) -> Dict[str, Any]:
         """Returns the active PQC WOTS+ Merkle + Ed25519 hybrid public key."""
@@ -395,13 +424,14 @@ class CryptographicAuditLedger:
         self,
         merchant_id: Optional[str] = None,
         limit: Optional[int] = None,
+        sandbox_only: bool = False,
     ) -> Dict[str, Any]:
         """
         Builds a deterministic RFC 6962 Merkle tree snapshot of the persisted audit ledger
         and signs it with FIPS-205 WOTS+ Merkle + Ed25519 hybrid co-signature.
         """
         chain_status = self.verify_chain_integrity()
-        events = self.get_events_ascending(limit=limit, merchant_id=merchant_id)
+        events = self.get_events_ascending(limit=limit, merchant_id=merchant_id, sandbox_only=sandbox_only)
         if merchant_id is None:
             head_hash = chain_status.get("latest_head_hash", GENESIS_HASH)
         else:

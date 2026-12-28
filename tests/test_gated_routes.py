@@ -100,13 +100,21 @@ def test_panel_reads_stay_open(gate_on):
 
 
 def test_the_ledger_is_not_one_of_the_open_panel_reads(gate_on):
-    """The ledger holds merchants' payment ids and amounts, so it is not open.
+    """The ledger holds merchants' payment ids and amounts, so the deployment
+    view is not open. An anonymous caller reads the sandbox and nothing else.
 
     It used to sit in the list above, which is why an anonymous GET returned
     every tenant's rows. Aggregate panels stay open; records do not.
     """
     client = TestClient(app)
-    assert client.get("/api/v1/audit/events").status_code == 401
+    response = client.get("/api/v1/audit/events")
+    assert response.status_code == 200
+    body = response.json()["data"]
+    assert body["view"] == "sandbox"
+    assert all(
+        e["merchant_id"] in (None, "system") or (e["decision"] or {}).get("delivery_kind") == "TEST"
+        for e in body["events"]
+    )
 
 
 def test_session_endpoint_error_is_flat_for_visitors():

@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from backend.app.audit_store import audit_store
 from backend.app.config import settings
 from backend.app.main import app
+from backend.app.services.merchant_registry import merchant_registry
 from backend.app.services.telemetry_service import log_system_event
 
 client = TestClient(app)
@@ -40,8 +41,15 @@ def _record(merchant_id: str, payment_id: str) -> None:
 
 
 # ---- the inclusion proof is not an existence oracle ----
-def test_the_inclusion_proof_is_refused_without_a_credential():
-    assert client.get("/api/v1/audit/proof/pay_anything").status_code == 401
+def test_an_anonymous_proof_covers_the_sandbox_and_nothing_else():
+    """No key proves sandbox rows; a merchant's row is not even acknowledged."""
+    assert client.get("/api/v1/audit/proof/pay_anything").status_code == 404
+    real = _register("Proof Real")
+    merchant_registry.set_test_flag(real["merchant_id"], False)
+    _record(real["merchant_id"], "pay_proof_real")
+    assert client.get("/api/v1/audit/proof/pay_proof_real").status_code == 404, (
+        "an anonymous caller must not be able to tell that another merchant's payment exists"
+    )
 
 
 def test_a_merchant_proves_its_own_row_and_cannot_prove_another():
@@ -82,8 +90,11 @@ def test_the_evaluation_history_needs_the_operator_key():
 
 
 # ---- the log ring buffer: gated, and filtered per merchant ----
-def test_the_log_buffer_is_refused_without_a_credential():
-    assert client.get("/api/v1/logs/recent").status_code == 401
+def test_an_anonymous_log_read_gets_only_lines_that_name_nobody():
+    log_system_event("INFO", "RetryScheduler", "Scheduled DELAYED_RETRY for pay_anon_log_001 at T+45m")
+    res = client.get("/api/v1/logs/recent", params={"limit": 200})
+    assert res.status_code == 200, res.text
+    assert "pay_anon_log_001" not in res.text
 
 
 def test_a_merchant_does_not_see_a_log_line_naming_another_merchants_payment():

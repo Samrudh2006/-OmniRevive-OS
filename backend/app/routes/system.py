@@ -467,8 +467,11 @@ def _log_visible_to(line: Dict[str, Any], merchant_id: Optional[str]) -> bool:
 @router.get("/api/v1/logs/recent", tags=["System & Telemetry"], summary="Live Ring-Buffer System Logs")
 async def get_recent_logs(request: Request, limit: int = Query(50, ge=1, le=500)):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}") if request else "tr_logs"
-    scoped = auth_service.require_ledger_scope(request)
-    if scoped is None:
+    scoped, sandbox_only = auth_service.ledger_scope_optional(request)
+    if sandbox_only:
+        # No key: only the lines that name no merchant and no payment.
+        lines = [line for line in LIVE_LOGS_BUFFER if _log_visible_to(line, None)][:limit]
+    elif scoped is None:
         # The operator key reads the deployment's log whole.
         lines = list(LIVE_LOGS_BUFFER)[:limit]
     else:
@@ -845,7 +848,7 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
     # cross-tenant existence oracle. That is now enforced rather than assumed:
     # a caller with no credential is refused, and a merchant key builds the leaf
     # set from its own rows only.
-    scoped_tenant = _auth.require_ledger_scope(request)
+    scoped_tenant, sandbox_only = _auth.ledger_scope_optional(request)
     
     # Retrieve audit events or construct leaf list. An event keeps its amount in
     # the decision or gateway payload rather than at the top level, so read it
@@ -860,7 +863,9 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
                     return value
         return None
 
-    recent_events = audit_store.get_recent_events(limit=64, merchant_id=scoped_tenant)
+    recent_events = audit_store.get_recent_events(
+        limit=64, merchant_id=scoped_tenant, sandbox_only=sandbox_only
+    )
     leaves = [f"{e.get('event_type')}:{e.get('payment_id')}:{_event_amount(e)}" for e in recent_events]
     
     # Only prove a leaf the ledger actually recorded. Building a leaf for an

@@ -42,11 +42,23 @@ def _register(name: str) -> dict:
     return res.json()["data"]
 
 
-def test_an_unauthenticated_read_is_refused_even_in_demo_mode():
+def test_an_unauthenticated_read_gets_the_sandbox_and_never_the_deployment_view():
+    """No key means sandbox rows only, not the deployment view and not a 401.
+
+    The page's console reads this endpoint with no key, so refusing it outright
+    took a working panel off the URL; serving every row was the cross-tenant
+    read. tests/test_audit_sandbox_view.py pins the boundary with a seeded real
+    merchant's row.
+    """
     assert settings.SAFE_DEMO_MODE is True
     res = client.get("/api/v1/audit/events")
-    assert res.status_code == 401, res.text
-    assert "merchant-scoped" in res.text
+    assert res.status_code == 200, res.text
+    body = res.json()["data"]
+    assert body["view"] == "sandbox"
+    assert all(
+        e["merchant_id"] in (None, "system") or (e["decision"] or {}).get("delivery_kind") == "TEST"
+        for e in body["events"]
+    )
 
 
 def test_a_merchant_key_reads_its_own_rows_and_no_others():
@@ -89,14 +101,16 @@ def test_an_unknown_key_is_refused_rather_than_read_as_anonymous():
     assert res.status_code == 403
 
 
-def test_the_copilot_does_not_answer_record_questions_without_a_key(monkeypatch):
+def test_the_copilot_answers_an_anonymous_question_from_the_sandbox_only(monkeypatch):
+    """The copilot reads the sandbox for a caller with no key, never a merchant's row."""
     monkeypatch.setattr(copilot.local_ai_breaker, "allow", lambda: False)
     _record("merch_scope_copilot", "pay_scope_copilot")
     res = client.post("/api/v1/copilot/chat", json={"query": "why did pay_scope_copilot fail?"})
     assert res.status_code == 200, res.text
     response = res.json()["data"]["response"]
-    assert "merchant-scoped" in response
-    assert "pay_scope_copilot" not in response, "no other merchant's payment id may appear in an anonymous answer"
+    assert "No record for pay_scope_copilot in the ledger" in response, (
+        "an anonymous caller must not be answered from a merchant's row; the row is not in the sandbox view"
+    )
 
 
 def test_verify_says_the_chain_begins_at_this_process(tmp_path):

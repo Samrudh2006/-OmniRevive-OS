@@ -174,7 +174,7 @@ as a real recovery initiated with a 0.0% rate; and registration handed out an
 `http://` URL because the app sees http behind the proxy, which Razorpay would
 have rejected.
 
-## 3. Watch the recovery it queued
+## 3c. Watch the recovery it queued
 
 A failed payment is not only recorded. The pipeline diagnoses it, picks a retry
 time, and writes the retry to a durable queue with the time it is due. You can
@@ -201,6 +201,25 @@ against the adapter that has no credential and is recorded as `retry.failed`
 with that reason. That is deliberate. A recovery that did not happen is never
 counted as one, so a merchant without live keys sees the loop run and see the
 reason it could not move money, rather than a confirmed recovery it did not get.
+
+## Reading the ledger without a key
+
+The public console reads the ledger with no key, so it is served the **sandbox
+view**: rows the ledger stamped `TEST`, plus the deployment's own boot records.
+Nothing belonging to a real merchant appears in it, and that holds without
+anyone editing the code, because a real merchant's rows are not test rows.
+
+With your key you get your own rows and nothing else:
+
+```bash
+curl -s "https://omnirevive-os.onrender.com/api/v1/audit/events?limit=20" \
+  -H "X-API-Key: $YOUR_API_KEY" | jq '.data | {view, total_returned}'
+```
+
+`view` reads `sandbox` for an anonymous caller and `merchant` for a keyed one.
+The promise-to-pay list, the dispatch list and the evaluation traces carry no
+merchant field at all, so only an operator key reads them, and the page says so
+where those tables would be.
 
 ## What this does not do yet
 
