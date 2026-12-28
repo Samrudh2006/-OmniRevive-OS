@@ -29,7 +29,7 @@ function calculateOptimalRetry(beta = 1.42, alpha = 45.0) {
     npci_switch: {
       title: "NPCI Switch Radar & UPI 2.0 Telemetry",
       subsystem: "Real-Time Switch Health Ingestion",
-      sla: "Sub-50ms Polling & Telemetry",
+      sla: "Polling & Telemetry (sub-50ms target, not measured)",
       badge: "Multi-Rail Invariant",
       icon: "",
       description: "Live synthetic health probes and webhook telemetry monitoring the bank switches this deployment probes (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",

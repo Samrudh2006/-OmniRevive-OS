@@ -524,7 +524,7 @@ export default {
       { label: "Latency", value: "<50ms", sub: "End-to-End AI Decision" },
       { label: "ARR Uplift", value: "+14.2%", sub: "Annual Recurring Revenue" }
     ],
-    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, natural language negotiation for enterprise B2B invoices runs on Amazon Bedrock when its credentials are configured and on the deterministic local brain otherwise. All running sub-50ms in a single autonomous control loop.",
+    overview: "OmniRevive-OS employs a three-tier AI engine to autonomously recover failed payments. First, a Weibull survival hazard model detects the optimal retry window (+45 minutes for most Indian banks). Second, semantic vector memory recalls similar historical failure patterns to personalize recovery, running on Qdrant when its client is installed and on a NumPy vector space otherwise. Third, natural language negotiation for enterprise B2B invoices runs on Amazon Bedrock when its credentials are configured and on the deterministic local brain otherwise. All of it runs in a single autonomous control loop; the sub-50ms figure is a design target, not a measurement from this deployment.",
     mathFormula: "P(recovery | t) = 1 - e^{-(t / λ)^k},   λ = 45m, k = 2.1",
     architecture: [
       "1. Webhook receives payment failure signal with HMAC SHA-256 signature verification",

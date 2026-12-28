@@ -144,7 +144,7 @@ const ARCHITECTURE_NODES = {
   npci_switch: {
     title: "NPCI Switch Radar & UPI 2.0 Telemetry",
     subsystem: "Real-Time Switch Health Ingestion",
-    sla: "Sub-50ms Polling & Telemetry",
+    sla: "Polling & Telemetry (sub-50ms target, not measured)",
     badge: "Multi-Rail Invariant",
     description: "Live synthetic health probes and webhook telemetry monitoring the bank switches this deployment probes (HDFC, ICICI, SBI, Axis, Kotak) to prevent failed transaction routing during switch degradation.",
     handledCodes: ["NPCI_U16", "NPCI_U69", "UPI_LIMIT_EXCEEDED", "REMITTER_DOWN"],
