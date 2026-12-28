@@ -395,6 +395,55 @@ async def merchant_own_deliveries(request: Request, limit: int = 20):
     }
 
 
+@router.get("/api/v1/merchants/me/retries", summary="A Merchant's Own Scheduled Retries")
+async def merchant_own_retries(request: Request, limit: int = 50):
+    """The recoveries queued for this merchant, and what happened to each.
+
+    A merchant that connects a test payment sees a decision and then nothing
+    until the retry fires. This is the missing view: what is queued, when it is
+    due, and the outcome once it has run - including the reason it did not run.
+    """
+    from backend.app.services.retry_scheduler import retry_scheduler
+
+    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
+    merchant_id = auth_service.resolve_tenant_scope(request)
+    if not merchant_id:
+        raise HTTPException(status_code=403, detail="A merchant key is required to read scheduled retries.")
+    limit = max(1, min(int(limit), 200))
+
+    rows = []
+    for row in retry_scheduler.list_for_merchant(merchant_id, limit=limit):
+        due = row.get("due_epoch")
+        executed = row.get("executed_at")
+        rows.append(
+            {
+                "retry_id": row.get("retry_id"),
+                "payment_id": row.get("payment_id"),
+                "amount_inr": round(float(row.get("amount") or 0.0), 2),
+                "attempt_count": row.get("attempt_count"),
+                "strategy": row.get("strategy"),
+                "status": row.get("status"),
+                "delivery_kind": row.get("delivery_kind"),
+                "due_at": time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(due + 5.5 * 3600)) if isinstance(due, (int, float)) else None,
+                "executed_at": time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(executed + 5.5 * 3600)) if isinstance(executed, (int, float)) else None,
+                "gateway_status": row.get("gateway_status"),
+                "last_error": row.get("last_error"),
+            }
+        )
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    return {
+        "success": True,
+        "data": {
+            "merchant_id": merchant_id,
+            "count": len(rows),
+            "pending_count": retry_scheduler.pending_count(merchant_id),
+            "retries": rows,
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
 @router.get("/api/v1/merchants/me/summary", summary="A Merchant's Own Counts")
 async def merchant_own_summary(request: Request):
     """What this merchant's own traffic did, counted from its ledger rows.
@@ -445,6 +494,12 @@ async def merchant_own_summary(request: Request):
                 confirmed_gmv += amount
 
     rate = round((confirmed / initiated) * 100.0, 2) if initiated else None
+    try:
+        from backend.app.services.retry_scheduler import retry_scheduler
+
+        pending_retries = retry_scheduler.pending_count(merchant_id)
+    except Exception:  # a queue read must not break the summary
+        pending_retries = None
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     return {
         "success": True,
@@ -460,6 +515,7 @@ async def merchant_own_summary(request: Request):
                 "recoveries_initiated": test_initiated,
                 "confirmed": test_confirmed,
             },
+            "pending_retries": pending_retries,
         },
         "trace_id": trace_id,
         "timestamp": time.time(),

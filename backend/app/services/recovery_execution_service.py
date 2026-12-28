@@ -224,6 +224,7 @@ async def execute_recovery_pipeline(
                     due_epoch=target_epoch,
                     attempt_count=attempt_count,
                     strategy="DELAYED_RETRY",
+                    delivery_kind=(meta or {}).get("delivery_kind"),
                 )
                 gateway_result = {**gateway_result, "scheduled_retry": queued}
             except Exception as exc:  # a queue failure must not break the decision

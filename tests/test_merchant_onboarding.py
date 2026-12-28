@@ -289,3 +289,54 @@ def test_registration_returns_an_https_webhook_url_behind_a_proxy():
     )
     assert res.status_code == 201
     assert res.json()["data"]["webhook_url"] == "https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay"
+
+
+def test_a_merchant_can_see_the_recovery_it_queued():
+    """The queue is visible to the merchant, not only inside the deployment.
+
+    A stranger who connects a test payment sees a decision and then nothing
+    until the retry fires. Walking the onboarding path showed that gap: the
+    retry was queued with a due time the merchant could not read anywhere.
+    """
+    issued = _register("Queue Viewer")
+    payment_id = f"pay_queued_{int(time.time() * 1000)}"
+    body = json.dumps(
+        {
+            "event": "payment.failed",
+            "id": f"evt_{payment_id}",
+            "payload": {
+                "payment": {
+                    "entity": {
+                        "id": payment_id,
+                        "amount": 199900,
+                        "currency": "INR",
+                        "status": "failed",
+                        "error_code": "GATEWAY_TIMEOUT",
+                    }
+                }
+            },
+        }
+    ).encode()
+    signature = hmac.new(issued["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    assert _post(body, signature).status_code == 202
+
+    res = client.get("/api/v1/merchants/me/retries", headers={"X-API-Key": issued["api_key"]})
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    row = next(r for r in data["retries"] if r["payment_id"] == payment_id)
+    assert row["status"] in ("PENDING", "CLAIMED")
+    assert row["delivery_kind"] == "TEST"
+    assert row["due_at"] and row["due_at"].endswith("IST")
+    assert row["amount_inr"] == 1999.0
+    assert data["pending_count"] >= 1
+
+    summary = client.get("/api/v1/merchants/me/summary", headers={"X-API-Key": issued["api_key"]}).json()["data"]
+    assert summary["pending_retries"] >= 1
+
+    # Another merchant does not see it.
+    other = _register("Other Merchant")
+    theirs = client.get("/api/v1/merchants/me/retries", headers={"X-API-Key": other["api_key"]}).json()["data"]
+    assert all(r["payment_id"] != payment_id for r in theirs["retries"])
+
+    anonymous = client.get("/api/v1/merchants/me/retries")
+    assert anonymous.status_code in (401, 403)

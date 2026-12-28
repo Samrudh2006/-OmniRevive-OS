@@ -76,6 +76,13 @@ class RetryScheduler:
             )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_retry_due ON scheduled_retries (status, due_epoch)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_retry_payment ON scheduled_retries (payment_id)")
+            # Older databases were created before the delivery kind was carried on
+            # a retry, so a test merchant's retry could not be told apart from a
+            # real one. Add the column where it is missing rather than requiring
+            # a new database.
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(scheduled_retries)").fetchall()}
+            if "delivery_kind" not in columns:
+                conn.execute("ALTER TABLE scheduled_retries ADD COLUMN delivery_kind TEXT")
 
     # ---- writing -----------------------------------------------------------
     def schedule(
@@ -86,6 +93,7 @@ class RetryScheduler:
         due_epoch: float,
         attempt_count: int = 1,
         strategy: str = "DELAYED_RETRY",
+        delivery_kind: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Queue one recovery action for its due time. Idempotent per payment+attempt."""
         retry_id = f"rty_{uuid.uuid4().hex[:12]}"
@@ -108,10 +116,13 @@ class RetryScheduler:
                 """
                 INSERT INTO scheduled_retries (
                     retry_id, payment_id, merchant_id, amount, attempt_count,
-                    strategy, due_epoch, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    strategy, due_epoch, status, created_at, delivery_kind
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (retry_id, payment_id, merchant_id, amount, attempt_count, strategy, due_epoch, PENDING, now),
+                (
+                    retry_id, payment_id, merchant_id, amount, attempt_count,
+                    strategy, due_epoch, PENDING, now, (delivery_kind or None),
+                ),
             )
         log_system_event(
             "INFO",
@@ -176,6 +187,23 @@ class RetryScheduler:
         row = conn.execute("SELECT * FROM scheduled_retries WHERE retry_id = ?", (retry_id,)).fetchone()
         return dict(row) if row else None
 
+    def list_for_merchant(self, merchant_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        """This merchant's retries, newest due time first, for its own view."""
+        conn = self._get_conn()
+        rows = conn.execute(
+            "SELECT * FROM scheduled_retries WHERE merchant_id = ? ORDER BY due_epoch DESC LIMIT ?",
+            (merchant_id, max(1, min(int(limit), 200))),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def pending_count(self, merchant_id: str) -> int:
+        conn = self._get_conn()
+        row = conn.execute(
+            "SELECT COUNT(*) AS n FROM scheduled_retries WHERE merchant_id = ? AND status IN (?, ?)",
+            (merchant_id, PENDING, CLAIMED),
+        ).fetchone()
+        return int(row["n"])
+
     def stats(self) -> Dict[str, Any]:
         conn = self._get_conn()
         rows = conn.execute(
@@ -233,6 +261,9 @@ def execute_due_retry(row: Dict[str, Any]) -> Dict[str, Any]:
             "rail": result.get("rail"),
             "rail_kind": result.get("rail_kind"),
             "moves_money": result.get("moves_money"),
+            # Carried from the delivery that queued this retry, so a test
+            # merchant's retry is labelled as test traffic in its own ledger.
+            "delivery_kind": row.get("delivery_kind"),
         },
         policy_verdict="EXECUTED" if succeeded else "FAILED",
         action_taken="EXECUTE_SCHEDULED_RETRY",

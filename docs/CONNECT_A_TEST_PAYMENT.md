@@ -174,6 +174,34 @@ as a real recovery initiated with a 0.0% rate; and registration handed out an
 `http://` URL because the app sees http behind the proxy, which Razorpay would
 have rejected.
 
+## 3. Watch the recovery it queued
+
+A failed payment is not only recorded. The pipeline diagnoses it, picks a retry
+time, and writes the retry to a durable queue with the time it is due. You can
+read that queue with your own key:
+
+```bash
+curl -s "https://omnirevive-os.onrender.com/api/v1/merchants/me/retries" \
+  -H "X-API-Key: omk_..." | python3 -m json.tool
+```
+
+Each row carries the payment id, the amount, the attempt number, the status
+(`PENDING`, `CLAIMED`, `EXECUTED`, `FAILED`, `CANCELLED`), the time it is due in
+IST, and the delivery kind, so a test retry is labelled as test traffic. Your
+summary also carries `pending_retries`, so a queued recovery is visible before
+it runs.
+
+When the due time arrives, the worker executes the retry through the gateway and
+writes the outcome to the same ledger you read with
+`/api/v1/merchants/me/deliveries`: `retry.executed` when the gateway accepted it,
+`retry.failed` with the reason when it did not.
+
+One honest limit: with no gateway credentials configured, the retry executes
+against the adapter that has no credential and is recorded as `retry.failed`
+with that reason. That is deliberate. A recovery that did not happen is never
+counted as one, so a merchant without live keys sees the loop run and see the
+reason it could not move money, rather than a confirmed recovery it did not get.
+
 ## What this does not do yet
 
 - **No money moves.** No gateway API key is configured on this deployment, so a
