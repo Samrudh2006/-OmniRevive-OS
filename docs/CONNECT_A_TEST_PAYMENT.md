@@ -90,6 +90,22 @@ A test merchant's events move `payment_confirmed_test_count`, never
 `payment_confirmed_count`. The page shows both, with the words: a test delivery
 is not a recovery.
 
+## 3b. Read your own counts, not the deployment's
+
+The dashboard reports the whole deployment, which includes everyone else's
+traffic. Your own numbers are here:
+
+```bash
+curl -s https://omnirevive-os.onrender.com/api/v1/merchants/me/summary \
+  -H "X-API-Key: $YOUR_API_KEY" | jq
+```
+
+You get `recovery_initiated_count`, `payment_confirmed_count`,
+`payment_confirmed_recovered_gmv_inr`, `confirmed_recovery_rate_pct` and
+`test_traffic` for your merchant only, plus `counted_since`, the earliest ledger
+row it counted from. The rate is `null` until something was initiated, because a
+capture with nothing behind it is not a rate.
+
 ## 4. Becoming a real merchant
 
 Only an operator holding the deployment's CFO credential can promote a merchant
