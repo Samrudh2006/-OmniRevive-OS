@@ -1,5 +1,6 @@
 import os
 import hashlib
+import hmac
 import json
 import uuid
 import time
@@ -347,6 +348,17 @@ async def activate_merchant(merchant_id: str, request: Request):
     from backend.app.services.merchant_registry import merchant_registry
 
     auth_service.verify_request_auth(request, required_role="Role::CFO")
+    # Demo mode lets a browser call many routes without a credential. Promoting
+    # a merchant into the real numbers must never be one of them: a synthetic
+    # capture that counts as a real recovery is worse than a zero. The operator
+    # key has to be presented explicitly.
+    supplied = auth_service.extract_token_or_key(request)
+    operator_key = str(getattr(settings, "CFO_AUTH_KEY", "") or "")
+    if not supplied or not operator_key or not hmac.compare_digest(supplied.encode("utf-8"), operator_key.encode("utf-8")):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Operator CFO credential required to promote a merchant to live traffic.",
+        )
     if not merchant_registry.set_test_flag(merchant_id, False):
         raise HTTPException(status_code=404, detail=f"No merchant {merchant_id}")
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")

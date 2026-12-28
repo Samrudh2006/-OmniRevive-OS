@@ -158,6 +158,12 @@ def test_only_an_operator_can_promote_a_merchant_to_live(monkeypatch):
     issued = _register("Promotion Merchant")
     assert merchant_registry.is_test_merchant(issued["merchant_id"]) is True
 
+    # No credential at all must be refused, even in demo mode: demo mode lets a
+    # browser call many routes, and promoting into the real numbers is not one.
+    anonymous = client.post(f"/api/v1/merchants/{issued['merchant_id']}/activate")
+    assert anonymous.status_code in (401, 403), anonymous.text
+    assert merchant_registry.is_test_merchant(issued["merchant_id"]) is True
+
     # A merchant cannot promote itself: its own key is not the operator credential.
     self_promotion = client.post(
         f"/api/v1/merchants/{issued['merchant_id']}/activate",
