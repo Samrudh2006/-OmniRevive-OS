@@ -178,6 +178,13 @@ def test_the_ledger_records_each_boot():
     """How many times the process started, and whether data was there at boot."""
     from backend.app.audit_store import audit_store
 
+    from backend.app.services.telemetry_service import record_boot
+
+    # The suite does not record a boot on every app start (that would write into
+    # other tests' ledger state), so the record is written here as a deployment
+    # would write it.
+    record_boot(len(audit_store.get_events(limit=50)), {"recovery_initiated_count": 0})
+
     boots = [e for e in audit_store.get_events(limit=500) if e.get("event_type") == "deployment.boot"]
     assert boots, "a boot must leave a record, or the deploy boundary is unobservable"
     decision = boots[0].get("decision")

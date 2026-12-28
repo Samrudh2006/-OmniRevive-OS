@@ -225,6 +225,35 @@ def seed_counters_from_ledger(events) -> Dict[str, Any]:
     }
 
 
+def record_boot(events_at_boot: int, seeded: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Write this process's start into the ledger.
+
+    Without it, "did the data survive the last deploy" cannot be answered from
+    inside the service: the log buffer holds only the current instance.
+    """
+    from backend.app.audit_store import audit_store
+
+    try:
+        return audit_store.record_event(
+            trace_id="tr_boot",
+            merchant_id="system",
+            payment_id="instance_boot",
+            event_type="deployment.boot",
+            failure_class="NONE",
+            decision={
+                "instance_started_at": time.time(),
+                "ledger_events_at_boot": int(events_at_boot),
+                "counters_seeded": seeded,
+            },
+            policy_verdict="INFO",
+            action_taken="BOOT",
+            gateway_result={"status": "started"},
+        )
+    except Exception as exc:  # a boot record must never stop the process starting
+        logger.error(f"[BOOT] Could not record the boot: {type(exc).__name__}: {exc}")
+        return None
+
+
 def record_recovery_at_risk(amount_inr: float) -> None:
     with _STATS_LOCK:
         LIVE_TELEMETRY_STATS["at_risk_gmv_ingested_inr"] += float(amount_inr)
