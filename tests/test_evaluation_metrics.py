@@ -27,6 +27,13 @@ from backend.app.evaluation.eval_engine import (
 def client():
     return TestClient(app)
 
+
+def _operator():
+    """The operator key: the evaluation history is the deployment's own record."""
+    from backend.app.config import settings
+
+    return {"X-API-Key": settings.API_AUTH_KEY}
+
 # =========================================================================
 # 1. Ragas Metrics Tests
 # =========================================================================
@@ -152,7 +159,7 @@ def test_api_run_eval_suite(client):
 
 def test_api_get_eval_traces(client):
     """Verifies GET /api/v1/eval/traces returns itemized evaluation traces."""
-    resp = client.get("/api/v1/eval/traces?limit=5")
+    resp = client.get("/api/v1/eval/traces?limit=5", headers=_operator())
     assert resp.status_code == 200
     data = resp.json()
     assert data["success"] is True

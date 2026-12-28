@@ -55,6 +55,10 @@ async def send_invoice_email_endpoint(req: EmailDispatchRequest, request: Reques
 
 @router.get("/api/v1/communication/recent", tags=["Communication Dispatch"], summary="List Recent Sent Communications")
 async def list_recent_communications(request: Request, limit: int = Query(20, ge=1, le=200)):
+    # A dispatch carries the recipient's address and the message body and has no
+    # merchant field, so it cannot be scoped to one merchant: only the operator
+    # key reads the list.
+    auth_service.require_operator_scope(request)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}") if request else f"tr_{uuid.uuid4().hex[:12]}"
     items = dispatch_engine.list_recent(limit=limit)
     return {
@@ -69,6 +73,7 @@ async def list_recent_communications(request: Request, limit: int = Query(20, ge
 
 @router.get("/api/v1/communication/{dispatch_id}", tags=["Communication Dispatch"], summary="Get Single Dispatch Details")
 async def get_dispatch_details(dispatch_id: str, request: Request):
+    auth_service.require_operator_scope(request)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     item = dispatch_engine.get_dispatch(dispatch_id)
     if not item:

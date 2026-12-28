@@ -77,6 +77,10 @@ async def handle_b2b_voice_turn(req: VoiceDialogueTurnRequest, request: Request)
 
 @router.get("/api/v1/ptp/active", tags=["Deep-Loop B2B Voice & PTP"], summary="Fetch Active Promise-to-Pay Records")
 async def get_active_ptp_records(request: Request):
+    # A promise-to-pay carries a customer contact and an amount and has no
+    # merchant field, so it cannot be scoped to one merchant: it is the
+    # deployment's, and only the operator key reads it.
+    auth_service.require_operator_scope(request)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     records = ptp_store.get_all_ptp_records()
     active = [r for r in records if (getattr(r, "status", None) or (r.get("status") if isinstance(r, dict) else None)) == "PTP_ACTIVE"]

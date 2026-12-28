@@ -156,6 +156,11 @@ async def run_evaluation_suite(payload: RunSuitePayload, request: Request):
 
 @router.get("/api/v1/eval/traces", tags=["AI Evaluation & Observability"], summary="Get Itemized Evaluation Traces")
 async def get_evaluation_traces(limit: int = Query(15, ge=1, le=200), request: Request = None):
+    # The evaluation history is the deployment's own, and its traces carry no
+    # merchant field: only the operator key reads it.
+    from backend.app.services.auth_service import AuthenticationService as _auth
+
+    _auth.require_operator_scope(request)
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}") if request else "tr_eval"
     traces = [(t.model_dump() if hasattr(t, "model_dump") else t.dict()) for t in eval_engine.benchmark_history[:limit]]
     return {

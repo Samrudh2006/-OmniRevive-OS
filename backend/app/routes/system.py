@@ -1,6 +1,7 @@
 import hmac
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -449,14 +450,34 @@ async def get_policy_rules(request: Request):
         "timestamp": time.time()
     }
 
+# A log line can name a merchant or a payment: "Scheduled DELAYED_RETRY for
+# pay_... at T+45m". Those ids are the reason this route is not public.
+_LOG_ID_PATTERN = re.compile(r"\b(?:pay|merch|whsec|omk)_[A-Za-z0-9_]{3,}")
+
+
+def _log_visible_to(line: Dict[str, Any], merchant_id: Optional[str]) -> bool:
+    """Whether a merchant may see this line: its own ids, or no id at all."""
+    text = " ".join(str(line.get(k) or "") for k in ("message", "module", "trace_id", "details"))
+    named = set(_LOG_ID_PATTERN.findall(text))
+    if not named:
+        return True
+    return bool(merchant_id) and merchant_id in text
+
+
 @router.get("/api/v1/logs/recent", tags=["System & Telemetry"], summary="Live Ring-Buffer System Logs")
 async def get_recent_logs(request: Request, limit: int = Query(50, ge=1, le=500)):
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}") if request else "tr_logs"
+    scoped = auth_service.require_ledger_scope(request)
+    if scoped is None:
+        # The operator key reads the deployment's log whole.
+        lines = list(LIVE_LOGS_BUFFER)[:limit]
+    else:
+        lines = [line for line in LIVE_LOGS_BUFFER if _log_visible_to(line, scoped)][:limit]
     return {
         "success": True,
         "data": {
-            "total_logs": len(LIVE_LOGS_BUFFER),
-            "logs": LIVE_LOGS_BUFFER[:limit]
+            "total_logs": len(lines),
+            "logs": lines
         },
         "trace_id": trace_id,
         "timestamp": time.time()
@@ -819,11 +840,12 @@ async def get_merkle_inclusion_proof(tx_id: str, request: Request):
     from backend.app.merkle_proof import CompactMerkleTree
     from backend.app.services.auth_service import AuthenticationService as _auth
 
-    # A proof is a statement about one merchant's ledger row. Without a tenant
-    # binding it also answers "does this payment id exist anywhere", which is a
-    # cross-tenant existence oracle.
-    _auth.verify_request_auth(request, required_role="Role::Finance_Officer")
-    scoped_tenant = _auth.resolve_tenant_scope(request)
+    # A proof is a statement about one merchant's ledger row, and without a
+    # tenant binding it also answers "does this payment id exist anywhere" - a
+    # cross-tenant existence oracle. That is now enforced rather than assumed:
+    # a caller with no credential is refused, and a merchant key builds the leaf
+    # set from its own rows only.
+    scoped_tenant = _auth.require_ledger_scope(request)
     
     # Retrieve audit events or construct leaf list. An event keeps its amount in
     # the decision or gateway payload rather than at the top level, so read it

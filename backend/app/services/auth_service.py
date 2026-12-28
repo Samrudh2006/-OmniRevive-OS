@@ -201,5 +201,34 @@ class AuthenticationService:
             return False, None
         return True, cls.require_ledger_scope(request)
 
+    @classmethod
+    def require_operator_scope(cls, request: Request) -> None:
+        """Refuse a caller that is not the deployment operator.
+
+        Some records carry no tenant field at all (a promise-to-pay commitment, a
+        dispatched message, an evaluation trace), so a merchant key cannot be
+        shown "its own": it would have to be shown everyone's. Until those
+        records carry a tenant, only the operator key reads them, and a merchant
+        key is refused with the reason instead of being handed the whole table.
+        """
+        provided = cls.extract_token_or_key(request)
+        if not provided:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=(
+                    "These records belong to the deployment, not to a merchant: send the operator "
+                    "key in the X-API-Key header."
+                ),
+            )
+        cls.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
+        if getattr(request.state, "authorized_merchant_id", None):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "These records carry no merchant field, so a merchant key cannot be shown only "
+                    "its own rows; the operator key reads them."
+                ),
+            )
+
 
 auth_service = AuthenticationService()

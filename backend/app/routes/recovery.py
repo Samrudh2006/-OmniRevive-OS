@@ -561,7 +561,12 @@ async def simulate_failure_endpoint(req: SimulatedFailureRequest, request: Reque
     auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
     trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
     bound_tenant = auth_service.resolve_authorized_tenant(request)
-    meta = {"merchant_id": bound_tenant} if bound_tenant else None
+    # Nothing this endpoint creates arrived from a gateway: it is the product's
+    # own simulator, so its traffic is test traffic whatever merchant it lands
+    # under. Without this an anonymous POST moved the real initiated count.
+    meta = {"delivery_kind": "TEST"}
+    if bound_tenant:
+        meta["merchant_id"] = bound_tenant
     result = await execute_recovery_pipeline(
         trace_id=trace_id,
         payment_id=req.payment_id,

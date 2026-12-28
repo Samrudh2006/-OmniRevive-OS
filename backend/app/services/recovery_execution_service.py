@@ -341,7 +341,11 @@ async def execute_recovery_pipeline(
             _is_test_merchant = merchant_registry.is_test_merchant(merchant_id)
         except Exception:
             _is_test_merchant = False
-        record_recovery_initiated(amount, is_test=_is_test_merchant)
+        # The pipeline's own label decides too: a simulator delivery or a
+        # registered merchant's traffic is test traffic even when its merchant id
+        # is not in the registry, which is the case for the demo simulator.
+        _labelled_test = str((meta or {}).get("delivery_kind") or "").upper() == "TEST"
+        record_recovery_initiated(amount, is_test=_is_test_merchant or _labelled_test)
         initiated_gmv_inr = round(float(amount), 2)
         recovery_stage = "INITIATED"
     elif action_taken == "ESCALATE_TO_CFO_QUEUE":

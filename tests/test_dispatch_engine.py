@@ -7,6 +7,12 @@ from backend.app.copilot.action_agent import action_router
 
 client = TestClient(app)
 
+
+def _operator():
+    from backend.app.config import settings
+
+    return {"X-API-Key": settings.API_AUTH_KEY}
+
 def test_invoice_store_mutation():
     """Verify invoice field mutation actually persists in the store."""
     inv = invoice_store.get_invoice("inv_enterprise_998")
@@ -85,7 +91,9 @@ def test_communication_dispatch_endpoints():
     disp_id = resp.json()["data"]["dispatch_id"]
 
     # 2. Get dispatch details
-    resp_details = client.get(f"/api/v1/communication/{disp_id}")
+    # A dispatch carries a recipient and a message body and no merchant field, so
+    # it is the deployment's record: the operator key reads it.
+    resp_details = client.get(f"/api/v1/communication/{disp_id}", headers=_operator())
     assert resp_details.status_code == 200
     assert resp_details.json()["data"]["recipient"] == "accounts@client.com"
 

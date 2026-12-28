@@ -6,6 +6,12 @@ from backend.app.main import app
 client = TestClient(app)
 
 
+def _operator():
+    from backend.app.config import settings
+
+    return {"X-API-Key": settings.API_AUTH_KEY}
+
+
 def test_unknown_rail_is_a_404_not_an_invented_sample():
     resp = client.get("/api/v1/research/ebpf-telemetry/zzz-not-a-rail")
     assert resp.status_code == 404
@@ -126,7 +132,7 @@ def test_eval_metrics_are_empty_until_a_suite_runs():
 
 
 def test_eval_traces_are_empty_until_a_suite_runs():
-    data = client.get("/api/v1/eval/traces").json()["data"]
+    data = client.get("/api/v1/eval/traces", headers=_operator()).json()["data"]
     assert data["total_traces"] == len(data["traces"])
 
 

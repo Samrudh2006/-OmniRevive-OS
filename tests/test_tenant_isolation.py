@@ -92,8 +92,8 @@ def test_another_tenants_transaction_gets_no_proof(two_tenants):
 def test_no_credential_reads_no_tenant_data(two_tenants):
     pay_a, _ = two_tenants
     res = client.get(f"/api/v1/audit/proof/{pay_a}")
-    assert res.status_code == 403, "an unbound caller must not read merchant-scoped data"
-    assert "tenant scope required" in str(res.json()).lower()
+    assert res.status_code == 401, "an unbound caller must not read merchant-scoped data"
+    assert "merchant-scoped" in str(res.json()).lower()
 
 
 def test_a_tenant_cannot_write_into_another_tenants_ledger(two_tenants):

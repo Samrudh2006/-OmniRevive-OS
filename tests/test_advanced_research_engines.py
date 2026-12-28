@@ -9,6 +9,7 @@ Comprehensive Test Suite for OmniRevive-OS Advanced Research Engines:
 
 import pytest
 from fastapi.testclient import TestClient
+from backend.app.config import settings
 from backend.app.main import app
 from backend.app.contextual_bandit import contextual_bandit_router, ContextualMultiRailRouter
 from backend.app.causal_uplift import causal_uplift_optimizer
@@ -142,7 +143,7 @@ def test_fastapi_endpoints_integration():
 
     # 4. Merkle Proof: the ledger proves only what it actually recorded.
     # An invented tx id used to get a 200 with a leaf the handler built itself.
-    res_unknown = client.get("/api/v1/audit/proof/pay_test_api_99")
+    res_unknown = client.get("/api/v1/audit/proof/pay_test_api_99", headers={"X-API-Key": settings.API_AUTH_KEY})
     assert res_unknown.status_code == 404
 
     from backend.app.audit_store import audit_store as proof_ledger
@@ -161,7 +162,7 @@ def test_fastapi_endpoints_integration():
         )
         ledger_events = [e for e in proof_ledger.get_recent_events(limit=64) if e.get("payment_id")]
     known_event = ledger_events[0]
-    res_p = client.get(f"/api/v1/audit/proof/{known_event['payment_id']}")
+    res_p = client.get(f"/api/v1/audit/proof/{known_event['payment_id']}", headers={"X-API-Key": settings.API_AUTH_KEY})
     assert res_p.status_code == 200
     proof_data = res_p.json()["proof"]
     assert known_event["payment_id"] in proof_data["leaf_data"]
