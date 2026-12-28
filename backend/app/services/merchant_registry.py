@@ -63,12 +63,38 @@ class MerchantRegistry:
                     api_key_hash TEXT NOT NULL UNIQUE,
                     webhook_secret TEXT NOT NULL,
                     created_at REAL NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'active'
+                    status TEXT NOT NULL DEFAULT 'active',
+                    is_test INTEGER NOT NULL DEFAULT 1
                 )
                 """
             )
+            # A table created before this column existed still needs it: CREATE
+            # TABLE IF NOT EXISTS would silently leave the old shape in place.
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(merchants)").fetchall()}
+            if "is_test" not in columns:
+                conn.execute("ALTER TABLE merchants ADD COLUMN is_test INTEGER NOT NULL DEFAULT 1")
             conn.commit()
         self._ready = True
+
+    def is_test_merchant(self, merchant_id: Optional[str]) -> bool:
+        """Whether this merchant's traffic is a test delivery rather than a real business.
+
+        A merchant registered through the product is a test merchant until it is
+        deliberately marked otherwise, because a self-serve signup is not a
+        business that has connected a live gateway. The distinction travels to
+        the ledger and to the counters, so a test delivery can never be read as
+        a recovery.
+        """
+        if not merchant_id:
+            return False
+        self.ensure_schema()
+        with closing(_connect()) as conn:
+            row = conn.execute(
+                "SELECT is_test FROM merchants WHERE merchant_id = ?", (merchant_id,)
+            ).fetchone()
+        if row is None:
+            return False
+        return bool(row["is_test"])
 
     def register(self, name: str, email: str) -> Dict[str, Any]:
         """Issue a merchant id, an API key and a webhook secret. The key is shown once."""
@@ -85,6 +111,7 @@ class MerchantRegistry:
             conn.commit()
         return {
             "merchant_id": merchant_id,
+            "is_test_merchant": True,
             "api_key": api_key,
             "webhook_secret": webhook_secret,
             "created_at": time.time(),
@@ -132,7 +159,7 @@ class MerchantRegistry:
         self.ensure_schema()
         with closing(_connect()) as conn:
             row = conn.execute(
-                "SELECT merchant_id, name, email, created_at, status FROM merchants WHERE merchant_id = ?",
+                "SELECT merchant_id, name, email, created_at, status, is_test FROM merchants WHERE merchant_id = ?",
                 (merchant_id,),
             ).fetchone()
         return dict(row) if row else None

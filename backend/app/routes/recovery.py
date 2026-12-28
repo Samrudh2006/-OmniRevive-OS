@@ -179,17 +179,33 @@ async def razorpay_webhook_receiver(
 
     amount = float(payment_entity.get("amount", 0)) / 100.0 if payment_entity.get("amount") else 2499.0
 
+    # A delivery from a merchant that registered itself is a test delivery until
+    # that merchant is deliberately marked otherwise. The distinction is written
+    # to the ledger and kept out of the real counters, so a test capture can
+    # never be read as a recovery.
+    try:
+        from backend.app.services.merchant_registry import merchant_registry
+
+        is_test_delivery = merchant_registry.is_test_merchant(merchant_id)
+    except Exception:
+        is_test_delivery = False
+    delivery_kind = "TEST" if is_test_delivery else "REAL"
+
     # Handle confirmed payment capture and settlement distinctly from recovery initiation
     if event_type == "payment.captured":
         PAYMENT_CONFIRMED_RECOVERED_GMV_INR.inc(amount)
-        record_payment_confirmed(amount)
+        record_payment_confirmed(amount, is_test=is_test_delivery)
         audit_commit = audit_store.record_event(
             trace_id=trace_id,
             merchant_id=merchant_id,
             payment_id=payment_id,
             event_type="payment.captured",
             failure_class="NONE",
-            decision={"recovery_stage": "PAYMENT_CONFIRMED", "tenant_binding_source": tenant_binding_source},
+            decision={
+                "recovery_stage": "PAYMENT_CONFIRMED",
+                "tenant_binding_source": tenant_binding_source,
+                "delivery_kind": delivery_kind,
+            },
             policy_verdict="CONFIRMED",
             action_taken="RECORD_PAYMENT_CONFIRMED",
             gateway_result={"amount_inr": amount, "status": "captured"},
@@ -207,6 +223,7 @@ async def razorpay_webhook_receiver(
                 "merchant_id": merchant_id,
                 "tenant_binding_source": tenant_binding_source,
                 "event": event_type,
+                "delivery_kind": delivery_kind,
                 "payment_confirmed_recovered_gmv_inr": round(amount, 2),
                 "settlement_confirmed_gmv_inr": 0.0,
                 "audit_event_id": audit_commit["event_id"],

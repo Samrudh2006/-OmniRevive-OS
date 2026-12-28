@@ -108,6 +108,9 @@ LIVE_TELEMETRY_STATS: Dict[str, Any] = {
     "recovery_initiated_gmv_inr": 0.0,
     "payment_confirmed_count": 0,
     "payment_confirmed_gmv_inr": 0.0,
+    "payment_confirmed_test_count": 0,
+    "payment_confirmed_test_gmv_inr": 0.0,
+    "recovery_initiated_test_count": 0,
     "settlement_confirmed_count": 0,
     "settlement_confirmed_gmv_inr": 0.0,
     "at_risk_gmv_ingested_inr": 0.0,
@@ -154,17 +157,50 @@ def seed_counters_from_ledger(events) -> Dict[str, Any]:
                             pass
         return 0.0
 
+    try:
+        from backend.app.services.merchant_registry import merchant_registry
+    except Exception:  # pragma: no cover
+        merchant_registry = None
+
+    def _is_test(event: Dict[str, Any]) -> bool:
+        decision = event.get("decision")
+        if isinstance(decision, str):
+            try:
+                decision = json.loads(decision)
+            except Exception:
+                decision = {}
+        kind = (decision or {}).get("delivery_kind")
+        if kind:
+            return str(kind).upper() == "TEST"
+        if merchant_registry is not None:
+            try:
+                return merchant_registry.is_test_merchant(event.get("merchant_id"))
+            except Exception:
+                return False
+        return False
+
+    test_confirmed = 0
+    test_confirmed_gmv = 0.0
+    test_initiated = 0
+
     for event in events or []:
         ts = event.get("timestamp")
         if isinstance(ts, (int, float)) and (earliest is None or ts < earliest):
             earliest = float(ts)
         event_type = event.get("event_type")
         if event_type == "payment.failed":
-            initiated += 1
-            initiated_gmv += _amount(event)
+            if _is_test(event):
+                test_initiated += 1
+            else:
+                initiated += 1
+                initiated_gmv += _amount(event)
         elif event_type == "payment.captured":
-            confirmed += 1
-            confirmed_gmv += _amount(event)
+            if _is_test(event):
+                test_confirmed += 1
+                test_confirmed_gmv += _amount(event)
+            else:
+                confirmed += 1
+                confirmed_gmv += _amount(event)
 
     LEDGER_WINDOW_START = earliest
 
@@ -173,12 +209,18 @@ def seed_counters_from_ledger(events) -> Dict[str, Any]:
         LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"] = initiated_gmv
         LIVE_TELEMETRY_STATS["payment_confirmed_count"] = confirmed
         LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"] = confirmed_gmv
+        LIVE_TELEMETRY_STATS["payment_confirmed_test_count"] = test_confirmed
+        LIVE_TELEMETRY_STATS["payment_confirmed_test_gmv_inr"] = test_confirmed_gmv
+        LIVE_TELEMETRY_STATS["recovery_initiated_test_count"] = test_initiated
 
     return {
         "recovery_initiated_count": initiated,
         "recovery_initiated_gmv_inr": round(initiated_gmv, 2),
         "payment_confirmed_count": confirmed,
         "payment_confirmed_gmv_inr": round(confirmed_gmv, 2),
+        "payment_confirmed_test_count": test_confirmed,
+        "payment_confirmed_test_gmv_inr": round(test_confirmed_gmv, 2),
+        "recovery_initiated_test_count": test_initiated,
         "ledger_window_start": earliest,
     }
 
@@ -188,14 +230,21 @@ def record_recovery_at_risk(amount_inr: float) -> None:
         LIVE_TELEMETRY_STATS["at_risk_gmv_ingested_inr"] += float(amount_inr)
 
 
-def record_recovery_initiated(amount_inr: float) -> None:
+def record_recovery_initiated(amount_inr: float, is_test: bool = False) -> None:
     with _STATS_LOCK:
+        if is_test:
+            LIVE_TELEMETRY_STATS["recovery_initiated_test_count"] += 1
+            return
         LIVE_TELEMETRY_STATS["recovery_initiated_count"] += 1
         LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"] += float(amount_inr)
 
 
-def record_payment_confirmed(amount_inr: float) -> None:
+def record_payment_confirmed(amount_inr: float, is_test: bool = False) -> None:
     with _STATS_LOCK:
+        if is_test:
+            LIVE_TELEMETRY_STATS["payment_confirmed_test_count"] += 1
+            LIVE_TELEMETRY_STATS["payment_confirmed_test_gmv_inr"] += float(amount_inr)
+            return
         LIVE_TELEMETRY_STATS["payment_confirmed_count"] += 1
         LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"] += float(amount_inr)
 
@@ -280,6 +329,9 @@ def get_measured_telemetry_snapshot() -> Dict[str, Any]:
             "recovery_initiated_count": init_count,
             "recovery_initiated_gmv_inr": round(LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"], 2),
             "payment_confirmed_count": confirmed_count,
+            "payment_confirmed_test_count": LIVE_TELEMETRY_STATS["payment_confirmed_test_count"],
+            "payment_confirmed_test_gmv_inr": round(LIVE_TELEMETRY_STATS["payment_confirmed_test_gmv_inr"], 2),
+            "recovery_initiated_test_count": LIVE_TELEMETRY_STATS["recovery_initiated_test_count"],
             "payment_confirmed_gmv_inr": round(LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"], 2),
             "settlement_confirmed_count": LIVE_TELEMETRY_STATS["settlement_confirmed_count"],
             "settlement_confirmed_gmv_inr": round(LIVE_TELEMETRY_STATS["settlement_confirmed_gmv_inr"], 2),

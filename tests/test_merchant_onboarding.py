@@ -108,3 +108,44 @@ def test_a_forged_signature_does_not_move_the_confirmed_count():
     with telemetry_service._STATS_LOCK:
         after = telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"]
     assert after == before, "a refused delivery must not count as a recovery"
+
+
+def test_a_test_delivery_is_counted_apart_from_a_real_recovery():
+    issued = _register("Test Delivery Merchant")
+    with telemetry_service._STATS_LOCK:
+        real_before = telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"]
+        test_before = telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_test_count"]
+
+    body = _capture_body(f"pay_testkind_{int(time.time() * 1000)}")
+    signature = hmac.new(issued["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    res = _post(body, signature)
+    assert res.status_code == 202, res.text
+    assert res.json()["data"]["delivery_kind"] == "TEST"
+
+    with telemetry_service._STATS_LOCK:
+        assert telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"] == real_before, (
+            "a test delivery must not be counted as a recovery"
+        )
+        assert telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_test_count"] == test_before + 1
+
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert kpis["payment_confirmed_test_count"] >= 1
+    assert kpis["payment_confirmed_count"] == real_before
+
+
+def test_the_rate_label_says_which_fact_is_missing():
+    from backend.app.services.telemetry_service import LIVE_TELEMETRY_STATS
+
+    with telemetry_service._STATS_LOCK:
+        LIVE_TELEMETRY_STATS["recovery_initiated_count"] = 0
+        LIVE_TELEMETRY_STATS["payment_confirmed_count"] = 0
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert kpis["net_recovery_rate"] == "unavailable (no recoveries initiated yet)"
+
+    with telemetry_service._STATS_LOCK:
+        LIVE_TELEMETRY_STATS["payment_confirmed_count"] = 1
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert "0 recoveries initiated" in kpis["net_recovery_rate"], (
+        "a capture with no initiated record is an anomaly, not missing data"
+    )
+    assert kpis["unmatched_captures"] >= 1

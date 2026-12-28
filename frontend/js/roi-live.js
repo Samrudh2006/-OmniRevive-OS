@@ -237,6 +237,13 @@
         if (iniBig) iniBig.textContent = k.recovery_initiated_count != null ? k.recovery_initiated_count : "0";
         if (lat) lat.textContent = (k.mean_latency_ms !== null && k.mean_latency_ms !== undefined) ? Number(k.mean_latency_ms).toFixed(2) + " ms" : "n/a";
         if (latN) latN.textContent = k.latency_samples != null ? k.latency_samples : "0";
+        var testLine = document.getElementById("hero-test-line");
+        if (testLine) {
+          var t = k.payment_confirmed_test_count || 0;
+          testLine.textContent = t > 0
+            ? t + " more confirmed from a test delivery made with a merchant's own signing secret. A test delivery is not a recovery and is counted apart."
+            : "";
+        }
         /* A zero that is really "the disk was replaced" has to say so, or it
            reads as a measurement of no traffic. */
         var win = document.getElementById("hero-real-window");

@@ -47,9 +47,10 @@ def test_queue_depth_is_exposed_and_moves_with_the_queue():
     scheduler.run_due_retries_once(now=time.time())  # a pass publishes the depth
 
     line_after = _sample(_exposition(), "omnirevive_scheduled_retries_pending")
-    depth_before = float(line_before.split()[-1])
     depth_after = float(line_after.split()[-1])
-    assert depth_after >= depth_before + 1, "a queued row must show up as pending"
+    expected = scheduler.retry_scheduler.stats()["by_status"].get("PENDING", {}).get("count", 0)
+    assert depth_after == expected, "the published depth must be the queue's own pending count"
+    assert depth_after >= 1, "a queued row must show up as pending"
 
 
 def test_an_executed_retry_is_counted_with_its_rail():

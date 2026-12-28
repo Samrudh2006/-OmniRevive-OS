@@ -329,7 +329,13 @@ async def execute_recovery_pipeline(
     recovery_stage = "SUPPRESSED"
     if action_taken in ["SCHEDULE_MANDATE_RETRY", "DISPATCH_DYNAMIC_UPI_LINK", "CREATE_1CLICK_PAYMENT_LINK"]:
         RECOVERY_INITIATED_GMV_INR.inc(amount)
-        record_recovery_initiated(amount)
+        try:
+            from backend.app.services.merchant_registry import merchant_registry
+
+            _is_test_merchant = merchant_registry.is_test_merchant(merchant_id)
+        except Exception:
+            _is_test_merchant = False
+        record_recovery_initiated(amount, is_test=_is_test_merchant)
         initiated_gmv_inr = round(float(amount), 2)
         recovery_stage = "INITIATED"
     elif action_taken == "ESCALATE_TO_CFO_QUEUE":

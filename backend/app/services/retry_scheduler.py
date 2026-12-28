@@ -264,13 +264,6 @@ def execute_due_retry(row: Dict[str, Any]) -> Dict[str, Any]:
 
 def run_due_retries_once(now: Optional[float] = None, limit: int = 25) -> Dict[str, Any]:
     """One pass: claim what is due and execute it. Used by the worker and by tests."""
-    try:
-        from backend.app.services.telemetry_service import record_retry_queue_depth
-
-        record_retry_queue_depth(retry_scheduler.stats()["by_status"].get(PENDING, {}).get("count", 0))
-    except Exception:  # a metrics probe must never stop a pass
-        pass
-
     claimed = retry_scheduler.claim_due(now=now, limit=limit)
     outcomes = []
     for row in claimed:
@@ -279,6 +272,13 @@ def run_due_retries_once(now: Optional[float] = None, limit: int = 25) -> Dict[s
         except Exception as exc:  # never let one bad row stop the pass
             retry_scheduler.release(row["retry_id"])
             log_system_event("ERROR", "RetryScheduler", f"Retry {row['retry_id']} crashed: {exc}")
+    try:
+        from backend.app.services.telemetry_service import record_retry_queue_depth
+
+        record_retry_queue_depth(retry_scheduler.stats()["by_status"].get(PENDING, {}).get("count", 0))
+    except Exception:  # a metrics probe must never stop a pass
+        pass
+
     return {"claimed": len(claimed), "outcomes": outcomes}
 
 

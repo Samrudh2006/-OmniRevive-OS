@@ -321,6 +321,17 @@ async def get_dashboard_summary(request: Request):
         )
 
     confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
+    initiated_count = telemetry["recovery_initiated_count"]
+    confirmed_count = telemetry["payment_confirmed_count"]
+    unmatched_captures = max(0, confirmed_count - initiated_count)
+    if confirmed_rate is not None:
+        rate_label = f"{confirmed_rate:.2f}%"
+    elif initiated_count == 0 and confirmed_count == 0:
+        rate_label = "unavailable (no recoveries initiated yet)"
+    else:
+        # A capture with no initiated record should not be possible. Say which
+        # fact is missing instead of calling it unavailable as if it were absent.
+        rate_label = f"unavailable (0 recoveries initiated, {confirmed_count} confirmed)"
     trai_pct = telemetry["trai_compliance_pct"]
     mean_lat = telemetry["mean_latency_ms"]
 
@@ -328,10 +339,14 @@ async def get_dashboard_summary(request: Request):
         "success": True,
         "data": {
             "kpis": {
-                "net_recovery_rate": f"{confirmed_rate:.2f}%" if confirmed_rate is not None else "unavailable (0 confirmed)",
+                "net_recovery_rate": rate_label,
                 "net_confirmed_recovery_rate_pct": confirmed_rate,
                 "recovery_initiated_count": telemetry["recovery_initiated_count"],
-                "payment_confirmed_count": telemetry["payment_confirmed_count"],
+                "payment_confirmed_count": confirmed_count,
+                "payment_confirmed_test_count": telemetry.get("payment_confirmed_test_count", 0),
+                "payment_confirmed_test_recovered_gmv": f"₹{telemetry.get('payment_confirmed_test_gmv_inr', 0.0):,.2f}",
+                "recovery_initiated_test_count": telemetry.get("recovery_initiated_test_count", 0),
+                "unmatched_captures": unmatched_captures,
                 "recovery_initiated_gmv": f"₹{telemetry['recovery_initiated_gmv_inr']:,.2f}",
                 "recovery_initiated_gmv_inr": telemetry["recovery_initiated_gmv_inr"],
                 "payment_confirmed_recovered_gmv": f"₹{telemetry['payment_confirmed_gmv_inr']:,.2f}",
