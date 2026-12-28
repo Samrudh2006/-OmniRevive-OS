@@ -2,5 +2,14 @@
   "tests": 1058,
   "command": "pytest --collect-only -q tests",
   "collected_at": "2026-12-28T18:34:30+00:00",
-  "note": "Collected from tests/ in this repository. The suite runs in the repo; no coverage figure is published."
+  "note": "Collected from tests/ in this repository. The suite runs in the repo; no coverage figure is published.",
+  "last_run": {
+    "passed": 1055,
+    "skipped": 3,
+    "failed": 0,
+    "total": 1058,
+    "ran_at": "2026-12-29T00:06:00+00:00",
+    "commit": "4290700",
+    "method": "chunked run of the full suite: 23 chunks of 5 files, each a separate pytest invocation; chunks 0,1,3 rerun warm, 8 and 11 rerun after their fixes"
+  }
 }

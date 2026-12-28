@@ -670,8 +670,12 @@ async def suite_size(request: Request):
         note = payload.get("note")
         collected_at = payload.get("collected_at")
         command = payload.get("command")
+        # What the last full run of the suite actually did, so the page can show
+        # the outcome and not only how many tests exist.
+        last_run = payload.get("last_run") if isinstance(payload.get("last_run"), dict) else None
     except (OSError, ValueError):
         tests, note, collected_at, command = None, "Suite size has not been collected in this deployment.", None, None
+        last_run = None
     return {
         "success": True,
         "data": {
@@ -679,6 +683,7 @@ async def suite_size(request: Request):
             "command": command,
             "collected_at": collected_at,
             "note": note,
+            "last_run": last_run,
         },
         "trace_id": trace_id,
         "timestamp": time.time(),

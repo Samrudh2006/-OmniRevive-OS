@@ -33,3 +33,28 @@ def test_suite_size_artifact_matches_collected_suite():
         f"{payload['tests']} tests, the suite collects {collected}. "
         "Run python scripts/collect_suite_size.py."
     )
+
+
+def test_the_published_number_is_a_run_not_only_a_collection():
+    """The card publishes what the last full run did. If the artifact carries a
+    run, its counts must reconcile with the collected count - otherwise the page
+    shows a figure nothing compares with the suite."""
+    payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    run = payload.get("last_run")
+    if not run:
+        return  # an artifact without a recorded run says so on the page
+    assert run["passed"] + run["skipped"] + run["failed"] == run["total"]
+    assert run["total"] == payload["tests"], (
+        f"the recorded run covered {run['total']} tests, the suite collects {payload['tests']}"
+    )
+    assert isinstance(run.get("commit"), str) and run["commit"]
+    assert isinstance(run.get("method"), str) and run["method"]
+
+
+def test_the_page_states_the_gap_and_the_reason_on_the_landing_copy():
+    """A stranger reading the product must be able to find that no gateway
+    credential is configured, and why the recovery number is zero."""
+    page = (REPO_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert "RAZORPAY_KEY_ID" in page
+    assert "NO_GATEWAY_CREDENTIALS" in page
+    assert "confirmed-recovery rate is zero" in page

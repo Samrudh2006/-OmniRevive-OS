@@ -923,8 +923,11 @@
       id="demo-disclaimer"
       class="bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-center text-[11px] sm:text-xs font-medium">
       <span class="font-bold">Nothing here moves money.</span>
-      No merchant or gateway credentials are configured on this deployment, so no payment is captured, refunded or
-      messaged. Every figure is either measured when you run the panel that shows it, or labelled simulated, and the
+      No merchant or gateway credentials are configured on this deployment - no <code>RAZORPAY_KEY_ID</code> or
+      <code>RAZORPAY_KEY_SECRET</code> - so no payment is captured, refunded or messaged. Every retry therefore stops
+      at <code>NO_GATEWAY_CREDENTIALS</code> and the confirmed-recovery rate is zero: that is the deployment's state,
+      not a rounding of it. Every figure is either measured when you run the panel that shows it, or labelled
+      simulated, and the
       <a href="/benchmarks" class="underline font-bold hover:text-amber-500">benchmark panel</a> says which is which.
     </div>
 

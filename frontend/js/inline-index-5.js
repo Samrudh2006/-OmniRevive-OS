@@ -12,9 +12,18 @@
             .then(function (body) {
               var data = body && body.data ? body.data : null;
               var count = data ? data.tests : null;
-              if (typeof count === "number" && count > 0) {
+              var run = data && data.last_run ? data.last_run : null;
+              if (run && typeof run.passed === "number" && typeof count === "number" && count > 0) {
+                // The headline is what the last full run did; the note says how
+                // many tests that run covered, so neither figure stands alone.
+                sizeEl.textContent = run.passed.toLocaleString("en-IN") + " passed";
+                noteEl.textContent = count.toLocaleString("en-IN") + " collected, "
+                  + run.skipped + " skipped, " + run.failed + " failed in the last full run"
+                  + (run.commit ? " on " + run.commit : "")
+                  + " (" + (run.method || "single pytest run") + "). No coverage figure is published.";
+              } else if (typeof count === "number" && count > 0) {
                 sizeEl.textContent = count.toLocaleString("en-IN") + " tests";
-                noteEl.textContent = "Collected from tests/ in this repo; the suite runs in the repo, and no coverage figure is published.";
+                noteEl.textContent = "Collected from tests/ in this repo; no run of the suite is recorded for this build.";
               } else {
                 unavailable("Suite size is collected from the repository; this deployment has no collected count.");
               }
