@@ -336,6 +336,50 @@ async def register_merchant(req: MerchantRegistrationRequest, request: Request):
     }
 
 
+@router.get("/api/v1/merchants/me/deliveries", summary="A Merchant's Recent Deliveries")
+async def merchant_own_deliveries(request: Request, limit: int = 20):
+    """The merchant's own recent ledger rows: what arrived, what was decided.
+
+    Counts answer "how many"; a business asking "did my webhook land" needs the
+    individual rows, with the time each one was recorded.
+    """
+    from backend.app.audit_store import audit_store
+
+    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
+    merchant_id = auth_service.resolve_tenant_scope(request)
+    if not merchant_id:
+        raise HTTPException(status_code=403, detail="A merchant key is required to read deliveries.")
+    limit = max(1, min(int(limit), 100))
+
+    events = audit_store.get_events(limit=limit, merchant_id=merchant_id)
+    rows = []
+    for event in events:
+        decision = event.get("decision")
+        if isinstance(decision, str):
+            try:
+                decision = json.loads(decision)
+            except Exception:
+                decision = {}
+        ts = event.get("timestamp")
+        rows.append(
+            {
+                "recorded_at": time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(ts + 5.5 * 3600)) if isinstance(ts, (int, float)) else None,
+                "event_type": event.get("event_type"),
+                "payment_id": event.get("payment_id"),
+                "action_taken": event.get("action_taken"),
+                "policy_verdict": event.get("policy_verdict"),
+                "delivery_kind": (decision or {}).get("delivery_kind"),
+            }
+        )
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    return {
+        "success": True,
+        "data": {"merchant_id": merchant_id, "count": len(rows), "deliveries": rows},
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
 @router.get("/api/v1/merchants/me/summary", summary="A Merchant's Own Counts")
 async def merchant_own_summary(request: Request):
     """What this merchant's own traffic did, counted from its ledger rows.

@@ -212,3 +212,25 @@ def test_a_merchant_reads_only_its_own_counts():
 
     anonymous = client.get("/api/v1/merchants/me/summary")
     assert anonymous.status_code in (401, 403)
+
+
+def test_a_merchant_sees_its_own_recent_deliveries():
+    issued = _register("Deliveries Merchant")
+    payment_id = f"pay_delivery_{int(time.time() * 1000)}"
+    body = _capture_body(payment_id)
+    signature = hmac.new(issued["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    assert _post(body, signature).status_code == 202
+
+    res = client.get("/api/v1/merchants/me/deliveries", headers={"X-API-Key": issued["api_key"]}, params={"limit": 10})
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["merchant_id"] == issued["merchant_id"]
+    assert data["count"] >= 1
+    row = data["deliveries"][0]
+    assert row["payment_id"] == payment_id
+    assert row["event_type"] == "payment.captured"
+    assert row["delivery_kind"] == "TEST"
+    assert row["recorded_at"].endswith("IST")
+
+    anonymous = client.get("/api/v1/merchants/me/deliveries")
+    assert anonymous.status_code in (401, 403)

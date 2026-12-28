@@ -1,6 +1,6 @@
 {
-  "tests": 1015,
+  "tests": 1016,
   "command": "pytest --collect-only -q tests",
-  "collected_at": "2026-12-28T05:14:17+00:00",
+  "collected_at": "2026-12-28T05:59:39+00:00",
   "note": "Collected from tests/ in this repository. The suite runs in the repo; no coverage figure is published."
 }

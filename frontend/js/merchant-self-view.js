@@ -26,6 +26,31 @@
     box.hidden = false;
   }
 
+  function renderDeliveries(rows) {
+    var box = el("merchant-key-deliveries");
+    if (!box) return;
+    if (!rows || !rows.length) {
+      box.innerHTML = '<div class="text-slate-500 dark:text-slate-400">No deliveries yet. Send one and it appears here with the time it was recorded.</div>';
+      box.hidden = false;
+      return;
+    }
+    var html = '<div class="font-bold text-slate-700 dark:text-slate-200 pb-1">Recent deliveries</div>' +
+      '<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-slate-500 dark:text-slate-400">' +
+      '<th class="py-1 pr-3 font-medium">Recorded</th><th class="py-1 pr-3 font-medium">Event</th>' +
+      '<th class="py-1 pr-3 font-medium">Payment</th><th class="py-1 pr-3 font-medium">Action</th>' +
+      '<th class="py-1 font-medium">Traffic</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr class="border-t border-slate-200/60 dark:border-slate-700/60">' +
+        '<td class="py-1 pr-3">' + (r.recorded_at || "") + '</td>' +
+        '<td class="py-1 pr-3 font-mono">' + (r.event_type || "") + '</td>' +
+        '<td class="py-1 pr-3 font-mono">' + (r.payment_id || "") + '</td>' +
+        '<td class="py-1 pr-3 font-mono">' + (r.action_taken || "") + '</td>' +
+        '<td class="py-1">' + (r.delivery_kind || "-") + '</td></tr>';
+    });
+    box.innerHTML = html + '</tbody></table></div>';
+    box.hidden = false;
+  }
+
   function fail(message) {
     var box = el("merchant-key-result");
     if (!box) return;
@@ -45,6 +70,11 @@
       })
       .then(function (j) { if (j && j.data) render(j.data); else fail("No data came back."); })
       .catch(function (e) { fail(e.message); });
+
+    fetch("/api/v1/merchants/me/deliveries?limit=10", { headers: { "Accept": "application/json", "X-API-Key": key } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.data) renderDeliveries(j.data.deliveries); })
+      .catch(function () { /* the counts above already tell the story */ });
   }
 
   var button = el("merchant-key-check");
