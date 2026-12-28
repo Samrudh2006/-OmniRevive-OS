@@ -231,7 +231,17 @@ def resolve_webhook_merchant_identity(
         if constant_time.bytes_eq(expected.encode("utf-8"), sig_bytes):
             return True, str(m_id), "merchant_signing_key"
 
-    # 2. Fallback to global webhook secret + rotation ring (returns None for merchant binding)
+    # 2. A merchant registered through the product signed with its own secret.
+    try:
+        from backend.app.services.merchant_registry import merchant_registry
+
+        registered_merchant = merchant_registry.merchant_for_signature(raw_payload, signature)
+    except Exception:
+        registered_merchant = None
+    if registered_merchant:
+        return True, registered_merchant, "registered_merchant_secret"
+
+    # 3. Fallback to global webhook secret + rotation ring (returns None for merchant binding)
     if verify_razorpay_signature(
         raw_payload=raw_payload,
         signature=signature,

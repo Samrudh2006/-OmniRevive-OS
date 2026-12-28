@@ -287,6 +287,37 @@ async def razorpay_webhook_receiver(
     }
 
 
+class MerchantRegistrationRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=5, max_length=200)
+
+
+@router.post("/api/v1/merchants/register", status_code=status.HTTP_201_CREATED, summary="Register a Merchant and Issue Credentials")
+async def register_merchant(req: MerchantRegistrationRequest, request: Request):
+    """Issue a merchant id, an API key and a webhook secret.
+
+    The API key is shown here once and stored only as a hash. The webhook
+    secret is what Razorpay signs deliveries with; the endpoint verifies each
+    delivery against that merchant's own secret and refuses anything else.
+    """
+    from backend.app.services.merchant_registry import merchant_registry
+
+    if "@" not in req.email:
+        raise HTTPException(status_code=422, detail="A valid email address is required.")
+    issued = merchant_registry.register(name=req.name.strip(), email=req.email.strip())
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    return {
+        "success": True,
+        "data": {
+            **issued,
+            "webhook_url": str(request.base_url).rstrip("/") + "/api/v1/webhooks/razorpay",
+            "show_key_once": True,
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
 @router.post("/api/v1/simulate/failure", summary="Simulate Failed Transaction Recovery")
 async def simulate_failure_endpoint(req: SimulatedFailureRequest, request: Request):
     auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")

@@ -64,6 +64,23 @@ class AuthenticationService:
                 role = "Role::Finance_Officer" if required_role == "Role::Finance_Officer" else "Role::SRE_Admin"
                 return True, role, "PRODUCTION"
 
+            # A merchant registered through the product holds its own key. The
+            # lookup is by hash, so the plaintext key is never stored.
+            try:
+                from backend.app.services.merchant_registry import merchant_registry
+
+                registered_tenant = merchant_registry.merchant_for_api_key(provided_token)
+            except Exception:
+                registered_tenant = None
+            if registered_tenant:
+                if required_role in ("Role::CFO", "Role::SRE_Admin"):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"Merchant key does not hold required {required_role} privilege.",
+                    )
+                request.state.authorized_merchant_id = registered_tenant
+                return True, f"Tenant::{registered_tenant}", "REGISTERED_MERCHANT_KEY"
+
             # Check tenant-scoped merchant keys in constant time
             for k, tenant_id in tenant_keys.items():
                 if hmac.compare_digest(token_bytes, k.encode("utf-8")):
