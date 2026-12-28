@@ -301,18 +301,23 @@ async def get_dashboard_summary(request: Request):
         derived_status = "Operational (Live Enforcement Active)"
 
     counted_since_epoch = telemetry.get("counted_since_epoch")
+    counted_basis = telemetry.get("counted_basis", "process")
     durable_across_deploy = not bool(persistence.get("ephemeral_disk_risk"))
     counted_since = (
         time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(counted_since_epoch + 5.5 * 3600))
         if counted_since_epoch
         else None
     )
+    if counted_basis == "ledger":
+        opening = f"Counted from this deployment's ledger, which begins at {counted_since}."
+    else:
+        opening = f"Counted since this process started at {counted_since}, with no ledger rows behind it yet."
     if durable_across_deploy:
-        window_note = f"Counted since this process started at {counted_since}."
+        window_note = opening
     else:
         window_note = (
-            f"Counted since this process started at {counted_since}. The database is on the "
-            "container disk, so a deploy discards it and these numbers start again from zero."
+            f"{opening} The database is on the container disk, so a deploy discards it and "
+            "these numbers start again from zero."
         )
 
     confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
@@ -349,6 +354,7 @@ async def get_dashboard_summary(request: Request):
             "measurement_window": {
                 "counted_since": counted_since,
                 "counted_since_epoch": counted_since_epoch,
+                "counted_basis": counted_basis,
                 "durable_across_deploy": durable_across_deploy,
                 "note": window_note,
             },

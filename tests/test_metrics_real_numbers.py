@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.main import app
 from backend.app.services import retry_scheduler as scheduler
+from backend.app.services import telemetry_service
 
 client = TestClient(app)
 
@@ -89,7 +90,7 @@ def test_the_dashboard_says_when_counting_started():
     kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
     window = kpis["measurement_window"]
     assert window["counted_since_epoch"] > 0
-    assert "Counted since this process started" in window["note"]
+    assert window["note"].startswith(("Counted from this deployment's ledger", "Counted since this process started"))
     assert window["counted_since"].endswith("IST")
 
 
@@ -115,3 +116,56 @@ def test_ephemeral_storage_is_flagged_without_an_environment_label(monkeypatch):
     probe = system_routes._check_persistence()
     assert probe["persistent_storage_configured"] is False
     assert probe["ephemeral_disk_risk"] is True
+
+
+def test_counters_survive_a_restart_by_reading_the_ledger():
+    """A restart used to zero the counters while the ledger still had every row."""
+    from backend.app.audit_store import audit_store
+    from backend.app.services.telemetry_service import (
+        LIVE_TELEMETRY_STATS,
+        seed_counters_from_ledger,
+    )
+
+    stamp = int(time.time() * 1000)
+    failed_id = f"pay_seed_failed_{stamp}"
+    captured_id = f"pay_seed_captured_{stamp}"
+    audit_store.record_event(
+        trace_id=f"tr_{failed_id}", merchant_id="default_merchant", payment_id=failed_id,
+        event_type="payment.failed", failure_class="TRANSIENT_GATEWAY",
+        decision={"amount": 1000.0}, policy_verdict="ALLOWED",
+        action_taken="SCHEDULE_MANDATE_RETRY", gateway_result={"status": "SCHEDULED"},
+    )
+    audit_store.record_event(
+        trace_id=f"tr_{captured_id}", merchant_id="default_merchant", payment_id=captured_id,
+        event_type="payment.captured", failure_class="NONE",
+        decision={"recovery_stage": "PAYMENT_CONFIRMED"}, policy_verdict="CONFIRMED",
+        action_taken="RECORD_PAYMENT_CONFIRMED", gateway_result={"amount_inr": 1000.0, "status": "captured"},
+    )
+
+    with telemetry_service._STATS_LOCK:
+        LIVE_TELEMETRY_STATS["recovery_initiated_count"] = 0
+        LIVE_TELEMETRY_STATS["payment_confirmed_count"] = 0
+
+    seeded = seed_counters_from_ledger(audit_store.get_events(limit=5000))
+    assert seeded["recovery_initiated_count"] >= 1
+    assert seeded["payment_confirmed_count"] >= 1
+    assert seeded["payment_confirmed_gmv_inr"] >= 1000.0
+    assert LIVE_TELEMETRY_STATS["payment_confirmed_count"] == seeded["payment_confirmed_count"]
+
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert kpis["payment_confirmed_count"] >= 1
+    assert kpis["net_confirmed_recovery_rate_pct"] is not None, "a restarted process still knows its rate"
+
+
+def test_the_window_says_which_claim_it_is_making():
+    """"Since this process started" and "since the ledger began" are different claims."""
+    from backend.app.audit_store import audit_store
+    from backend.app.services.telemetry_service import seed_counters_from_ledger
+
+    seed_counters_from_ledger(audit_store.get_events(limit=5000))
+    window = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]["measurement_window"]
+    assert window["counted_basis"] in {"ledger", "process"}
+    if window["counted_basis"] == "ledger":
+        assert "ledger" in window["note"] and "begins at" in window["note"]
+    else:
+        assert "no ledger rows behind it yet" in window["note"]

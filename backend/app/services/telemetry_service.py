@@ -97,6 +97,11 @@ _publish_zero_baselines()
 #: deploy begins a new window rather than continuing the old one.
 PROCESS_STARTED_AT = time.time()
 
+#: When the ledger this process read at boot begins, or None when nothing was
+#: read. The counters' window is "since the ledger began", not "since this
+#: process started", once they are seeded from it.
+LEDGER_WINDOW_START: Optional[float] = None
+
 _STATS_LOCK = threading.Lock()
 LIVE_TELEMETRY_STATS: Dict[str, Any] = {
     "recovery_initiated_count": 0,
@@ -115,6 +120,67 @@ LIVE_TELEMETRY_STATS: Dict[str, Any] = {
     "cedar_denials": 0,
     "latency_samples_ms": [],
 }
+
+
+def seed_counters_from_ledger(events) -> Dict[str, Any]:
+    """Start the counters from what the ledger already holds.
+
+    The counters live in this process, so a plain restart used to zero them
+    while the ledger on disk still had every row. Reading the ledger at boot
+    means a restart keeps the numbers; only a deploy, which replaces the disk,
+    starts from zero - and the dashboard says so.
+    """
+    global LEDGER_WINDOW_START
+    initiated = 0
+    confirmed = 0
+    initiated_gmv = 0.0
+    confirmed_gmv = 0.0
+    earliest: Optional[float] = None
+
+    def _amount(event: Dict[str, Any]) -> float:
+        for source in (event.get("gateway_result") or {}, event.get("decision") or {}):
+            if isinstance(source, str):
+                try:
+                    source = json.loads(source)
+                except Exception:
+                    continue
+            if isinstance(source, dict):
+                for key in ("amount_inr", "amount"):
+                    value = source.get(key)
+                    if value is not None:
+                        try:
+                            return float(value)
+                        except (TypeError, ValueError):
+                            pass
+        return 0.0
+
+    for event in events or []:
+        ts = event.get("timestamp")
+        if isinstance(ts, (int, float)) and (earliest is None or ts < earliest):
+            earliest = float(ts)
+        event_type = event.get("event_type")
+        if event_type == "payment.failed":
+            initiated += 1
+            initiated_gmv += _amount(event)
+        elif event_type == "payment.captured":
+            confirmed += 1
+            confirmed_gmv += _amount(event)
+
+    LEDGER_WINDOW_START = earliest
+
+    with _STATS_LOCK:
+        LIVE_TELEMETRY_STATS["recovery_initiated_count"] = initiated
+        LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"] = initiated_gmv
+        LIVE_TELEMETRY_STATS["payment_confirmed_count"] = confirmed
+        LIVE_TELEMETRY_STATS["payment_confirmed_gmv_inr"] = confirmed_gmv
+
+    return {
+        "recovery_initiated_count": initiated,
+        "recovery_initiated_gmv_inr": round(initiated_gmv, 2),
+        "payment_confirmed_count": confirmed,
+        "payment_confirmed_gmv_inr": round(confirmed_gmv, 2),
+        "ledger_window_start": earliest,
+    }
 
 
 def record_recovery_at_risk(amount_inr: float) -> None:
@@ -208,7 +274,8 @@ def get_measured_telemetry_snapshot() -> Dict[str, Any]:
             else None
         )
         return {
-            "counted_since_epoch": PROCESS_STARTED_AT,
+            "counted_since_epoch": LEDGER_WINDOW_START or PROCESS_STARTED_AT,
+            "counted_basis": "ledger" if LEDGER_WINDOW_START else "process",
             "latency_sample_count": len(samples),
             "recovery_initiated_count": init_count,
             "recovery_initiated_gmv_inr": round(LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"], 2),

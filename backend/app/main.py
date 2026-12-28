@@ -318,6 +318,24 @@ async def lifespan(fastapi_app: FastAPI):
         except Exception as exc:
             logger.warning(f"[LIFESPAN] Daemon startup skipped: {exc}")
 
+    # Counters start from the ledger: a restart keeps the numbers, and only a
+    # deploy, which replaces the disk, starts again from zero.
+    try:
+        from backend.app.audit_store import audit_store
+        from backend.app.services.telemetry_service import seed_counters_from_ledger
+
+        seeded = seed_counters_from_ledger(audit_store.get_events(limit=50000))
+        log_system_event(
+            "INFO",
+            "Telemetry",
+            "Counters seeded from the ledger: "
+            f"{seeded['recovery_initiated_count']} recoveries initiated, "
+            f"{seeded['payment_confirmed_count']} confirmed, "
+            f"INR {seeded['payment_confirmed_gmv_inr']:,.2f} confirmed recovered",
+        )
+    except Exception as exc:
+        log_system_event("ERROR", "Telemetry", f"Could not seed counters from the ledger: {type(exc).__name__}: {exc}")
+
     # The retry worker: claims due rows from the SQLite queue and executes them.
     # It is a live poller over SQLite, so it must not run where the process is a
     # test run: a thread still polling while the suite tears its connections
