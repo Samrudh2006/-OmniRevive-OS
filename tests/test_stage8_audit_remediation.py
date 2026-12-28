@@ -191,7 +191,11 @@ def test_webhook_rejects_unsigned_x_merchant_id_and_binds_via_signing_key(monkey
 
 def test_readiness_persistence_and_measured_dashboard_summary(monkeypatch):
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
-    monkeypatch.setattr(settings, "DATABASE_PATH", "recovery_audit.db")
+    # The database path is left as the suite configured it: a real, initialised
+    # scratch database that is not a persistent mount. Pointing it at a relative
+    # name made this test depend on a stray file existing in the working
+    # directory, which is why it passed on a developer machine that had one and
+    # failed in CI's fresh checkout.
     monkeypatch.setenv("METRICS_TOKEN", "ops-token")
     r_eph = client.get("/health/ready")
     assert r_eph.status_code == 200
