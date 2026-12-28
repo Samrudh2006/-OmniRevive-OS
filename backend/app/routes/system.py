@@ -341,6 +341,7 @@ async def get_dashboard_summary(request: Request):
                 "trai_compliance_pct": trai_pct,
                 "trai_quiet_hours_blocked": telemetry["trai_quiet_hours_blocked"],
                 "mean_latency_ms": mean_lat,
+                "latency_samples": telemetry.get("latency_sample_count", 0),
                 "human_escalations": telemetry["human_escalations_count"],
                 "measurement_status": "MEASURED_RUNTIME_COUNTERS",
             # A zero that is really "the disk was replaced" must say so, or it

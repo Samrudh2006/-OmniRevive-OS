@@ -1127,30 +1127,24 @@
         <!-- 4 Live Metric Pods (Glassmorphic Cards Matching Reference Images) -->
         <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 pt-10 text-left">
 
-          <!-- Card 1: Recovery Benchmark (Simulated 100-Case Cohort) -->
+          <!-- Card 1: Measured on this deployment -->
           <div id="hero-benchmark-card"
             class="p-5 sm:p-6 rounded-3xl bg-white/85 dark:bg-[#050c1b]/85 backdrop-blur-lg border border-white/80 dark:border-sky-500/20 shadow-xl dark:shadow-2xl tilt-card space-y-1 transition hover:scale-[1.02]">
             <div
               class="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
-              <span>SIMULATION &middot; GENERATED COHORT</span>
+              <span>Measured on this deployment</span>
             </div>
-            <div data-benchmark-hero class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
-                data-benchmark="txRate">n/a</span> <span
-                class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">/ <span
-                  data-benchmark="yield">n/a</span> GMV</span></div>
-            <div data-benchmark-hero class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
-                data-benchmark="recovered">n/a</span> recovered of <span data-benchmark="atRisk">n/a</span>
-              GMV across <span data-benchmark="total">n/a</span> generated failure cases, run through the
-              real decision code. No merchant traffic was involved.</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">Real traffic on this
-              deployment: <span id="hero-real-events">0</span> failures ingested, <span
-                id="hero-real-initiated">0</span> recoveries initiated, <span id="hero-real-confirmed">0</span>
-              confirmed, <span id="hero-real-gmv">₹0.00</span> confirmed recovered.
-              <span id="hero-real-window" class="block pt-1"></span></div>
-            <p data-benchmark-empty="hero" hidden
-              class="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 pt-1">No benchmark run yet</p>
-            <p data-benchmark-empty="hero" hidden class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              This card fills from the newest simulation run; nothing has been run in this deployment.</p>
+            <div class="text-3xl sm:text-4xl font-black text-emerald-500 dark:text-emerald-400 pt-1"><span
+                id="hero-real-confirmed-big">0</span> <span
+                class="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">of <span
+                  id="hero-real-initiated-big">0</span> recoveries confirmed</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium"><span
+                id="hero-real-events">0</span> failed payments ingested, <span
+                id="hero-real-gmv">₹0.00</span> confirmed recovered. A recovery counts only when the
+              gateway confirms the capture.</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">Mean decision latency
+              <span id="hero-real-latency">n/a</span> over <span id="hero-real-latency-n">0</span> pipeline
+              runs.<span id="hero-real-window" class="block pt-1"></span></div>
           </div>
 
           <!-- Card 3: Regulatory Guard -->

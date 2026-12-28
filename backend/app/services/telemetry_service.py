@@ -209,6 +209,7 @@ def get_measured_telemetry_snapshot() -> Dict[str, Any]:
         )
         return {
             "counted_since_epoch": PROCESS_STARTED_AT,
+            "latency_sample_count": len(samples),
             "recovery_initiated_count": init_count,
             "recovery_initiated_gmv_inr": round(LIVE_TELEMETRY_STATS["recovery_initiated_gmv_inr"], 2),
             "payment_confirmed_count": confirmed_count,

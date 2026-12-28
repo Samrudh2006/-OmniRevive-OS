@@ -212,13 +212,17 @@
     }, 150);
   };
 
-  /* The real counters beside the simulated cohort figure: measured by this
-     deployment, not typed in. Zero until a merchant's signed webhooks arrive. */
+  /* The hero's numbers are this deployment's own counters: measured, not typed
+     in, and zero until a merchant's signed webhooks arrive. */
   function loadRealTraffic() {
     var ev = document.getElementById("hero-real-events");
     var ini = document.getElementById("hero-real-initiated");
     var conf = document.getElementById("hero-real-confirmed");
     var gmv = document.getElementById("hero-real-gmv");
+    var confBig = document.getElementById("hero-real-confirmed-big");
+    var iniBig = document.getElementById("hero-real-initiated-big");
+    var lat = document.getElementById("hero-real-latency");
+    var latN = document.getElementById("hero-real-latency-n");
     if (!ev && !ini && !conf && !gmv) return;
     fetch("/api/v1/dashboard/summary", { headers: { "Accept": "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -229,6 +233,10 @@
         if (ini) ini.textContent = k.recovery_initiated_count != null ? k.recovery_initiated_count : "0";
         if (conf) conf.textContent = k.payment_confirmed_count != null ? k.payment_confirmed_count : "0";
         if (gmv) gmv.textContent = k.payment_confirmed_recovered_gmv || "₹0.00";
+        if (confBig) confBig.textContent = k.payment_confirmed_count != null ? k.payment_confirmed_count : "0";
+        if (iniBig) iniBig.textContent = k.recovery_initiated_count != null ? k.recovery_initiated_count : "0";
+        if (lat) lat.textContent = (k.mean_latency_ms !== null && k.mean_latency_ms !== undefined) ? Number(k.mean_latency_ms).toFixed(2) + " ms" : "n/a";
+        if (latN) latN.textContent = k.latency_samples != null ? k.latency_samples : "0";
         /* A zero that is really "the disk was replaced" has to say so, or it
            reads as a measurement of no traffic. */
         var win = document.getElementById("hero-real-window");
