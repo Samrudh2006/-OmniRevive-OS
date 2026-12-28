@@ -321,6 +321,20 @@ async def get_dashboard_summary(request: Request):
             "and the numbers are this instance's."
         )
 
+    try:
+        _boot_rows = [
+            e for e in audit_store.get_events(limit=500)
+            if e.get("event_type") == "deployment.boot"
+        ]
+    except Exception:
+        _boot_rows = []
+    boots_recorded = len(_boot_rows)
+    last_boot_at = None
+    if _boot_rows:
+        _last = _boot_rows[0].get("timestamp")
+        if isinstance(_last, (int, float)):
+            last_boot_at = time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(_last + 5.5 * 3600))
+
     confirmed_rate = telemetry["payment_confirmed_recovery_rate_pct"]
     initiated_count = telemetry["recovery_initiated_count"]
     confirmed_count = telemetry["payment_confirmed_count"]
@@ -365,6 +379,8 @@ async def get_dashboard_summary(request: Request):
                 "latency_samples": telemetry.get("latency_sample_count", 0),
                 "human_escalations": telemetry["human_escalations_count"],
                 "measurement_status": "MEASURED_RUNTIME_COUNTERS",
+                "boots_recorded": boots_recorded,
+                "last_boot_at": last_boot_at,
             # A zero that is really "the disk was replaced" must say so, or it
             # reads as a measurement of no traffic.
             "measurement_window": {

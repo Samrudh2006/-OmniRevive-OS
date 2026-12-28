@@ -172,3 +172,20 @@ def test_the_window_says_which_claim_it_is_making():
         assert "ledger" in window["note"] and "begins at" in window["note"]
     else:
         assert "no ledger rows behind it yet" in window["note"]
+
+
+def test_the_ledger_records_each_boot():
+    """How many times the process started, and whether data was there at boot."""
+    from backend.app.audit_store import audit_store
+
+    boots = [e for e in audit_store.get_events(limit=500) if e.get("event_type") == "deployment.boot"]
+    assert boots, "a boot must leave a record, or the deploy boundary is unobservable"
+    decision = boots[0].get("decision")
+    if isinstance(decision, str):
+        import json as _json
+        decision = _json.loads(decision)
+    assert "ledger_events_at_boot" in decision
+
+    kpis = client.get("/api/v1/dashboard/summary").json()["data"]["kpis"]
+    assert kpis["boots_recorded"] >= 1
+    assert kpis["last_boot_at"] and kpis["last_boot_at"].endswith("IST")

@@ -324,7 +324,8 @@ async def lifespan(fastapi_app: FastAPI):
         from backend.app.audit_store import audit_store
         from backend.app.services.telemetry_service import seed_counters_from_ledger
 
-        seeded = seed_counters_from_ledger(audit_store.get_events(limit=50000))
+        _boot_events = audit_store.get_events(limit=50000)
+        seeded = seed_counters_from_ledger(_boot_events)
         log_system_event(
             "INFO",
             "Telemetry",
@@ -333,6 +334,28 @@ async def lifespan(fastapi_app: FastAPI):
             f"{seeded['payment_confirmed_count']} confirmed, "
             f"INR {seeded['payment_confirmed_gmv_inr']:,.2f} confirmed recovered",
         )
+        # Record the boot in the ledger. Without this, "did the data survive the
+        # last deploy" is a question nobody can answer from inside the service:
+        # the log buffer only holds the current instance, and the counters say
+        # nothing about how many times the process started.
+        try:
+            audit_store.record_event(
+                trace_id="tr_boot",
+                merchant_id="system",
+                payment_id="instance_boot",
+                event_type="deployment.boot",
+                failure_class="NONE",
+                decision={
+                    "instance_started_at": time.time(),
+                    "ledger_events_at_boot": len(_boot_events),
+                    "counters_seeded": seeded,
+                },
+                policy_verdict="INFO",
+                action_taken="BOOT",
+                gateway_result={"status": "started"},
+            )
+        except Exception as _boot_exc:
+            log_system_event("ERROR", "Telemetry", f"Could not record the boot: {type(_boot_exc).__name__}: {_boot_exc}")
     except Exception as exc:
         log_system_event("ERROR", "Telemetry", f"Could not seed counters from the ledger: {type(exc).__name__}: {exc}")
 
