@@ -213,7 +213,7 @@ res = b2b_voice_engine.process_customer_turn(req)
       { label: "Uptime", value: "No SLA", sub: "No live merchant traffic" },
       { label: "Routing Fee", value: "Optimized", sub: "Lowest Interbank Rate" }
     ],
-    overview: "Multi-Rail Router is a universal payment gateway orchestrator interfacing with every gateway rail this deployment has configured. When a transaction fails on one rail, Multi-Rail Router dynamically reroutes it to the highest-yielding secondary rail automatically.",
+    overview: "Multi-Rail Router is a universal payment gateway orchestrator with an adapter for every rail listed above. It reroutes a failed transaction to the next-best rail when a rail is credentialed; on this deployment none is, so a reroute is simulated and no payment moves.",
     mathFormula: "SelectedRail = arg max_{r ∈ R} ( SuccessRate(r) × Yield(r) - Fee(r) )",
     architecture: [
       "1. Real-time health check probes across every connected gateway SDK",
