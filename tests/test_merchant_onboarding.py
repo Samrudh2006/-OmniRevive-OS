@@ -149,3 +149,39 @@ def test_the_rate_label_says_which_fact_is_missing():
         "a capture with no initiated record is an anomaly, not missing data"
     )
     assert kpis["unmatched_captures"] >= 1
+
+
+def test_only_an_operator_can_promote_a_merchant_to_live(monkeypatch):
+    from backend.app.config import settings
+    from backend.app.services.merchant_registry import merchant_registry
+
+    issued = _register("Promotion Merchant")
+    assert merchant_registry.is_test_merchant(issued["merchant_id"]) is True
+
+    # A merchant cannot promote itself: its own key is not the operator credential.
+    self_promotion = client.post(
+        f"/api/v1/merchants/{issued['merchant_id']}/activate",
+        headers={"X-API-Key": issued["api_key"]},
+    )
+    assert self_promotion.status_code in (401, 403)
+    assert merchant_registry.is_test_merchant(issued["merchant_id"]) is True
+
+    monkeypatch.setattr(settings, "CFO_AUTH_KEY", "operator-cfo-key-for-this-test")
+    promoted = client.post(
+        f"/api/v1/merchants/{issued['merchant_id']}/activate",
+        headers={"X-API-Key": "operator-cfo-key-for-this-test"},
+    )
+    assert promoted.status_code == 200, promoted.text
+    assert promoted.json()["data"]["is_test_merchant"] is False
+    assert merchant_registry.is_test_merchant(issued["merchant_id"]) is False
+
+    # And now a delivery from that merchant counts as a real recovery.
+    with telemetry_service._STATS_LOCK:
+        real_before = telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"]
+    body = _capture_body(f"pay_live_merchant_{int(time.time() * 1000)}")
+    signature = hmac.new(issued["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    res = _post(body, signature)
+    assert res.status_code == 202, res.text
+    assert res.json()["data"]["delivery_kind"] == "REAL"
+    with telemetry_service._STATS_LOCK:
+        assert telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"] == real_before + 1

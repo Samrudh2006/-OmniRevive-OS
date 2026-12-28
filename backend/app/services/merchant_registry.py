@@ -155,6 +155,17 @@ class MerchantRegistry:
                 return entry["merchant_id"]
         return None
 
+    def set_test_flag(self, merchant_id: str, is_test: bool) -> bool:
+        """Mark a merchant's traffic as test or live. Returns whether a row changed."""
+        self.ensure_schema()
+        with closing(_connect()) as conn:
+            cur = conn.execute(
+                "UPDATE merchants SET is_test = ? WHERE merchant_id = ?",
+                (1 if is_test else 0, merchant_id),
+            )
+            conn.commit()
+        return cur.rowcount > 0
+
     def get(self, merchant_id: str) -> Optional[Dict[str, Any]]:
         self.ensure_schema()
         with closing(_connect()) as conn:

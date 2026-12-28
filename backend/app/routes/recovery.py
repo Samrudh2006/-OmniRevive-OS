@@ -335,6 +335,29 @@ async def register_merchant(req: MerchantRegistrationRequest, request: Request):
     }
 
 
+@router.post("/api/v1/merchants/{merchant_id}/activate", summary="Mark a Merchant's Traffic as Live")
+async def activate_merchant(merchant_id: str, request: Request):
+    """Switch a merchant from test traffic to live traffic.
+
+    A self-serve signup is test traffic, because a signup is not a business with
+    a gateway behind it. Only an operator holding the CFO credential can make a
+    merchant's deliveries count as real recoveries, so nobody can promote
+    themselves into the real numbers.
+    """
+    from backend.app.services.merchant_registry import merchant_registry
+
+    auth_service.verify_request_auth(request, required_role="Role::CFO")
+    if not merchant_registry.set_test_flag(merchant_id, False):
+        raise HTTPException(status_code=404, detail=f"No merchant {merchant_id}")
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    return {
+        "success": True,
+        "data": {"merchant_id": merchant_id, "is_test_merchant": False},
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
 @router.post("/api/v1/simulate/failure", summary="Simulate Failed Transaction Recovery")
 async def simulate_failure_endpoint(req: SimulatedFailureRequest, request: Request):
     auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
