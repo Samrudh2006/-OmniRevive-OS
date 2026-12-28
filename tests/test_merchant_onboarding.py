@@ -191,3 +191,24 @@ def test_only_an_operator_can_promote_a_merchant_to_live(monkeypatch):
     assert res.json()["data"]["delivery_kind"] == "REAL"
     with telemetry_service._STATS_LOCK:
         assert telemetry_service.LIVE_TELEMETRY_STATS["payment_confirmed_count"] == real_before + 1
+
+
+def test_a_merchant_reads_only_its_own_counts():
+    first = _register("Summary A")
+    second = _register("Summary B")
+
+    for merchant, tag in ((first, "a"), (second, "b")):
+        body = _capture_body(f"pay_summary_{tag}_{int(time.time() * 1000)}")
+        signature = hmac.new(merchant["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+        assert _post(body, signature).status_code == 202
+
+    mine = client.get("/api/v1/merchants/me/summary", headers={"X-API-Key": first["api_key"]})
+    assert mine.status_code == 200, mine.text
+    data = mine.json()["data"]
+    assert data["merchant_id"] == first["merchant_id"]
+    assert data["test_traffic"]["confirmed"] >= 1
+    assert data["payment_confirmed_count"] == 0, "a test merchant's captures are not real recoveries"
+    assert data["confirmed_recovery_rate_pct"] is None, "no initiated recoveries means no rate"
+
+    anonymous = client.get("/api/v1/merchants/me/summary")
+    assert anonymous.status_code in (401, 403)

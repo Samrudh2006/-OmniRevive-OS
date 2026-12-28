@@ -336,6 +336,77 @@ async def register_merchant(req: MerchantRegistrationRequest, request: Request):
     }
 
 
+@router.get("/api/v1/merchants/me/summary", summary="A Merchant's Own Counts")
+async def merchant_own_summary(request: Request):
+    """What this merchant's own traffic did, counted from its ledger rows.
+
+    A merchant that has just registered should not have to read the deployment's
+    global counters, which include everyone else's traffic, to find out whether
+    its own webhook landed.
+    """
+    from backend.app.audit_store import audit_store
+
+    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
+    merchant_id = auth_service.resolve_tenant_scope(request)
+    if not merchant_id:
+        raise HTTPException(status_code=403, detail="A merchant key is required to read a merchant summary.")
+
+    events = audit_store.get_events(limit=5000, merchant_id=merchant_id)
+    initiated = confirmed = test_initiated = test_confirmed = 0
+    confirmed_gmv = 0.0
+    earliest = None
+    for event in events:
+        ts = event.get("timestamp")
+        if isinstance(ts, (int, float)) and (earliest is None or ts < earliest):
+            earliest = float(ts)
+        decision = event.get("decision")
+        if isinstance(decision, str):
+            try:
+                decision = json.loads(decision)
+            except Exception:
+                decision = {}
+        is_test = str((decision or {}).get("delivery_kind", "")).upper() == "TEST"
+        gateway_result = event.get("gateway_result")
+        if isinstance(gateway_result, str):
+            try:
+                gateway_result = json.loads(gateway_result)
+            except Exception:
+                gateway_result = {}
+        amount = float((gateway_result or {}).get("amount_inr") or (decision or {}).get("amount") or 0.0)
+        if event.get("event_type") == "payment.failed":
+            if is_test:
+                test_initiated += 1
+            else:
+                initiated += 1
+        elif event.get("event_type") == "payment.captured":
+            if is_test:
+                test_confirmed += 1
+            else:
+                confirmed += 1
+                confirmed_gmv += amount
+
+    rate = round((confirmed / initiated) * 100.0, 2) if initiated else None
+    trace_id = getattr(request.state, "trace_id", f"tr_{uuid.uuid4().hex[:12]}")
+    return {
+        "success": True,
+        "data": {
+            "merchant_id": merchant_id,
+            "counted_since": earliest,
+            "ledger_rows": len(events),
+            "recovery_initiated_count": initiated,
+            "payment_confirmed_count": confirmed,
+            "payment_confirmed_recovered_gmv_inr": round(confirmed_gmv, 2),
+            "confirmed_recovery_rate_pct": rate,
+            "test_traffic": {
+                "recoveries_initiated": test_initiated,
+                "confirmed": test_confirmed,
+            },
+        },
+        "trace_id": trace_id,
+        "timestamp": time.time(),
+    }
+
+
 @router.post("/api/v1/merchants/{merchant_id}/activate", summary="Mark a Merchant's Traffic as Live")
 async def activate_merchant(merchant_id: str, request: Request):
     """Switch a merchant from test traffic to live traffic.
