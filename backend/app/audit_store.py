@@ -170,7 +170,17 @@ class CryptographicAuditLedger:
                 "total_events": 0,
                 "tampering_detected": False,
                 "latest_head_hash": GENESIS_HASH,
-                "message": "Audit chain is empty. Genesis state valid."
+                "history": {
+                    "records_verified": 0,
+                    "first_sequence_id": None,
+                    "first_event_id": None,
+                    "first_event_type": None,
+                    "starts_at_epoch": None,
+                    "starts_at": None,
+                    "process_starts_recorded": 0,
+                    "begins_at_current_process_start": True,
+                },
+                "message": "Audit chain is empty: this database holds no records at all, so there is nothing to verify yet."
             }
 
         expected_prev_hash = GENESIS_HASH
@@ -257,13 +267,58 @@ class CryptographicAuditLedger:
             expected_prev_hash = curr_h
             last_sequence_id = seq_id
 
+        # What this check can and cannot vouch for. A deployment whose database
+        # lives on the instance's own disk starts a new chain on every deploy, so
+        # "verified" over a chain that begins at this process's boot is not the
+        # same statement as "verified the whole history". A merchant trusts this
+        # endpoint, and a truncated history reported as plain success is worse
+        # than no check at all, so the message says which one it is.
+        first = rows[0]
+        first_ts = first[3] if isinstance(first[3], (int, float)) else None
+        boot_rows = [r for r in rows if r[6] == "deployment.boot"]
+        begins_at_process_start = bool(boot_rows) and first[6] == "deployment.boot" and len(boot_rows) == 1
+        history = {
+            "records_verified": len(rows),
+            "first_sequence_id": first[0],
+            "first_event_id": first[1],
+            "first_event_type": first[6],
+            "starts_at_epoch": first_ts,
+            "starts_at": self._ist(first_ts),
+            "process_starts_recorded": len(boot_rows),
+            "begins_at_current_process_start": begins_at_process_start,
+        }
+        if begins_at_process_start:
+            message = (
+                f"Verified {len(rows)} chained record(s) and found no tampering. The chain begins at "
+                f"{history['starts_at']}, when the current process started: records written before that "
+                "time are not in this database, and this check cannot vouch for them."
+            )
+        elif boot_rows:
+            message = (
+                f"Successfully verified {len(rows)} chained audit records with 0 tampering detected. "
+                f"The chain reaches back to {history['starts_at']} across {len(boot_rows)} recorded "
+                "process starts."
+            )
+        else:
+            message = (
+                f"Verified {len(rows)} chained audit records and found no tampering. The chain records no "
+                "start of its own, so this check cannot say how far back it reaches."
+            )
         return {
             "valid": True,
             "total_events": len(rows),
             "tampering_detected": False,
             "latest_head_hash": expected_prev_hash,
-            "message": f"Successfully verified {len(rows)} chained audit records with 0 tampering detected."
+            "history": history,
+            "message": message,
         }
+
+    @staticmethod
+    def _ist(epoch: Optional[float]) -> Optional[str]:
+        """An epoch as the IST wall clock a person reading the ledger expects."""
+        if not isinstance(epoch, (int, float)):
+            return None
+        return time.strftime("%d %b %Y, %I:%M:%S %p IST", time.gmtime(epoch + 5.5 * 3600))
 
     @staticmethod
     def _row_to_event_dict(r: Tuple[Any, ...]) -> Dict[str, Any]:

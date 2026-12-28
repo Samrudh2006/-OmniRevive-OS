@@ -22,7 +22,11 @@ class CopilotChatRequest(BaseModel):
 # ledger, not a question about the product. The keyword table further down used
 # to answer those from whichever branch happened to match a common word, so
 # "why did pay_9A12BC34DE fail?" returned a paragraph about the architecture.
-_ID_PATTERN = re.compile(r"\b((?:pay|tr|evt|trace|event)[_-][A-Za-z0-9]{3,})\b", re.IGNORECASE)
+# The ids this product actually records carry underscores: pay_pagewalk_001,
+# tr_retry_8a1b2c3d. The old pattern stopped at the first underscore, so a
+# question about a real payment id was answered from the keyword table instead
+# of the ledger that holds it.
+_ID_PATTERN = re.compile(r"\b((?:pay|tr|evt|trace|event)[_-][A-Za-z0-9][A-Za-z0-9_-]{2,})", re.IGNORECASE)
 
 
 def _when(timestamp) -> str:
@@ -51,7 +55,7 @@ def _ledger_reply(sentence: str, facts, evidence: str) -> dict:
     }
 
 
-def _answer_from_ledger(query: str, merchant_id: Optional[str] = None):
+def _answer_from_ledger(query: str, merchant_id: Optional[str] = None, scoped: bool = True):
     """Answer a question about a recorded payment or the ledger itself.
 
     Returns None for conceptual questions, which keep their existing answers.
@@ -67,6 +71,15 @@ def _answer_from_ledger(query: str, merchant_id: Optional[str] = None):
     asks_latest = any(k in low for k in ("last failure", "latest failure", "most recent", "last recorded", "newest"))
     if not (id_match or asks_chain or asks_count or asks_latest):
         return None
+
+    if not scoped:
+        return _ledger_reply(
+            "The audit ledger is merchant-scoped, so it is not read without a key. Register in the "
+            "Start section, or paste the merchant API key you were issued in the merchant panel, and "
+            "ask again: the answer then comes from your own rows.",
+            [("Ledger", "merchant-scoped, not read without a key"), ("Read it with", "the merchant API key from registration")],
+            "no credential was presented, so no ledger field was read",
+        )
 
     try:
         events = audit_store.get_events(limit=50, merchant_id=merchant_id) or []
@@ -337,11 +350,12 @@ async def copilot_chat_endpoint(req: CopilotChatRequest, request: Request):
         }
 
     # 1b. Questions about this deployment's own records are answered from the
-    # ledger, and never from the keyword table below. The auth and tenant scoping
-    # match /api/v1/audit/events so this cannot become an unauthenticated read.
-    auth_service.verify_request_auth(request, required_role="Role::Finance_Officer")
-    scoped_merchant = auth_service.resolve_authorized_tenant(request, requested_merchant_id=None)
-    ledger_answer = _answer_from_ledger(query, merchant_id=scoped_merchant)
+    # ledger, and never from the keyword table below. A caller that presents no
+    # credential is not answered from it: the records are merchant-scoped, and an
+    # unauthenticated read of them is another merchant's traffic. It is told that
+    # in words rather than being handed the deployment's whole ledger.
+    has_credential, scoped_merchant = auth_service.ledger_scope_if_credentialed(request)
+    ledger_answer = _answer_from_ledger(query, merchant_id=scoped_merchant, scoped=has_credential)
     if ledger_answer:
         return {
             "success": True,

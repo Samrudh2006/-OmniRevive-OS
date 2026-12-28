@@ -1,8 +1,13 @@
 from fastapi.testclient import TestClient
+from backend.app.config import settings
 from backend.app.main import app
 from backend.app.routes import copilot
 
 client = TestClient(app)
+
+# The ledger branch answers only a caller that presents a credential: the rows
+# belong to a merchant. These tests are about the answers, not the gate.
+AUTH = {"X-API-Key": settings.API_AUTH_KEY}
 
 
 def test_query_length_bounded():
@@ -47,7 +52,7 @@ _BLOCK = {
 
 def test_payment_id_question_answers_from_the_ledger(monkeypatch):
     _stub_ledger(monkeypatch, [_BLOCK], {"valid": True, "total_events": 1, "latest_head_hash": "a" * 64})
-    r = client.post("/api/v1/copilot/chat", json={"query": "why did pay_9A12BC34DE fail?"})
+    r = client.post("/api/v1/copilot/chat", json={"query": "why did pay_9A12BC34DE fail?"}, headers=AUTH)
     assert r.status_code == 200
     body = r.json()["data"]
     assert body["source"] == "audit_ledger"
@@ -59,7 +64,7 @@ def test_payment_id_question_answers_from_the_ledger(monkeypatch):
 
 def test_unknown_id_gets_its_own_state_not_another_payment(monkeypatch):
     _stub_ledger(monkeypatch, [_BLOCK], {"valid": True, "total_events": 1, "latest_head_hash": "a" * 64})
-    r = client.post("/api/v1/copilot/chat", json={"query": "why did pay_DOESNOTEXIST1 fail?"})
+    r = client.post("/api/v1/copilot/chat", json={"query": "why did pay_DOESNOTEXIST1 fail?"}, headers=AUTH)
     body = r.json()["data"]
     assert body["source"] == "audit_ledger"
     assert "No record for pay_DOESNOTEXIST1 in the ledger" in body["response"]
@@ -68,7 +73,7 @@ def test_unknown_id_gets_its_own_state_not_another_payment(monkeypatch):
 
 def test_chain_question_is_honest_about_a_single_block(monkeypatch):
     _stub_ledger(monkeypatch, [_BLOCK], {"valid": True, "total_events": 1, "latest_head_hash": "a" * 64})
-    r = client.post("/api/v1/copilot/chat", json={"query": "is the ledger chain valid?"})
+    r = client.post("/api/v1/copilot/chat", json={"query": "is the ledger chain valid?"}, headers=AUTH)
     body = r.json()["data"]
     assert body["source"] == "audit_ledger"
     assert "it only holds one block" in body["response"]
@@ -76,7 +81,7 @@ def test_chain_question_is_honest_about_a_single_block(monkeypatch):
 
 def test_empty_ledger_says_so(monkeypatch):
     _stub_ledger(monkeypatch, [], {"valid": True, "total_events": 0, "latest_head_hash": ""})
-    r = client.post("/api/v1/copilot/chat", json={"query": "what is the last failure?"})
+    r = client.post("/api/v1/copilot/chat", json={"query": "what is the last failure?"}, headers=AUTH)
     body = r.json()["data"]
     assert "No failure is recorded yet" in body["response"]
 

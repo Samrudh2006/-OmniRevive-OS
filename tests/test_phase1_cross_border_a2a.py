@@ -583,7 +583,7 @@ def test_cross_border_recover_cas_idempotency_and_audit_integrity():
     assert r_verify.status_code == 200
     assert r_verify.json()["data"]["valid"] is True
 
-    r_events = client.get("/api/v1/audit/events?limit=20")
+    r_events = client.get("/api/v1/audit/events?limit=20", headers={"X-API-Key": settings.API_AUTH_KEY})
     assert r_events.status_code == 200
     matched = [e for e in r_events.json()["data"]["events"] if e["event_id"] == r1.json()["data"]["audit_event_id"]]
     assert len(matched) == 1

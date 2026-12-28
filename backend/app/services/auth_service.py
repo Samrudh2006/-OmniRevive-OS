@@ -150,5 +150,56 @@ class AuthenticationService:
             )
         return scoped
 
+    # ---- ledger scope ------------------------------------------------------
+    @classmethod
+    def require_ledger_scope(
+        cls,
+        request: Request,
+        requested_merchant_id: Optional[str] = None,
+    ) -> Optional[str]:
+        """The ledger rows this caller may read: its own merchant, or the whole deployment.
+
+        SAFE_DEMO_MODE is not a credential for merchant records. An
+        unauthenticated caller is refused here even on a demo deployment,
+        because the ledger holds self-serve merchants' payment ids and amounts:
+        reading it anonymously means reading somebody else's traffic. The
+        operator key keeps the deployment-wide view; a merchant key is held to
+        its own rows and refused any other tenant by name.
+        """
+        provided = cls.extract_token_or_key(request)
+        if not provided:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=(
+                    "The audit ledger is merchant-scoped: send the merchant API key issued at "
+                    "registration in the X-API-Key header to read your own rows, or the operator "
+                    "key to read the whole deployment."
+                ),
+            )
+        cls.verify_request_auth(request, required_role="Role::Finance_Officer", allow_demo=False)
+        bound_tenant = getattr(request.state, "authorized_merchant_id", None)
+        if bound_tenant:
+            if requested_merchant_id and requested_merchant_id != bound_tenant:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Cross-tenant access denied: caller is scoped to '{bound_tenant}'.",
+                )
+            return bound_tenant
+        return requested_merchant_id
+
+    @classmethod
+    def ledger_scope_if_credentialed(cls, request: Request) -> Tuple[bool, Optional[str]]:
+        """(credential_present, scope) for a caller that may or may not hold a key.
+
+        A caller with no credential may still use the parts of the product that
+        do not read merchant records; it may not read them. The first element is
+        returned separately because the operator key's scope is None, which is
+        also what "no credential" would look like if only the scope were
+        returned: the copilot must not confuse the two.
+        """
+        if not cls.extract_token_or_key(request):
+            return False, None
+        return True, cls.require_ledger_scope(request)
+
 
 auth_service = AuthenticationService()

@@ -473,10 +473,10 @@ def test_audit_signed_merkle_root_routes_auth_and_tamper_rejection(monkeypatch):
                 action_taken="ROUTE_TEST",
             )
 
-            # 0. SAFE_DEMO_MODE=True default permits demo operator roundtrip
+            # 0. SAFE_DEMO_MODE=True is not a credential: the snapshot covers every
+            #    tenant's rows, so an unauthenticated caller does not get one.
             r_demo = client.get("/api/v1/audit/merkle-root/signed")
-            assert r_demo.status_code == 200
-            assert r_demo.json()["success"] is True
+            assert r_demo.status_code == 401
 
             # Enforce strict auth
             monkeypatch.setattr(settings, "SAFE_DEMO_MODE", False)

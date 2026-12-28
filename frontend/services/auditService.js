@@ -8,6 +8,16 @@ import { escapeHtml } from "../utils/escapeHtml.js";
 const ROW_TARGETS = '#audit-table-rows, [data-src-id="audit-table-rows"]';
 const STATUS_TARGETS = '#chain-status-badge, #audit-verification-status, [data-src-id="chain-status-badge"], [data-src-id="audit-verification-status"]';
 
+/* The merchant key, when the visitor has pasted one, is what the ledger reads
+   with. It is read from the field and sent on this request only; the page never
+   stores it. Without it the ledger answers 401 and says so in words, because the
+   records belong to a merchant and not to whoever loads the page. */
+function merchantKeyHeaders() {
+  const input = document.getElementById("merchant-key-input");
+  const key = input && input.value ? String(input.value).trim() : "";
+  return key ? { "X-API-Key": key, Accept: "application/json" } : { Accept: "application/json" };
+}
+
 function setAuditStatus(text, state) {
   const color = { valid: "text-emerald-400", broken: "text-rose-400", neutral: "text-slate-400" }[state];
   document.querySelectorAll(STATUS_TARGETS).forEach(el => {
@@ -47,7 +57,7 @@ export async function verifyAuditLedgerIntegrity(options = {}) {
 
 export async function fetchAuditEvents(limit = 8) {
   try {
-    const data = await safeApiCall(`/api/v1/audit/events?limit=${limit}`);
+    const data = await safeApiCall(`/api/v1/audit/events?limit=${limit}`, "GET", null, merchantKeyHeaders());
     return data?.events || [];
   } catch (err) {
     console.error("fetchAuditEvents failed", err);
@@ -71,7 +81,7 @@ function showLedgerMessage(message) {
 
 export async function refreshAuditLedger() {
   try {
-    const data = await safeApiCall("/api/v1/audit/events?limit=8");
+    const data = await safeApiCall("/api/v1/audit/events?limit=8", "GET", null, merchantKeyHeaders());
     if (data.events && data.events.length > 0) {
       const rowsHtml = data.events.map((e) => {
         const dateStr = new Date(e.timestamp * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -103,7 +113,10 @@ export async function refreshAuditLedger() {
       showLedgerMessage("Ledger events unavailable.");
     }
   } catch (err) {
-    showLedgerMessage(err.message);
+    const message = String(err && err.message ? err.message : "");
+    showLedgerMessage(/merchant-scoped|401/i.test(message)
+      ? "The ledger is merchant-scoped: register in the Start section, then paste your merchant API key in the merchant panel, and the rows below become your own."
+      : message);
   }
 }
 
@@ -120,7 +133,9 @@ export async function downloadAuditCertificate() {
       title: "OmniRevive-OS Cryptographic Continuity & Zero-Trust Audit Certificate",
       generated_at: new Date().toISOString(),
       standard: "SHA-256 Sequential Merkle Hash Chaining",
-      verification_result: "VERIFIED_AUTHENTIC",
+      verification_result: data.history && data.history.begins_at_current_process_start
+        ? "VERIFIED_AUTHENTIC_FOR_THE_RECORDS_HELD" : "VERIFIED_AUTHENTIC",
+      history_scope: data.history || null,
       total_blocks_evaluated: data.total_events,
       genesis_block_hash: "0000000000000000000000000000000000000000000000000000000000000000",
       head_block_hash: data.latest_head_hash

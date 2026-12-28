@@ -95,8 +95,18 @@ def test_routes_the_demo_needs_stay_open(gate_on, path, payload):
 
 def test_panel_reads_stay_open(gate_on):
     client = TestClient(app)
-    for path in ("/api/v1/dashboard/summary", "/api/v1/audit/events", "/api/v1/telemetry/npci-switch"):
+    for path in ("/api/v1/dashboard/summary", "/api/v1/telemetry/npci-switch"):
         assert client.get(path).status_code == 200, path
+
+
+def test_the_ledger_is_not_one_of_the_open_panel_reads(gate_on):
+    """The ledger holds merchants' payment ids and amounts, so it is not open.
+
+    It used to sit in the list above, which is why an anonymous GET returned
+    every tenant's rows. Aggregate panels stay open; records do not.
+    """
+    client = TestClient(app)
+    assert client.get("/api/v1/audit/events").status_code == 401
 
 
 def test_session_endpoint_error_is_flat_for_visitors():

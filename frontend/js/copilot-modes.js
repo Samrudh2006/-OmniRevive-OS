@@ -73,12 +73,23 @@
       (action ? '<div class="cpm-evidence">' + esc(action) + "</div>" : "") + "</div>";
   }
 
+  function merchantKey() {
+    var input = document.getElementById("merchant-key-input");
+    return input && input.value ? String(input.value).trim() : "";
+  }
+
   async function loadEvents(limit) {
+    var headers = { Accept: "application/json" };
+    var key = merchantKey();
+    if (key) headers["X-API-Key"] = key;
     var res = await fetch("/api/v1/audit/events?limit=" + limit, {
-      headers: { Accept: "application/json" },
+      headers: headers,
       credentials: "same-origin",
       signal: AbortSignal.timeout(8000)
     });
+    if (res.status === 401) {
+      throw new Error("The ledger is merchant-scoped: register in the Start section, or paste your merchant API key in the merchant panel, and it answers from your own rows.");
+    }
     if (!res.ok) throw new Error("The audit ledger answered " + res.status + ".");
     var payload = await res.json();
     var events = payload && payload.data && payload.data.events;

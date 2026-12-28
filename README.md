@@ -15,7 +15,7 @@
 
 [![CI](https://github.com/Samrudh2006/-OmniRevive-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/-OmniRevive-OS/actions/workflows/ci.yml)
 [![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-0c55ea.svg?style=for-the-badge&logo=rocket)](https://github.com/Samrudh2006/-OmniRevive-OS)
-[![Pytest Suite](https://img.shields.io/badge/Pytest-1025%20Tests%20Passing-00d285.svg?style=for-the-badge&logo=pytest)](docs/TEST_REPORT.md)
+[![Pytest Suite](https://img.shields.io/badge/Pytest-1035%20Tests%20Passing-00d285.svg?style=for-the-badge&logo=pytest)](docs/TEST_REPORT.md)
 [![Multi-Rail](https://img.shields.io/badge/Multi--Rail-Juspay%20%7C%20PhonePe%20%7C%20CRED%20%7C%20Cashfree%20%7C%20Razorpay%20%7C%20Stripe-0c6cf2.svg?style=for-the-badge&logo=buffer)](https://github.com/Samrudh2006/-OmniRevive-OS)
 [![Flutter Mobile](https://img.shields.io/badge/Flutter-3.x%20Mobile%20Ready-02569B.svg?style=for-the-badge&logo=flutter)](mobile_flutter/)
 [![Android APK](https://img.shields.io/badge/Android-APK%20Download-34d399.svg?style=for-the-badge&logo=android)](mobile/razorrevive-os.apk)
@@ -267,7 +267,7 @@ A voice or chat turn goes to `POST /api/v1/b2b/voice/turn`. The state machine in
 ```bash
 pip install -r requirements.txt
 uvicorn backend.app.main:app --port 8000 --reload   # open http://localhost:8000
-pytest -q                                           # 1025 tests collected, 100% passing
+pytest -q                                           # 1035 tests collected, 100% passing
 python cli.py health                                # CLI health check
 ```
 
@@ -323,7 +323,7 @@ control plane works end to end against simulated gateways. A gateway key is only
 needed when you want a real payment rail to reach it; see
 [docs/CONNECT_A_TEST_PAYMENT.md](docs/CONNECT_A_TEST_PAYMENT.md) for that path.
 
-### 3. Run the Pytest Suite (1025 tests)
+### 3. Run the Pytest Suite (1035 tests)
 ```bash
 pytest -v
 ```
@@ -394,7 +394,7 @@ python cli.py chat
 │       └── main.css                 # Light and dark theme CSS
 ├── mobile_flutter/                  # Standalone Flutter 3.x Mobile Project
 ├── benchmarks/                      # 100-Case Ground-Truth Benchmark Suite
-├── tests/                           # 1025 automated tests (100% passing)
+├── tests/                           # 1035 automated tests (100% passing)
 ├── docs/                            # Whitepapers, Deployment Guides & Architecture
 ├── cli.py                           # Enterprise Command-Line Interface Suite
 ├── ARCHITECTURE.md                  # Longer architecture notes
