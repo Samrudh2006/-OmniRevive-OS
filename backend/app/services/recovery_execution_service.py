@@ -296,7 +296,12 @@ async def execute_recovery_pipeline(
         payment_id=payment_id,
         event_type="payment.failed",
         failure_class=diagnosis.failure_class,
-        decision={**diagnosis.model_dump(), "cedar_decision": cedar_eval.decision, "cedar_policy_id": cedar_eval.policy_id},
+        decision={
+            **diagnosis.model_dump(),
+            "cedar_decision": cedar_eval.decision,
+            "cedar_policy_id": cedar_eval.policy_id,
+            "delivery_kind": (meta or {}).get("delivery_kind"),
+        },
         policy_verdict=policy_verdict.verdict,
         action_taken=action_taken,
         gateway_result=gateway_result

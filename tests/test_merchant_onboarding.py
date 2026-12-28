@@ -234,3 +234,58 @@ def test_a_merchant_sees_its_own_recent_deliveries():
 
     anonymous = client.get("/api/v1/merchants/me/deliveries")
     assert anonymous.status_code in (401, 403)
+
+
+def test_a_test_merchants_failure_is_stamped_and_counted_as_test():
+    """The failure path must carry the same TEST stamp as a capture.
+
+    Walking the onboarding path as a stranger found this: a test merchant's
+    payment.failed landed with no delivery_kind, so its own summary reported one
+    real recovery initiated and a 0.0% rate - a test failure sitting in the real
+    denominator.
+    """
+    issued = _register("Failure Stamp")
+    payment_id = f"pay_failurestamp_{int(time.time() * 1000)}"
+    body = json.dumps(
+        {
+            "event": "payment.failed",
+            "id": f"evt_{payment_id}",
+            "payload": {
+                "payment": {
+                    "entity": {
+                        "id": payment_id,
+                        "amount": 149900,
+                        "currency": "INR",
+                        "status": "failed",
+                        "error_code": "GATEWAY_TIMEOUT",
+                    }
+                }
+            },
+        }
+    ).encode()
+    signature = hmac.new(issued["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    res = _post(body, signature)
+    assert res.status_code == 202, res.text
+
+    deliveries = client.get(
+        "/api/v1/merchants/me/deliveries", headers={"X-API-Key": issued["api_key"]}, params={"limit": 5}
+    ).json()["data"]["deliveries"]
+    row = next(d for d in deliveries if d["payment_id"] == payment_id)
+    assert row["delivery_kind"] == "TEST", "a test merchant's failure must be stamped too"
+
+    summary = client.get(
+        "/api/v1/merchants/me/summary", headers={"X-API-Key": issued["api_key"]}
+    ).json()["data"]
+    assert summary["recovery_initiated_count"] == 0, "a test failure is not a real recovery initiated"
+    assert summary["test_traffic"]["recoveries_initiated"] >= 1
+    assert summary["confirmed_recovery_rate_pct"] is None
+
+
+def test_registration_returns_an_https_webhook_url_behind_a_proxy():
+    res = client.post(
+        "/api/v1/merchants/register",
+        json={"name": "Proxy Merchant", "email": f"proxy+{int(time.time() * 1000)}@example.com"},
+        headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "omnirevive-os.onrender.com"},
+    )
+    assert res.status_code == 201
+    assert res.json()["data"]["webhook_url"] == "https://omnirevive-os.onrender.com/api/v1/webhooks/razorpay"

@@ -280,6 +280,9 @@ async def razorpay_webhook_receiver(
         "tenant_binding_source": tenant_binding_source,
         "claimed_note_merchant_id": claimed_note_merchant,
         "webhook_idempotency_key": idempotency_key,
+        # The failure carries the same TEST/REAL stamp as a capture, so a test
+        # merchant's initiated count never lands in the real numbers.
+        "delivery_kind": delivery_kind,
     }
 
     # Execute recovery asynchronously
@@ -305,6 +308,18 @@ async def razorpay_webhook_receiver(
     }
 
 
+def _public_base_url(request: Request) -> str:
+    """The URL a gateway should call, as a browser or gateway would reach it.
+
+    Behind Render's proxy the app sees http on the internal socket, and Razorpay
+    requires an https endpoint, so the forwarded protocol decides the scheme.
+    """
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    scheme = forwarded_proto or request.url.scheme
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc).split(",")[0].strip()
+    return f"{scheme}://{host}"
+
+
 class MerchantRegistrationRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     email: str = Field(min_length=5, max_length=200)
@@ -328,7 +343,7 @@ async def register_merchant(req: MerchantRegistrationRequest, request: Request):
         "success": True,
         "data": {
             **issued,
-            "webhook_url": str(request.base_url).rstrip("/") + "/api/v1/webhooks/razorpay",
+            "webhook_url": _public_base_url(request) + "/api/v1/webhooks/razorpay",
             "show_key_once": True,
         },
         "trace_id": trace_id,
