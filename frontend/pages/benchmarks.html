@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulation Results on a Generated 100-Case Cohort | OmniRevive-OS</title>
+  <title>Generated 100-Case Cohort Report | OmniRevive-OS</title>
   <meta name="description" content="Transparent benchmarks for OmniRevive-OS: the 100-case held-out evaluation, how transaction-count and net-GMV recovery are measured, and how to reproduce each run yourself.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://omnirevive-os.onrender.com/benchmarks">
-  <meta property="og:title" content="Simulation Results on a Generated 100-Case Cohort | OmniRevive-OS">
+  <meta property="og:title" content="Generated 100-Case Cohort Report | OmniRevive-OS">
   <meta property="og:description" content="100-case held-out benchmark evaluation for OmniRevive-OS: methodology, the live figures from the newest run, and reproduction commands.">
   <meta property="og:url" content="https://omnirevive-os.onrender.com/benchmarks">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OmniRevive-OS">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Simulation Results on a Generated Cohort">
+  <meta name="twitter:title" content="Generated 100-Case Cohort Report">
   <meta name="twitter:description" content="Transparent verification of fintech recovery rates and automated tests.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "Simulation Results on a Generated 100-Case Cohort",
+    "headline": "Generated 100-Case Cohort Report",
     "description": "Evaluation methodology, financial recovery metrics, and test coverage statistics for the OmniRevive-OS fintech control plane.",
     "author": { "@type": "Person", "name": "Samrudh Dwivedula", "url": "https://github.com/Samrudh2006" },
     "publisher": { "@type": "Organization", "name": "OmniRevive-OS", "url": "https://omnirevive-os.onrender.com/" },
@@ -105,14 +105,34 @@
       <a href="/">Home</a> &rsaquo; <span>Benchmarks</span>
     </div>
 
-    <h1>Simulation Results on a Generated 100-Case Cohort</h1>
+    <h1>Generated 100-Case Cohort Report</h1>
     <div class="meta-bar">
-      <span>Dataset: 100 Held-Out Simulated Scenarios (Seed=42)</span>
+      <span>Dataset: 100 held-out generated cases (seed 42)</span>
       <span>Automated Tests: see the CI run for this build</span>
-      <span>Environment: simulated rail signals</span>
+      <span>Environment: no gateway credential configured, so no payment moves</span>
     </div>
 
-    <p>All metrics below come from reproducible offline simulations (NOT live merchant financial volume). We explicitly distinguish <strong>Transaction Count Recovery</strong> from <strong>Net GMV Recovery Yield</strong>, since high-ticket suspicious velocity transactions (₹15k-₹85k) are intentionally quarantined for fraud safety. The figures on this page are read from this deployment's newest benchmark run; with no run they read n/a.</p>
+    <p>Every figure below comes from a generated cohort of 100 cases run through the real decision code. None of it is this deployment's traffic. We distinguish <strong>Transaction Count Recovery</strong> from <strong>Net GMV Recovery Yield</strong>, because high-ticket suspicious-velocity transactions (₹15k-₹85k) are deliberately quarantined for fraud safety. The cohort figures are read from this deployment's newest run and read n/a when there is none.</p>
+
+    <div class="stat-grid" style="margin-bottom:8px">
+      <div class="stat-box">
+        <div class="stat-num" id="live-ingested">n/a</div>
+        <div class="stat-label">Failed payments ingested on this deployment</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="live-initiated">n/a</div>
+        <div class="stat-label">Recoveries initiated</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="live-confirmed">n/a</div>
+        <div class="stat-label">Recoveries confirmed by the gateway</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="live-gmv">n/a</div>
+        <div class="stat-label">Confirmed recovered</div>
+      </div>
+    </div>
+    <p style="max-width:960px;margin:0 auto 18px;padding:0 24px;color:#94a3b8;font-size:13px;">The four figures directly above are measured on this deployment. Everything else on this page comes from the generated cohort and is labelled as such. <span id="live-window"></span></p>
 
     <div class="stat-grid">
       <div class="stat-box">
@@ -121,7 +141,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-num" id="bench-recovered">n/a</div>
-        <div class="stat-label">Simulated GMV Recovered</div>
+        <div class="stat-label">Cohort GMV recovered (generated cases)</div>
       </div>
       <div class="stat-box">
         <div class="stat-num">n/a</div>
@@ -185,7 +205,7 @@ pytest -v
     </pre>
 
     <h2>Stress Test Verification: 50-Thread Concurrent Storm</h2>
-    <p>The repo ships a 50-worker concurrent webhook-storm benchmark (<code>python cli.py concurrency-benchmark</code>) that drives the CAS mutex and the SQLite WAL path under a simulated issuing-bank outage. This deployment does not run it and publishes no result from it, so no double-debit count is claimed on this page.</p>
+    <p>The repo ships a 50-worker concurrent webhook-storm benchmark (<code>python cli.py concurrency-benchmark</code>) that drives the CAS mutex and the SQLite WAL path under a forced issuing-bank outage. This deployment does not run it and publishes no result from it, so no double-debit count is claimed on this page.</p>
 
     <h2>Related Technical Guides</h2>
     <ul>
@@ -204,6 +224,28 @@ pytest -v
       <a href="/sitemap.xml">Sitemap</a>
     </div>
   </footer>
+  <script>
+    /* The four live figures: this deployment's own counters, not the cohort. */
+    (function () {
+      function set(id, value) {
+        var el = document.getElementById(id);
+        if (el && value !== undefined && value !== null) el.textContent = value;
+      }
+      fetch("/api/v1/dashboard/summary", { headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var k = (j && j.data && j.data.kpis) || null;
+          if (!k) return;
+          set("live-ingested", k.recovery_initiated_count);
+          set("live-initiated", k.recovery_initiated_count);
+          set("live-confirmed", k.payment_confirmed_count);
+          set("live-gmv", k.payment_confirmed_recovered_gmv);
+          var w = k.measurement_window || null;
+          if (w && w.note) set("live-window", w.note);
+        })
+        .catch(function () { /* leave n/a: an unread number is not a zero */ });
+    })();
+  </script>
   <script src="/static/js/inline-benchmarks-1.js?v=1"></script>
 </body>
 </html>
