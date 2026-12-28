@@ -1,9 +1,25 @@
 """Pytest global fixtures to ensure clean SQLite connection and daemon lifecycle teardown."""
 
 import os
+import tempfile
+
 import pytest
 
 os.environ.setdefault("OMNIREVIVE_DISABLE_DAEMONS", "1")
+
+# The suite must not write into the repository. The newest benchmark summary is
+# written beside the SQLite database, and with the default relative path that is
+# the working directory, so a local run left latest_benchmark.json in the repo
+# and the next run answered two contract tests differently than CI's fresh
+# checkout does. Pointing the database at a scratch directory keeps both files
+# out of the tree.
+# One directory per pytest process, so every run starts from an empty database
+# exactly as CI's fresh checkout does. A shared directory carried the previous
+# run's ledger and benchmark summary into the next run, and two contract tests
+# answered differently the second time.
+_TEST_DB_DIR = os.path.join(tempfile.gettempdir(), "omnirevive_test_suite", f"run-{os.getpid()}")
+os.makedirs(_TEST_DB_DIR, exist_ok=True)
+os.environ.setdefault("DATABASE_PATH", os.path.join(_TEST_DB_DIR, "recovery_audit.db"))
 
 
 @pytest.fixture(autouse=True)

@@ -1894,6 +1894,32 @@ forbid (
       <!-- =========================================================================
          2. LIVE INTERACTIVE FAILURE-TO-RECOVERY SIMULATOR (On Landing Page!)
          ========================================================================= -->
+      <section id="get-started"
+        class="scroll-mt-24 px-4 sm:px-8 py-16 max-w-6xl mx-auto w-full border-t border-slate-200 dark:border-slate-800/80 space-y-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="eyebrow text-xs font-bold uppercase tracking-wider">Start</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c2340] dark:text-white tracking-tight leading-tight">
+            Register a merchant and send one signed payment event
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+            One request issues a merchant id, an API key and a webhook secret. Point Razorpay's test
+            webhooks at the URL it returns, or sign a delivery yourself. Your merchant starts as test
+            traffic, so nothing you send can be read as a real recovery.
+          </p>
+        </div>
+        <pre
+          class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-[12px] font-mono text-[#e6edf3] overflow-x-auto leading-relaxed select-all shadow-inner">curl -s -X POST https://omnirevive-os.onrender.com/api/v1/merchants/register \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Your Business","email":"you@yourbusiness.example"}'</pre>
+        <p class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+          The response carries the API key (shown once), the webhook secret and the URL to point a
+          gateway at. The full path, including what to send and what you should see, is
+          <a class="underline font-bold hover:text-sky-600"
+            href="https://github.com/Samrudh2006/-OmniRevive-OS/blob/main/docs/CONNECT_A_TEST_PAYMENT.md"
+            target="_blank" rel="noopener">CONNECT_A_TEST_PAYMENT.md</a>.
+        </p>
+      </section>
+
       <section id="showcase-sandbox"
         class="scroll-mt-24 px-4 sm:px-8 py-16 max-w-6xl mx-auto w-full border-t border-slate-200 dark:border-slate-800/80 space-y-8">
         <div class="space-y-2 max-w-3xl">
