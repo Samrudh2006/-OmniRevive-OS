@@ -17,6 +17,19 @@ link, or escalates to a human. Every decision is written to a hash-chained audit
 ledger. A background worker executes scheduled retries when their due time
 arrives and records what the gateway said.
 
+## Check the live deployment in one command
+
+```bash
+python scripts/verify_live.py https://omnirevive-os.onrender.com
+```
+
+It walks the product's own claims against the running service: health, the rate
+label, registration issuing credentials, a signed failure accepted, a signed
+capture confirmed and stamped as test traffic, an unsigned delivery refused, the
+test counters moving while the real ones do not, boots recorded in the ledger,
+and `/metrics` closed without a token. Exit 0 means every check held. Nothing it
+does spends money or promotes a merchant to live traffic.
+
 ## The one number that matters
 
 A recovery is **confirmed** only when a signed `payment.captured` webhook
