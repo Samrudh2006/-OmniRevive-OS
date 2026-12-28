@@ -1,5 +1,5 @@
-import { safeApiCall, showToast } from "./apiClient.js";
-import { escapeHtml } from "../utils/escapeHtml.js";
+import { safeApiCall, showToast } from "./apiClient.js?v=d541dc2bb5";
+import { escapeHtml } from "../utils/escapeHtml.js?v=82a69e794b";
 
 const labels = {
   TRANSIENT_GATEWAY: "Gateway outage",

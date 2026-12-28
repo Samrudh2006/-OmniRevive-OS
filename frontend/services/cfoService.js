@@ -2,9 +2,9 @@
  * OmniRevive-OS: Executive CFO Approval & Zero-Trust Gating Service
  */
 
-import { safeApiCall, showToast } from "./apiClient.js";
-import { formatINR, formatDateIST } from "../utils/formatters.js";
-import { escapeHtml } from "../utils/escapeHtml.js";
+import { safeApiCall, showToast } from "./apiClient.js?v=d541dc2bb5";
+import { formatINR, formatDateIST } from "../utils/formatters.js?v=896256e05d";
+import { escapeHtml } from "../utils/escapeHtml.js?v=82a69e794b";
 
 let cfoAccessKey = "";
 

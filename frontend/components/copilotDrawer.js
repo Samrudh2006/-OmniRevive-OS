@@ -9,10 +9,10 @@
  * - Fully grounded autonomous SRE intelligence and speech integration
  */
 
-import { safeApiCall } from "../services/apiClient.js";
-import { UnifiedVoiceEngine } from "../utils/audioPlayer.js";
-import { showToast } from "../utils/toast.js";
-import { refreshAuditLedger } from "../services/auditService.js";
+import { safeApiCall } from "../services/apiClient.js?v=d541dc2bb5";
+import { UnifiedVoiceEngine } from "../utils/audioPlayer.js?v=3dedd71889";
+import { showToast } from "../utils/toast.js?v=1315572934";
+import { refreshAuditLedger } from "../services/auditService.js?v=d1bc291b51";
 
 let currentCopilotMode = "Ask";
 

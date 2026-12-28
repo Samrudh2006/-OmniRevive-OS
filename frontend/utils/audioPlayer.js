@@ -10,7 +10,7 @@
  * 5. NATIVE MULTILINGUAL DIALECTS: Auto-detects and switches between Telugu (Shruti), Hindi (Swara), and English (Neerja).
  */
 
-import { showToast } from "./toast.js";
+import { showToast } from "./toast.js?v=1315572934";
 
 let cachedVoices = [];
 let activeUtterance = null;

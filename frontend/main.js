@@ -3,10 +3,10 @@
  * Orchestrates modules, services, reactive state, and registers window actions.
  */
 
-import { safeApiCall } from "./services/apiClient.js?v=2.1.0";
-import { showToast } from "./utils/toast.js?v=2.1.0";
-import { formatINR, formatDateIST, maskPII, truncateHash } from "./utils/formatters.js?v=2.1.0";
-import { initGlobalUiSounds, toggleUiSounds, playUiSound } from "./utils/uiSoundEffects.js?v=2.1.0";
+import { safeApiCall } from "./services/apiClient.js?v=d541dc2bb5";
+import { showToast } from "./utils/toast.js?v=1315572934";
+import { formatINR, formatDateIST, maskPII, truncateHash } from "./utils/formatters.js?v=896256e05d";
+import { initGlobalUiSounds, toggleUiSounds, playUiSound } from "./utils/uiSoundEffects.js?v=4fb67c9a8d";
 import {
   UnifiedVoiceEngine,
   loadVoices,
@@ -18,7 +18,7 @@ import {
   toggleLiveVoiceCall,
   startLiveVoiceCall,
   endLiveVoiceCall
-} from "./utils/audioPlayer.js?v=2.1.0";
+} from "./utils/audioPlayer.js?v=3dedd71889";
 
 import {
   triggerFastLoopPipeline,
@@ -26,12 +26,12 @@ import {
   generateAndLoadSampleCsv,
   handleBulkCsvFileSelected,
   exportBatchResolutionCsv
-} from "./services/recoveryService.js?v=2.1.0";
+} from "./services/recoveryService.js?v=76c85cb501";
 
 import {
   triggerVoiceTurnAction,
   loadPTPRecords
-} from "./services/b2bVoiceService.js?v=2.1.0";
+} from "./services/b2bVoiceService.js?v=981a2c6264";
 
 import {
   fetchAuditEvents,
@@ -39,18 +39,18 @@ import {
   refreshAuditLedger,
   refreshAuditPanel,
   downloadAuditCertificate
-} from "./services/auditService.js?v=2.1.0";
+} from "./services/auditService.js?v=d1bc291b51";
 
 import {
   initLiveTelemetryStream,
   toggleCommandPalette
-} from "./services/liveStreamClient.js?v=2.1.1";
+} from "./services/liveStreamClient.js?v=b433f814a0";
 
 import {
   fetchCFOQueue,
   approveCFOItem,
   rejectCFOItem
-} from "./services/cfoService.js?v=2.1.0";
+} from "./services/cfoService.js?v=0a0e15c384";
 const fetchCfoQueue = fetchCFOQueue;
 const approveEscalation = approveCFOItem;
 const rejectEscalation = rejectCFOItem;
@@ -60,11 +60,11 @@ import {
   initCfoAccessForm,
   handleCfoApprove,
   handleCfoReject
-} from "./components/cfoApprovalModal.js?v=2.1.0";
+} from "./components/cfoApprovalModal.js?v=d1d551bc2e";
 
-import { initFintech3DTopology } from "./components/topologyCanvas.js?v=2.1.1";
-import { renderWeibullCurve, renderWeibullSvgCurve, renderWeibullCanvasChart } from "./components/weibullChart.js?v=2.1.1";
-import { landingGateway } from "./components/landingGateway.js?v=2.1.1";
+import { initFintech3DTopology } from "./components/topologyCanvas.js?v=e0fae78e91";
+import { renderWeibullCurve, renderWeibullSvgCurve, renderWeibullCanvasChart } from "./components/weibullChart.js?v=9f8fa25bce";
+import { landingGateway } from "./components/landingGateway.js?v=bbd7dec47b";
 import {
   toggleAiCopilotDrawer,
   minimizeCopilotDrawer,
@@ -80,29 +80,29 @@ import {
   speakLastCopilotMessage,
   speakCopilotResponse,
   handleCopilotCustomQuery
-} from "./components/copilotDrawer.js?v=2.1.0";
+} from "./components/copilotDrawer.js?v=9e4cba9957";
 
 import {
   openAwsCedarModal,
   closeAwsCedarModal,
   applyCedarTestCase,
   runCedarTestEvaluation
-} from "./components/cedarModal.js?v=2.1.0";
+} from "./components/cedarModal.js?v=9e9f280f54";
 
 import {
   openFeatureDetailModal,
   closeFeatureDetailModal
-} from "./components/featureDetailModal.js?v=2.1.2";
+} from "./components/featureDetailModal.js?v=295ffaa309";
 
 import {
   BANK_SWITCH_STATES,
   TOUR_STEPS,
   CMDK_COMMANDS,
   appState
-} from "./state/appState.js?v=2.1.0";
+} from "./state/appState.js?v=507b17b768";
 
-import { evalDashboard } from "./components/evalDashboard.js?v=2.1.0";
-import { godlyMotion } from "./utils/godlyMotion.js?v=2.1.0";
+import { evalDashboard } from "./components/evalDashboard.js?v=a60864b4cb";
+import { godlyMotion } from "./utils/godlyMotion.js?v=138731eb2d";
 
 if (typeof window !== "undefined") {
   window.godlyMotion = godlyMotion;

@@ -2,10 +2,10 @@
  * OmniRevive-OS: Fast-Loop Recovery & Batch Ingestion Service
  */
 
-import { safeApiCall, showToast } from "./apiClient.js?v=2.1.0";
-import { formatINR } from "../utils/formatters.js?v=2.1.0";
-import { refreshAuditLedger } from "./auditService.js?v=2.1.0";
-import { escapeHtml, sanitizeCsvCell } from "../utils/escapeHtml.js?v=2.1.0";
+import { safeApiCall, showToast } from "./apiClient.js?v=d541dc2bb5";
+import { formatINR } from "../utils/formatters.js?v=896256e05d";
+import { refreshAuditLedger } from "./auditService.js?v=d1bc291b51";
+import { escapeHtml, sanitizeCsvCell } from "../utils/escapeHtml.js?v=82a69e794b";
 
 export async function triggerFastLoopPipeline() {
   const errCode = document.querySelector("#fast-scenario-select")?.value || "GATEWAY_ERROR";

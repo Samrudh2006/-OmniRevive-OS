@@ -4,7 +4,7 @@
  * Requests go to one endpoint and never turn errors into success.
  */
 
-import { showToast as sonnerShowToast } from "../utils/toast.js";
+import { showToast as sonnerShowToast } from "../utils/toast.js?v=1315572934";
 
 export function showToast(msg, type = "info") {
   return sonnerShowToast(msg, type);

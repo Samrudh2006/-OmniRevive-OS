@@ -2,11 +2,11 @@
  * OmniRevive-OS: Deep-Loop B2B Voice & PTP Service
  */
 
-import { safeApiCall, showToast } from "./apiClient.js?v=2.1.0";
-import { escapeHtml } from "../utils/escapeHtml.js?v=2.1.0";
-import { formatINR, formatDateIST } from "../utils/formatters.js?v=2.1.0";
-import { speakText, stopSpeaking } from "../utils/audioPlayer.js?v=2.1.0";
-import { refreshAuditLedger } from "./auditService.js?v=2.1.0";
+import { safeApiCall, showToast } from "./apiClient.js?v=d541dc2bb5";
+import { escapeHtml } from "../utils/escapeHtml.js?v=82a69e794b";
+import { formatINR, formatDateIST } from "../utils/formatters.js?v=896256e05d";
+import { speakText, stopSpeaking } from "../utils/audioPlayer.js?v=3dedd71889";
+import { refreshAuditLedger } from "./auditService.js?v=d1bc291b51";
 
 export async function triggerVoiceTurnAction() {
   let customSpeech = "";

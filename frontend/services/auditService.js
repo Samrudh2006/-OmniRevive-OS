@@ -2,8 +2,8 @@
  * OmniRevive-OS: SHA-256 Chained Cryptographic Audit Ledger Service
  */
 
-import { safeApiCall, showToast } from "./apiClient.js";
-import { escapeHtml } from "../utils/escapeHtml.js";
+import { safeApiCall, showToast } from "./apiClient.js?v=d541dc2bb5";
+import { escapeHtml } from "../utils/escapeHtml.js?v=82a69e794b";
 
 const ROW_TARGETS = '#audit-table-rows, [data-src-id="audit-table-rows"]';
 const STATUS_TARGETS = '#chain-status-badge, #audit-verification-status, [data-src-id="chain-status-badge"], [data-src-id="audit-verification-status"]';

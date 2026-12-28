@@ -3,13 +3,13 @@
  * Provides UI rendering, approval/rejection actions, and pending badge updates.
  */
 
-import { fetchCFOQueue, approveCFOItem, rejectCFOItem, hasCfoAccessKey, setCfoAccessKey } from "../services/cfoService.js";
+import { fetchCFOQueue, approveCFOItem, rejectCFOItem, hasCfoAccessKey, setCfoAccessKey } from "../services/cfoService.js?v=0a0e15c384";
 const fetchCfoQueue = fetchCFOQueue;
 const approveEscalation = approveCFOItem;
 const rejectEscalation = rejectCFOItem;
-import { formatINR } from "../utils/formatters.js";
-import { showToast } from "../utils/toast.js";
-import { escapeHtml } from "../utils/escapeHtml.js";
+import { formatINR } from "../utils/formatters.js?v=896256e05d";
+import { showToast } from "../utils/toast.js?v=1315572934";
+import { escapeHtml } from "../utils/escapeHtml.js?v=82a69e794b";
 
 let queueRequestVersion = 0;
 export function initCfoAccessForm() {

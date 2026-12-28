@@ -10,7 +10,7 @@
  * restored until a real user asks for a live feed.
  */
 
-import { showToast } from "../utils/toast.js";
+import { showToast } from "../utils/toast.js?v=1315572934";
 
 let eventSource = null;
 let liveForexInterval = null;

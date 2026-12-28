@@ -2,7 +2,7 @@
  * OmniRevive-OS AWS Cloud & Cedar Zero-Trust Security Modal Component
  */
 
-import { safeApiCall } from "../services/apiClient.js";
+import { safeApiCall } from "../services/apiClient.js?v=d541dc2bb5";
 
 export async function openAwsCedarModal() {
   const modal = document.getElementById("aws-cedar-modal");
