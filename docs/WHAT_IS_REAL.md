@@ -104,6 +104,14 @@ plus a cosine-similarity heuristic, not a model score. The log line says so:
 `Diagnosed pay_x as INSUFFICIENT_FUNDS (heuristic cosine similarity 0.27 to the
 INSUFFICIENT_FUNDS prototype; not calibrated)`.
 
+**The streamed transaction feed.** There is none on the page. The console used
+to open an SSE stream of generated merchant failures into an "orchestration
+terminal" element, and a caption was added to it on 28 December saying the feed
+was simulated. The element does not exist in any page this repository serves, so
+neither the feed nor the caption ever rendered. The dead stream was removed the
+same day; if a live feed comes back it will be because a user asked for one, and
+it will carry that caption.
+
 **The retry delay model.** A Weibull hazard function over preset parameters
 chooses the delay. The default is 45 minutes. It is not fitted to observed data
 because there is no observed data yet.
